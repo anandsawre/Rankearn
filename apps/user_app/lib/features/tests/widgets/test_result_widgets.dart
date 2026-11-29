@@ -230,66 +230,16 @@ class TestResultHeader extends StatelessWidget implements PreferredSizeWidget {
           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
           tooltip: 'Back',
         ),
-        const SizedBox(width: 4),
-
-        // Logo
-        InkWell(
-          onTap: () => onNavTabSelected?.call(UserNavTab.home),
-          borderRadius: BorderRadius.circular(8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF9E6),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.emoji_events_rounded,
-                  color: Color(0xFFF59E0B),
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 6),
-              const Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'Rank',
-                      style: TextStyle(
-                        color: Color(0xFF10194F),
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    TextSpan(
-                      text: 'earn',
-                      style: TextStyle(
-                        color: Color(0xFF00B96B),
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        const SizedBox(width: 6),
+        const Text(
+          'Result',
+          style: TextStyle(
+            color: Color(0xFF10194F),
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.2,
           ),
         ),
-
-        const Spacer(),
-
-        // Coin Pill
-        _buildCoinPill(compact: true),
-        const SizedBox(width: 6),
-
-        // Notification Bell
-        _buildNotificationButton(),
       ],
     );
   }

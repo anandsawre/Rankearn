@@ -399,9 +399,13 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
       // Exclude active live tests and upcoming tests from the general practice catalog.
       // Active and upcoming live tests belong strictly in the Live tab / Upcoming section.
       // Once a live contest/test has concluded (test.isPast == true), it is archived and can be practiced here.
-      if (((test.isLive || test.isUpcoming) && !test.isPast) ||
-          (test.isTournament && !test.isPast) ||
-          (test.testMode == 'live' && !test.isPast)) {
+      if (test.isLive ||
+          test.isUpcoming ||
+          test.isTournament ||
+          test.testMode == 'live' ||
+          test.testMode == 'live_quiz' ||
+          test.id.startsWith('lq-') ||
+          (test.scheduledStartTime != null && !test.isPast)) {
         return false;
       }
 

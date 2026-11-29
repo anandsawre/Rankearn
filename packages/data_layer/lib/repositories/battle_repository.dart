@@ -231,45 +231,45 @@ class BattleRepository {
     return const {};
   }
 
-  /// Fetch Open (`waiting`) battles & user-assigned (`active`) battles created by Admin or peers
+  /// Fetch direct challenges (`waiting` battles specifically assigned to [userId])
   Future<Result<List<OpenBattleRoom>>> getOpenBattles({String? userId}) async {
     final client = _client;
-    if (client == null) return const Success([]);
+    if (client == null || userId == null || userId.isEmpty) {
+      return const Success([]);
+    }
     try {
       final rows = await client
           .from('battles')
           .select('id, creator_id, opponent_id, entry_fee, status, created_at')
-          .inFilter('status', ['waiting', 'active'])
+          .eq('status', 'waiting')
+          .eq('opponent_id', userId)
+          .neq('creator_id', userId)
           .order('created_at', ascending: false)
-          .limit(20);
+          .limit(5);
 
       final rawList = List<Map<String, dynamic>>.from(rows as List);
+      final cutoff = DateTime.now().toUtc().subtract(const Duration(minutes: 30));
       final visibleRows = rawList.where((r) {
-        final status = (r['status'] ?? '').toString().toLowerCase();
-        final creatorId = r['creator_id']?.toString() ?? '';
-        final opponentId = r['opponent_id']?.toString() ?? '';
-        if (status == 'waiting') {
-          return opponentId.isEmpty || (userId != null && opponentId == userId);
-        }
-        if (status == 'active' && userId != null && userId.isNotEmpty) {
-          return creatorId == userId || opponentId == userId;
-        }
-        return false;
+        final createdAt = DateTime.tryParse(r['created_at']?.toString() ?? '')?.toUtc();
+        if (createdAt != null && createdAt.isBefore(cutoff)) return false;
+        return true;
       }).toList();
 
-      final creatorIds = visibleRows
-          .map((r) => r['creator_id']?.toString() ?? '')
-          .where((id) => id.isNotEmpty)
-          .toSet()
-          .toList();
+      final profileIds = <String>{};
+      for (final r in visibleRows) {
+        final cid = r['creator_id']?.toString() ?? '';
+        final oid = r['opponent_id']?.toString() ?? '';
+        if (cid.isNotEmpty) profileIds.add(cid);
+        if (oid.isNotEmpty) profileIds.add(oid);
+      }
 
       final namesById = <String, String>{};
-      if (creatorIds.isNotEmpty) {
+      if (profileIds.isNotEmpty) {
         try {
           final profiles = await client
               .from('profiles')
               .select('id, name, email')
-              .inFilter('id', creatorIds);
+              .inFilter('id', profileIds.toList());
           for (final p in (profiles as List)) {
             final pid = p['id']?.toString() ?? '';
             final name = p['name']?.toString().trim() ?? '';
@@ -285,11 +285,16 @@ class BattleRepository {
 
       final rooms = visibleRows.map((r) {
         final cid = r['creator_id']?.toString() ?? '';
+        final oid = r['opponent_id']?.toString() ?? '';
+        final displayOpponentId =
+            (userId.isNotEmpty && cid == userId && oid.isNotEmpty)
+                ? oid
+                : cid;
         return OpenBattleRoom(
           id: r['id']?.toString() ?? '',
           creatorId: cid,
-          creatorName: namesById[cid] ?? 'Admin / Challenger',
-          opponentId: r['opponent_id']?.toString(),
+          creatorName: namesById[displayOpponentId] ?? 'Admin / Challenger',
+          opponentId: oid.isNotEmpty ? oid : null,
           entryFee: (r['entry_fee'] as num?)?.toInt() ?? 0,
           status: (r['status'] ?? 'waiting').toString(),
           createdAt: DateTime.tryParse(r['created_at']?.toString() ?? '')?.toLocal() ??
@@ -516,19 +521,27 @@ class BattleRepository {
     return null;
   }
 
-  /// Cancel an unmatched waiting battle room cleanly.
-  Future<void> cancelWaitingBattle({required String battleId}) async {
+  /// Cancel an unmatched waiting battle room (or abandoned active battle when [includeActive] is true).
+  Future<void> cancelWaitingBattle({
+    required String battleId,
+    bool includeActive = false,
+  }) async {
     final client = _client;
     if (client == null || battleId.isEmpty) return;
     try {
-      await client
+      var query = client
           .from('battles')
           .update({
             'status': 'cancelled',
             'completed_at': DateTime.now().toUtc().toIso8601String(),
           })
-          .eq('id', battleId)
-          .eq('status', 'waiting');
+          .eq('id', battleId);
+      if (includeActive) {
+        query = query.inFilter('status', ['waiting', 'active']);
+      } else {
+        query = query.eq('status', 'waiting');
+      }
+      await query;
     } catch (_) {}
   }
 

@@ -6,7 +6,6 @@ enum LiveTestFilterTab {
   upcoming,
   liveNow,
   myParticipations,
-  leaderboards,
 }
 
 /// LiveTestNavigation tabs matching the Rankearn Live Tests reference screenshot.
@@ -30,8 +29,8 @@ class LiveTestNavigation extends StatelessWidget {
       items: const [
         AppFilterNavItem<LiveTestFilterTab>(
           value: LiveTestFilterTab.allLiveTests,
-          label: 'Live Tests',
-          icon: Icons.sensors_rounded,
+          label: 'All',
+          icon: Icons.grid_view_rounded,
         ),
         AppFilterNavItem<LiveTestFilterTab>(
           value: LiveTestFilterTab.upcoming,
@@ -41,18 +40,13 @@ class LiveTestNavigation extends StatelessWidget {
         AppFilterNavItem<LiveTestFilterTab>(
           value: LiveTestFilterTab.liveNow,
           label: 'Live Now',
-          icon: Icons.circle,
+          icon: Icons.sensors_rounded,
           iconColor: Color(0xFFF43F5E),
         ),
         AppFilterNavItem<LiveTestFilterTab>(
           value: LiveTestFilterTab.myParticipations,
           label: 'My Participations',
           icon: Icons.assignment_outlined,
-        ),
-        AppFilterNavItem<LiveTestFilterTab>(
-          value: LiveTestFilterTab.leaderboards,
-          label: 'Leaderboards',
-          icon: Icons.emoji_events_outlined,
         ),
       ],
     );

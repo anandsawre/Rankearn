@@ -385,7 +385,9 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
       _countdownTimer?.cancel();
       _liveSyncTimer?.cancel();
       _waitOpponentTimer?.cancel();
-      // Entry fee is forfeited
+      // Mark unfinished/abandoned match as cancelled so it does not linger in Open Battles
+      await _repository.cancelWaitingBattle(battleId: _session.id, includeActive: true);
+      if (!mounted) return;
       Navigator.of(context).pop();
     }
   }

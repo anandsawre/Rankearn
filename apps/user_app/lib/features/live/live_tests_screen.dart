@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 import 'dialogs/contest_entry_dialog.dart';
+import '../tests/screens/test_result_screen.dart';
 
 /// LiveTestsScreen - Production-Quality Live Tests & Tournaments Tab
 /// Fully wired with Supabase Contests, Realtime Leaderboard, and Dynamic Live/Upcoming state.
@@ -42,6 +43,11 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
   List<TestModel> _liveNowTournaments = [];
   List<TestModel> _upcomingTournaments = [];
   List<Map<String, dynamic>> _myParticipations = [];
+  int _participationsPage = 0;
+  static const int _participationsPageSize = 10;
+  int _participationsTotalCount = 0;
+  bool _isLoadingParticipations = false;
+  String? _loadingAttemptId;
   List<Map<String, dynamic>> _leaderboardUsers = [];
   Map<String, dynamic> _userStats = {};
 
@@ -153,7 +159,11 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
     final results = await Future.wait([
       repo.getLiveAndUpcomingTests(),
       repo.getLeaderboardUsers(),
-      repo.getUserParticipations(widget.userId ?? ''),
+      repo.getUserParticipationsPaged(
+        widget.userId ?? '',
+        page: _participationsPage,
+        pageSize: _participationsPageSize,
+      ),
       testsRepo.getUserStats(widget.userId ?? ''),
     ]);
 
@@ -161,19 +171,45 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
 
     final tRes = results[0] as Result<List<TestModel>>;
     final lRes = results[1] as Result<List<Map<String, dynamic>>>;
-    final pRes = results[2] as Result<List<Map<String, dynamic>>>;
+    final pRes = results[2] as Result<Map<String, dynamic>>;
     final stats = results[3] as Map<String, dynamic>;
 
     final tournaments = tRes is Success<List<TestModel>> ? tRes.data : <TestModel>[];
     final leaderboard = lRes is Success<List<Map<String, dynamic>>> ? lRes.data : <Map<String, dynamic>>[];
-    final participations = pRes is Success<List<Map<String, dynamic>>> ? pRes.data : <Map<String, dynamic>>[];
+    final paged = pRes is Success<Map<String, dynamic>>
+        ? pRes.data
+        : const <String, dynamic>{'items': <Map<String, dynamic>>[], 'totalCount': 0};
+    final participations = (paged['items'] as List?)?.cast<Map<String, dynamic>>() ?? <Map<String, dynamic>>[];
+    final totalCount = (paged['totalCount'] as int?) ?? participations.length;
 
     setState(() {
       _processTournaments(tournaments);
       _leaderboardUsers = leaderboard;
       _myParticipations = participations;
+      _participationsTotalCount = totalCount;
       _userStats = stats;
       _isLoading = false;
+    });
+  }
+
+  Future<void> _loadParticipationsPage(int page) async {
+    if (_isLoadingParticipations) return;
+    setState(() => _isLoadingParticipations = true);
+    final res = await ContestsRepository().getUserParticipationsPaged(
+      widget.userId ?? '',
+      page: page,
+      pageSize: _participationsPageSize,
+    );
+    if (!mounted) return;
+    setState(() {
+      _isLoadingParticipations = false;
+      if (res is Success<Map<String, dynamic>>) {
+        _participationsPage = page;
+        _myParticipations =
+            (res.data['items'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+        _participationsTotalCount =
+            (res.data['totalCount'] as int?) ?? _myParticipations.length;
+      }
     });
   }
 
@@ -405,12 +441,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
             // 3. Navigation Filter Tabs
             LiveTestNavigation(
               selectedTab: _selectedTab,
-              onTabSelected: (tab) {
-                setState(() => _selectedTab = tab);
-                if (tab == LiveTestFilterTab.leaderboards) {
-                  _openLeaderboardsDialog();
-                }
-              },
+              onTabSelected: (tab) => setState(() => _selectedTab = tab),
             ),
             const SizedBox(height: 20),
 
@@ -752,6 +783,8 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
             typeBadgeColor: t.isTournament ? const Color(0xFF7C3AED) : const Color(0xFFEA580C),
             questionsCount: t.totalQuestions > 0 ? t.totalQuestions : 50,
             durationMinutes: t.durationMinutes > 0 ? t.durationMinutes : 60,
+            entryFeeCoins: t.entryFeeCoins,
+            prizePoolCoins: t.prizePoolCoins,
             startsIn: _calculateStartsIn(t.scheduledStartTime),
             isNotified: isNotified,
             onToggleNotification: () => _toggleNotification(testId, t.title),
@@ -778,72 +811,486 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
     );
   }
 
+  Future<void> _openParticipationDetail(Map<String, dynamic> p) async {
+    final attemptId = p['id']?.toString() ?? '';
+    final testId = p['test_id']?.toString() ?? '';
+    if (attemptId.isEmpty || testId.isEmpty || _loadingAttemptId != null) {
+      return;
+    }
+
+    setState(() => _loadingAttemptId = attemptId);
+    final res = await ContestsRepository().getAttemptResultDetail(
+      attemptId: attemptId,
+      testId: testId,
+      fallbackTitle: p['test_title']?.toString(),
+    );
+    if (!mounted) return;
+    setState(() => _loadingAttemptId = null);
+
+    if (res is Success<TestResultModel>) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (ctx) => TestResultScreen(
+            result: res.data,
+            userCoins: widget.userCoins,
+            onBackToTests: () => Navigator.of(ctx).pop(),
+          ),
+        ),
+      );
+    } else if (res is Failure<TestResultModel>) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res.message),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  String _formatAttemptDate(dynamic raw) {
+    if (raw == null) return 'Recent';
+    final dt = DateTime.tryParse(raw.toString())?.toLocal();
+    if (dt == null) return 'Recent';
+    final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final min = dt.minute.toString().padLeft(2, '0');
+    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+    return '${dt.day} ${_formatMonth(dt.month)}, $hour:$min $ampm';
+  }
+
   Widget _buildMyParticipationsView() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.brandGreen.withAlpha(20),
+    final totalCount = _participationsTotalCount > 0
+        ? _participationsTotalCount
+        : _myParticipations.length;
+    final totalPages = totalCount == 0
+        ? 1
+        : ((totalCount - 1) ~/ _participationsPageSize) + 1;
+    final startIdx =
+        totalCount == 0 ? 0 : (_participationsPage * _participationsPageSize) + 1;
+    final endIdx = (_participationsPage * _participationsPageSize +
+            _myParticipations.length)
+        .clamp(0, totalCount);
+
+    if (_myParticipations.isEmpty && !_isLoadingParticipations) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.brandGreen.withAlpha(20),
+              ),
+              child: const Icon(
+                Icons.assignment_turned_in_rounded,
+                color: AppColors.brandGreen,
+                size: 28,
+              ),
             ),
-            child: const Icon(Icons.assignment_turned_in_rounded, color: AppColors.brandGreen, size: 28),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'My Live Test Participations',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _myParticipations.isEmpty
-                ? 'You haven\'t participated in any live tests yet. Join a live contest to earn ranking coins!'
-                : 'You have participated in ${_myParticipations.length} tests. Keep testing to earn rank coins!',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          if (_myParticipations.isEmpty) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'No Participations Yet',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF0F172A),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'You haven\'t participated in any live tests yet. Join a live contest to earn ranking coins!',
+              style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
             AppButton(
               label: 'Join Live Now',
               size: AppButtonSize.medium,
               variant: AppButtonVariant.primary,
-              onPressed: () => setState(() => _selectedTab = LiveTestFilterTab.liveNow),
+              onPressed: () =>
+                  setState(() => _selectedTab = LiveTestFilterTab.liveNow),
             ),
-          ] else ...[
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.assignment_turned_in_rounded,
+                  color: Color(0xFF059669),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'My Live Test Participations',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '$totalCount completed ${totalCount == 1 ? 'test' : 'tests'} • Showing $startIdx–$endIdx',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 14),
+
+          if (_isLoadingParticipations)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 36),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+            )
+          else
             ..._myParticipations.map((p) {
               final score = p['score'] ?? 0;
-              final accuracy = p['accuracy'] ?? 0;
-              final testId = p['test_id'] ?? 'Test';
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  tileColor: const Color(0xFFF8FAFC),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  leading: const Icon(Icons.emoji_events_rounded, color: Color(0xFFFFB800)),
-                  title: Text('Contest ID: $testId', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                  subtitle: Text('Score: $score • Accuracy: $accuracy%', style: const TextStyle(fontSize: 11)),
-                  trailing: const Text('Completed', style: TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.w800, fontSize: 12)),
+              final accuracyNum = (p['accuracy'] as num?)?.toDouble() ?? 0;
+              final accuracyStr = accuracyNum.toStringAsFixed(
+                accuracyNum % 1 == 0 ? 0 : 1,
+              );
+              final isTournament = p['is_tournament'] == true;
+              final totalQ = (p['total_questions'] as num?)?.toInt() ?? 0;
+              final rawTitle = p['test_title']?.toString().trim();
+              final title = (rawTitle != null && rawTitle.isNotEmpty)
+                  ? rawTitle
+                  : (isTournament ? 'Live Tournament' : 'Live Quiz Attempt');
+              final dateLabel = _formatAttemptDate(p['created_at']);
+              final accColor = accuracyNum >= 75
+                  ? const Color(0xFF059669)
+                  : accuracyNum >= 40
+                      ? const Color(0xFFD97706)
+                      : const Color(0xFFE11D48);
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: isTournament
+                            ? const Color(0xFFFEF3C7)
+                            : const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Icon(
+                        isTournament
+                            ? Icons.emoji_events_rounded
+                            : Icons.assignment_outlined,
+                        color: isTournament
+                            ? const Color(0xFFD97706)
+                            : const Color(0xFF2563EB),
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13.5,
+                              color: Color(0xFF0F172A),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '$dateLabel • ${isTournament ? 'Tournament' : 'Live Quiz'}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 4,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.star_rounded,
+                                    size: 13.5,
+                                    color: Color(0xFF2563EB),
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    totalQ > 0
+                                        ? 'Score: $score/$totalQ'
+                                        : 'Score: $score',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.track_changes_rounded,
+                                    size: 13,
+                                    color: accColor,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'Accuracy: $accuracyStr%',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: accColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: const Color(0xFFA7F3D0),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 12,
+                                color: Color(0xFF059669),
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Completed',
+                                style: TextStyle(
+                                  color: Color(0xFF059669),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 10.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        InkWell(
+                          onTap: _loadingAttemptId == null
+                              ? () => _openParticipationDetail(p)
+                              : null,
+                          borderRadius: BorderRadius.circular(8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEFF6FF),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: const Color(0xFFBFDBFE),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: _loadingAttemptId == (p['id']?.toString() ?? '')
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Color(0xFF2563EB),
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: const [
+                                      Text(
+                                        'View Detail',
+                                        style: TextStyle(
+                                          color: Color(0xFF2563EB),
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 10.5,
+                                        ),
+                                      ),
+                                      SizedBox(width: 3),
+                                      Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 12,
+                                        color: Color(0xFF2563EB),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               );
             }),
+
+          // Pagination Bar
+          if (totalPages > 1) ...[
+            const SizedBox(height: 8),
+            const Divider(height: 1, color: Color(0xFFF1F5F9)),
             const SizedBox(height: 12),
-            AppButton(
-              label: 'Back to All Live Tests',
-              size: AppButtonSize.medium,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => setState(() => _selectedTab = LiveTestFilterTab.allLiveTests),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Page ${_participationsPage + 1} of $totalPages',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildPageButton(
+                      icon: Icons.chevron_left_rounded,
+                      label: 'Prev',
+                      enabled:
+                          _participationsPage > 0 && !_isLoadingParticipations,
+                      onTap: () =>
+                          _loadParticipationsPage(_participationsPage - 1),
+                    ),
+                    const SizedBox(width: 8),
+                    _buildPageButton(
+                      icon: Icons.chevron_right_rounded,
+                      label: 'Next',
+                      iconRight: true,
+                      enabled: _participationsPage + 1 < totalPages &&
+                          !_isLoadingParticipations,
+                      onTap: () =>
+                          _loadParticipationsPage(_participationsPage + 1),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildPageButton({
+    required IconData icon,
+    required String label,
+    required bool enabled,
+    required VoidCallback onTap,
+    bool iconRight = false,
+  }) {
+    final fg = enabled ? const Color(0xFF0F172A) : const Color(0xFF94A3B8);
+    return InkWell(
+      onTap: enabled ? onTap : null,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: enabled ? Colors.white : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: enabled ? const Color(0xFFCBD5E1) : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!iconRight) Icon(icon, size: 16, color: fg),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: fg,
+              ),
+            ),
+            if (iconRight) Icon(icon, size: 16, color: fg),
+          ],
+        ),
       ),
     );
   }

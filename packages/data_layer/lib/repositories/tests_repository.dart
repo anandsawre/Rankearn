@@ -208,7 +208,10 @@ class TestsRepository {
       if (testMode == null && isTournament == false) {
         tests = tests
             .where((t) =>
-                t.testMode != 'live_quiz' && !t.id.startsWith('lq-'))
+                t.testMode != 'live_quiz' &&
+                t.testMode != 'live' &&
+                !t.id.startsWith('lq-') &&
+                (t.scheduledStartTime == null || t.isPast))
             .toList();
       }
       return Success(tests);

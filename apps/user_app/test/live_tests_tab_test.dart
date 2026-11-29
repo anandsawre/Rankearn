@@ -50,10 +50,10 @@ void main() {
 
       // 3. Filter Navigation
       expect(find.byType(LiveTestNavigation), findsOneWidget);
+      expect(find.text('All'), findsOneWidget);
       expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('Live Now'), findsWidgets);
       expect(find.text('My Participations'), findsOneWidget);
-      expect(find.text('Leaderboards'), findsOneWidget);
 
       // 4. Live Now Cards
       expect(find.text('RRB Technician Special Live Test'), findsOneWidget);
