@@ -107,416 +107,23 @@ class MatchCardWavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // -------------------------------------------------------------------------
-    // 0. Soft Ambient Halos Behind Avatars
-    // -------------------------------------------------------------------------
-    final leftHalo = Paint()
-      ..isAntiAlias = true
-      ..shader =
-          RadialGradient(
-            colors: [
-              const Color(
-                0xFF34D399,
-              ).withAlpha((20 * intensity).round().clamp(0, 255)),
-              const Color(0xFF34D399).withAlpha(0),
-            ],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(w * 0.20, h * 0.32),
-              radius: w * 0.26,
-            ),
-          );
-    canvas.drawCircle(Offset(w * 0.20, h * 0.32), w * 0.26, leftHalo);
-
-    final rightHalo = Paint()
-      ..isAntiAlias = true
-      ..shader =
-          RadialGradient(
-            colors: [
-              const Color(
-                0xFFFB7185,
-              ).withAlpha((18 * intensity).round().clamp(0, 255)),
-              const Color(0xFFFB7185).withAlpha(0),
-            ],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(w * 0.80, h * 0.32),
-              radius: w * 0.26,
-            ),
-          );
-    canvas.drawCircle(Offset(w * 0.80, h * 0.32), w * 0.26, rightHalo);
-
-    // -------------------------------------------------------------------------
-    // 1. LEFT SIDE - Layer 1: Background Mint Wave (Enters at y = 0.38 * h)
-    // -------------------------------------------------------------------------
-    final leftWave1 = Path();
-    leftWave1.moveTo(0, h * 0.38);
-    leftWave1.cubicTo(
-      w * 0.10,
-      h * 0.48,
-      w * 0.20,
-      h * 0.72,
-      w * 0.34,
-      h * 0.76,
+    paintCornerRibbonWaveCard(
+      canvas,
+      size,
+      primaryDark: const Color(0xFF047857),
+      primaryMain: const Color(0xFF059669),
+      primaryLight: const Color(0xFF34D399),
+      primaryTint: const Color(0xFFD1FAE5),
+      goldStart: const Color(0xFFF59E0B),
+      goldEnd: const Color(0xFFFACC15),
+      dotColor: const Color(0xFF10B981),
+      rightPrimaryDark: const Color(0xFFB91C1C),
+      rightPrimaryMain: const Color(0xFFEF4444),
+      rightPrimaryLight: const Color(0xFFFB7185),
+      rightPrimaryTint: const Color(0xFFFFE4E6),
+      rightDotColor: const Color(0xFFF43F5E),
+      intensity: intensity,
     );
-    leftWave1.cubicTo(
-      w * 0.44,
-      h * 0.80,
-      w * 0.52,
-      h * 0.86,
-      w * 0.62,
-      h * 0.92,
-    );
-    leftWave1.cubicTo(w * 0.70, h * 0.96, w * 0.82, h * 0.98, w, h * 0.98);
-    leftWave1.lineTo(w, h);
-    leftWave1.lineTo(0, h);
-    leftWave1.close();
-
-    final leftPaint1 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(
-            0xFFD1FAE5,
-          ).withAlpha((145 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFA7F3D0,
-          ).withAlpha((100 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFFEF08A,
-          ).withAlpha((50 * intensity).round().clamp(0, 255)),
-          const Color(0xFFFEF08A).withAlpha(0),
-        ],
-        stops: const [0.0, 0.35, 0.70, 1.0],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(leftWave1, leftPaint1);
-
-    // -------------------------------------------------------------------------
-    // 2. RIGHT SIDE - Layer 1: Background Blush Pink Wave (Enters high at y = 0.24 * h)
-    // -------------------------------------------------------------------------
-    final rightWave1 = Path();
-    rightWave1.moveTo(w, h * 0.24);
-    rightWave1.cubicTo(
-      w * 0.90,
-      h * 0.36,
-      w * 0.80,
-      h * 0.66,
-      w * 0.66,
-      h * 0.76,
-    );
-    rightWave1.cubicTo(
-      w * 0.54,
-      h * 0.84,
-      w * 0.44,
-      h * 0.90,
-      w * 0.32,
-      h * 0.94,
-    );
-    rightWave1.cubicTo(w * 0.20, h * 0.97, w * 0.10, h * 0.98, 0, h * 0.98);
-    rightWave1.lineTo(0, h);
-    rightWave1.lineTo(w, h);
-    rightWave1.close();
-
-    final rightPaint1 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(
-            0xFFFFCCD5,
-          ).withAlpha((150 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFFFE4E6,
-          ).withAlpha((100 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFFED7AA,
-          ).withAlpha((50 * intensity).round().clamp(0, 255)),
-          const Color(0xFFFED7AA).withAlpha(0),
-        ],
-        stops: const [0.0, 0.35, 0.70, 1.0],
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(rightWave1, rightPaint1);
-
-    // -------------------------------------------------------------------------
-    // 3. CENTER BOTTOM - Sunny Golden Yellow Sunset Glow
-    // -------------------------------------------------------------------------
-    final centerBlend = Paint()
-      ..isAntiAlias = true
-      ..shader =
-          RadialGradient(
-            colors: [
-              const Color(
-                0xFFFDE047,
-              ).withAlpha((105 * intensity).round().clamp(0, 255)),
-              const Color(
-                0xFFFED7AA,
-              ).withAlpha((60 * intensity).round().clamp(0, 255)),
-              const Color(0xFFFFF7ED).withAlpha(0),
-            ],
-            stops: const [0.0, 0.50, 1.0],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(w * 0.50, h * 0.90),
-              radius: w * 0.28,
-            ),
-          );
-    canvas.drawCircle(Offset(w * 0.50, h * 0.90), w * 0.28, centerBlend);
-
-    // -------------------------------------------------------------------------
-    // 4. LEFT SIDE - Layer 2: Mid Emerald Wave (Enters at y = 0.52 * h)
-    // -------------------------------------------------------------------------
-    final leftWave2 = Path();
-    leftWave2.moveTo(0, h * 0.52);
-    leftWave2.cubicTo(
-      w * 0.08,
-      h * 0.62,
-      w * 0.18,
-      h * 0.82,
-      w * 0.30,
-      h * 0.84,
-    );
-    leftWave2.cubicTo(
-      w * 0.40,
-      h * 0.86,
-      w * 0.48,
-      h * 0.94,
-      w * 0.56,
-      h * 0.96,
-    );
-    leftWave2.cubicTo(w * 0.64, h * 0.98, w * 0.72, h * 1.0, w * 0.80, h * 1.0);
-    leftWave2.lineTo(w * 0.80, h);
-    leftWave2.lineTo(0, h);
-    leftWave2.close();
-
-    final leftPaint2 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(
-            0xFF6EE7B7,
-          ).withAlpha((135 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFA7F3D0,
-          ).withAlpha((85 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFFEF08A,
-          ).withAlpha((40 * intensity).round().clamp(0, 255)),
-          const Color(0xFFFEF08A).withAlpha(0),
-        ],
-        stops: const [0.0, 0.40, 0.80, 1.0],
-        begin: Alignment.centerLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(leftWave2, leftPaint2);
-
-    // Razor-clean Left White Highlight Stroke along Wave L2
-    final leftHighlight = Path();
-    leftHighlight.moveTo(0, h * 0.52);
-    leftHighlight.cubicTo(
-      w * 0.08,
-      h * 0.62,
-      w * 0.18,
-      h * 0.82,
-      w * 0.30,
-      h * 0.84,
-    );
-    leftHighlight.cubicTo(
-      w * 0.40,
-      h * 0.86,
-      w * 0.48,
-      h * 0.94,
-      w * 0.56,
-      h * 0.96,
-    );
-    final leftHighlightPaint = Paint()
-      ..isAntiAlias = true
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        colors: [
-          Colors.white.withAlpha((225 * intensity).round().clamp(0, 255)),
-          Colors.white.withAlpha((150 * intensity).round().clamp(0, 255)),
-          Colors.white.withAlpha(0),
-        ],
-        stops: const [0.0, 0.65, 1.0],
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-      ).createShader(Rect.fromLTWH(0, h * 0.52, w * 0.56, h * 0.48));
-    canvas.drawPath(leftHighlight, leftHighlightPaint);
-
-    // -------------------------------------------------------------------------
-    // 5. RIGHT SIDE - Layer 2: Mid Coral Wave (Enters at y = 0.44 * h)
-    // -------------------------------------------------------------------------
-    final rightWave2 = Path();
-    rightWave2.moveTo(w, h * 0.44);
-    rightWave2.cubicTo(
-      w * 0.91,
-      h * 0.56,
-      w * 0.82,
-      h * 0.78,
-      w * 0.70,
-      h * 0.82,
-    );
-    rightWave2.cubicTo(
-      w * 0.60,
-      h * 0.86,
-      w * 0.52,
-      h * 0.94,
-      w * 0.44,
-      h * 0.96,
-    );
-    rightWave2.cubicTo(
-      w * 0.36,
-      h * 0.98,
-      w * 0.28,
-      h * 1.0,
-      w * 0.20,
-      h * 1.0,
-    );
-    rightWave2.lineTo(w * 0.20, h);
-    rightWave2.lineTo(w, h);
-    rightWave2.close();
-
-    final rightPaint2 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(
-            0xFFFDA4AF,
-          ).withAlpha((135 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFFFCCD5,
-          ).withAlpha((85 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFFED7AA,
-          ).withAlpha((40 * intensity).round().clamp(0, 255)),
-          const Color(0xFFFED7AA).withAlpha(0),
-        ],
-        stops: const [0.0, 0.40, 0.80, 1.0],
-        begin: Alignment.centerRight,
-        end: Alignment.bottomLeft,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(rightWave2, rightPaint2);
-
-    // Razor-clean Right White Highlight Stroke along Wave R2
-    final rightHighlight = Path();
-    rightHighlight.moveTo(w, h * 0.44);
-    rightHighlight.cubicTo(
-      w * 0.91,
-      h * 0.56,
-      w * 0.82,
-      h * 0.78,
-      w * 0.70,
-      h * 0.82,
-    );
-    rightHighlight.cubicTo(
-      w * 0.60,
-      h * 0.86,
-      w * 0.52,
-      h * 0.94,
-      w * 0.44,
-      h * 0.96,
-    );
-    final rightHighlightPaint = Paint()
-      ..isAntiAlias = true
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        colors: [
-          Colors.white.withAlpha((225 * intensity).round().clamp(0, 255)),
-          Colors.white.withAlpha((150 * intensity).round().clamp(0, 255)),
-          Colors.white.withAlpha(0),
-        ],
-        stops: const [0.0, 0.65, 1.0],
-        begin: Alignment.centerRight,
-        end: Alignment.centerLeft,
-      ).createShader(Rect.fromLTWH(w * 0.44, h * 0.44, w * 0.56, h * 0.56));
-    canvas.drawPath(rightHighlight, rightHighlightPaint);
-
-    // -------------------------------------------------------------------------
-    // 6. LEFT SIDE - Layer 3: Corner Saturated Mint Wave (Enters at y = 0.68 * h)
-    // -------------------------------------------------------------------------
-    final leftWave3 = Path();
-    leftWave3.moveTo(0, h * 0.68);
-    leftWave3.cubicTo(
-      w * 0.08,
-      h * 0.78,
-      w * 0.16,
-      h * 0.92,
-      w * 0.28,
-      h * 0.96,
-    );
-    leftWave3.cubicTo(w * 0.36, h * 0.98, w * 0.42, h * 1.0, w * 0.48, h * 1.0);
-    leftWave3.lineTo(w * 0.48, h);
-    leftWave3.lineTo(0, h);
-    leftWave3.close();
-
-    final leftPaint3 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(
-            0xFF34D399,
-          ).withAlpha((105 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFF6EE7B7,
-          ).withAlpha((55 * intensity).round().clamp(0, 255)),
-          Colors.transparent,
-        ],
-        begin: Alignment.bottomLeft,
-        end: Alignment.topRight,
-      ).createShader(Rect.fromLTWH(0, h * 0.68, w * 0.48, h * 0.32));
-    canvas.drawPath(leftWave3, leftPaint3);
-
-    // -------------------------------------------------------------------------
-    // 7. RIGHT SIDE - Layer 3: Corner Saturated Coral Wave (Enters at y = 0.62 * h)
-    // -------------------------------------------------------------------------
-    final rightWave3 = Path();
-    rightWave3.moveTo(w, h * 0.62);
-    rightWave3.cubicTo(
-      w * 0.92,
-      h * 0.74,
-      w * 0.84,
-      h * 0.90,
-      w * 0.72,
-      h * 0.95,
-    );
-    rightWave3.cubicTo(
-      w * 0.64,
-      h * 0.98,
-      w * 0.58,
-      h * 1.0,
-      w * 0.52,
-      h * 1.0,
-    );
-    rightWave3.lineTo(w * 0.52, h);
-    rightWave3.lineTo(w, h);
-    rightWave3.close();
-
-    final rightPaint3 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(
-            0xFFFB7185,
-          ).withAlpha((105 * intensity).round().clamp(0, 255)),
-          const Color(
-            0xFFFDA4AF,
-          ).withAlpha((55 * intensity).round().clamp(0, 255)),
-          Colors.transparent,
-        ],
-        begin: Alignment.bottomRight,
-        end: Alignment.topLeft,
-      ).createShader(Rect.fromLTWH(w * 0.52, h * 0.62, w * 0.48, h * 0.38));
-    canvas.drawPath(rightWave3, rightPaint3);
   }
 
   @override
@@ -526,4 +133,326 @@ class MatchCardWavePainter extends CustomPainter {
       oldDelegate.rightColor != rightColor ||
       oldDelegate.intensity != intensity ||
       oldDelegate.style != style;
+}
+
+/// Shared sweeping corner-ribbon + gold accent + halftone-dot wave painter
+/// matching the modern emerald/violet & gold reference card aesthetic.
+void paintCornerRibbonWaveCard(
+  Canvas canvas,
+  Size size, {
+  required Color primaryDark,
+  required Color primaryMain,
+  required Color primaryLight,
+  required Color primaryTint,
+  required Color goldStart,
+  required Color goldEnd,
+  required Color dotColor,
+  Color? rightPrimaryDark,
+  Color? rightPrimaryMain,
+  Color? rightPrimaryLight,
+  Color? rightPrimaryTint,
+  Color? rightDotColor,
+  double intensity = 1.0,
+}) {
+  final rDark = rightPrimaryDark ?? primaryDark;
+  final rMain = rightPrimaryMain ?? primaryMain;
+  final rLight = rightPrimaryLight ?? primaryLight;
+  final rTint = rightPrimaryTint ?? primaryTint;
+  final rDot = rightDotColor ?? dotColor;
+
+  final w = size.width;
+  final h = size.height;
+  int a(int base) => (base * intensity).round().clamp(0, 255);
+
+  // 1. Soft tri-tone pastel base gradient (left tint -> warm ivory center -> right tint)
+  final basePaint = Paint()
+    ..isAntiAlias = true
+    ..shader = LinearGradient(
+      colors: [
+        primaryTint.withAlpha(a(75)),
+        const Color(0xFFFFFBEB),
+        rTint.withAlpha(a(75)),
+      ],
+      stops: const [0.0, 0.50, 1.0],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    ).createShader(Rect.fromLTWH(0, 0, w, h));
+  canvas.drawRect(Rect.fromLTWH(0, 0, w, h), basePaint);
+
+  // 1b. Soft ambient halos (left avatar, warm center VS glow, right avatar)
+  canvas.drawCircle(
+    Offset(w * 0.22, h * 0.44),
+    w * 0.24,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = RadialGradient(
+        colors: [
+          primaryLight.withAlpha(a(36)),
+          primaryLight.withAlpha(0),
+        ],
+      ).createShader(
+        Rect.fromCircle(center: Offset(w * 0.22, h * 0.44), radius: w * 0.24),
+      ),
+  );
+  canvas.drawCircle(
+    Offset(w * 0.50, h * 0.50),
+    w * 0.24,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = RadialGradient(
+        colors: [
+          goldEnd.withAlpha(a(52)),
+          goldEnd.withAlpha(0),
+        ],
+      ).createShader(
+        Rect.fromCircle(center: Offset(w * 0.50, h * 0.50), radius: w * 0.24),
+      ),
+  );
+  canvas.drawCircle(
+    Offset(w * 0.78, h * 0.44),
+    w * 0.24,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = RadialGradient(
+        colors: [
+          rLight.withAlpha(a(36)),
+          rLight.withAlpha(0),
+        ],
+      ).createShader(
+        Rect.fromCircle(center: Offset(w * 0.78, h * 0.44), radius: w * 0.24),
+      ),
+  );
+
+  // 1c. Subtle translucent center wave ribbon connecting left & right
+  final centerWave = Path()
+    ..moveTo(0, h * 0.52)
+    ..cubicTo(w * 0.25, h * 0.80, w * 0.65, h * 0.22, w, h * 0.48)
+    ..lineTo(w, h)
+    ..lineTo(0, h)
+    ..close();
+  canvas.drawPath(
+    centerWave,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        colors: [
+          primaryLight.withAlpha(a(24)),
+          goldEnd.withAlpha(a(22)),
+          rLight.withAlpha(a(24)),
+        ],
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+      ).createShader(Rect.fromLTWH(0, 0, w, h)),
+  );
+  final centerStroke = Path()
+    ..moveTo(0, h * 0.52)
+    ..cubicTo(w * 0.25, h * 0.80, w * 0.65, h * 0.22, w, h * 0.48);
+  canvas.drawPath(
+    centerStroke,
+    Paint()
+      ..isAntiAlias = true
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..color = Colors.white.withAlpha(a(130)),
+  );
+
+  // 2. Ultra-subtle Halftone Dot Matrix (Top-Right & Bottom-Left corners)
+  final dotPaint = Paint()..isAntiAlias = true;
+  const step = 8.0;
+  final maxDist = (w * 0.16).clamp(38.0, 64.0);
+
+  void drawCornerDots(Offset origin, Color color) {
+    final cols = (maxDist / step).ceil();
+    for (int i = 0; i <= cols; i++) {
+      for (int j = 0; j <= cols; j++) {
+        final dx = origin.dx == 0 ? i * step + 6 : w - (i * step + 6);
+        final dy = origin.dy == 0 ? j * step + 6 : h - (j * step + 6);
+        final dist = (Offset(dx, dy) - origin).distance;
+        if (dist > maxDist) continue;
+        final t = 1.0 - (dist / maxDist);
+        final radius = 0.7 + (t * 1.1);
+        dotPaint.color = color.withAlpha(a((t * t * 38).round()));
+        canvas.drawCircle(Offset(dx, dy), radius, dotPaint);
+      }
+    }
+  }
+
+  drawCornerDots(Offset(w, 0), rDot);
+  drawCornerDots(Offset(0, h), dotColor);
+
+  // 3. TOP-LEFT CORNER SWEEPING RIBBONS (compact, buttery-smooth arcs that stay clear of content)
+  // 3a. Softest outer mist arc
+  final tlOuter = Path()
+    ..moveTo(0, h * 0.40)
+    ..cubicTo(w * 0.10, h * 0.20, w * 0.24, h * 0.12, w * 0.42, 0)
+    ..lineTo(0, 0)
+    ..close();
+  canvas.drawPath(
+    tlOuter,
+    Paint()
+      ..isAntiAlias = true
+      ..color = primaryLight.withAlpha(a(22)),
+  );
+
+  // 3b. Medium translucent arc
+  final tlMid = Path()
+    ..moveTo(0, h * 0.31)
+    ..cubicTo(w * 0.09, h * 0.15, w * 0.20, h * 0.09, w * 0.35, 0)
+    ..lineTo(0, 0)
+    ..close();
+  canvas.drawPath(
+    tlMid,
+    Paint()
+      ..isAntiAlias = true
+      ..color = primaryLight.withAlpha(a(48)),
+  );
+
+  // 3c. Sleek Gold crescent accent
+  final tlGold = Path()
+    ..moveTo(0, h * 0.25)
+    ..cubicTo(w * 0.08, h * 0.11, w * 0.18, h * 0.07, w * 0.31, 0)
+    ..lineTo(0, 0)
+    ..close();
+  canvas.drawPath(
+    tlGold,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        colors: [goldStart, goldEnd],
+        begin: Alignment.bottomLeft,
+        end: Alignment.topRight,
+      ).createShader(Rect.fromLTWH(0, 0, w * 0.32, h * 0.26)),
+  );
+
+  // 3d. Deep rich primary corner arc
+  final tlDeep = Path()
+    ..moveTo(0, h * 0.20)
+    ..cubicTo(w * 0.07, h * 0.08, w * 0.16, h * 0.06, w * 0.28, 0)
+    ..lineTo(0, 0)
+    ..close();
+  canvas.drawPath(
+    tlDeep,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        colors: [primaryDark, primaryMain],
+        begin: Alignment.bottomLeft,
+        end: Alignment.topRight,
+      ).createShader(Rect.fromLTWH(0, 0, w * 0.30, h * 0.22)),
+  );
+
+  // 3e. Brighter corner highlight + crisp hairline white stroke
+  final tlCorner = Path()
+    ..moveTo(0, h * 0.13)
+    ..cubicTo(w * 0.05, h * 0.04, w * 0.13, h * 0.04, w * 0.22, 0)
+    ..lineTo(0, 0)
+    ..close();
+  canvas.drawPath(
+    tlCorner,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        colors: [primaryMain, primaryLight.withAlpha(a(200))],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(Rect.fromLTWH(0, 0, w * 0.24, h * 0.14)),
+  );
+
+  final tlStroke = Path()
+    ..moveTo(0, h * 0.13)
+    ..cubicTo(w * 0.05, h * 0.04, w * 0.13, h * 0.04, w * 0.22, 0);
+  canvas.drawPath(
+    tlStroke,
+    Paint()
+      ..isAntiAlias = true
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = Colors.white.withAlpha(a(210)),
+  );
+
+  // 4. BOTTOM-RIGHT MIRRORED CORNER RIBBONS (compact, buttery-smooth arcs)
+  // 4a. Softest outer mist arc
+  final brOuter = Path()
+    ..moveTo(w * 0.58, h)
+    ..cubicTo(w * 0.76, h * 0.88, w * 0.90, h * 0.80, w, h * 0.60)
+    ..lineTo(w, h)
+    ..close();
+  canvas.drawPath(
+    brOuter,
+    Paint()
+      ..isAntiAlias = true
+      ..color = rLight.withAlpha(a(22)),
+  );
+
+  // 4b. Medium translucent arc
+  final brMid = Path()
+    ..moveTo(w * 0.65, h)
+    ..cubicTo(w * 0.80, h * 0.91, w * 0.91, h * 0.85, w, h * 0.69)
+    ..lineTo(w, h)
+    ..close();
+  canvas.drawPath(
+    brMid,
+    Paint()
+      ..isAntiAlias = true
+      ..color = rLight.withAlpha(a(52)),
+  );
+
+  // 4c. Sleek Gold crescent accent
+  final brGold = Path()
+    ..moveTo(w * 0.69, h)
+    ..cubicTo(w * 0.82, h * 0.93, w * 0.92, h * 0.89, w, h * 0.75)
+    ..lineTo(w, h)
+    ..close();
+  canvas.drawPath(
+    brGold,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        colors: [goldEnd, goldStart],
+        begin: Alignment.bottomLeft,
+        end: Alignment.topRight,
+      ).createShader(Rect.fromLTWH(w * 0.68, h * 0.74, w * 0.32, h * 0.26)),
+  );
+
+  // 4d. Deep rich primary corner arc
+  final brDeep = Path()
+    ..moveTo(w * 0.72, h)
+    ..cubicTo(w * 0.84, h * 0.94, w * 0.93, h * 0.92, w, h * 0.80)
+    ..lineTo(w, h)
+    ..close();
+  canvas.drawPath(
+    brDeep,
+    Paint()
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        colors: [rMain, rDark],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ).createShader(Rect.fromLTWH(w * 0.70, h * 0.78, w * 0.30, h * 0.22)),
+  );
+
+  // 4e. Inner corner highlight + crisp hairline white stroke
+  final brInner = Path()
+    ..moveTo(w * 0.78, h)
+    ..cubicTo(w * 0.87, h * 0.96, w * 0.95, h * 0.96, w, h * 0.87)
+    ..lineTo(w, h)
+    ..close();
+  canvas.drawPath(
+    brInner,
+    Paint()
+      ..isAntiAlias = true
+      ..color = rDark.withAlpha(a(130)),
+  );
+
+  final brStroke = Path()
+    ..moveTo(w * 0.78, h)
+    ..cubicTo(w * 0.87, h * 0.96, w * 0.95, h * 0.96, w, h * 0.87);
+  canvas.drawPath(
+    brStroke,
+    Paint()
+      ..isAntiAlias = true
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = Colors.white.withAlpha(a(210)),
+  );
 }

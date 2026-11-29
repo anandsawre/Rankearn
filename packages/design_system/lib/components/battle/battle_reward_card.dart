@@ -357,10 +357,10 @@ class BattleRewardSummaryCard extends StatelessWidget {
                   _RewardCoinBadge(isVictory: isVictory),
                   const SizedBox(width: 14),
 
-                  // Win Text & Encouragement
+                  // Win Text & Encouragement (centered)
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
@@ -369,6 +369,7 @@ class BattleRewardSummaryCard extends StatelessWidget {
                               : (isDraw
                                   ? 'Match Tied (Refunded)'
                                   : 'Better Luck Next Time'),
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -379,7 +380,7 @@ class BattleRewardSummaryCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
+                          alignment: Alignment.center,
                           child: Text(
                             isVictory
                                 ? '+$coinsWon Coins'
@@ -522,7 +523,7 @@ class _RewardCoinBadge extends StatelessWidget {
   }
 }
 
-/// Royal Violet and Sunset Amber Dual-Ribbon Wave Custom Painter for Reward Card
+/// Violet/Purple & Gold sweeping corner-ribbon wave painter for Reward Card
 class _RewardCardWavePainter extends CustomPainter {
   final bool isVictory;
 
@@ -530,288 +531,17 @@ class _RewardCardWavePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // -------------------------------------------------------------------------
-    // 0. Ambient Halos
-    // -------------------------------------------------------------------------
-    // Warm Golden Sunburst behind the coin badge on the left
-    final coinGlow = Paint()
-      ..isAntiAlias = true
-      ..shader =
-          RadialGradient(
-            colors: [
-              const Color(0xFFFBBF24).withAlpha(55),
-              const Color(0xFFF59E0B).withAlpha(25),
-              const Color(0xFFF59E0B).withAlpha(0),
-            ],
-            stops: const [0.0, 0.55, 1.0],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(w * 0.12, h * 0.50),
-              radius: w * 0.30,
-            ),
-          );
-    canvas.drawCircle(Offset(w * 0.12, h * 0.50), w * 0.30, coinGlow);
-
-    // Soft Electric Violet Ambient Halo on the right
-    final violetHalo = Paint()
-      ..isAntiAlias = true
-      ..shader =
-          RadialGradient(
-            colors: [
-              const Color(0xFFC4B5FD).withAlpha(45),
-              const Color(0xFF8B5CF6).withAlpha(20),
-              Colors.transparent,
-            ],
-            stops: const [0.0, 0.50, 1.0],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(w * 0.88, h * 0.40),
-              radius: w * 0.32,
-            ),
-          );
-    canvas.drawCircle(Offset(w * 0.88, h * 0.40), w * 0.32, violetHalo);
-
-    // -------------------------------------------------------------------------
-    // 1. LEFT SIDE - Sunset Amber / Golden Honey Wave (Layer 1)
-    // Enters left edge at y = 0.36 * h, curves gently under the coin and across
-    // -------------------------------------------------------------------------
-    final goldWave1 = Path();
-    goldWave1.moveTo(0, h * 0.36);
-    goldWave1.cubicTo(
-      w * 0.12,
-      h * 0.50,
-      w * 0.24,
-      h * 0.78,
-      w * 0.45,
-      h * 0.84,
+    paintCornerRibbonWaveCard(
+      canvas,
+      size,
+      primaryDark: const Color(0xFF5B21B6),
+      primaryMain: const Color(0xFF7C3AED),
+      primaryLight: const Color(0xFFA78BFA),
+      primaryTint: const Color(0xFFEDE9FE),
+      goldStart: const Color(0xFFF59E0B),
+      goldEnd: const Color(0xFFFACC15),
+      dotColor: const Color(0xFF8B5CF6),
     );
-    goldWave1.cubicTo(w * 0.65, h * 0.90, w * 0.82, h * 0.96, w, h * 0.98);
-    goldWave1.lineTo(w, h);
-    goldWave1.lineTo(0, h);
-    goldWave1.close();
-
-    final goldPaint1 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(0xFFFEF3C7).withAlpha(190),
-          const Color(0xFFFDE68A).withAlpha(140),
-          const Color(0xFFFBBF24).withAlpha(80),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.35, 0.70, 1.0],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(goldWave1, goldPaint1);
-
-    // -------------------------------------------------------------------------
-    // 2. RIGHT SIDE - Royal Purple / Electric Violet Wave (Layer 1)
-    // Enters right edge high at y = 0.22 * h, curves across towards the left
-    // -------------------------------------------------------------------------
-    final purpleWave1 = Path();
-    purpleWave1.moveTo(w, h * 0.22);
-    purpleWave1.cubicTo(
-      w * 0.88,
-      h * 0.38,
-      w * 0.76,
-      h * 0.68,
-      w * 0.58,
-      h * 0.78,
-    );
-    purpleWave1.cubicTo(w * 0.42, h * 0.86, w * 0.24, h * 0.94, 0, h * 0.98);
-    purpleWave1.lineTo(0, h);
-    purpleWave1.lineTo(w, h);
-    purpleWave1.close();
-
-    final purplePaint1 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(0xFFEDE9FE).withAlpha(200),
-          const Color(0xFFDDD6FE).withAlpha(150),
-          const Color(0xFFC4B5FD).withAlpha(90),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.35, 0.70, 1.0],
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(purpleWave1, purplePaint1);
-
-    // -------------------------------------------------------------------------
-    // 3. CENTER BOTTOM - Warm Amber-Violet Harmonic Blend Glow
-    // -------------------------------------------------------------------------
-    final centerBlend = Paint()
-      ..isAntiAlias = true
-      ..shader =
-          RadialGradient(
-            colors: [
-              const Color(0xFFFDE68A).withAlpha(110),
-              const Color(0xFFDDD6FE).withAlpha(70),
-              Colors.transparent,
-            ],
-            stops: const [0.0, 0.55, 1.0],
-          ).createShader(
-            Rect.fromCircle(
-              center: Offset(w * 0.50, h * 0.92),
-              radius: w * 0.26,
-            ),
-          );
-    canvas.drawCircle(Offset(w * 0.50, h * 0.92), w * 0.26, centerBlend);
-
-    // -------------------------------------------------------------------------
-    // 4. LEFT SIDE - Rich Amber Gold Crest Wave (Layer 2)
-    // Enters at y = 0.54 * h
-    // -------------------------------------------------------------------------
-    final goldWave2 = Path();
-    goldWave2.moveTo(0, h * 0.54);
-    goldWave2.cubicTo(
-      w * 0.10,
-      h * 0.66,
-      w * 0.22,
-      h * 0.86,
-      w * 0.38,
-      h * 0.88,
-    );
-    goldWave2.cubicTo(
-      w * 0.50,
-      h * 0.90,
-      w * 0.62,
-      h * 0.96,
-      w * 0.75,
-      h * 0.98,
-    );
-    goldWave2.lineTo(w * 0.75, h);
-    goldWave2.lineTo(0, h);
-    goldWave2.close();
-
-    final goldPaint2 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(0xFFFBBF24).withAlpha(150),
-          const Color(0xFFF59E0B).withAlpha(100),
-          const Color(0xFFD97706).withAlpha(50),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.40, 0.75, 1.0],
-        begin: Alignment.centerLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(goldWave2, goldPaint2);
-
-    // Specular White Highlight along Gold Wave L2
-    final goldHighlight = Path();
-    goldHighlight.moveTo(0, h * 0.54);
-    goldHighlight.cubicTo(
-      w * 0.10,
-      h * 0.66,
-      w * 0.22,
-      h * 0.86,
-      w * 0.38,
-      h * 0.88,
-    );
-    goldHighlight.cubicTo(
-      w * 0.50,
-      h * 0.90,
-      w * 0.62,
-      h * 0.96,
-      w * 0.70,
-      h * 0.98,
-    );
-    final goldHighlightPaint = Paint()
-      ..isAntiAlias = true
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        colors: [
-          Colors.white.withAlpha(235),
-          Colors.white.withAlpha(150),
-          Colors.white.withAlpha(0),
-        ],
-        stops: const [0.0, 0.65, 1.0],
-      ).createShader(Rect.fromLTWH(0, h * 0.54, w * 0.70, h * 0.46));
-    canvas.drawPath(goldHighlight, goldHighlightPaint);
-
-    // -------------------------------------------------------------------------
-    // 5. RIGHT SIDE - Vibrant Deep Violet / Amethyst Wave (Layer 2)
-    // Enters at y = 0.42 * h
-    // -------------------------------------------------------------------------
-    final purpleWave2 = Path();
-    purpleWave2.moveTo(w, h * 0.42);
-    purpleWave2.cubicTo(
-      w * 0.89,
-      h * 0.55,
-      w * 0.78,
-      h * 0.78,
-      w * 0.64,
-      h * 0.84,
-    );
-    purpleWave2.cubicTo(
-      w * 0.52,
-      h * 0.88,
-      w * 0.40,
-      h * 0.95,
-      w * 0.28,
-      h * 0.98,
-    );
-    purpleWave2.lineTo(w * 0.28, h);
-    purpleWave2.lineTo(w, h);
-    purpleWave2.close();
-
-    final purplePaint2 = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          const Color(0xFFA78BFA).withAlpha(160),
-          const Color(0xFF8B5CF6).withAlpha(110),
-          const Color(0xFF7C3AED).withAlpha(55),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.40, 0.75, 1.0],
-        begin: Alignment.centerRight,
-        end: Alignment.bottomLeft,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(purpleWave2, purplePaint2);
-
-    // Specular White Highlight along Purple Wave R2
-    final purpleHighlight = Path();
-    purpleHighlight.moveTo(w, h * 0.42);
-    purpleHighlight.cubicTo(
-      w * 0.89,
-      h * 0.55,
-      w * 0.78,
-      h * 0.78,
-      w * 0.64,
-      h * 0.84,
-    );
-    purpleHighlight.cubicTo(
-      w * 0.52,
-      h * 0.88,
-      w * 0.40,
-      h * 0.95,
-      w * 0.32,
-      h * 0.98,
-    );
-    final purpleHighlightPaint = Paint()
-      ..isAntiAlias = true
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round
-      ..shader = LinearGradient(
-        colors: [
-          Colors.white.withAlpha(235),
-          Colors.white.withAlpha(150),
-          Colors.white.withAlpha(0),
-        ],
-        stops: const [0.0, 0.65, 1.0],
-      ).createShader(Rect.fromLTWH(w * 0.32, h * 0.42, w * 0.68, h * 0.58));
-    canvas.drawPath(purpleHighlight, purpleHighlightPaint);
   }
 
   @override
