@@ -84,16 +84,35 @@ class BattleResultScreen extends StatelessWidget {
                         const SizedBox(height: 20),
 
                         // 6. Action Buttons: Return to Hub & Play Again
-                        BattlePrimaryButton(
-                          label: 'Return to Hub',
-                          icon: Icons.home_rounded,
-                          onPressed: () => _returnToHub(context),
-                        ),
-                        const SizedBox(height: 10),
-                        BattleSecondaryButton(
-                          label: 'Play Again',
-                          icon: Icons.refresh_rounded,
-                          onPressed: () => _playAgain(context),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: BattlePrimaryButton(
+                                label: 'Return to Hub',
+                                icon: Icons.home_rounded,
+                                onPressed: () => _returnToHub(context),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: AppButton(
+                                label: 'Play Again',
+                                onPressed: () => _playAgain(context),
+                                variant: AppButtonVariant.primary,
+                                size: AppButtonSize.large,
+                                backgroundColor: const Color(0xFFF97316),
+                                foregroundColor: Colors.white,
+                                fullWidth: true,
+                                height: 48.0,
+                                borderRadius: AppRadii.borderMd,
+                                leadingIcon: const Icon(
+                                  Icons.refresh_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 10),
 

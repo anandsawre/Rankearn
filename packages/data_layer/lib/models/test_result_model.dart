@@ -324,12 +324,23 @@ class TestResultModel {
                   .round()
             : null);
 
+    final modeLabel = (test.isTournament || test.testMode == 'tournament')
+        ? 'Live Tournament'
+        : (test.testMode == 'live_quiz' || test.testMode == 'live')
+            ? 'Live Quiz'
+            : test.testMode == 'mock'
+                ? 'Mock Test'
+                : test.testMode == 'sectional'
+                    ? 'Sectional Test'
+                    : test.testMode == 'previous-year'
+                        ? 'Previous Year'
+                        : 'Practice Test';
+
     return TestResultModel(
       attemptId: attId,
       testId: test.id,
       testTitle: test.title.isNotEmpty ? test.title : 'General Science',
-      testSubtitle:
-          '${test.testMode == 'mock' ? 'Mock Test' : 'Practice Test'} • Class 8',
+      testSubtitle: '$modeLabel • $totalQ Questions',
       studentName: profile?.name ?? 'Vikram Singh',
       studentPhotoUrl: profile?.profilePhotoUrl,
       completedAt: now,
