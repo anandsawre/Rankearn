@@ -74,10 +74,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: [SystemUiOverlay.bottom],
-    );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _mode = widget.initialMode;
     _phoneFocusNode.addListener(() {
       if (mounted) setState(() {});
@@ -97,10 +94,6 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
 
   @override
   void dispose() {
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
     _authSubscription?.cancel();
     _scrollController.dispose();
     _nameController.dispose();
