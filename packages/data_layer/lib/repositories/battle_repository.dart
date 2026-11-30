@@ -185,44 +185,53 @@ class BattleRepository {
       } catch (_) {}
     }
 
-    return Success([
-      BattleMissionModel(
-        id: 'bm_01',
-        title: 'Play 3 Battles',
-        iconKey: 'swords',
-        currentProgress: playedToday.clamp(0, 3),
-        targetProgress: 3,
-        rewardCoins: 100,
-        isClaimed: claimedIds.contains('bm_01'),
-      ),
-      BattleMissionModel(
-        id: 'bm_02',
-        title: 'Win 2 Battles',
-        iconKey: 'trophy',
-        currentProgress: wonToday.clamp(0, 2),
-        targetProgress: 2,
-        rewardCoins: 150,
-        isClaimed: claimedIds.contains('bm_02'),
-      ),
-      BattleMissionModel(
-        id: 'bm_03',
-        title: 'Score 80%+',
-        iconKey: 'chart',
-        currentProgress: highScoreToday ? 1 : 0,
-        targetProgress: 1,
-        rewardCoins: 200,
-        isClaimed: claimedIds.contains('bm_03'),
-      ),
-      BattleMissionModel(
-        id: 'bm_04',
-        title: 'Battle with Friend',
-        iconKey: 'friends',
-        currentProgress: friendBattleToday ? 1 : 0,
-        targetProgress: 1,
-        rewardCoins: 100,
-        isClaimed: claimedIds.contains('bm_04'),
-      ),
-    ]);
+    final settings = await getBattleSettings();
+    final rawMissions = settings['dailyMissions'];
+    final defaultDefs = <Map<String, dynamic>>[
+      {'id': 'bm_01', 'title': 'Play 3 Battles', 'iconKey': 'swords', 'targetProgress': 3, 'rewardCoins': 100, 'isActive': true},
+      {'id': 'bm_02', 'title': 'Win 2 Battles', 'iconKey': 'trophy', 'targetProgress': 2, 'rewardCoins': 150, 'isActive': true},
+      {'id': 'bm_03', 'title': 'Score 80%+', 'iconKey': 'chart', 'targetProgress': 1, 'rewardCoins': 200, 'isActive': true},
+      {'id': 'bm_04', 'title': 'Battle with Friend', 'iconKey': 'friends', 'targetProgress': 1, 'rewardCoins': 100, 'isActive': true},
+    ];
+    final missionDefs = (rawMissions is List && rawMissions.isNotEmpty)
+        ? rawMissions.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList()
+        : defaultDefs;
+
+    int progressFor(String id) {
+      switch (id) {
+        case 'bm_01':
+          return playedToday;
+        case 'bm_02':
+          return wonToday;
+        case 'bm_03':
+          return highScoreToday ? 1 : 0;
+        case 'bm_04':
+          return friendBattleToday ? 1 : 0;
+        default:
+          return 0;
+      }
+    }
+
+    final missions = <BattleMissionModel>[];
+    for (final def in missionDefs) {
+      if (def['isActive'] == false) continue;
+      final id = def['id']?.toString() ?? 'bm_01';
+      final target = ((def['targetProgress'] as num?)?.toInt() ?? 1).clamp(1, 100);
+      final reward = ((def['rewardCoins'] as num?)?.toInt() ?? 50).clamp(0, 10000);
+      missions.add(
+        BattleMissionModel(
+          id: id,
+          title: def['title']?.toString() ?? 'Play Battles',
+          iconKey: def['iconKey']?.toString() ?? 'swords',
+          currentProgress: progressFor(id).clamp(0, target),
+          targetProgress: target,
+          rewardCoins: reward,
+          isClaimed: claimedIds.contains(id),
+        ),
+      );
+    }
+
+    return Success(missions);
   }
 
   /// Claim a completed Daily Battle Mission reward and credit Supabase wallet
@@ -269,10 +278,11 @@ class BattleRepository {
       }).eq('id', targetId);
 
       await client.from('wallet_transactions').insert({
+        'id': 'TXN_BT_MIS_${DateTime.now().microsecondsSinceEpoch}',
         'user_id': targetId,
         'amount': mission.rewardCoins,
-        'type': 'credit',
-        'category': 'battle_mission',
+        'type': 'earn',
+        'category': 'reward',
         'reference_id': refId,
         'title': 'Mission Reward: ${mission.title}',
         'balance_after': newCoins,

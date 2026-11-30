@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 
 /// Standardized, reusable section header with title, optional leading icon,
-/// and optional "View All →" action link.
+/// and optional "View All" action link.
 class AppSectionHeader extends StatelessWidget {
   /// Main section title.
   final String title;
@@ -85,24 +85,13 @@ class AppSectionHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      actionLabel!,
-                      style: TextStyle(
-                        color: actionColor,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      color: actionColor,
-                      size: 14,
-                    ),
-                  ],
+                child: Text(
+                  actionLabel!,
+                  style: TextStyle(
+                    color: actionColor,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),

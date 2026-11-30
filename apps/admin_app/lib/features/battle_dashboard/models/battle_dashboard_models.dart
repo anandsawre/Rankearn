@@ -405,7 +405,92 @@ class BattleBotConfig {
   }
 }
 
+class BattleDailyMissionConfig {
+  final String id;
+  final String title;
+  final String iconKey;
+  final int targetProgress;
+  final int rewardCoins;
+  final bool isActive;
+
+  const BattleDailyMissionConfig({
+    required this.id,
+    required this.title,
+    required this.iconKey,
+    required this.targetProgress,
+    required this.rewardCoins,
+    this.isActive = true,
+  });
+
+  BattleDailyMissionConfig copyWith({
+    String? title,
+    int? targetProgress,
+    int? rewardCoins,
+    bool? isActive,
+  }) {
+    return BattleDailyMissionConfig(
+      id: id,
+      title: title ?? this.title,
+      iconKey: iconKey,
+      targetProgress: targetProgress ?? this.targetProgress,
+      rewardCoins: rewardCoins ?? this.rewardCoins,
+      isActive: isActive ?? this.isActive,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'iconKey': iconKey,
+        'targetProgress': targetProgress,
+        'rewardCoins': rewardCoins,
+        'isActive': isActive,
+      };
+
+  factory BattleDailyMissionConfig.fromJson(Map<String, dynamic> json) {
+    return BattleDailyMissionConfig(
+      id: json['id']?.toString() ?? 'bm_01',
+      title: json['title']?.toString() ?? 'Play Battles',
+      iconKey: json['iconKey']?.toString() ?? 'swords',
+      targetProgress: ((json['targetProgress'] as num?)?.toInt() ?? 1).clamp(1, 100),
+      rewardCoins: ((json['rewardCoins'] as num?)?.toInt() ?? 50).clamp(0, 10000),
+      isActive: json['isActive'] as bool? ?? true,
+    );
+  }
+}
+
 class BattleSettingsData {
+  static const List<BattleDailyMissionConfig> defaultDailyMissions = [
+    BattleDailyMissionConfig(
+      id: 'bm_01',
+      title: 'Play 3 Battles',
+      iconKey: 'swords',
+      targetProgress: 3,
+      rewardCoins: 100,
+    ),
+    BattleDailyMissionConfig(
+      id: 'bm_02',
+      title: 'Win 2 Battles',
+      iconKey: 'trophy',
+      targetProgress: 2,
+      rewardCoins: 150,
+    ),
+    BattleDailyMissionConfig(
+      id: 'bm_03',
+      title: 'Score 80%+',
+      iconKey: 'chart',
+      targetProgress: 1,
+      rewardCoins: 200,
+    ),
+    BattleDailyMissionConfig(
+      id: 'bm_04',
+      title: 'Battle with Friend',
+      iconKey: 'friends',
+      targetProgress: 1,
+      rewardCoins: 100,
+    ),
+  ];
+
   final int matchmakingTimeout;
   final double botAccuracy;
   final bool botFallback;
@@ -418,6 +503,7 @@ class BattleSettingsData {
   final double speedCheckThreshold;
   final bool maintenanceMode;
   final List<BattleBotConfig> bots;
+  final List<BattleDailyMissionConfig> dailyMissions;
 
   const BattleSettingsData({
     this.matchmakingTimeout = 10,
@@ -432,6 +518,7 @@ class BattleSettingsData {
     this.speedCheckThreshold = 1.2,
     this.maintenanceMode = false,
     this.bots = const [],
+    this.dailyMissions = defaultDailyMissions,
   });
 
   Map<String, dynamic> toJson() => {
@@ -447,6 +534,7 @@ class BattleSettingsData {
         'speedCheckThreshold': speedCheckThreshold,
         'maintenanceMode': maintenanceMode,
         'bots': bots.map((b) => b.toJson()).toList(),
+        'dailyMissions': dailyMissions.map((m) => m.toJson()).toList(),
       };
 
   factory BattleSettingsData.fromJson(Map<String, dynamic> json) {
@@ -456,6 +544,17 @@ class BattleSettingsData {
       for (final b in rawBots) {
         if (b is Map) {
           parsedBots.add(BattleBotConfig.fromJson(Map<String, dynamic>.from(b)));
+        }
+      }
+    }
+    final rawMissions = json['dailyMissions'];
+    final parsedMissions = <BattleDailyMissionConfig>[];
+    if (rawMissions is List) {
+      for (final m in rawMissions) {
+        if (m is Map) {
+          parsedMissions.add(
+            BattleDailyMissionConfig.fromJson(Map<String, dynamic>.from(m)),
+          );
         }
       }
     }
@@ -472,6 +571,8 @@ class BattleSettingsData {
       speedCheckThreshold: (json['speedCheckThreshold'] as num?)?.toDouble() ?? 1.2,
       maintenanceMode: json['maintenanceMode'] as bool? ?? false,
       bots: parsedBots,
+      dailyMissions:
+          parsedMissions.isNotEmpty ? parsedMissions : defaultDailyMissions,
     );
   }
 
@@ -488,6 +589,7 @@ class BattleSettingsData {
     double? speedCheckThreshold,
     bool? maintenanceMode,
     List<BattleBotConfig>? bots,
+    List<BattleDailyMissionConfig>? dailyMissions,
   }) {
     return BattleSettingsData(
       matchmakingTimeout: matchmakingTimeout ?? this.matchmakingTimeout,
@@ -502,6 +604,7 @@ class BattleSettingsData {
       speedCheckThreshold: speedCheckThreshold ?? this.speedCheckThreshold,
       maintenanceMode: maintenanceMode ?? this.maintenanceMode,
       bots: bots ?? this.bots,
+      dailyMissions: dailyMissions ?? this.dailyMissions,
     );
   }
 }

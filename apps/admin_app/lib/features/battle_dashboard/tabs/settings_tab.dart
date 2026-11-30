@@ -202,6 +202,10 @@ class BattleSettingsCards extends StatelessWidget {
           settings: settings,
           onChanged: onChanged,
         );
+        final missionsCard = _DailyBattleMissionsCard(
+          settings: settings,
+          onChanged: onChanged,
+        );
 
         if (isTwoCol) {
           return Column(
@@ -217,6 +221,8 @@ class BattleSettingsCards extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               botsCard,
+              const SizedBox(height: 18),
+              missionsCard,
             ],
           );
         }
@@ -228,6 +234,8 @@ class BattleSettingsCards extends StatelessWidget {
             col2,
             const SizedBox(height: 16),
             botsCard,
+            const SizedBox(height: 16),
+            missionsCard,
           ],
         );
       },
@@ -836,6 +844,284 @@ class _CustomArenaBotsCardState extends State<_CustomArenaBotsCard> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _DailyBattleMissionsCard extends StatelessWidget {
+  final BattleSettingsData settings;
+  final ValueChanged<BattleSettingsData> onChanged;
+
+  const _DailyBattleMissionsCard({
+    required this.settings,
+    required this.onChanged,
+  });
+
+  IconData _iconForKey(String key) {
+    switch (key) {
+      case 'trophy':
+        return Icons.emoji_events_rounded;
+      case 'chart':
+        return Icons.bar_chart_rounded;
+      case 'friends':
+        return Icons.groups_rounded;
+      case 'swords':
+      default:
+        return Icons.sports_esports_rounded;
+    }
+  }
+
+  void _updateMission(BattleDailyMissionConfig updated) {
+    final next = settings.dailyMissions
+        .map((m) => m.id == updated.id ? updated : m)
+        .toList();
+    onChanged(settings.copyWith(dailyMissions: next));
+  }
+
+  Future<void> _openEditDialog(
+    BuildContext context,
+    BattleDailyMissionConfig mission,
+  ) async {
+    final titleCtrl = TextEditingController(text: mission.title);
+    final targetCtrl = TextEditingController(text: '${mission.targetProgress}');
+    final rewardCtrl = TextEditingController(text: '${mission.rewardCoins}');
+    var isActive = mission.isActive;
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AppModalDialog(
+          title: 'Edit Daily Battle Mission',
+          subtitle: 'Update title, target & coin reward for users',
+          iconData: _iconForKey(mission.iconKey),
+          gradientColors: const [
+            AppColors.battleAdminPurple,
+            AppColors.battleAdminPurpleSecondary,
+          ],
+          maxWidth: 440,
+          actions: [
+            OutlinedButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            const SizedBox(width: 10),
+            ElevatedButton(
+              onPressed: () {
+                final title = titleCtrl.text.trim();
+                if (title.isEmpty) return;
+                final target =
+                    (int.tryParse(targetCtrl.text.trim()) ?? mission.targetProgress)
+                        .clamp(1, 100);
+                final reward =
+                    (int.tryParse(rewardCtrl.text.trim()) ?? mission.rewardCoins)
+                        .clamp(0, 10000);
+                _updateMission(
+                  mission.copyWith(
+                    title: title,
+                    targetProgress: target,
+                    rewardCoins: reward,
+                    isActive: isActive,
+                  ),
+                );
+                Navigator.pop(ctx);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.battleAdminPurple,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Apply'),
+            ),
+          ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppModalDialog.textField(
+                controller: titleCtrl,
+                hint: 'Mission Title * (e.g. Play 3 Battles)',
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppModalDialog.textField(
+                      controller: targetCtrl,
+                      hint: 'Target (e.g. 3)',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppModalDialog.textField(
+                      controller: rewardCtrl,
+                      hint: 'Reward Coins',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              AppSwitchTile(
+                title: 'Enable Mission',
+                subtitle: 'Show this daily mission to users on Battle Hub',
+                value: isActive,
+                contentPadding: EdgeInsets.zero,
+                onChanged: (v) => setDialogState(() => isActive = v),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final missions = settings.dailyMissions;
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: AppColors.adminCardBackground,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.adminBorder),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.track_changes_rounded,
+                color: AppColors.brandBlue,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Daily Battle Missions (${missions.length})',
+                      style: AppTypography.headingSmall.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      'Edit titles, targets, coin rewards, or toggle visibility.',
+                      style: AppTypography.bodySmall.copyWith(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < missions.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            _buildMissionRow(context, missions[i]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMissionRow(
+    BuildContext context,
+    BattleDailyMissionConfig mission,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.adminBackground,
+        borderRadius: AppRadii.borderMd,
+        border: Border.all(color: AppColors.adminBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.brandBlue.withValues(alpha: 0.1),
+              borderRadius: AppRadii.borderSm,
+            ),
+            child: Icon(
+              _iconForKey(mission.iconKey),
+              color: AppColors.brandBlue,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        mission.title,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelLarge.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: mission.isActive
+                            ? AppColors.brandGreenLight
+                            : AppColors.adminNeutralLight,
+                        borderRadius: AppRadii.badge,
+                      ),
+                      child: Text(
+                        mission.isActive ? 'Active' : 'Paused',
+                        style: AppTypography.captionBold.copyWith(
+                          fontSize: 10,
+                          color: mission.isActive
+                              ? AppColors.brandGreenDark
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Target: ${mission.targetProgress} • Reward: +${mission.rewardCoins} Coins',
+                  style: AppTypography.bodySmall.copyWith(
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AppSwitch(
+            value: mission.isActive,
+            variant: AppSwitchVariant.primary,
+            onChanged: (v) => _updateMission(mission.copyWith(isActive: v)),
+          ),
+          IconButton(
+            tooltip: 'Edit mission',
+            onPressed: () => _openEditDialog(context, mission),
+            icon: const Icon(
+              Icons.edit_outlined,
+              size: 18,
+              color: AppColors.battleAdminPurple,
+            ),
+          ),
+        ],
       ),
     );
   }

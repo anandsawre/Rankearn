@@ -1129,14 +1129,16 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
               const SizedBox(height: 24),
 
               // C. Daily Battle Mission Section
-              AppSectionHeader(
-                title: 'Daily Battle Mission',
-                icon: Icons.track_changes_rounded,
-                iconColor: const Color(0xFF2587F8),
-                onAction: _openMissionsModal,
-              ),
-              const SizedBox(height: 12),
-              _buildDailyMissionsGrid(isWideDesktop, isTablet),
+              if (_missions.isNotEmpty) ...[
+                AppSectionHeader(
+                  title: 'Daily Battle Mission',
+                  icon: Icons.track_changes_rounded,
+                  iconColor: const Color(0xFF2587F8),
+                  onAction: _openMissionsModal,
+                ),
+                const SizedBox(height: 12),
+                _buildDailyMissionsGrid(isWideDesktop, isTablet),
+              ],
             ],
             const SizedBox(height: 24),
           ],
@@ -1424,42 +1426,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
 
   // --- Daily Missions Grid (4 Cards) ---
   Widget _buildDailyMissionsGrid(bool isDesktop, bool isTablet) {
-    final missions = _missions.isNotEmpty
-        ? _missions.take(4).toList()
-        : const [
-            BattleMissionModel(
-              id: 'bm_01',
-              title: 'Play 3 Battles',
-              iconKey: 'swords',
-              currentProgress: 1,
-              targetProgress: 3,
-              rewardCoins: 100,
-            ),
-            BattleMissionModel(
-              id: 'bm_02',
-              title: 'Win 2 Battles',
-              iconKey: 'trophy',
-              currentProgress: 0,
-              targetProgress: 2,
-              rewardCoins: 150,
-            ),
-            BattleMissionModel(
-              id: 'bm_03',
-              title: 'Score 80%+',
-              iconKey: 'chart',
-              currentProgress: 0,
-              targetProgress: 1,
-              rewardCoins: 200,
-            ),
-            BattleMissionModel(
-              id: 'bm_04',
-              title: 'Battle with Friend',
-              iconKey: 'friends',
-              currentProgress: 0,
-              targetProgress: 1,
-              rewardCoins: 100,
-            ),
-          ];
+    final missions = _missions.take(4).toList();
 
     final cards = missions.map((m) {
       return BattleMissionCard(
