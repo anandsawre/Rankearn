@@ -381,59 +381,40 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     );
   }
 
-  // --- Leaderboard Modal ---
+  // --- Leaderboard Modal (Tokenized AppBottomSheet) ---
   void _openLeaderboardModal() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.75,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      builder: (ctx) => AppBottomSheet(
+        title: 'Battle Leaderboard',
+        subtitle: 'Top quiz battle champions ranked by coins',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFEF3C7),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Icon(
+            Icons.emoji_events_rounded,
+            color: Color(0xFFF59E0B),
+            size: 20,
+          ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
+        showCloseButton: true,
+        maxHeightRatio: 0.78,
+        scrollable: false,
+        child: _topPlayers.isEmpty
+            ? const Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Center(
+                  child: Text(
+                    'No leaderboard data available yet.',
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: const [
-                    Icon(Icons.emoji_events_rounded, color: Color(0xFFF59E0B)),
-                    SizedBox(width: 8),
-                    Text(
-                      'Battle Leaderboard',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF111A4B),
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const Divider(),
-            Expanded(
-              child: ListView.separated(
+              )
+            : ListView.separated(
+                shrinkWrap: true,
                 physics: const BouncingScrollPhysics(),
                 itemCount: _topPlayers.length,
                 separatorBuilder: (context, index) => const SizedBox(height: 8),
@@ -446,9 +427,6 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                   );
                 },
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
