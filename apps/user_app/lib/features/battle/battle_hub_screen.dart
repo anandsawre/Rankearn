@@ -228,7 +228,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   }
 
   // --- Custom Room Dialog ---
-  void _openCustomRoomDialog() {
+  void _openCustomRoomDialog({bool initialCreateTab = true}) {
     if (!FeatureFlagsRepository().isEnabled('multiplayer_battle')) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -238,15 +238,23 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       );
       return;
     }
-    showDialog(
+    AppBottomSheet.show(
       context: context,
       builder: (context) => _CustomRoomDialog(
         userCoins: widget.userCoins,
         userId: widget.profile.id,
         hostName: widget.profile.name,
-        onRoomCreated: (battleId, roomCode, fee) {
+        initialCreateTab: initialCreateTab,
+        onRoomCreated: (battleId, roomCode, fee, subject, qCount, timerSecs) {
           Navigator.pop(context);
-          _showRoomCreatedLobbyDialog(battleId, roomCode, fee);
+          _showRoomCreatedLobbyDialog(
+            battleId,
+            roomCode,
+            fee,
+            subject: subject,
+            questionCount: qCount,
+            timerSeconds: timerSecs,
+          );
         },
         onJoinRoom: (session, entryFee) async {
           Navigator.pop(context);
@@ -272,7 +280,14 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     );
   }
 
-  void _showRoomCreatedLobbyDialog(String battleId, String roomCode, int fee) {
+  void _showRoomCreatedLobbyDialog(
+    String battleId,
+    String roomCode,
+    int fee, {
+    String subject = 'All Subjects',
+    int questionCount = 5,
+    int timerSeconds = 15,
+  }) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -292,6 +307,16 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
               'Share this code with your friend to play together:',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$subject • $questionCount Qs • ${timerSeconds}s/Q • ${fee == 0 ? 'Free' : '$fee Coins'}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF475569),
+              ),
             ),
             const SizedBox(height: 14),
             Container(
@@ -400,7 +425,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
             size: 20,
           ),
         ),
-        showCloseButton: true,
+        showCloseButton: false,
         maxHeightRatio: 0.78,
         scrollable: false,
         child: _topPlayers.isEmpty
@@ -1002,7 +1027,8 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       onPlay: () => _startMatchmaking(battleType: 'Ranked Battle', entryFee: 100),
     );
     final friendsCard = BattleTypeCard.friends(
-      onCreateRoom: _openCustomRoomDialog,
+      onCreateRoom: () => _openCustomRoomDialog(initialCreateTab: true),
+      onJoinRoom: () => _openCustomRoomDialog(initialCreateTab: false),
     );
 
     if (isDesktop) {
@@ -1499,13 +1525,22 @@ class _CustomRoomDialog extends StatefulWidget {
   final int userCoins;
   final String userId;
   final String hostName;
-  final void Function(String battleId, String roomCode, int fee) onRoomCreated;
+  final bool initialCreateTab;
+  final void Function(
+    String battleId,
+    String roomCode,
+    int fee,
+    String subject,
+    int questionCount,
+    int timerSeconds,
+  ) onRoomCreated;
   final Future<void> Function(BattleSession session, int entryFee) onJoinRoom;
 
   const _CustomRoomDialog({
     required this.userCoins,
     required this.userId,
     required this.hostName,
+    this.initialCreateTab = true,
     required this.onRoomCreated,
     required this.onJoinRoom,
   });
@@ -1516,10 +1551,32 @@ class _CustomRoomDialog extends StatefulWidget {
 
 class _CustomRoomDialogState extends State<_CustomRoomDialog> {
   int _selectedFee = 20;
+  int _selectedQuestions = 5;
+  int _selectedTimerSeconds = 15;
+  String _selectedSubject = 'All Subjects';
+  List<String> _subjects = ['All Subjects'];
   final TextEditingController _codeController = TextEditingController();
-  bool _isCreateTab = true;
+  late bool _isCreateTab;
   bool _isSubmitting = false;
   String? _errorMsg;
+
+  @override
+  void initState() {
+    super.initState();
+    _isCreateTab = widget.initialCreateTab;
+    _loadSubjects();
+  }
+
+  Future<void> _loadSubjects() async {
+    final list = await BattleRepository().getAvailableBattleSubjects();
+    if (!mounted) return;
+    setState(() {
+      _subjects = list;
+      if (!_subjects.contains(_selectedSubject)) {
+        _selectedSubject = _subjects.first;
+      }
+    });
+  }
 
   Future<void> _handleCreateRoom() async {
     if (_isSubmitting) return;
@@ -1535,13 +1592,23 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
       entryFee: _selectedFee,
       hostName: widget.hostName,
       userId: widget.userId,
+      subject: _selectedSubject,
+      questionCount: _selectedQuestions,
+      timerSeconds: _selectedTimerSeconds,
     );
     if (!mounted) return;
     setState(() => _isSubmitting = false);
     if (res is Success<Map<String, dynamic>>) {
       final battleId = res.data['battle_id']?.toString() ?? '';
       final roomCode = res.data['room_code']?.toString() ?? '';
-      widget.onRoomCreated(battleId, roomCode, _selectedFee);
+      widget.onRoomCreated(
+        battleId,
+        roomCode,
+        _selectedFee,
+        _selectedSubject,
+        _selectedQuestions,
+        _selectedTimerSeconds,
+      );
     } else if (res is Failure<Map<String, dynamic>>) {
       setState(() => _errorMsg = res.message);
     }
@@ -1581,39 +1648,28 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: AppBottomSheet(
+        title: 'Custom Battle Room',
+        subtitle: 'Create a private 1v1 room or join with code',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFEDD5),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Icon(
+            Icons.meeting_room_rounded,
+            color: Color(0xFFF97316),
+            size: 20,
+          ),
+        ),
+        showCloseButton: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.meeting_room_rounded, color: Color(0xFFF97316)),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'Custom Battle Room',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF111A4B),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  onPressed: () => Navigator.pop(context),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
 
             // Tab switch: Create vs Join
             Row(
@@ -1648,36 +1704,108 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
             const SizedBox(height: 16),
 
             if (_isCreateTab) ...[
-              const Text('Select Entry Fee per Player:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              _buildSectionLabel(
+                icon: Icons.menu_book_outlined,
+                text: 'Subject & Topic',
+              ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [10, 20, 50, 100].map((fee) {
-                  final isSel = _selectedFee == fee;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedFee = fee),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: isSel ? const Color(0xFFFFF7ED) : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSel ? const Color(0xFFF97316) : const Color(0xFFE2EAF8),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(
-                        '$fee Coins',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: isSel ? const Color(0xFFF97316) : const Color(0xFF566797),
+              AppDropdown<String>.simple(
+                value: _subjects.contains(_selectedSubject)
+                    ? _selectedSubject
+                    : 'All Subjects',
+                items: _subjects,
+                prefixIcon: const Icon(
+                  Icons.menu_book_rounded,
+                  size: 18,
+                  color: Color(0xFFF97316),
+                ),
+                focusedBorderColor: const Color(0xFFF97316),
+                borderRadius: BorderRadius.circular(10),
+                onChanged: (val) {
+                  if (val != null) setState(() => _selectedSubject = val);
+                },
+              ),
+              const SizedBox(height: 12),
+
+              _buildSectionLabel(
+                icon: Icons.assignment_outlined,
+                text: 'No. of Questions',
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (int i = 0; i < 4; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildChoiceChip(
+                        label: '${[5, 10, 15, 20][i]} Qs',
+                        isSelected: _selectedQuestions == [5, 10, 15, 20][i],
+                        onTap: () => setState(
+                          () => _selectedQuestions = [5, 10, 15, 20][i],
                         ),
                       ),
                     ),
-                  );
-                }).toList(),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              _buildSectionLabel(
+                icon: Icons.timer_outlined,
+                text: 'Timer per Question',
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (int i = 0; i < 4; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildChoiceChip(
+                        label: '${[10, 15, 20, 30][i]}s',
+                        isSelected: _selectedTimerSeconds == [10, 15, 20, 30][i],
+                        onTap: () => setState(
+                          () => _selectedTimerSeconds = [10, 15, 20, 30][i],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              _buildSectionLabel(
+                icon: Icons.monetization_on_outlined,
+                text: 'Entry Fee per Player',
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (int i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildChoiceChip(
+                        label: [0, 10, 20][i] == 0 ? 'Free' : '${[0, 10, 20][i]} Coins',
+                        isSelected: _selectedFee == [0, 10, 20][i],
+                        onTap: () => setState(() => _selectedFee = [0, 10, 20][i]),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (int i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildChoiceChip(
+                        label: '${[50, 100, 200][i]} Coins',
+                        isSelected: _selectedFee == [50, 100, 200][i],
+                        onTap: () => setState(() => _selectedFee = [50, 100, 200][i]),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               const SizedBox(height: 16),
               if (_errorMsg != null) ...[
@@ -1761,6 +1889,56 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionLabel({required IconData icon, required String text}) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: const Color(0xFF64748B)),
+        const SizedBox(width: 5),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF334155),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildChoiceChip({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFFFF7ED) : const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isSelected ? const Color(0xFFF97316) : const Color(0xFFE2E8F0),
+            width: isSelected ? 1.5 : 1.0,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: isSelected ? const Color(0xFFEA580C) : const Color(0xFF475569),
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );

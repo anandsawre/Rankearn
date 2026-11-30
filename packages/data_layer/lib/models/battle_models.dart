@@ -287,6 +287,8 @@ class BattleSession {
   final int entryFee;
   final int currentRound;
   final int totalRounds;
+  final int turnDurationSeconds;
+  final String? subject;
   final List<BattleQuestion> questions;
   final BattleMatchState state;
   final double? botAccuracy;
@@ -298,6 +300,8 @@ class BattleSession {
     this.entryFee = 100,
     this.currentRound = 1,
     this.totalRounds = 5,
+    this.turnDurationSeconds = 15,
+    this.subject,
     required this.questions,
     this.state = BattleMatchState.inProgress,
     this.botAccuracy,
@@ -316,6 +320,8 @@ class BattleSession {
     int? entryFee,
     int? currentRound,
     int? totalRounds,
+    int? turnDurationSeconds,
+    String? subject,
     List<BattleQuestion>? questions,
     BattleMatchState? state,
   }) {
@@ -326,6 +332,8 @@ class BattleSession {
       entryFee: entryFee ?? this.entryFee,
       currentRound: currentRound ?? this.currentRound,
       totalRounds: totalRounds ?? this.totalRounds,
+      turnDurationSeconds: turnDurationSeconds ?? this.turnDurationSeconds,
+      subject: subject ?? this.subject,
       questions: questions ?? this.questions,
       state: state ?? this.state,
     );

@@ -91,7 +91,9 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
 
   void _startTurnTimer() {
     _countdownTimer?.cancel();
-    _turnSeconds = 15;
+    _turnSeconds = _session.turnDurationSeconds > 0
+        ? _session.turnDurationSeconds
+        : 15;
     _isAnswerLocked = false;
 
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -132,7 +134,10 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
         ? _session.questions[(_currentRound - 1).clamp(0, _session.questions.length - 1)]
         : _session.currentQuestion;
 
-    final durationSeconds = 15.0 - _turnSeconds.toDouble();
+    final maxSecs = _session.turnDurationSeconds > 0
+        ? _session.turnDurationSeconds.toDouble()
+        : 15.0;
+    final durationSeconds = maxSecs - _turnSeconds.toDouble();
 
     // Server-authoritative integrity check
     final validation = !timedOut && _selectedOption != null
@@ -448,7 +453,9 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
                           isOpponentLeading: _opponentScore > _playerScore,
                           opponentAvatarUrl: _session.opponent.avatarUrl,
                           remainingSeconds: _turnSeconds,
-                          totalTurnSeconds: 15,
+                          totalTurnSeconds: _session.turnDurationSeconds > 0
+                              ? _session.turnDurationSeconds
+                              : 15,
                         ),
                         const SizedBox(height: 16),
 

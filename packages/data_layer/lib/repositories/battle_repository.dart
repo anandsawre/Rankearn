@@ -428,11 +428,35 @@ class BattleRepository {
     });
   }
 
-  /// Create Custom Room in Supabase `battles` table with unique room code
+  /// Fetch distinct available subjects/topics from `battle_questions`
+  Future<List<String>> getAvailableBattleSubjects() async {
+    final client = _client;
+    final subjects = <String>['All Subjects'];
+    if (client == null) return subjects;
+    try {
+      final rows = await client
+          .from('battle_questions')
+          .select('topic')
+          .limit(200);
+      final seen = <String>{};
+      for (final r in (rows as List)) {
+        final t = r['topic']?.toString().trim() ?? '';
+        if (t.isNotEmpty && seen.add(t.toLowerCase())) {
+          subjects.add(t);
+        }
+      }
+    } catch (_) {}
+    return subjects;
+  }
+
+  /// Create Custom Room in Supabase `battles` table with unique room code & custom settings
   Future<Result<Map<String, dynamic>>> createCustomRoom({
     required int entryFee,
     required String hostName,
     String? userId,
+    String subject = 'All Subjects',
+    int questionCount = 5,
+    int timerSeconds = 15,
   }) async {
     final codeNum = 1000 + math.Random().nextInt(9000);
     final code = 'RK-$codeNum';
@@ -452,6 +476,9 @@ class BattleRepository {
         'entry_fee': entryFee,
         'status': 'waiting',
         'room_code': code,
+        'subject': subject,
+        'question_count': questionCount,
+        'timer_seconds': timerSeconds,
         'creator_score': 0,
         'opponent_score': 0,
         'created_at': DateTime.now().toUtc().toIso8601String(),
@@ -461,6 +488,9 @@ class BattleRepository {
         'battle_id': battleId,
         'room_code': code,
         'entry_fee': entryFee,
+        'subject': subject,
+        'question_count': questionCount,
+        'timer_seconds': timerSeconds,
         'host_name': hostName,
         'status': 'waiting',
       });
@@ -494,7 +524,7 @@ class BattleRepository {
 
       final row = await client
           .from('battles')
-          .select('id, creator_id, opponent_id, entry_fee, status, created_at')
+          .select('id, creator_id, opponent_id, entry_fee, subject, question_count, timer_seconds, status, created_at')
           .eq('room_code', normalizedCode)
           .eq('status', 'waiting')
           .gte('created_at', cutoff)
@@ -509,6 +539,9 @@ class BattleRepository {
       final battleId = row['id']?.toString() ?? '';
       final creatorId = row['creator_id']?.toString() ?? '';
       final entryFee = (row['entry_fee'] as num?)?.toInt() ?? 0;
+      final subject = row['subject']?.toString();
+      final questionCount = (row['question_count'] as num?)?.toInt();
+      final timerSeconds = (row['timer_seconds'] as num?)?.toInt();
 
       if (creatorId == userId) {
         return const Failure('You cannot join your own custom room.');
@@ -533,6 +566,9 @@ class BattleRepository {
         battle: room,
         userId: userId,
         playerName: playerName,
+        subject: subject,
+        questionLimitOverride: questionCount,
+        turnDurationSeconds: timerSeconds ?? 15,
       );
     } catch (e) {
       return Failure('Failed to join custom room: $e', e);
@@ -638,12 +674,17 @@ class BattleRepository {
     required OpenBattleRoom battle,
     required String userId,
     required String playerName,
+    String? subject,
+    int? questionLimitOverride,
+    int turnDurationSeconds = 15,
   }) async {
     final settings = await getBattleSettings();
-    final questionLimit = (settings['defaultQuestions'] as num?)?.toInt() ?? 5;
+    final questionLimit = questionLimitOverride ??
+        ((settings['defaultQuestions'] as num?)?.toInt() ?? 5);
     final questionsRes = await getLiveBattleQuestions(
       limit: questionLimit.clamp(1, 20),
       battleId: battle.id,
+      subject: subject,
     );
     if (questionsRes is Failure<List<BattleQuestion>>) {
       return Failure(questionsRes.message, questionsRes.error);
@@ -698,6 +739,8 @@ class BattleRepository {
         entryFee: battle.entryFee,
         currentRound: 1,
         totalRounds: roundCount,
+        turnDurationSeconds: turnDurationSeconds,
+        subject: subject,
         questions: questions,
         state: BattleMatchState.inProgress,
       ),
@@ -709,6 +752,7 @@ class BattleRepository {
   Future<Result<List<BattleQuestion>>> getLiveBattleQuestions({
     int limit = 5,
     String? battleId,
+    String? subject,
   }) async {
     final client = _client;
     if (client == null) {
@@ -716,12 +760,29 @@ class BattleRepository {
     }
     try {
       final poolLimit = (limit * 4).clamp(limit, 50);
-      final res = await client
-          .from('battle_questions')
-          .select()
-          .order('id', ascending: true)
-          .limit(poolLimit);
-      final list = (res as List)
+      List<dynamic> res;
+      if (subject != null && subject.isNotEmpty && subject != 'All Subjects') {
+        res = await client
+            .from('battle_questions')
+            .select()
+            .ilike('topic', '%$subject%')
+            .order('id', ascending: true)
+            .limit(poolLimit);
+        if (res.isEmpty) {
+          res = await client
+              .from('battle_questions')
+              .select()
+              .order('id', ascending: true)
+              .limit(poolLimit);
+        }
+      } else {
+        res = await client
+            .from('battle_questions')
+            .select()
+            .order('id', ascending: true)
+            .limit(poolLimit);
+      }
+      final list = res
           .map((r) => BattleQuestion.fromJson(Map<String, dynamic>.from(r as Map)))
           .toList();
       if (list.isEmpty) {
@@ -882,10 +943,32 @@ class BattleRepository {
     bool isBotFallback = false,
   }) async {
     final settings = await getBattleSettings();
-    final questionLimit = (settings['defaultQuestions'] as num?)?.toInt() ?? 5;
+    int questionLimit = (settings['defaultQuestions'] as num?)?.toInt() ?? 5;
+    int turnDurationSeconds = 15;
+    String? subject;
+
+    final client = _client;
+    if (client != null && battleId.isNotEmpty) {
+      try {
+        final bRow = await client
+            .from('battles')
+            .select('subject, question_count, timer_seconds')
+            .eq('id', battleId)
+            .maybeSingle();
+        if (bRow != null) {
+          subject = bRow['subject']?.toString();
+          final qCount = (bRow['question_count'] as num?)?.toInt();
+          final tSecs = (bRow['timer_seconds'] as num?)?.toInt();
+          if (qCount != null && qCount > 0) questionLimit = qCount;
+          if (tSecs != null && tSecs > 0) turnDurationSeconds = tSecs;
+        }
+      } catch (_) {}
+    }
+
     final questionsRes = await getLiveBattleQuestions(
       limit: questionLimit.clamp(1, 20),
       battleId: battleId,
+      subject: subject,
     );
     if (questionsRes is Failure<List<BattleQuestion>>) {
       await cancelWaitingBattle(battleId: battleId);
@@ -968,6 +1051,8 @@ class BattleRepository {
         entryFee: entryFee,
         currentRound: 1,
         totalRounds: roundCount,
+        turnDurationSeconds: turnDurationSeconds,
+        subject: subject,
         questions: questions,
         state: BattleMatchState.inProgress,
         botAccuracy: resolvedBotAccuracy,

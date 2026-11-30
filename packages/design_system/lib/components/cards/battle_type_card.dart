@@ -13,11 +13,14 @@ class BattleTypeCard extends StatelessWidget {
   final String rewardLabel;
   final String formatLabel;
   final String ctaLabel;
+  final String? secondaryCtaLabel;
+  final Color? secondaryCtaColor;
   final Widget iconWidget;
   final Color accentColor;
   final Color backgroundColor;
   final Color borderColor;
   final VoidCallback onAction;
+  final VoidCallback? onSecondaryAction;
 
   const BattleTypeCard({
     super.key,
@@ -29,11 +32,14 @@ class BattleTypeCard extends StatelessWidget {
     required this.rewardLabel,
     this.formatLabel = '5 Qs • 15s/Q',
     required this.ctaLabel,
+    this.secondaryCtaLabel,
+    this.secondaryCtaColor,
     required this.iconWidget,
     required this.accentColor,
     required this.backgroundColor,
     required this.borderColor,
     required this.onAction,
+    this.onSecondaryAction,
   });
 
   /// Factory for "Quick Battle" preset
@@ -85,7 +91,10 @@ class BattleTypeCard extends StatelessWidget {
   }
 
   /// Factory for "Friends Battle" preset
-  factory BattleTypeCard.friends({required VoidCallback onCreateRoom}) {
+  factory BattleTypeCard.friends({
+    required VoidCallback onCreateRoom,
+    VoidCallback? onJoinRoom,
+  }) {
     return BattleTypeCard(
       type: BattleType.friends,
       title: 'Friends Battle',
@@ -95,11 +104,14 @@ class BattleTypeCard extends StatelessWidget {
       entryLabel: '20–500 Coins',
       rewardLabel: '2x Entry',
       formatLabel: 'Custom 1v1',
-      ctaLabel: 'Create / Join Room',
+      ctaLabel: onJoinRoom != null ? 'Create Room' : 'Create / Join Room',
+      secondaryCtaLabel: onJoinRoom != null ? 'Join Room' : null,
+      secondaryCtaColor: const Color(0xFF059669),
       accentColor: const Color(0xFFEA580C),
       backgroundColor: Colors.white,
       borderColor: const Color(0xFFFED7AA),
       onAction: onCreateRoom,
+      onSecondaryAction: onJoinRoom,
       iconWidget: _buildBadgeIcon(
         bgColors: const [Color(0xFFF97316), Color(0xFFEA580C)],
         shadowColor: const Color(0xFFF97316),
@@ -271,33 +283,95 @@ class BattleTypeCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // 3. CTA Button
-          SizedBox(
-            width: double.infinity,
-            height: 42,
-            child: ElevatedButton(
-              onPressed: onAction,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: accentColor,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          // 3. CTA Button(s)
+          if (secondaryCtaLabel != null && onSecondaryAction != null)
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 42,
+                    child: ElevatedButton(
+                      onPressed: onAction,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: accentColor,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      child: Text(
+                        ctaLabel,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.1,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-              ),
-              child: Text(
-                ctaLabel,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.1,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 42,
+                    child: ElevatedButton(
+                      onPressed: onSecondaryAction,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            secondaryCtaColor ?? const Color(0xFF059669),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      child: Text(
+                        secondaryCtaLabel!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.1,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              ],
+            )
+          else
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: ElevatedButton(
+                onPressed: onAction,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: accentColor,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                child: Text(
+                  ctaLabel,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.1,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
-          ),
         ],
               ),
             ),
