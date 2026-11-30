@@ -281,7 +281,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     );
   }
 
-  void _showRoomCreatedLobbyDialog(
+  Future<void> _showRoomCreatedLobbyDialog(
     String battleId,
     String roomCode,
     int fee, {
@@ -289,79 +289,148 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     String chapter = 'All Chapters',
     int questionCount = 5,
     int timerSeconds = 15,
-  }) {
+  }) async {
     final topicLabel = (chapter != 'All Chapters' && chapter.isNotEmpty)
         ? '$subject ($chapter)'
         : subject;
-    showDialog(
+    final feeLabel = fee == 0 ? 'Free' : '$fee Coins';
+    var enteredArena = false;
+
+    await AppBottomSheet.show(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: const [
-            Icon(Icons.meeting_room_rounded, color: Color(0xFFF97316)),
-            SizedBox(width: 8),
-            Text('Custom Room Ready!', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+      builder: (ctx) => AppBottomSheet(
+        title: 'Custom Room Ready!',
+        subtitle: '$topicLabel • $questionCount Qs • ${timerSeconds}s/Q • $feeLabel',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF7ED),
+            borderRadius: AppRadii.borderMd,
+            border: Border.all(
+              color: const Color(0xFFF97316).withValues(alpha: 0.25),
+            ),
+          ),
+          child: const Icon(
+            Icons.meeting_room_rounded,
+            color: Color(0xFFF97316),
+            size: 20,
+          ),
+        ),
+        showCloseButton: false,
+        bottomAction: Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Close',
+                variant: AppButtonVariant.outlined,
+                fullWidth: true,
+                borderRadius: AppRadii.borderMd,
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                label: 'Enter Arena',
+                variant: AppButtonVariant.primary,
+                fullWidth: true,
+                backgroundColor: const Color(0xFFF97316),
+                foregroundColor: Colors.white,
+                borderRadius: AppRadii.borderMd,
+                onPressed: () {
+                  enteredArena = true;
+                  Navigator.pop(ctx);
+                  _startMatchmaking(
+                    battleType: 'Custom Room ($roomCode)',
+                    entryFee: fee,
+                    existingBattleId: battleId,
+                    disableBotFallback: true,
+                  );
+                },
+              ),
+            ),
           ],
         ),
-        content: Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Share this code with your friend to play together:',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '$topicLabel • $questionCount Qs • ${timerSeconds}s/Q • ${fee == 0 ? 'Free' : '$fee Coins'}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF475569),
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF7ED),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFF97316), width: 1.5),
+                borderRadius: AppRadii.borderLg,
+                border: Border.all(
+                  color: const Color(0xFFF97316).withValues(alpha: 0.6),
+                  width: 1.5,
+                ),
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     roomCode,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFFEA580C),
-                      letterSpacing: 2,
+                      letterSpacing: 3,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  IconButton(
-                    icon: const Icon(Icons.copy_rounded, color: Color(0xFFEA580C)),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: roomCode));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Room code copied!'), duration: Duration(seconds: 1)),
-                      );
-                    },
+                  const SizedBox(width: 12),
+                  Material(
+                    color: Colors.white,
+                    borderRadius: AppRadii.borderSm,
+                    child: InkWell(
+                      borderRadius: AppRadii.borderSm,
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: roomCode));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Room code copied!'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.copy_rounded,
+                          color: Color(0xFFEA580C),
+                          size: 20,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton.icon(
+            AppButton(
+              label: 'Share on WhatsApp',
+              variant: AppButtonVariant.primary,
+              fullWidth: true,
+              backgroundColor: const Color(0xFF25D366),
+              foregroundColor: Colors.white,
+              borderRadius: AppRadii.borderMd,
+              leadingIcon: const Icon(
+                Icons.share_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
               onPressed: () {
                 final text =
                     'Hey! Challenge me in a Quiz Battle on Rankearn ⚔️!\n'
-                    'Room Code: $roomCode (Entry: $fee Coins)\n'
+                    'Room Code: $roomCode (Entry: $feeLabel)\n'
                     'Open app and enter code to play: https://rankearn.in/battle';
                 Clipboard.setData(ClipboardData(text: text));
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -371,44 +440,15 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                   ),
                 );
               },
-              icon: const Icon(Icons.share_rounded, size: 18),
-              label: const Text('Share on WhatsApp', style: TextStyle(fontWeight: FontWeight.w800)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF25D366),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                minimumSize: const Size(double.infinity, 42),
-              ),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              BattleRepository().cancelWaitingBattle(battleId: battleId);
-              Navigator.pop(ctx);
-            },
-            child: const Text('Close'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _startMatchmaking(
-                battleType: 'Custom Room ($roomCode)',
-                entryFee: fee,
-                existingBattleId: battleId,
-                disableBotFallback: true,
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF97316),
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Enter Arena'),
-          ),
-        ],
       ),
     );
+
+    if (!enteredArena) {
+      BattleRepository().cancelWaitingBattle(battleId: battleId);
+    }
   }
 
   // --- Leaderboard Modal (Tokenized AppBottomSheet) ---

@@ -8,6 +8,8 @@ import 'dialogs/broadcast_dialog.dart';
 import 'dialogs/create_battle_dialog.dart';
 import 'dialogs/create_room_dialog.dart';
 import 'dialogs/manage_games_dialog.dart';
+import 'dialogs/import_battle_questions_dialog.dart';
+import 'dialogs/battle_questions_bank_dialog.dart';
 import 'services/battle_dashboard_service.dart';
 import 'tabs/overview_tab.dart';
 
@@ -350,11 +352,24 @@ class _BattleDashboardTabState extends State<BattleDashboardTab> {
         onTap: () => AppModalDialog.show(context: context, builder: (_) => const BroadcastDialog()),
       ),
       QuickActionItemData(
-        label: '1 vs 1\nBattles',
-        icon: Icons.sports_kabaddi_rounded,
+        label: 'Import\nQuestions',
+        icon: Icons.upload_file_rounded,
         iconColor: const Color(0xFFEC4899),
         cardColor: const Color(0xFFFCE7F3),
-        onTap: () => _battleTypeFilter.value = '1 vs 1',
+        onTap: () => AppModalDialog.show(
+          context: context,
+          builder: (_) => const ImportBattleQuestionsDialog(),
+        ),
+      ),
+      QuickActionItemData(
+        label: 'Question\nBank',
+        icon: Icons.quiz_outlined,
+        iconColor: const Color(0xFF059669),
+        cardColor: const Color(0xFFD1FAE5),
+        onTap: () => AppModalDialog.show(
+          context: context,
+          builder: (_) => const BattleQuestionsBankDialog(),
+        ),
       ),
       QuickActionItemData(
         label: 'Audit\nReports',

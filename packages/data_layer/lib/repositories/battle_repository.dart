@@ -437,6 +437,7 @@ class BattleRepository {
       final rows = await client
           .from('battle_questions')
           .select('subject, topic')
+          .eq('is_archived', false)
           .limit(300);
       final seen = <String>{};
       for (final r in (rows as List)) {
@@ -466,6 +467,7 @@ class BattleRepository {
       final rows = await client
           .from('battle_questions')
           .select('chapter')
+          .eq('is_archived', false)
           .or('subject.ilike.%$subject%,topic.ilike.%$subject%')
           .limit(300);
       final seen = <String>{};
@@ -817,6 +819,7 @@ class BattleRepository {
           res = await client
               .from('battle_questions')
               .select()
+              .eq('is_archived', false)
               .or('subject.ilike.%$subject%,topic.ilike.%$subject%')
               .ilike('chapter', '%$chapter%')
               .order('id', ascending: true)
@@ -826,6 +829,7 @@ class BattleRepository {
           res = await client
               .from('battle_questions')
               .select()
+              .eq('is_archived', false)
               .or('subject.ilike.%$subject%,topic.ilike.%$subject%')
               .order('id', ascending: true)
               .limit(poolLimit);
@@ -836,6 +840,7 @@ class BattleRepository {
         res = await client
             .from('battle_questions')
             .select()
+            .eq('is_archived', false)
             .order('id', ascending: true)
             .limit(poolLimit);
       }

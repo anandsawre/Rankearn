@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import '../services/battle_dashboard_service.dart';
 import 'create_battle_dialog.dart';
+import 'battle_questions_bank_dialog.dart';
 
 class ManageGamesDialog extends StatelessWidget {
   const ManageGamesDialog({super.key});
@@ -51,6 +52,13 @@ class ManageGamesDialog extends StatelessWidget {
             tagBg: AppColors.brandGreenLight,
             icon: Icons.quiz_outlined,
             canCreate: false,
+            onManageTap: () {
+              Navigator.pop(context);
+              AppModalDialog.show(
+                context: context,
+                builder: (_) => const BattleQuestionsBankDialog(),
+              );
+            },
           ),
           const SizedBox(height: 12),
           _buildModeTile(
@@ -77,6 +85,7 @@ class ManageGamesDialog extends StatelessWidget {
     required Color tagBg,
     required IconData icon,
     required bool canCreate,
+    VoidCallback? onManageTap,
   }) {
     return Container(
       padding: const EdgeInsets.all(14),
@@ -143,6 +152,14 @@ class ManageGamesDialog extends StatelessWidget {
               ],
             ),
           ),
+          if (onManageTap != null) ...[
+            const SizedBox(width: 8),
+            IconButton(
+              icon: const Icon(Icons.edit_note_rounded, size: 22, color: Color(0xFF059669)),
+              tooltip: 'Manage Battle Questions',
+              onPressed: onManageTap,
+            ),
+          ],
           if (canCreate) ...[
             const SizedBox(width: 8),
             IconButton(

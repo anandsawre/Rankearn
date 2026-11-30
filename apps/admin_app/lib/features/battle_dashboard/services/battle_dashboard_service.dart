@@ -1001,6 +1001,159 @@ class BattleDashboardService extends ChangeNotifier {
     return '$hour12:00 $period';
   }
 
+  /// Bulk import battle questions into `public.battle_questions`
+  Future<int> importBattleQuestions(List<Map<String, dynamic>> rows) async {
+    final client = SupabaseConfig.clientSafe;
+    if (client == null) {
+      throw Exception('Database connection is not initialized.');
+    }
+    if (rows.isEmpty) return 0;
+
+    final now = DateTime.now().toUtc();
+    final payload = rows.asMap().entries.map((entry) {
+      final idx = entry.key;
+      final r = entry.value;
+      final subject = (r['subject'] ?? r['topic'] ?? 'General').toString().trim();
+      final chapter = (r['chapter'] ?? '').toString().trim();
+      final diffRaw = (r['difficulty'] ?? 'medium').toString().toLowerCase().trim();
+      final difficulty =
+          (diffRaw == 'easy' || diffRaw == 'medium' || diffRaw == 'hard')
+              ? diffRaw
+              : 'medium';
+
+      final map = <String, dynamic>{
+        'id': 'bq_${now.millisecondsSinceEpoch}_$idx',
+        'text_english': (r['text_english'] ?? '').toString().trim(),
+        'options_english': r['options_english'] ?? const <String>[],
+        'correct_answer': ((r['correct_answer'] as num?)?.toInt() ?? 0).clamp(0, 3),
+        'topic': subject.isNotEmpty ? subject : 'General',
+        'subject': subject.isNotEmpty ? subject : 'General',
+        if (chapter.isNotEmpty) 'chapter': chapter,
+        'difficulty': difficulty,
+        'created_at': now.toIso8601String(),
+      };
+
+      final textHi = r['text_hindi']?.toString().trim();
+      if (textHi != null && textHi.isNotEmpty) {
+        map['text_hindi'] = textHi;
+      }
+      final optsHi = r['options_hindi'];
+      if (optsHi is List && optsHi.isNotEmpty) {
+        map['options_hindi'] = optsHi;
+      }
+      return map;
+    }).toList();
+
+    await client.from('battle_questions').insert(payload);
+    await _appendAuditLog(
+      action: 'import_battle_questions',
+      details: 'Imported ${payload.length} questions into battle_questions pool.',
+    );
+    await refresh();
+    return payload.length;
+  }
+
+  /// Fetch all battle questions for Admin Battle Question Bank (with optional filters)
+  Future<List<Map<String, dynamic>>> fetchAllBattleQuestions({
+    String? search,
+    String? subject,
+    bool? isArchived,
+  }) async {
+    final client = SupabaseConfig.clientSafe;
+    if (client == null) return const [];
+
+    dynamic query = client.from('battle_questions').select();
+    if (isArchived != null) {
+      query = query.eq('is_archived', isArchived);
+    }
+    if (subject != null && subject.isNotEmpty && subject != 'All Subjects') {
+      query = query.or('subject.ilike.%$subject%,topic.ilike.%$subject%');
+    }
+    final rows = await query.order('created_at', ascending: false).limit(500);
+    var list = List<Map<String, dynamic>>.from(rows as List);
+
+    final q = search?.trim().toLowerCase() ?? '';
+    if (q.isNotEmpty) {
+      list = list.where((item) {
+        final eng = (item['text_english'] ?? '').toString().toLowerCase();
+        final hi = (item['text_hindi'] ?? '').toString().toLowerCase();
+        final subj = (item['subject'] ?? item['topic'] ?? '').toString().toLowerCase();
+        final chap = (item['chapter'] ?? '').toString().toLowerCase();
+        return eng.contains(q) || hi.contains(q) || subj.contains(q) || chap.contains(q);
+      }).toList();
+    }
+    return list;
+  }
+
+  /// Update an existing battle question in `public.battle_questions`
+  Future<void> updateBattleQuestion({
+    required String id,
+    required String textEnglish,
+    String? textHindi,
+    required List<String> optionsEnglish,
+    required int correctAnswer,
+    required String subject,
+    String? chapter,
+    required String difficulty,
+  }) async {
+    final client = SupabaseConfig.clientSafe;
+    if (client == null) throw Exception('Database connection is not initialized.');
+
+    final cleanSubject = subject.trim().isNotEmpty ? subject.trim() : 'General';
+    final cleanChapter = chapter?.trim() ?? '';
+    final payload = <String, dynamic>{
+      'text_english': textEnglish.trim(),
+      'text_hindi': (textHindi != null && textHindi.trim().isNotEmpty)
+          ? textHindi.trim()
+          : null,
+      'options_english': optionsEnglish.map((e) => e.trim()).toList(),
+      'correct_answer': correctAnswer.clamp(0, 3),
+      'subject': cleanSubject,
+      'topic': cleanSubject,
+      'chapter': cleanChapter.isNotEmpty ? cleanChapter : null,
+      'difficulty': difficulty.toLowerCase().trim(),
+    };
+
+    await client.from('battle_questions').update(payload).eq('id', id);
+    await _appendAuditLog(
+      action: 'update_battle_question',
+      details: 'Updated battle question $id ($cleanSubject).',
+    );
+    await refresh();
+  }
+
+  /// Archive or unarchive a battle question
+  Future<void> toggleArchiveBattleQuestion({
+    required String id,
+    required bool isArchived,
+  }) async {
+    final client = SupabaseConfig.clientSafe;
+    if (client == null) throw Exception('Database connection is not initialized.');
+
+    await client
+        .from('battle_questions')
+        .update({'is_archived': isArchived})
+        .eq('id', id);
+    await _appendAuditLog(
+      action: isArchived ? 'archive_battle_question' : 'unarchive_battle_question',
+      details: '${isArchived ? 'Archived' : 'Restored'} battle question $id.',
+    );
+    await refresh();
+  }
+
+  /// Permanently delete a battle question
+  Future<void> deleteBattleQuestion(String id) async {
+    final client = SupabaseConfig.clientSafe;
+    if (client == null) throw Exception('Database connection is not initialized.');
+
+    await client.from('battle_questions').delete().eq('id', id);
+    await _appendAuditLog(
+      action: 'delete_battle_question',
+      details: 'Deleted battle question $id.',
+    );
+    await refresh();
+  }
+
   String _csvEscape(String value) {
     if (value.contains(',') || value.contains('"') || value.contains('\n')) {
       return '"${value.replaceAll('"', '""')}"';
