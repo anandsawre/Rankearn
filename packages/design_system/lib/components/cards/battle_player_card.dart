@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'themed_card_background.dart';
 
 /// Individual player ranking card for the "Top Players" leaderboard section.
 class BattlePlayerCard extends StatelessWidget {
@@ -75,31 +76,15 @@ class BattlePlayerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = _rankTheme();
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white, theme.tint],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.border, width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: theme.accent.withValues(alpha: rank <= 3 ? 0.08 : 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
+    return ThemedCardBackground(
+      accentColor: theme.accent,
+      watermarkIcon: rank == 1
+          ? Icons.emoji_events_rounded
+          : Icons.workspace_premium_rounded,
+      watermarkSize: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      onTap: onTap,
+      child: Row(
               children: [
                 // 1. Avatar with rank ring
                 Container(
@@ -181,9 +166,6 @@ class BattlePlayerCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 

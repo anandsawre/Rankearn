@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'themed_card_background.dart';
 
 /// Individual mission card for the "Daily Battle Mission" section.
 class BattleMissionCard extends StatelessWidget {
@@ -32,24 +33,10 @@ class BattleMissionCard extends StatelessWidget {
         : 0.0;
     final isCompleted = currentProgress >= targetProgress;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isCompleted && !isClaimed
-              ? const Color(0xFF10B981).withValues(alpha: 0.4)
-              : const Color(0xFFE2EAF8),
-          width: 1.1,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+    return ThemedCardBackground(
+      accentColor: isCompleted ? const Color(0xFF10B981) : iconColor,
+      watermarkIcon: icon,
+      watermarkSize: 40,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
