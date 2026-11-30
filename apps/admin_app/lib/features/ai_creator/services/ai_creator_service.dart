@@ -383,6 +383,7 @@ Return pure JSON array only.
   Future<int> pushToBattlePool({
     required List<AiTestQuestion> questions,
     required String subjectName,
+    String? chapterName,
   }) async {
     final client = SupabaseConfig.clientSafe;
     if (client == null) {
@@ -393,6 +394,7 @@ Return pure JSON array only.
     }
 
     final now = DateTime.now().toUtc();
+    final trimmedChapter = chapterName?.trim();
     final payload = questions.asMap().entries.map((entry) {
       final idx = entry.key;
       final q = entry.value;
@@ -409,6 +411,9 @@ Return pure JSON array only.
         'options_english': q.options,
         'correct_answer': q.correctOptionIndex.clamp(0, 3),
         'topic': subjectName,
+        'subject': subjectName,
+        if (trimmedChapter != null && trimmedChapter.isNotEmpty)
+          'chapter': trimmedChapter,
         'difficulty': difficulty,
         'created_at': now.toIso8601String(),
       };

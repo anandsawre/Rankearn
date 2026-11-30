@@ -71,6 +71,7 @@ class _TestPreviewDialogState extends State<TestPreviewDialog> {
       final count = await AiCreatorService().pushToBattlePool(
         questions: _questions,
         subjectName: widget.test.displaySubject,
+        chapterName: widget.test.title,
       );
       if (!mounted) return;
       setState(() => _isPushingToBattle = false);

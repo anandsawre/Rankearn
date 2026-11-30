@@ -428,7 +428,7 @@ class BattleRepository {
     });
   }
 
-  /// Fetch distinct available subjects/topics from `battle_questions`
+  /// Fetch distinct available subjects from `battle_questions`
   Future<List<String>> getAvailableBattleSubjects() async {
     final client = _client;
     final subjects = <String>['All Subjects'];
@@ -436,17 +436,47 @@ class BattleRepository {
     try {
       final rows = await client
           .from('battle_questions')
-          .select('topic')
-          .limit(200);
+          .select('subject, topic')
+          .limit(300);
       final seen = <String>{};
       for (final r in (rows as List)) {
-        final t = r['topic']?.toString().trim() ?? '';
-        if (t.isNotEmpty && seen.add(t.toLowerCase())) {
-          subjects.add(t);
+        final s = (r['subject']?.toString().trim().isNotEmpty ?? false)
+            ? r['subject'].toString().trim()
+            : (r['topic']?.toString().trim() ?? '');
+        if (s.isNotEmpty && seen.add(s.toLowerCase())) {
+          subjects.add(s);
         }
       }
     } catch (_) {}
     return subjects;
+  }
+
+  /// Fetch distinct available chapters for [subject] from `battle_questions`
+  Future<List<String>> getAvailableBattleChapters({
+    required String subject,
+  }) async {
+    final chapters = <String>['All Chapters'];
+    final client = _client;
+    if (client == null ||
+        subject.trim().isEmpty ||
+        subject == 'All Subjects') {
+      return chapters;
+    }
+    try {
+      final rows = await client
+          .from('battle_questions')
+          .select('chapter')
+          .or('subject.ilike.%$subject%,topic.ilike.%$subject%')
+          .limit(300);
+      final seen = <String>{};
+      for (final r in (rows as List)) {
+        final c = r['chapter']?.toString().trim() ?? '';
+        if (c.isNotEmpty && seen.add(c.toLowerCase())) {
+          chapters.add(c);
+        }
+      }
+    } catch (_) {}
+    return chapters;
   }
 
   /// Create Custom Room in Supabase `battles` table with unique room code & custom settings
@@ -455,6 +485,7 @@ class BattleRepository {
     required String hostName,
     String? userId,
     String subject = 'All Subjects',
+    String chapter = 'All Chapters',
     int questionCount = 5,
     int timerSeconds = 15,
   }) async {
@@ -470,6 +501,17 @@ class BattleRepository {
     }
 
     try {
+      // Ensure 1 active waiting custom room per user by cancelling older waiting rooms
+      await client
+          .from('battles')
+          .update({
+            'status': 'cancelled',
+            'completed_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('creator_id', resolvedUserId)
+          .eq('status', 'waiting')
+          .not('room_code', 'is', null);
+
       await client.from('battles').insert({
         'id': battleId,
         'creator_id': resolvedUserId,
@@ -477,6 +519,7 @@ class BattleRepository {
         'status': 'waiting',
         'room_code': code,
         'subject': subject,
+        'chapter': chapter,
         'question_count': questionCount,
         'timer_seconds': timerSeconds,
         'creator_score': 0,
@@ -489,6 +532,7 @@ class BattleRepository {
         'room_code': code,
         'entry_fee': entryFee,
         'subject': subject,
+        'chapter': chapter,
         'question_count': questionCount,
         'timer_seconds': timerSeconds,
         'host_name': hostName,
@@ -524,7 +568,7 @@ class BattleRepository {
 
       final row = await client
           .from('battles')
-          .select('id, creator_id, opponent_id, entry_fee, subject, question_count, timer_seconds, status, created_at')
+          .select('id, creator_id, opponent_id, entry_fee, subject, chapter, question_count, timer_seconds, status, created_at')
           .eq('room_code', normalizedCode)
           .eq('status', 'waiting')
           .gte('created_at', cutoff)
@@ -540,6 +584,7 @@ class BattleRepository {
       final creatorId = row['creator_id']?.toString() ?? '';
       final entryFee = (row['entry_fee'] as num?)?.toInt() ?? 0;
       final subject = row['subject']?.toString();
+      final chapter = row['chapter']?.toString();
       final questionCount = (row['question_count'] as num?)?.toInt();
       final timerSeconds = (row['timer_seconds'] as num?)?.toInt();
 
@@ -567,6 +612,7 @@ class BattleRepository {
         userId: userId,
         playerName: playerName,
         subject: subject,
+        chapter: chapter,
         questionLimitOverride: questionCount,
         turnDurationSeconds: timerSeconds ?? 15,
       );
@@ -675,6 +721,7 @@ class BattleRepository {
     required String userId,
     required String playerName,
     String? subject,
+    String? chapter,
     int? questionLimitOverride,
     int turnDurationSeconds = 15,
   }) async {
@@ -685,6 +732,7 @@ class BattleRepository {
       limit: questionLimit.clamp(1, 20),
       battleId: battle.id,
       subject: subject,
+      chapter: chapter,
     );
     if (questionsRes is Failure<List<BattleQuestion>>) {
       return Failure(questionsRes.message, questionsRes.error);
@@ -741,6 +789,7 @@ class BattleRepository {
         totalRounds: roundCount,
         turnDurationSeconds: turnDurationSeconds,
         subject: subject,
+        chapter: chapter,
         questions: questions,
         state: BattleMatchState.inProgress,
       ),
@@ -753,6 +802,7 @@ class BattleRepository {
     int limit = 5,
     String? battleId,
     String? subject,
+    String? chapter,
   }) async {
     final client = _client;
     if (client == null) {
@@ -760,22 +810,29 @@ class BattleRepository {
     }
     try {
       final poolLimit = (limit * 4).clamp(limit, 50);
-      List<dynamic> res;
+      List<dynamic> res = [];
+
       if (subject != null && subject.isNotEmpty && subject != 'All Subjects') {
-        res = await client
-            .from('battle_questions')
-            .select()
-            .ilike('topic', '%$subject%')
-            .order('id', ascending: true)
-            .limit(poolLimit);
+        if (chapter != null && chapter.isNotEmpty && chapter != 'All Chapters') {
+          res = await client
+              .from('battle_questions')
+              .select()
+              .or('subject.ilike.%$subject%,topic.ilike.%$subject%')
+              .ilike('chapter', '%$chapter%')
+              .order('id', ascending: true)
+              .limit(poolLimit);
+        }
         if (res.isEmpty) {
           res = await client
               .from('battle_questions')
               .select()
+              .or('subject.ilike.%$subject%,topic.ilike.%$subject%')
               .order('id', ascending: true)
               .limit(poolLimit);
         }
-      } else {
+      }
+
+      if (res.isEmpty) {
         res = await client
             .from('battle_questions')
             .select()
@@ -946,17 +1003,19 @@ class BattleRepository {
     int questionLimit = (settings['defaultQuestions'] as num?)?.toInt() ?? 5;
     int turnDurationSeconds = 15;
     String? subject;
+    String? chapter;
 
     final client = _client;
     if (client != null && battleId.isNotEmpty) {
       try {
         final bRow = await client
             .from('battles')
-            .select('subject, question_count, timer_seconds')
+            .select('subject, chapter, question_count, timer_seconds')
             .eq('id', battleId)
             .maybeSingle();
         if (bRow != null) {
           subject = bRow['subject']?.toString();
+          chapter = bRow['chapter']?.toString();
           final qCount = (bRow['question_count'] as num?)?.toInt();
           final tSecs = (bRow['timer_seconds'] as num?)?.toInt();
           if (qCount != null && qCount > 0) questionLimit = qCount;
@@ -969,6 +1028,7 @@ class BattleRepository {
       limit: questionLimit.clamp(1, 20),
       battleId: battleId,
       subject: subject,
+      chapter: chapter,
     );
     if (questionsRes is Failure<List<BattleQuestion>>) {
       await cancelWaitingBattle(battleId: battleId);
@@ -1053,6 +1113,7 @@ class BattleRepository {
         totalRounds: roundCount,
         turnDurationSeconds: turnDurationSeconds,
         subject: subject,
+        chapter: chapter,
         questions: questions,
         state: BattleMatchState.inProgress,
         botAccuracy: resolvedBotAccuracy,

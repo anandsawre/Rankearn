@@ -245,13 +245,14 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
         userId: widget.profile.id,
         hostName: widget.profile.name,
         initialCreateTab: initialCreateTab,
-        onRoomCreated: (battleId, roomCode, fee, subject, qCount, timerSecs) {
+        onRoomCreated: (battleId, roomCode, fee, subject, chapter, qCount, timerSecs) {
           Navigator.pop(context);
           _showRoomCreatedLobbyDialog(
             battleId,
             roomCode,
             fee,
             subject: subject,
+            chapter: chapter,
             questionCount: qCount,
             timerSeconds: timerSecs,
           );
@@ -285,9 +286,13 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     String roomCode,
     int fee, {
     String subject = 'All Subjects',
+    String chapter = 'All Chapters',
     int questionCount = 5,
     int timerSeconds = 15,
   }) {
+    final topicLabel = (chapter != 'All Chapters' && chapter.isNotEmpty)
+        ? '$subject ($chapter)'
+        : subject;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -310,7 +315,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              '$subject • $questionCount Qs • ${timerSeconds}s/Q • ${fee == 0 ? 'Free' : '$fee Coins'}',
+              '$topicLabel • $questionCount Qs • ${timerSeconds}s/Q • ${fee == 0 ? 'Free' : '$fee Coins'}',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 11.5,
@@ -1531,6 +1536,7 @@ class _CustomRoomDialog extends StatefulWidget {
     String roomCode,
     int fee,
     String subject,
+    String chapter,
     int questionCount,
     int timerSeconds,
   ) onRoomCreated;
@@ -1554,7 +1560,9 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
   int _selectedQuestions = 5;
   int _selectedTimerSeconds = 15;
   String _selectedSubject = 'All Subjects';
+  String _selectedChapter = 'All Chapters';
   List<String> _subjects = ['All Subjects'];
+  List<String> _chapters = ['All Chapters'];
   final TextEditingController _codeController = TextEditingController();
   late bool _isCreateTab;
   bool _isSubmitting = false;
@@ -1576,6 +1584,20 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
         _selectedSubject = _subjects.first;
       }
     });
+    await _loadChapters(_selectedSubject);
+  }
+
+  Future<void> _loadChapters(String subject) async {
+    final list = await BattleRepository().getAvailableBattleChapters(
+      subject: subject,
+    );
+    if (!mounted) return;
+    setState(() {
+      _chapters = list;
+      if (!_chapters.contains(_selectedChapter)) {
+        _selectedChapter = 'All Chapters';
+      }
+    });
   }
 
   Future<void> _handleCreateRoom() async {
@@ -1593,6 +1615,7 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
       hostName: widget.hostName,
       userId: widget.userId,
       subject: _selectedSubject,
+      chapter: _selectedChapter,
       questionCount: _selectedQuestions,
       timerSeconds: _selectedTimerSeconds,
     );
@@ -1606,6 +1629,7 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
         roomCode,
         _selectedFee,
         _selectedSubject,
+        _selectedChapter,
         _selectedQuestions,
         _selectedTimerSeconds,
       );
@@ -1706,7 +1730,7 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
             if (_isCreateTab) ...[
               _buildSectionLabel(
                 icon: Icons.menu_book_outlined,
-                text: 'Subject & Topic',
+                text: 'Subject',
               ),
               const SizedBox(height: 8),
               AppDropdown<String>.simple(
@@ -1722,9 +1746,39 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                 focusedBorderColor: const Color(0xFFF97316),
                 borderRadius: BorderRadius.circular(10),
                 onChanged: (val) {
-                  if (val != null) setState(() => _selectedSubject = val);
+                  if (val != null) {
+                    setState(() {
+                      _selectedSubject = val;
+                      _selectedChapter = 'All Chapters';
+                    });
+                    _loadChapters(val);
+                  }
                 },
               ),
+              if (_selectedSubject != 'All Subjects') ...[
+                const SizedBox(height: 12),
+                _buildSectionLabel(
+                  icon: Icons.topic_outlined,
+                  text: 'Chapter / Topic',
+                ),
+                const SizedBox(height: 8),
+                AppDropdown<String>.simple(
+                  value: _chapters.contains(_selectedChapter)
+                      ? _selectedChapter
+                      : 'All Chapters',
+                  items: _chapters,
+                  prefixIcon: const Icon(
+                    Icons.topic_rounded,
+                    size: 18,
+                    color: Color(0xFFF97316),
+                  ),
+                  focusedBorderColor: const Color(0xFFF97316),
+                  borderRadius: BorderRadius.circular(10),
+                  onChanged: (val) {
+                    if (val != null) setState(() => _selectedChapter = val);
+                  },
+                ),
+              ],
               const SizedBox(height: 12),
 
               _buildSectionLabel(

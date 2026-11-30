@@ -289,6 +289,7 @@ class BattleSession {
   final int totalRounds;
   final int turnDurationSeconds;
   final String? subject;
+  final String? chapter;
   final List<BattleQuestion> questions;
   final BattleMatchState state;
   final double? botAccuracy;
@@ -302,6 +303,7 @@ class BattleSession {
     this.totalRounds = 5,
     this.turnDurationSeconds = 15,
     this.subject,
+    this.chapter,
     required this.questions,
     this.state = BattleMatchState.inProgress,
     this.botAccuracy,
@@ -322,6 +324,7 @@ class BattleSession {
     int? totalRounds,
     int? turnDurationSeconds,
     String? subject,
+    String? chapter,
     List<BattleQuestion>? questions,
     BattleMatchState? state,
   }) {
@@ -334,6 +337,7 @@ class BattleSession {
       totalRounds: totalRounds ?? this.totalRounds,
       turnDurationSeconds: turnDurationSeconds ?? this.turnDurationSeconds,
       subject: subject ?? this.subject,
+      chapter: chapter ?? this.chapter,
       questions: questions ?? this.questions,
       state: state ?? this.state,
     );
