@@ -203,10 +203,10 @@ class ProfileHeroCard extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Colors.white,
-            border: Border.all(color: const Color(0xFF0F766E), width: 3.2),
+            border: Border.all(color: Colors.white, width: 3),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x200D9488),
+                color: Color(0x220F172A),
                 blurRadius: 12,
                 offset: Offset(0, 4),
               ),
@@ -296,7 +296,7 @@ class ProfileHeroCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Name + Edit Button
+        // Name + Gold Member Icon + Edit Button
         Row(
           children: [
             Flexible(
@@ -307,37 +307,70 @@ class ProfileHeroCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: onEditProfile,
-              borderRadius: AppRadii.borderSm,
+            const SizedBox(width: 6),
+            Tooltip(
+              message: profile.isPro ? 'PRO Member' : 'Gold Member',
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: AppColors.surface.withAlpha(180),
-                  borderRadius: BorderRadius.circular(6),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFEF08A), Color(0xFFFACC15)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.2),
+                ),
+                child: const Icon(
+                  Icons.workspace_premium_rounded,
+                  size: 13,
+                  color: Color(0xFF78350F),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            InkWell(
+              onTap: onEditProfile,
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withAlpha(210),
+                  shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.surface.withAlpha(240),
+                    color: Colors.white,
                     width: 1,
                   ),
                 ),
                 child: const Icon(
-                  Icons.edit_note_rounded,
-                  size: 16,
+                  Icons.edit_outlined,
+                  size: 14,
                   color: AppColors.textPrimary,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 4),
 
-        // Email Address
-        Text(
-          displayEmail,
-          style: AppTypography.supporting,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        // Email Address Row
+        Row(
+          children: [
+            const Icon(
+              Icons.email_rounded,
+              size: 13,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                displayEmail,
+                style: AppTypography.supporting,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 5),
 
@@ -579,27 +612,26 @@ class ProfileHeroCard extends StatelessWidget {
               const SizedBox(height: 8),
 
               // Next Rank & Points Remaining
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
                       'Next Rank: #1000',
+                      overflow: TextOverflow.ellipsis,
                       style: AppTypography.microTag.copyWith(
                         color: AppColors.borderSubtle,
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Text(
-                      '744 pts to go',
-                      style: AppTypography.microTag.copyWith(
-                        color: AppColors.textMuted,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '744 pts to go',
+                    style: AppTypography.microTag.copyWith(
+                      color: AppColors.textMuted,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),

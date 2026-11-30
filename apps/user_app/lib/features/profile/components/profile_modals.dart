@@ -26,41 +26,60 @@ class ProfileModals {
       text: profile.examPreparingFor ?? 'Student',
     );
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Padding(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(ctx).viewInsets.bottom,
           ),
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          child: AppBottomSheet(
+            title: 'Edit Profile',
+            subtitle: 'Update your display name, contact & target exam',
+            leadingIcon: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.brandGreen.withValues(alpha: 0.12),
+                borderRadius: AppRadii.borderMd,
+              ),
+              child: const Icon(
+                Icons.person_rounded,
+                color: AppColors.brandGreen,
+                size: 20,
+              ),
             ),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            showCloseButton: false,
+            bottomAction: AppButton(
+              label: 'Save Changes',
+              variant: AppButtonVariant.primary,
+              fullWidth: true,
+              backgroundColor: AppColors.brandGreen,
+              foregroundColor: Colors.white,
+              borderRadius: AppRadii.borderMd,
+              onPressed: () {
+                final updated = profile.copyWith(
+                  name: nameCtrl.text.trim().isNotEmpty
+                      ? nameCtrl.text.trim()
+                      : profile.name,
+                  phone: phoneCtrl.text.trim(),
+                  state: stateCtrl.text.trim(),
+                  examPreparingFor: examCtrl.text.trim(),
+                );
+                onSave(updated);
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Profile updated successfully!'),
+                    backgroundColor: AppColors.brandGreen,
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Edit Profile', style: AppTypography.sectionHeading),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Color(0xFF64748B),
-                      ),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
                 // Name field
                 _buildTextField(
                   label: 'Full Name',
@@ -90,46 +109,6 @@ class ProfileModals {
                   label: 'Target Exam / Role',
                   controller: examCtrl,
                   icon: Icons.school_rounded,
-                ),
-                const SizedBox(height: 20),
-
-                // Save Action Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      elevation: 0,
-                    ),
-                    onPressed: () {
-                      final updated = profile.copyWith(
-                        name: nameCtrl.text.trim().isNotEmpty
-                            ? nameCtrl.text.trim()
-                            : profile.name,
-                        phone: phoneCtrl.text.trim(),
-                        state: stateCtrl.text.trim(),
-                        examPreparingFor: examCtrl.text.trim(),
-                      );
-                      onSave(updated);
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Profile updated successfully!'),
-                          backgroundColor: Color(0xFF10B981),
-                          duration: Duration(seconds: 2),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      'Save Changes',
-                      style: AppTypography.buttonText,
-                    ),
-                  ),
                 ),
               ],
             ),

@@ -115,62 +115,65 @@ class AppBottomSheet extends StatelessWidget {
           borderRadius: AppRadii.bottomSheet,
           boxShadow: AppShadows.bottomSheet,
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: contentPadding ?? AppSpacing.bottomSheetPadding,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1. Top Drag Handle Pill
-                if (showDragHandle) ...[
-                  Center(
-                    child: Container(
-                      width: AppSpacing.bottomSheetDragHandleWidth,
-                      height: AppSpacing.bottomSheetDragHandleHeight,
-                      margin: const EdgeInsets.only(top: 4, bottom: 14),
-                      decoration: const BoxDecoration(
-                        color: AppColors.bottomSheetDragHandle,
-                        borderRadius: AppRadii.bottomSheetDragHandle,
+        child: Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: contentPadding ?? AppSpacing.bottomSheetPadding,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. Top Drag Handle Pill
+                  if (showDragHandle) ...[
+                    Center(
+                      child: Container(
+                        width: AppSpacing.bottomSheetDragHandleWidth,
+                        height: AppSpacing.bottomSheetDragHandleHeight,
+                        margin: const EdgeInsets.only(top: 4, bottom: 14),
+                        decoration: const BoxDecoration(
+                          color: AppColors.bottomSheetDragHandle,
+                          borderRadius: AppRadii.bottomSheetDragHandle,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
 
-                // 2. Header Section
-                if (header != null) ...[
-                  header!,
-                  const SizedBox(height: 14),
-                  const Divider(color: AppColors.bottomSheetBorder, height: 1),
-                  const SizedBox(height: 14),
-                ] else if (title != null) ...[
-                  _buildStandardHeader(context),
-                  const SizedBox(height: 14),
-                  const Divider(color: AppColors.bottomSheetBorder, height: 1),
-                  const SizedBox(height: 14),
-                ],
+                  // 2. Header Section
+                  if (header != null) ...[
+                    header!,
+                    const SizedBox(height: 14),
+                    const Divider(color: AppColors.bottomSheetBorder, height: 1),
+                    const SizedBox(height: 14),
+                  ] else if (title != null) ...[
+                    _buildStandardHeader(context),
+                    const SizedBox(height: 14),
+                    const Divider(color: AppColors.bottomSheetBorder, height: 1),
+                    const SizedBox(height: 14),
+                  ],
 
-                // 3. Scrollable or Flexible Body
-                if (scrollable)
-                  Flexible(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: child,
+                  // 3. Scrollable or Flexible Body
+                  if (scrollable)
+                    Flexible(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: child,
+                      ),
+                    )
+                  else
+                    Flexible(child: child),
+
+                  // 4. Sticky Bottom Action CTA
+                  if (bottomAction != null) ...[
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: bottomAction!,
                     ),
-                  )
-                else
-                  Flexible(child: child),
-
-                // 4. Sticky Bottom Action CTA
-                if (bottomAction != null) ...[
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: bottomAction!,
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

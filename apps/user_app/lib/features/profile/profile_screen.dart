@@ -267,131 +267,145 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showProgress() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      builder: (ctx) => AppBottomSheet(
+        title: 'My Learning Progress',
+        subtitle: 'Your tests, accuracy & battle performance',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.brandPrimary.withValues(alpha: 0.12),
+            borderRadius: AppRadii.borderMd,
           ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'My Learning Progress',
-                    style: AppTypography.sectionHeading,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              _buildMetricTile(
-                title: 'Tests Attempted',
-                value: '28 Tests',
-                icon: Icons.feed_rounded,
-                color: const Color(0xFF10B981),
-              ),
-              _buildMetricTile(
-                title: 'Average Accuracy',
-                value: '78%',
-                icon: Icons.track_changes_rounded,
-                color: const Color(0xFFF43F5E),
-              ),
-              _buildMetricTile(
-                title: '1v1 Battle Win Rate',
-                value: '64%',
-                icon: Icons.sports_kabaddi_rounded,
-                color: const Color(0xFF0284C7),
-              ),
-              _buildMetricTile(
-                title: 'Total Study Time',
-                value: '34 Hours',
-                icon: Icons.timer_rounded,
-                color: const Color(0xFF8B5CF6),
-              ),
-            ],
+          child: const Icon(
+            Icons.insights_rounded,
+            color: AppColors.brandPrimary,
+            size: 20,
           ),
-        );
-      },
+        ),
+        showCloseButton: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildMetricTile(
+              title: 'Tests Attempted',
+              value: '28 Tests',
+              icon: Icons.feed_rounded,
+              color: const Color(0xFF10B981),
+            ),
+            _buildMetricTile(
+              title: 'Average Accuracy',
+              value: '78%',
+              icon: Icons.track_changes_rounded,
+              color: const Color(0xFFF43F5E),
+            ),
+            _buildMetricTile(
+              title: '1v1 Battle Win Rate',
+              value: '64%',
+              icon: Icons.sports_kabaddi_rounded,
+              color: const Color(0xFF0284C7),
+            ),
+            _buildMetricTile(
+              title: 'Total Study Time',
+              value: '34 Hours',
+              icon: Icons.timer_rounded,
+              color: const Color(0xFF8B5CF6),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   void _showAchievements() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final badges = [
-          ('Quiz Master', 'Scored 90%+ in 5 consecutive tests', '🏆', true),
-          (
-            'Streak Champion',
-            'Completed 7-day daily learning streak',
-            '🔥',
-            true,
-          ),
-          ('1v1 Gladiator', 'Won 10 arena battles against peers', '⚔️', true),
-          ('Fast Solver', 'Answered all questions in under 30s', '⚡', true),
-          (
-            'PRO Gold Member',
-            'Active premium subscription tier',
-            '👑',
-            _currentProfile.isPro,
-          ),
-        ];
+    final badges = [
+      (
+        'Quiz Master',
+        'Scored 90%+ in 5 consecutive tests',
+        Icons.emoji_events_rounded,
+        const Color(0xFFF59E0B),
+        true,
+      ),
+      (
+        'Streak Champion',
+        'Completed 7-day daily learning streak',
+        Icons.local_fire_department_rounded,
+        const Color(0xFFF97316),
+        true,
+      ),
+      (
+        '1v1 Gladiator',
+        'Won 10 arena battles against peers',
+        Icons.sports_kabaddi_rounded,
+        const Color(0xFF2563EB),
+        true,
+      ),
+      (
+        'Fast Solver',
+        'Answered all questions in under 30s',
+        Icons.bolt_rounded,
+        const Color(0xFF8B5CF6),
+        true,
+      ),
+      (
+        'PRO Gold Member',
+        'Active premium subscription tier',
+        Icons.workspace_premium_rounded,
+        const Color(0xFFEAB308),
+        _currentProfile.isPro,
+      ),
+    ];
 
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    AppBottomSheet.show(
+      context: context,
+      builder: (ctx) => AppBottomSheet(
+        title: 'My Achievements & Badges',
+        subtitle: 'Unlocked milestones & membership tier',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFEF3C7),
+            borderRadius: AppRadii.borderMd,
           ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'My Achievements & Badges',
-                    style: AppTypography.sectionHeading,
+          child: const Icon(
+            Icons.emoji_events_rounded,
+            color: Color(0xFFF59E0B),
+            size: 20,
+          ),
+        ),
+        showCloseButton: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ...badges.map(
+              (b) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: b.$4.withValues(alpha: 0.12),
+                    borderRadius: AppRadii.borderMd,
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              ...badges.map(
-                (b) => ListTile(
-                  leading: Text(b.$3, style: AppTypography.displayMedium),
-                  title: Text(b.$1, style: AppTypography.titleSmall),
-                  subtitle: Text(b.$2, style: AppTypography.metricLabel),
-                  trailing: Icon(
-                    b.$4
-                        ? Icons.check_circle_rounded
-                        : Icons.lock_outline_rounded,
-                    color: b.$4
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFF94A3B8),
-                  ),
+                  child: Icon(b.$3, color: b.$4, size: 22),
+                ),
+                title: Text(b.$1, style: AppTypography.titleSmall),
+                subtitle: Text(b.$2, style: AppTypography.metricLabel),
+                trailing: Icon(
+                  b.$5
+                      ? Icons.check_circle_rounded
+                      : Icons.lock_outline_rounded,
+                  color: b.$5
+                      ? const Color(0xFF10B981)
+                      : const Color(0xFF94A3B8),
                 ),
               ),
-            ],
-          ),
-        );
-      },
+            ),
+          ],
+        ),
+      ),
     );
   }
 

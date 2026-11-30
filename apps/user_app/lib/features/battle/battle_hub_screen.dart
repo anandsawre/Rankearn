@@ -887,62 +887,50 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   }
 
   void _openRewardsModal() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(20),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      builder: (ctx) => AppBottomSheet(
+        title: '1v1 Battle Rewards',
+        subtitle: 'Win coins, badges, passes & verified certificates',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFEF3C7),
+            borderRadius: AppRadii.borderMd,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: const [
-                      Icon(Icons.military_tech_rounded, color: Color(0xFFF59E0B)),
-                      SizedBox(width: 8),
-                      Text('1v1 Battle Rewards', style: AppTypography.titleLarge),
-                    ],
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-              const Divider(),
-              const ListTile(
-                leading: Icon(Icons.monetization_on_rounded, color: Color(0xFFF59E0B)),
-                title: Text('Instant Coins', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Earn 50 to 100+ coins on each 1v1 battle victory!'),
-              ),
-              const ListTile(
-                leading: Icon(Icons.emoji_events_rounded, color: Color(0xFFEAB308)),
-                title: Text('Rank Badges', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Climb divisions from Bronze up to Grandmaster.'),
-              ),
-              const ListTile(
-                leading: Icon(Icons.card_giftcard_rounded, color: Color(0xFF8B5CF6)),
-                title: Text('Exciting Prizes & Passes', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Top performers receive special gifts and tournament entries.'),
-              ),
-              const ListTile(
-                leading: Icon(Icons.workspace_premium_rounded, color: Color(0xFF2587F8)),
-                title: Text('Verified Certificates', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Showcase verified Rankearn academic competition skill.'),
-              ),
-            ],
+          child: const Icon(
+            Icons.military_tech_rounded,
+            color: Color(0xFFF59E0B),
+            size: 20,
           ),
-        );
-      },
+        ),
+        showCloseButton: false,
+        child: const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.monetization_on_rounded, color: Color(0xFFF59E0B)),
+              title: Text('Instant Coins', style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('Earn 50 to 100+ coins on each 1v1 battle victory!'),
+            ),
+            ListTile(
+              leading: Icon(Icons.emoji_events_rounded, color: Color(0xFFEAB308)),
+              title: Text('Rank Badges', style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('Climb divisions from Bronze up to Grandmaster.'),
+            ),
+            ListTile(
+              leading: Icon(Icons.card_giftcard_rounded, color: Color(0xFF8B5CF6)),
+              title: Text('Exciting Prizes & Passes', style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('Top performers receive special gifts and tournament entries.'),
+            ),
+            ListTile(
+              leading: Icon(Icons.workspace_premium_rounded, color: Color(0xFF2587F8)),
+              title: Text('Verified Certificates', style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('Showcase verified Rankearn academic competition skill.'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
