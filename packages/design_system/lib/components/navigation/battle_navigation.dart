@@ -4,7 +4,7 @@ import 'app_segmented_filter_nav.dart';
 enum BattleNavTab { oneVOne, twoPlayers, customRoom, history }
 
 /// Segmented tab navigation for the 1v1 Battle Tab
-/// (1v1 Battle, 2 Players, Custom Room, History)
+/// (1v1 Battle, Multiplayer, Custom Room, History)
 class BattleNavigationTabs extends StatelessWidget {
   final BattleNavTab selectedTab;
   final ValueChanged<BattleNavTab> onTabSelected;
@@ -32,7 +32,7 @@ class BattleNavigationTabs extends StatelessWidget {
         ),
         AppFilterNavItem<BattleNavTab>(
           value: BattleNavTab.twoPlayers,
-          label: '2 Players',
+          label: 'Multiplayer',
           icon: Icons.groups_rounded,
         ),
         AppFilterNavItem<BattleNavTab>(

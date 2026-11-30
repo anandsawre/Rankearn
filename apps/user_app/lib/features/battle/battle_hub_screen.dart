@@ -153,10 +153,12 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
 
   // --- Multiplayer Tournament Arena Flow (Phase 3) ---
   void _openMultiplayerArena({
-    String title = 'Maha GK Clash (50 Players)',
+    String title = 'Maha GK Clash (Up to 50 Players)',
     String subject = 'General Knowledge & Science',
     int fee = 50,
-    int prizePool = 2250,
+    int minPlayers = 3,
+    int maxPlayers = 50,
+    int commissionPercent = 10,
   }) {
     if (!FeatureFlagsRepository().isEnabled('multiplayer_battle')) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -167,27 +169,260 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       );
       return;
     }
-    if (widget.userCoins < fee) {
-      _showInsufficientCoinsDialog(fee);
-      return;
-    }
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => MultiplayerArenaScreen(
-          arenaTitle: title,
-          subject: subject,
-          totalPlayers: 50,
-          entryFee: fee,
-          prizePool: prizePool,
-          profile: widget.profile,
-          userCoins: widget.userCoins,
-          onCoinUpdate: (delta) {
-            widget.onCoinUpdate?.call(delta);
-            _loadBattleData();
-          },
+    final hasEnoughCoins = widget.userCoins >= fee;
+    final perPlayerPool = (fee * (100 - commissionPercent) / 100).floor();
+    final minPrizePool = perPlayerPool * minPlayers;
+
+    AppBottomSheet.show(
+      context: context,
+      builder: (ctx) => AppBottomSheet(
+        title: title,
+        subtitle: subject,
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.brandPrimary.withValues(alpha: 0.12),
+            borderRadius: AppRadii.borderMd,
+            border: Border.all(
+              color: AppColors.brandPrimary.withValues(alpha: 0.25),
+            ),
+          ),
+          child: const Icon(
+            Icons.groups_rounded,
+            color: AppColors.brandPrimary,
+            size: 20,
+          ),
+        ),
+        showCloseButton: false,
+        bottomAction: Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Cancel',
+                variant: AppButtonVariant.outlined,
+                fullWidth: true,
+                borderRadius: AppRadii.borderMd,
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: hasEnoughCoins
+                  ? AppButton(
+                      label: 'Enter Lobby ($fee Coins)',
+                      variant: AppButtonVariant.primary,
+                      fullWidth: true,
+                      borderRadius: AppRadii.borderMd,
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => MultiplayerArenaScreen(
+                              arenaTitle: title,
+                              subject: subject,
+                              totalPlayers: maxPlayers,
+                              entryFee: fee,
+                              minPlayers: minPlayers,
+                              commissionPercent: commissionPercent,
+                              profile: widget.profile,
+                              userCoins: widget.userCoins,
+                              onCoinUpdate: (delta) {
+                                widget.onCoinUpdate?.call(delta);
+                                _loadBattleData();
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  : AppButton(
+                      label: 'Add Coins',
+                      variant: AppButtonVariant.primary,
+                      fullWidth: true,
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.white,
+                      borderRadius: AppRadii.borderMd,
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        widget.onOpenWallet?.call();
+                      },
+                    ),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                _buildArenaStatTile(
+                  icon: Icons.people_alt_rounded,
+                  label: 'Min–Max',
+                  value: '$minPlayers–$maxPlayers',
+                  accent: AppColors.brandPrimary,
+                ),
+                const SizedBox(width: 10),
+                _buildArenaStatTile(
+                  icon: Icons.monetization_on_rounded,
+                  label: 'Entry Fee',
+                  value: '$fee Coins',
+                  accent: const Color(0xFFF59E0B),
+                ),
+                const SizedBox(width: 10),
+                _buildArenaStatTile(
+                  icon: Icons.emoji_events_rounded,
+                  label: 'Prize Pool',
+                  value: '$minPrizePool+ Coins',
+                  accent: const Color(0xFF10B981),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.adminNeutralLight,
+                borderRadius: AppRadii.borderLg,
+                border: Border.all(color: AppColors.bottomSheetBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'How Live Multiplayer Works',
+                    style: AppTypography.labelLarge.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _buildArenaRuleRow(
+                    Icons.hourglass_top_rounded,
+                    '45s waiting lobby: starts when $minPlayers+ players join, else 100% instant refund.',
+                  ),
+                  const SizedBox(height: 8),
+                  _buildArenaRuleRow(
+                    Icons.bolt_rounded,
+                    'Live Speed Scoring: faster correct answers earn more points (15 + seconds left).',
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Prize Distribution (${100 - commissionPercent}% of total entries)',
+                    style: AppTypography.labelMedium.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  _buildArenaRuleRow(
+                    Icons.looks_one_rounded,
+                    'Rank #1: 25% • Rank #2: 15% • Rank #3: 10% of prize pool.',
+                  ),
+                  const SizedBox(height: 4),
+                  _buildArenaRuleRow(
+                    Icons.groups_rounded,
+                    'Ranks #4 – #20: remaining 50% shared equally (up to Top 20 winners; Top 3 in small lobbies).',
+                  ),
+                ],
+              ),
+            ),
+            if (!hasEnoughCoins) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: AppRadii.borderMd,
+                  border: Border.all(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      color: Color(0xFFD97706),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Need $fee coins to join (Balance: ${widget.userCoins} coins).',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: const Color(0xFF92400E),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildArenaStatTile({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color accent,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.08),
+          borderRadius: AppRadii.borderMd,
+          border: Border.all(color: accent.withValues(alpha: 0.2)),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 18, color: accent),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelLarge.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            Text(
+              label,
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildArenaRuleRow(IconData icon, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: AppColors.brandPrimary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary,
+              height: 1.35,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -844,11 +1079,12 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
             BattleNavigationTabs(
               selectedTab: _selectedTab,
               onTabSelected: (tab) {
-                setState(() => _selectedTab = tab);
                 if (tab == BattleNavTab.customRoom) {
                   _openCustomRoomDialog();
                 } else if (tab == BattleNavTab.twoPlayers) {
                   _openMultiplayerArena();
+                } else {
+                  setState(() => _selectedTab = tab);
                 }
               },
             ),

@@ -1555,6 +1555,151 @@ class BattleRepository {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Dynamic Real-Time Multiplayer Arena & Lobby RPCs
+  // ---------------------------------------------------------------------------
+
+  Future<Result<Map<String, dynamic>>> joinMultiplayerArena({
+    required String title,
+    required String subject,
+    required int entryFee,
+    required int minPlayers,
+    required int maxPlayers,
+    required int questionCount,
+    required int timerSeconds,
+    required int commissionPercent,
+    required String playerName,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database connection is not initialized.');
+    }
+    try {
+      final res = await client.rpc(
+        'join_multiplayer_arena',
+        params: {
+          'p_title': title,
+          'p_subject': subject,
+          'p_entry_fee': entryFee,
+          'p_min_players': minPlayers,
+          'p_max_players': maxPlayers,
+          'p_question_count': questionCount,
+          'p_timer_seconds': timerSeconds,
+          'p_commission_percent': commissionPercent,
+          'p_player_name': playerName,
+        },
+      );
+      return Success(Map<String, dynamic>.from(res as Map));
+    } catch (e) {
+      return Failure('Could not join multiplayer arena: $e', e);
+    }
+  }
+
+  Future<Result<Map<String, dynamic>>> leaveMultiplayerArena(String arenaId) async {
+    final client = _client;
+    if (client == null) return const Success({'refunded': false});
+    try {
+      final res = await client.rpc(
+        'leave_multiplayer_arena',
+        params: {'p_arena_id': arenaId},
+      );
+      return Success(Map<String, dynamic>.from(res as Map));
+    } catch (e) {
+      return Failure('Could not leave multiplayer arena: $e', e);
+    }
+  }
+
+  Future<Result<Map<String, dynamic>>> checkAndAdvanceMultiplayerLobby(String arenaId) async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database connection is not initialized.');
+    }
+    try {
+      final res = await client.rpc(
+        'check_and_advance_multiplayer_lobby',
+        params: {'p_arena_id': arenaId},
+      );
+      return Success(Map<String, dynamic>.from(res as Map));
+    } catch (e) {
+      return Failure('Failed to refresh lobby: $e', e);
+    }
+  }
+
+  Future<Result<List<BattleQuestion>>> getMultiplayerQuestionsByIds(
+    List<String> questionIds,
+  ) async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database connection is not initialized.');
+    }
+    if (questionIds.isEmpty) {
+      return const Failure('No questions assigned to this arena.');
+    }
+    try {
+      final rows = await client
+          .from('battle_questions')
+          .select()
+          .inFilter('id', questionIds);
+      final byId = <String, BattleQuestion>{};
+      for (final raw in rows as List) {
+        final q = BattleQuestion.fromJson(Map<String, dynamic>.from(raw as Map));
+        byId[q.id] = q;
+      }
+      final ordered = <BattleQuestion>[];
+      for (final id in questionIds) {
+        final q = byId[id];
+        if (q != null) ordered.add(q);
+      }
+      if (ordered.isEmpty) {
+        return const Failure('Questions could not be loaded for this arena.');
+      }
+      return Success(ordered);
+    } catch (e) {
+      return Failure('Failed to load arena questions: $e', e);
+    }
+  }
+
+  Future<void> syncMultiplayerScore({
+    required String arenaId,
+    required int score,
+    required int correctCount,
+    required int answeredCount,
+    bool finished = false,
+  }) async {
+    final client = _client;
+    if (client == null) return;
+    try {
+      await client.rpc(
+        'sync_multiplayer_score',
+        params: {
+          'p_arena_id': arenaId,
+          'p_score': score,
+          'p_correct_count': correctCount,
+          'p_answered_count': answeredCount,
+          'p_finished': finished,
+        },
+      );
+    } catch (_) {
+      // Best-effort live sync; final sync retries on finish
+    }
+  }
+
+  Future<Result<Map<String, dynamic>>> finalizeMultiplayerArena(String arenaId) async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database connection is not initialized.');
+    }
+    try {
+      final res = await client.rpc(
+        'finalize_multiplayer_arena',
+        params: {'p_arena_id': arenaId},
+      );
+      return Success(Map<String, dynamic>.from(res as Map));
+    } catch (e) {
+      return Failure('Failed to finalize multiplayer arena: $e', e);
+    }
+  }
+
   static const List<BattlePlayerModel> _defaultTopPlayers = [
     BattlePlayerModel(rank: 1, id: 'u_1', name: 'Aman Kumar', score: 12540),
     BattlePlayerModel(rank: 2, id: 'u_2', name: 'Priya Singh', score: 11230),
