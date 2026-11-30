@@ -90,7 +90,6 @@ class AppBottomNav extends StatelessWidget {
         }
 
         return Container(
-          height: 68,
           decoration: const BoxDecoration(
             color: Colors.white,
             border: Border(
@@ -106,9 +105,11 @@ class AppBottomNav extends StatelessWidget {
           ),
           child: SafeArea(
             top: false,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: items.map((item) {
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: items.map((item) {
                 final isSelected = _isSelected(item.$1);
                 final activeColor = AppColors.brandGreen;
                 final inactiveColor = AppColors.textSecondary;
@@ -160,6 +161,7 @@ class AppBottomNav extends StatelessWidget {
                   ),
                 );
               }).toList(),
+              ),
             ),
           ),
         );
