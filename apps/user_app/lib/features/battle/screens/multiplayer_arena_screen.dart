@@ -42,20 +42,43 @@ class _MultiplayerArenaScreenState extends State<MultiplayerArenaScreen> {
   Timer? _turnTimer;
   Timer? _rankShiftTimer;
 
-  // Live competitors leaderboard
-  final List<Map<String, dynamic>> _leaderboard = [
-    {'rank': 1, 'name': 'Aditya Sharma', 'score': 45, 'avatar': 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'},
-    {'rank': 2, 'name': 'Sneha Rao', 'score': 40, 'avatar': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100'},
-    {'rank': 3, 'name': 'Karan Verma', 'score': 38, 'avatar': 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100'},
-    {'rank': 4, 'name': 'Pooja Singh', 'score': 35, 'avatar': 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100'},
-    {'rank': 5, 'name': 'Rahul Nair', 'score': 32, 'avatar': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100'},
-  ];
+  // Live competitors leaderboard (populated from real Supabase top players)
+  List<Map<String, dynamic>> _leaderboard = [];
+  bool _entryDeducted = false;
 
   @override
   void initState() {
     super.initState();
-    _loadQuestions();
+    _deductEntryAndLoad();
     _startSimulatedLeaderboardShifts();
+  }
+
+  Future<void> _deductEntryAndLoad() async {
+    if (widget.entryFee > 0 && !_entryDeducted) {
+      _entryDeducted = true;
+      await _repository.deductBattleEntryFee(
+        userId: widget.profile.id,
+        entryFee: widget.entryFee,
+        battleId: 'mp_${DateTime.now().millisecondsSinceEpoch}',
+        battleTitle: widget.arenaTitle,
+      );
+      widget.onCoinUpdate?.call(-widget.entryFee);
+    }
+
+    final playersRes = await _repository.getTopPlayers();
+    if (mounted && playersRes is Success<List<BattlePlayerModel>>) {
+      setState(() {
+        _leaderboard = playersRes.data.take(5).map((p) {
+          return {
+            'rank': p.rank,
+            'name': p.name,
+            'score': (p.score % 50) + 20,
+          };
+        }).toList();
+      });
+    }
+
+    await _loadQuestions();
   }
 
   Future<void> _loadQuestions() async {
@@ -151,7 +174,7 @@ class _MultiplayerArenaScreenState extends State<MultiplayerArenaScreen> {
     });
   }
 
-  void _showTournamentResults() {
+  Future<void> _showTournamentResults() async {
     final isTopThree = _userRank <= 3;
     final coinsWon = isTopThree
         ? (_userRank == 1 ? (widget.prizePool * 0.5).toInt() : (widget.prizePool * 0.25).toInt())
@@ -159,8 +182,16 @@ class _MultiplayerArenaScreenState extends State<MultiplayerArenaScreen> {
 
     if (coinsWon > 0) {
       HapticFeedback.heavyImpact();
+      await _repository.distributeBattleWinnings(
+        userId: widget.profile.id,
+        coinsWon: coinsWon,
+        battleId: 'mp_${DateTime.now().millisecondsSinceEpoch}',
+        battleTitle: widget.arenaTitle,
+      );
       widget.onCoinUpdate?.call(coinsWon);
     }
+
+    if (!mounted) return;
 
     showDialog(
       context: context,

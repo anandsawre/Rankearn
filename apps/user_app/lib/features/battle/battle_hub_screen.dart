@@ -45,8 +45,8 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   Future<void> _loadBattleData() async {
     final statsRes = await _repository.getBattleStats(userId: widget.profile.id);
     final playersRes = await _repository.getTopPlayers();
-    final missionsRes = await _repository.getDailyMissions();
-    final historyRes = await _repository.getBattleHistory();
+    final missionsRes = await _repository.getDailyMissions(userId: widget.profile.id);
+    final historyRes = await _repository.getBattleHistory(userId: widget.profile.id);
     final openRes = await _repository.getOpenBattles(userId: widget.profile.id);
 
     if (!mounted) return;
@@ -113,7 +113,12 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   }
 
   // --- Interactive Matchmaking Flow (Screen 1: Finding Opponent Radar) ---
-  void _startMatchmaking({required String battleType, required int entryFee}) {
+  void _startMatchmaking({
+    required String battleType,
+    required int entryFee,
+    String? existingBattleId,
+    bool disableBotFallback = false,
+  }) {
     if (!FeatureFlagsRepository().isEnabled('1v1_battle')) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -135,6 +140,8 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
           profile: widget.profile,
           battleType: battleType,
           entryFee: entryFee,
+          existingBattleId: existingBattleId,
+          disableBotFallback: disableBotFallback,
           onCoinUpdate: (coinsWon) {
             widget.onCoinUpdate?.call(coinsWon);
             _loadBattleData();
@@ -235,19 +242,37 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       context: context,
       builder: (context) => _CustomRoomDialog(
         userCoins: widget.userCoins,
-        onRoomCreated: (roomCode, fee) {
+        userId: widget.profile.id,
+        hostName: widget.profile.name,
+        onRoomCreated: (battleId, roomCode, fee) {
           Navigator.pop(context);
-          _showRoomCreatedLobbyDialog(roomCode, fee);
+          _showRoomCreatedLobbyDialog(battleId, roomCode, fee);
         },
-        onJoinRoom: (roomCode) {
+        onJoinRoom: (session, entryFee) async {
           Navigator.pop(context);
-          _startMatchmaking(battleType: 'Friends Battle ($roomCode)', entryFee: 20);
+          if (entryFee > 0) {
+            widget.onCoinUpdate?.call(-entryFee);
+          }
+          await Navigator.of(this.context).push(
+            MaterialPageRoute(
+              builder: (_) => LiveArenaScreen(
+                initialSession: session,
+                userCoins: widget.userCoins - entryFee,
+                userProfile: widget.profile,
+                onCoinUpdate: (coinsDelta) {
+                  widget.onCoinUpdate?.call(coinsDelta);
+                  _loadBattleData();
+                },
+              ),
+            ),
+          );
+          if (mounted) _loadBattleData();
         },
       ),
     );
   }
 
-  void _showRoomCreatedLobbyDialog(String roomCode, int fee) {
+  void _showRoomCreatedLobbyDialog(String battleId, String roomCode, int fee) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -329,13 +354,21 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx),
+            onPressed: () {
+              BattleRepository().cancelWaitingBattle(battleId: battleId);
+              Navigator.pop(ctx);
+            },
             child: const Text('Close'),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              _startMatchmaking(battleType: 'Custom Room ($roomCode)', entryFee: fee);
+              _startMatchmaking(
+                battleType: 'Custom Room ($roomCode)',
+                entryFee: fee,
+                existingBattleId: battleId,
+                disableBotFallback: true,
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFF97316),
@@ -501,20 +534,34 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     );
   }
 
-  void _claimMissionReward(BattleMissionModel m) {
-    widget.onCoinUpdate?.call(m.rewardCoins);
-    setState(() {
-      final index = _missions.indexWhere((item) => item.id == m.id);
-      if (index != -1) {
-        _missions[index] = _missions[index].copyWith(isClaimed: true);
-      }
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('+${m.rewardCoins} coins added to your wallet!'),
-        backgroundColor: const Color(0xFF10B981),
-      ),
+  Future<void> _claimMissionReward(BattleMissionModel m) async {
+    final res = await _repository.claimDailyMissionReward(
+      userId: widget.profile.id,
+      mission: m,
     );
+    if (!mounted) return;
+    if (res is Success<int>) {
+      widget.onCoinUpdate?.call(m.rewardCoins);
+      setState(() {
+        final index = _missions.indexWhere((item) => item.id == m.id);
+        if (index != -1) {
+          _missions[index] = _missions[index].copyWith(isClaimed: true);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('+${m.rewardCoins} coins added to your wallet!'),
+          backgroundColor: const Color(0xFF10B981),
+        ),
+      );
+    } else if (res is Failure<int>) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(res.message),
+          backgroundColor: const Color(0xFFD97706),
+        ),
+      );
+    }
   }
 
   IconData _getMissionIcon(String key) {
@@ -1472,11 +1519,15 @@ class _MatchmakingDialogState extends State<_MatchmakingDialog>
 /// Custom Room creation / join dialog
 class _CustomRoomDialog extends StatefulWidget {
   final int userCoins;
-  final void Function(String roomCode, int fee) onRoomCreated;
-  final void Function(String roomCode) onJoinRoom;
+  final String userId;
+  final String hostName;
+  final void Function(String battleId, String roomCode, int fee) onRoomCreated;
+  final Future<void> Function(BattleSession session, int entryFee) onJoinRoom;
 
   const _CustomRoomDialog({
     required this.userCoins,
+    required this.userId,
+    required this.hostName,
     required this.onRoomCreated,
     required this.onJoinRoom,
   });
@@ -1489,6 +1540,60 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
   int _selectedFee = 20;
   final TextEditingController _codeController = TextEditingController();
   bool _isCreateTab = true;
+  bool _isSubmitting = false;
+  String? _errorMsg;
+
+  Future<void> _handleCreateRoom() async {
+    if (_isSubmitting) return;
+    if (widget.userCoins < _selectedFee) {
+      setState(() => _errorMsg = 'Insufficient coins! Need $_selectedFee Coins.');
+      return;
+    }
+    setState(() {
+      _isSubmitting = true;
+      _errorMsg = null;
+    });
+    final res = await BattleRepository().createCustomRoom(
+      entryFee: _selectedFee,
+      hostName: widget.hostName,
+      userId: widget.userId,
+    );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    if (res is Success<Map<String, dynamic>>) {
+      final battleId = res.data['battle_id']?.toString() ?? '';
+      final roomCode = res.data['room_code']?.toString() ?? '';
+      widget.onRoomCreated(battleId, roomCode, _selectedFee);
+    } else if (res is Failure<Map<String, dynamic>>) {
+      setState(() => _errorMsg = res.message);
+    }
+  }
+
+  Future<void> _handleJoinRoom() async {
+    if (_isSubmitting) return;
+    final code = _codeController.text.trim().toUpperCase();
+    if (code.isEmpty) {
+      setState(() => _errorMsg = 'Please enter a room code.');
+      return;
+    }
+    setState(() {
+      _isSubmitting = true;
+      _errorMsg = null;
+    });
+    final res = await BattleRepository().joinCustomRoomByCode(
+      roomCode: code,
+      userId: widget.userId,
+      playerName: widget.hostName,
+      userCoins: widget.userCoins,
+    );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+    if (res is Success<BattleSession>) {
+      await widget.onJoinRoom(res.data, res.data.entryFee);
+    } else if (res is Failure<BattleSession>) {
+      setState(() => _errorMsg = res.message);
+    }
+  }
 
   @override
   void dispose() {
@@ -1596,21 +1701,38 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+              if (_errorMsg != null) ...[
+                Text(
+                  _errorMsg!,
+                  style: const TextStyle(
+                    color: Color(0xFFDC2626),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
                 height: 42,
                 child: ElevatedButton(
-                  onPressed: () {
-                    final code = 'RK-${(1000 + DateTime.now().millisecond % 9000)}';
-                    widget.onRoomCreated(code, _selectedFee);
-                  },
+                  onPressed: _isSubmitting ? null : _handleCreateRoom,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFF97316),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Generate Room Code', style: TextStyle(fontWeight: FontWeight.w900)),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Generate Room Code', style: TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ),
             ] else ...[
@@ -1625,21 +1747,38 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+              if (_errorMsg != null) ...[
+                Text(
+                  _errorMsg!,
+                  style: const TextStyle(
+                    color: Color(0xFFDC2626),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
                 height: 42,
                 child: ElevatedButton(
-                  onPressed: () {
-                    final code = _codeController.text.trim();
-                    if (code.isNotEmpty) widget.onJoinRoom(code);
-                  },
+                  onPressed: _isSubmitting ? null : _handleJoinRoom,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF10B981),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('Join Arena', style: TextStyle(fontWeight: FontWeight.w900)),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Join Arena', style: TextStyle(fontWeight: FontWeight.w900)),
                 ),
               ),
             ],

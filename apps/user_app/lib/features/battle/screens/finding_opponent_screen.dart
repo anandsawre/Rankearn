@@ -14,6 +14,8 @@ class FindingOpponentScreen extends StatefulWidget {
   final UserProfile profile;
   final String battleType;
   final int entryFee;
+  final String? existingBattleId;
+  final bool disableBotFallback;
   final void Function(int coinsDelta)? onCoinUpdate;
 
   const FindingOpponentScreen({
@@ -22,6 +24,8 @@ class FindingOpponentScreen extends StatefulWidget {
     required this.profile,
     this.battleType = '1v1 Battle',
     this.entryFee = 100,
+    this.existingBattleId,
+    this.disableBotFallback = false,
     this.onCoinUpdate,
   });
 
@@ -60,29 +64,36 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
       return;
     }
 
-    _botFallback = settings['botFallback'] as bool? ?? true;
+    _botFallback = widget.disableBotFallback
+        ? false
+        : (settings['botFallback'] as bool? ?? true);
     _botAccuracy = (settings['botAccuracy'] as num?)?.toDouble() ?? 0.65;
-    final timeoutSecs =
-        ((settings['matchmakingTimeout'] as num?)?.toInt() ?? 10).clamp(5, 30);
+    final timeoutSecs = widget.existingBattleId != null
+        ? 120
+        : ((settings['matchmakingTimeout'] as num?)?.toInt() ?? 10).clamp(5, 30);
 
-    // 1. Check for an existing real waiting player or create a waiting room
-    final queueRes = await _repository.findOrCreateWaitingBattle(
-      userId: widget.profile.id,
-      entryFee: widget.entryFee,
-    );
-    if (!mounted || _isFinalizing) return;
-
-    _waitingBattleId = queueRes['battle_id']?.toString();
-    final immediatelyMatched = queueRes['matched'] == true;
-
-    if (immediatelyMatched) {
-      await _launchMatch(
-        battleId: _waitingBattleId!,
-        opponentId: queueRes['opponent_id']?.toString(),
-        opponentName: queueRes['opponent_name']?.toString(),
-        isBotFallback: false,
+    // 1. Use pre-created custom room battle if provided, else find/create queue room
+    if (widget.existingBattleId != null && widget.existingBattleId!.isNotEmpty) {
+      _waitingBattleId = widget.existingBattleId;
+    } else {
+      final queueRes = await _repository.findOrCreateWaitingBattle(
+        userId: widget.profile.id,
+        entryFee: widget.entryFee,
       );
-      return;
+      if (!mounted || _isFinalizing) return;
+
+      _waitingBattleId = queueRes['battle_id']?.toString();
+      final immediatelyMatched = queueRes['matched'] == true;
+
+      if (immediatelyMatched) {
+        await _launchMatch(
+          battleId: _waitingBattleId!,
+          opponentId: queueRes['opponent_id']?.toString(),
+          opponentName: queueRes['opponent_name']?.toString(),
+          isBotFallback: false,
+        );
+        return;
+      }
     }
 
     // 2. Poll every 1.5s during the radar scan window to see if a real opponent joins

@@ -15,44 +15,70 @@ class BattleRepository {
   SupabaseClient? get _client => _explicitClient ?? SupabaseConfig.clientSafe;
 
   /// Fetch overview battle statistics (Players Online, Battles Played, Your Wins, Win Rate)
+  /// Fetch real Battle Hub summary stats from Supabase
   Future<Result<BattleStatsModel>> getBattleStats({String? userId}) async {
     final client = _client;
     if (client == null) {
       return const Success(BattleStatsModel(
-        playersOnline: 2468,
-        battlesPlayed: 12540,
-        yourWins: 186,
-        winRatePercent: 72,
+        playersOnline: 0,
+        battlesPlayed: 0,
+        yourWins: 0,
+        winRatePercent: 0,
       ));
     }
 
     try {
-      // Query battles count
-      final totalRes = await client.from('battles').count(CountOption.exact);
-      final winsCount = userId != null
-          ? await client
-              .from('battles')
-              .count(CountOption.exact)
-              .eq('winner_id', userId)
-          : 186;
+      final authId = client.auth.currentUser?.id;
+      final targetId = (userId != null && userId.isNotEmpty) ? userId : (authId ?? '');
 
-      final total = totalRes > 0 ? totalRes : 12540;
-      final wins = winsCount > 0 ? winsCount : 186;
-      final rate = total > 0 ? ((wins / total) * 100).round() : 72;
+      int battlesPlayed = 0;
+      int yourWins = 0;
+
+      if (targetId.isNotEmpty) {
+        battlesPlayed = await client
+            .from('battles')
+            .count(CountOption.exact)
+            .or('creator_id.eq.$targetId,opponent_id.eq.$targetId')
+            .eq('status', 'completed');
+
+        yourWins = await client
+            .from('battles')
+            .count(CountOption.exact)
+            .eq('winner_id', targetId)
+            .eq('status', 'completed');
+      } else {
+        battlesPlayed = await client
+            .from('battles')
+            .count(CountOption.exact)
+            .eq('status', 'completed');
+      }
+
+      final activeCutoff = DateTime.now()
+          .toUtc()
+          .subtract(const Duration(minutes: 30))
+          .toIso8601String();
+      final activeProfiles = await client
+          .from('profiles')
+          .count(CountOption.exact)
+          .gte('updated_at', activeCutoff);
+
+      final playersOnline = activeProfiles > 0 ? activeProfiles : 1;
+      final winRate = battlesPlayed > 0
+          ? ((yourWins / battlesPlayed) * 100).round().clamp(0, 100)
+          : 0;
 
       return Success(BattleStatsModel(
-        playersOnline: 2468,
-        battlesPlayed: total,
-        yourWins: wins,
-        winRatePercent: rate > 100 ? 72 : rate,
+        playersOnline: playersOnline,
+        battlesPlayed: battlesPlayed,
+        yourWins: yourWins,
+        winRatePercent: winRate,
       ));
     } catch (_) {
-      // Graceful fallback to reference design values
       return const Success(BattleStatsModel(
-        playersOnline: 2468,
-        battlesPlayed: 12540,
-        yourWins: 186,
-        winRatePercent: 72,
+        playersOnline: 1,
+        battlesPlayed: 0,
+        yourWins: 0,
+        winRatePercent: 0,
       ));
     }
   }
@@ -91,88 +117,290 @@ class BattleRepository {
     }
   }
 
-  /// Fetch Daily Battle Missions
-  Future<Result<List<BattleMissionModel>>> getDailyMissions() async {
-    return const Success([
+  String _todayKey() {
+    final now = DateTime.now();
+    final m = now.month.toString().padLeft(2, '0');
+    final d = now.day.toString().padLeft(2, '0');
+    return '${now.year}-$m-$d';
+  }
+
+  /// Fetch Daily Battle Missions with real today's progress & DB claim status
+  Future<Result<List<BattleMissionModel>>> getDailyMissions({String? userId}) async {
+    final client = _client;
+    final authId = client?.auth.currentUser?.id;
+    final targetId = (userId != null && userId.isNotEmpty) ? userId : (authId ?? '');
+
+    int playedToday = 0;
+    int wonToday = 0;
+    bool highScoreToday = false;
+    bool friendBattleToday = false;
+    final claimedIds = <String>{};
+
+    if (client != null && targetId.isNotEmpty) {
+      try {
+        final nowLocal = DateTime.now();
+        final startOfDayUtc = DateTime(nowLocal.year, nowLocal.month, nowLocal.day)
+            .toUtc()
+            .toIso8601String();
+
+        final rows = await client
+            .from('battles')
+            .select('creator_id, opponent_id, winner_id, creator_score, opponent_score, room_code')
+            .or('creator_id.eq.$targetId,opponent_id.eq.$targetId')
+            .eq('status', 'completed')
+            .gte('created_at', startOfDayUtc);
+
+        for (final r in (rows as List)) {
+          playedToday++;
+          final cid = r['creator_id']?.toString() ?? '';
+          final isCreator = cid == targetId;
+          final myScore = isCreator
+              ? ((r['creator_score'] as num?)?.toInt() ?? 0)
+              : ((r['opponent_score'] as num?)?.toInt() ?? 0);
+          if (r['winner_id']?.toString() == targetId) wonToday++;
+          if (myScore >= 40) highScoreToday = true;
+          if (r['room_code'] != null && r['room_code'].toString().isNotEmpty) {
+            friendBattleToday = true;
+          }
+        }
+
+        final dayKey = _todayKey();
+        final refKeys = [
+          'mission_bm_01_$dayKey',
+          'mission_bm_02_$dayKey',
+          'mission_bm_03_$dayKey',
+          'mission_bm_04_$dayKey',
+        ];
+        final txRows = await client
+            .from('wallet_transactions')
+            .select('reference_id')
+            .eq('user_id', targetId)
+            .inFilter('reference_id', refKeys);
+        for (final tx in (txRows as List)) {
+          final ref = tx['reference_id']?.toString() ?? '';
+          for (final id in ['bm_01', 'bm_02', 'bm_03', 'bm_04']) {
+            if (ref == 'mission_${id}_$dayKey') claimedIds.add(id);
+          }
+        }
+      } catch (_) {}
+    }
+
+    return Success([
       BattleMissionModel(
         id: 'bm_01',
         title: 'Play 3 Battles',
         iconKey: 'swords',
-        currentProgress: 1,
+        currentProgress: playedToday.clamp(0, 3),
         targetProgress: 3,
         rewardCoins: 100,
+        isClaimed: claimedIds.contains('bm_01'),
       ),
       BattleMissionModel(
         id: 'bm_02',
         title: 'Win 2 Battles',
         iconKey: 'trophy',
-        currentProgress: 0,
+        currentProgress: wonToday.clamp(0, 2),
         targetProgress: 2,
         rewardCoins: 150,
+        isClaimed: claimedIds.contains('bm_02'),
       ),
       BattleMissionModel(
         id: 'bm_03',
         title: 'Score 80%+',
         iconKey: 'chart',
-        currentProgress: 0,
+        currentProgress: highScoreToday ? 1 : 0,
         targetProgress: 1,
         rewardCoins: 200,
+        isClaimed: claimedIds.contains('bm_03'),
       ),
       BattleMissionModel(
         id: 'bm_04',
         title: 'Battle with Friend',
         iconKey: 'friends',
-        currentProgress: 0,
+        currentProgress: friendBattleToday ? 1 : 0,
         targetProgress: 1,
         rewardCoins: 100,
+        isClaimed: claimedIds.contains('bm_04'),
       ),
     ]);
   }
 
-  /// Fetch previous Battle History
-  Future<Result<List<BattleHistoryItemModel>>> getBattleHistory() async {
-    return const Success([
-      BattleHistoryItemModel(
-        id: 'bh_01',
-        opponentName: 'Vikram Joshi',
-        dateString: 'Today, 2:45 PM',
-        result: 'Won',
-        myScore: 40,
-        opponentScore: 20,
-        coinsDelta: 50,
-        battleType: 'Quick Battle',
-      ),
-      BattleHistoryItemModel(
-        id: 'bh_02',
-        opponentName: 'Ananya Sharma',
-        dateString: 'Yesterday',
-        result: 'Won',
-        myScore: 50,
-        opponentScore: 30,
-        coinsDelta: 100,
-        battleType: 'Ranked Battle',
-      ),
-      BattleHistoryItemModel(
-        id: 'bh_03',
-        opponentName: 'Suresh Patel',
-        dateString: '2 days ago',
-        result: 'Lost',
-        myScore: 20,
-        opponentScore: 40,
-        coinsDelta: -20,
-        battleType: 'Quick Battle',
-      ),
-      BattleHistoryItemModel(
-        id: 'bh_04',
-        opponentName: 'Kunal Verma',
-        dateString: '3 days ago',
-        result: 'Won',
-        myScore: 30,
-        opponentScore: 30,
-        coinsDelta: 50,
-        battleType: 'Friends Battle',
-      ),
-    ]);
+  /// Claim a completed Daily Battle Mission reward and credit Supabase wallet
+  Future<Result<int>> claimDailyMissionReward({
+    required String userId,
+    required BattleMissionModel mission,
+  }) async {
+    final client = _client;
+    final authId = client?.auth.currentUser?.id;
+    final targetId = (authId != null && authId.isNotEmpty) ? authId : userId;
+    if (client == null || targetId.isEmpty) {
+      return const Failure('Please login to claim mission rewards.');
+    }
+    if (mission.currentProgress < mission.targetProgress) {
+      return const Failure('Complete the mission target first.');
+    }
+
+    try {
+      final refId = 'mission_${mission.id}_${_todayKey()}';
+      final existing = await client
+          .from('wallet_transactions')
+          .select('id')
+          .eq('user_id', targetId)
+          .eq('reference_id', refId)
+          .maybeSingle();
+
+      if (existing != null) {
+        return const Failure('Mission reward already claimed today.');
+      }
+
+      final profile = await client
+          .from('profiles')
+          .select('coins, total_earned')
+          .eq('id', targetId)
+          .single();
+
+      final currentCoins = (profile['coins'] as num?)?.toInt() ?? 0;
+      final totalEarned = (profile['total_earned'] as num?)?.toInt() ?? 0;
+      final newCoins = currentCoins + mission.rewardCoins;
+
+      await client.from('profiles').update({
+        'coins': newCoins,
+        'total_earned': totalEarned + mission.rewardCoins,
+      }).eq('id', targetId);
+
+      await client.from('wallet_transactions').insert({
+        'user_id': targetId,
+        'amount': mission.rewardCoins,
+        'type': 'credit',
+        'category': 'battle_mission',
+        'reference_id': refId,
+        'title': 'Mission Reward: ${mission.title}',
+        'balance_after': newCoins,
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+      });
+
+      return Success(newCoins);
+    } catch (e) {
+      return Failure('Could not claim mission reward: $e', e);
+    }
+  }
+
+  String _formatHistoryDate(DateTime dt) {
+    final local = dt.toLocal();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(local.year, local.month, local.day);
+    final diffDays = today.difference(target).inDays;
+    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final min = local.minute.toString().padLeft(2, '0');
+    final ampm = local.hour >= 12 ? 'PM' : 'AM';
+    if (diffDays == 0) return 'Today, $hour:$min $ampm';
+    if (diffDays == 1) return 'Yesterday, $hour:$min $ampm';
+    return '$diffDays days ago';
+  }
+
+  /// Fetch real Battle History for [userId] from Supabase `battles` table
+  Future<Result<List<BattleHistoryItemModel>>> getBattleHistory({String? userId}) async {
+    final client = _client;
+    final authId = client?.auth.currentUser?.id;
+    final targetId = (userId != null && userId.isNotEmpty) ? userId : (authId ?? '');
+
+    if (client == null || targetId.isEmpty) {
+      return const Success([]);
+    }
+
+    try {
+      final rows = await client
+          .from('battles')
+          .select('id, creator_id, opponent_id, winner_id, entry_fee, creator_score, opponent_score, room_code, completed_at, created_at')
+          .or('creator_id.eq.$targetId,opponent_id.eq.$targetId')
+          .eq('status', 'completed')
+          .order('created_at', ascending: false)
+          .limit(20);
+
+      final list = List<Map<String, dynamic>>.from(rows as List);
+      final oppIds = <String>{};
+      for (final r in list) {
+        final cid = r['creator_id']?.toString() ?? '';
+        final oid = r['opponent_id']?.toString() ?? '';
+        final otherId = cid == targetId ? oid : cid;
+        if (otherId.isNotEmpty) oppIds.add(otherId);
+      }
+
+      final namesById = <String, String>{};
+      if (oppIds.isNotEmpty) {
+        try {
+          final profiles = await client
+              .from('profiles')
+              .select('id, name, email')
+              .inFilter('id', oppIds.toList());
+          for (final p in (profiles as List)) {
+            final pid = p['id']?.toString() ?? '';
+            final name = p['name']?.toString().trim() ?? '';
+            final email = p['email']?.toString().trim() ?? '';
+            if (pid.isNotEmpty) {
+              namesById[pid] = name.isNotEmpty
+                  ? name
+                  : (email.isNotEmpty ? email.split('@').first : 'Opponent');
+            }
+          }
+        } catch (_) {}
+      }
+
+      final history = list.map((r) {
+        final cid = r['creator_id']?.toString() ?? '';
+        final oid = r['opponent_id']?.toString() ?? '';
+        final isCreator = cid == targetId;
+        final otherId = isCreator ? oid : cid;
+        final oppName = otherId.isEmpty ? 'Quiz Bot' : (namesById[otherId] ?? 'Opponent');
+
+        final myScore = isCreator
+            ? ((r['creator_score'] as num?)?.toInt() ?? 0)
+            : ((r['opponent_score'] as num?)?.toInt() ?? 0);
+        final oppScore = isCreator
+            ? ((r['opponent_score'] as num?)?.toInt() ?? 0)
+            : ((r['creator_score'] as num?)?.toInt() ?? 0);
+
+        final winnerId = r['winner_id']?.toString() ?? '';
+        final entryFee = (r['entry_fee'] as num?)?.toInt() ?? 0;
+
+        String resultStr;
+        int coinsDelta;
+        if (winnerId == targetId) {
+          resultStr = 'Won';
+          coinsDelta = entryFee;
+        } else if (winnerId.isEmpty && myScore == oppScore) {
+          resultStr = 'Draw';
+          coinsDelta = 0;
+        } else {
+          resultStr = 'Lost';
+          coinsDelta = -entryFee;
+        }
+
+        final hasRoomCode = r['room_code'] != null && r['room_code'].toString().isNotEmpty;
+        final battleType = hasRoomCode
+            ? 'Friends Battle'
+            : (entryFee >= 100 ? 'Ranked Battle' : 'Quick Battle');
+
+        final rawDt = r['completed_at'] ?? r['created_at'];
+        final dt = DateTime.tryParse(rawDt?.toString() ?? '') ?? DateTime.now();
+
+        return BattleHistoryItemModel(
+          id: r['id']?.toString() ?? '',
+          opponentName: oppName,
+          dateString: _formatHistoryDate(dt),
+          result: resultStr,
+          myScore: myScore,
+          opponentScore: oppScore,
+          coinsDelta: coinsDelta,
+          battleType: battleType,
+        );
+      }).toList();
+
+      return Success(history);
+    } catch (_) {
+      return const Success([]);
+    }
   }
 
   /// Request Quick / Ranked Matchmaking
@@ -200,18 +428,115 @@ class BattleRepository {
     });
   }
 
-  /// Create Custom Room with unique 6-character room code
+  /// Create Custom Room in Supabase `battles` table with unique room code
   Future<Result<Map<String, dynamic>>> createCustomRoom({
     required int entryFee,
     required String hostName,
+    String? userId,
   }) async {
-    final code = 'RK-${(1000 + DateTime.now().millisecond % 9000)}';
-    return Success({
-      'room_code': code,
-      'entry_fee': entryFee,
-      'host_name': hostName,
-      'status': 'waiting_for_players',
-    });
+    final codeNum = 1000 + math.Random().nextInt(9000);
+    final code = 'RK-$codeNum';
+    final battleId = 'btl_${DateTime.now().millisecondsSinceEpoch}';
+    final client = _client;
+    final resolvedUserId =
+        (userId != null && userId.isNotEmpty) ? userId : client?.auth.currentUser?.id;
+
+    if (client == null || resolvedUserId == null || resolvedUserId.isEmpty) {
+      return const Failure('Please login to create a custom battle room.');
+    }
+
+    try {
+      await client.from('battles').insert({
+        'id': battleId,
+        'creator_id': resolvedUserId,
+        'entry_fee': entryFee,
+        'status': 'waiting',
+        'room_code': code,
+        'creator_score': 0,
+        'opponent_score': 0,
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+      });
+
+      return Success({
+        'battle_id': battleId,
+        'room_code': code,
+        'entry_fee': entryFee,
+        'host_name': hostName,
+        'status': 'waiting',
+      });
+    } catch (e) {
+      return Failure('Could not create custom room: $e', e);
+    }
+  }
+
+  /// Join a waiting Custom Room by its room code (e.g. RK-7821)
+  Future<Result<BattleSession>> joinCustomRoomByCode({
+    required String roomCode,
+    required String userId,
+    required String playerName,
+    required int userCoins,
+  }) async {
+    final client = _client;
+    if (client == null || userId.isEmpty) {
+      return const Failure('Please login to join a custom room.');
+    }
+
+    final normalizedCode = roomCode.trim().toUpperCase();
+    if (normalizedCode.isEmpty) {
+      return const Failure('Please enter a valid room code.');
+    }
+
+    try {
+      final cutoff = DateTime.now()
+          .toUtc()
+          .subtract(const Duration(minutes: 30))
+          .toIso8601String();
+
+      final row = await client
+          .from('battles')
+          .select('id, creator_id, opponent_id, entry_fee, status, created_at')
+          .eq('room_code', normalizedCode)
+          .eq('status', 'waiting')
+          .gte('created_at', cutoff)
+          .order('created_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+
+      if (row == null) {
+        return const Failure('Room not found, expired, or already started.');
+      }
+
+      final battleId = row['id']?.toString() ?? '';
+      final creatorId = row['creator_id']?.toString() ?? '';
+      final entryFee = (row['entry_fee'] as num?)?.toInt() ?? 0;
+
+      if (creatorId == userId) {
+        return const Failure('You cannot join your own custom room.');
+      }
+      if (userCoins < entryFee) {
+        return Failure('Insufficient coins! Entry fee is $entryFee Coins.');
+      }
+
+      final creatorName = await _resolveProfileName(creatorId);
+      final room = OpenBattleRoom(
+        id: battleId,
+        creatorId: creatorId,
+        creatorName: creatorName,
+        opponentId: null,
+        entryFee: entryFee,
+        status: 'waiting',
+        createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal() ??
+            DateTime.now(),
+      );
+
+      return await joinExistingBattleSession(
+        battle: room,
+        userId: userId,
+        playerName: playerName,
+      );
+    } catch (e) {
+      return Failure('Failed to join custom room: $e', e);
+    }
   }
 
   /// Fetch Admin-configured Battle Settings from Supabase `app_configs`
@@ -434,6 +759,7 @@ class BattleRepository {
           .from('battles')
           .select('id, creator_id, entry_fee, created_at')
           .eq('status', 'waiting')
+          .isFilter('room_code', null)
           .eq('entry_fee', entryFee)
           .neq('creator_id', userId)
           .gte('created_at', cutoff)
