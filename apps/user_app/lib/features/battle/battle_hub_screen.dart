@@ -981,56 +981,43 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
         ),
         const SizedBox(height: 18),
 
-        // 3. Weekly Leaderboard
-        WeeklyLeaderboardCard(
-          title: 'Weekly Leaderboard',
-          topUsers: const [
-            {
-              'rank': 1,
-              'name': 'Aman Kumar',
-              'coins': 12540,
-              'avatarColor': Color(0xFF3B82F6),
-              'initial': 'A',
+        // 3. Weekly Leaderboard (Real Supabase Top Players)
+        if (_topPlayers.isNotEmpty) ...[
+          WeeklyLeaderboardCard(
+            title: 'Weekly Leaderboard',
+            topUsers: List.generate(_topPlayers.take(5).length, (index) {
+              final p = _topPlayers[index];
+              const palette = [
+                Color(0xFF3B82F6),
+                Color(0xFFEC4899),
+                Color(0xFFF59E0B),
+                Color(0xFF10B981),
+                Color(0xFF8B5CF6),
+              ];
+              final initial = p.name.trim().isNotEmpty
+                  ? p.name.trim()[0].toUpperCase()
+                  : 'P';
+              return {
+                'rank': p.rank,
+                'name': p.name,
+                'coins': p.score,
+                'avatarColor': palette[index % palette.length],
+                'initial': initial,
+              };
+            }),
+            onViewAll: _openLeaderboardModal,
+            onUserTap: (user) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    '${user['name']} • Rank #${user['rank']} with ${user['coins']} coins',
+                  ),
+                ),
+              );
             },
-            {
-              'rank': 2,
-              'name': 'Priya Singh',
-              'coins': 11230,
-              'avatarColor': Color(0xFFEC4899),
-              'initial': 'P',
-            },
-            {
-              'rank': 3,
-              'name': 'Rohit Rai',
-              'coins': 10980,
-              'avatarColor': Color(0xFFF59E0B),
-              'initial': 'R',
-            },
-            {
-              'rank': 4,
-              'name': 'Sneha Patel',
-              'coins': 9650,
-              'avatarColor': Color(0xFF10B981),
-              'initial': 'S',
-            },
-            {
-              'rank': 5,
-              'name': 'Vikram Singh',
-              'coins': 8420,
-              'avatarColor': Color(0xFF8B5CF6),
-              'initial': 'V',
-            },
-          ],
-          onViewAll: _openLeaderboardModal,
-          onUserTap: (user) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('${user['name']} • Rank #${user['rank']} with ${user['coins']} coins'),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 18),
+          ),
+          const SizedBox(height: 18),
+        ],
 
         // 4. Top Battle Rewards
         BattleTopRewardsCard(
@@ -1140,7 +1127,6 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                 _buildDailyMissionsGrid(isWideDesktop, isTablet),
               ],
             ],
-            const SizedBox(height: 24),
           ],
         );
 
@@ -1353,43 +1339,29 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     );
   }
 
-  // --- Top Players Grid (4 Cards) ---
+  // --- Top Players Grid (Real Players) ---
   Widget _buildTopPlayersGrid(bool isDesktop, bool isTablet) {
-    final players = _topPlayers.isNotEmpty
-        ? _topPlayers.take(4).toList()
-        : const [
-            BattlePlayerModel(rank: 1, id: '1', name: 'Aman Kumar', score: 12540),
-            BattlePlayerModel(rank: 2, id: '2', name: 'Priya Singh', score: 11230),
-            BattlePlayerModel(rank: 3, id: '3', name: 'Rohit Raj', score: 10980),
-            BattlePlayerModel(rank: 4, id: '4', name: 'Sneha Patel', score: 9650),
-          ];
+    final players = _topPlayers.take(4).toList();
+    if (players.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
-    final cards = [
-      BattlePlayerCard(
-        rank: 1,
-        name: players[0].name,
-        score: players[0].score,
-        avatarBgColor: const Color(0xFF99F6E4), // Mint/teal for boy 1
-      ),
-      BattlePlayerCard(
-        rank: 2,
-        name: players.length > 1 ? players[1].name : 'Priya Singh',
-        score: players.length > 1 ? players[1].score : 11230,
-        avatarBgColor: const Color(0xFFFBCFE8), // Pink for girl 1
-      ),
-      BattlePlayerCard(
-        rank: 3,
-        name: players.length > 2 ? players[2].name : 'Rohit Raj',
-        score: players.length > 2 ? players[2].score : 10980,
-        avatarBgColor: const Color(0xFFBAE6FD), // Sky blue for boy 2
-      ),
-      BattlePlayerCard(
-        rank: 4,
-        name: players.length > 3 ? players[3].name : 'Sneha Patel',
-        score: players.length > 3 ? players[3].score : 9650,
-        avatarBgColor: const Color(0xFFE2E8F0), // Slate for girl 2
-      ),
+    const avatarColors = [
+      Color(0xFF99F6E4),
+      Color(0xFFFBCFE8),
+      Color(0xFFBAE6FD),
+      Color(0xFFE2E8F0),
     ];
+
+    final cards = List.generate(players.length, (i) {
+      final p = players[i];
+      return BattlePlayerCard(
+        rank: p.rank,
+        name: p.name,
+        score: p.score,
+        avatarBgColor: avatarColors[i % avatarColors.length],
+      );
+    });
 
     if (isDesktop) {
       return Row(

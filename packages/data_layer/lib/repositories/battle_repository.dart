@@ -87,7 +87,7 @@ class BattleRepository {
   Future<Result<List<BattlePlayerModel>>> getTopPlayers() async {
     final client = _client;
     if (client == null) {
-      return const Success(_defaultTopPlayers);
+      return const Success([]);
     }
 
     try {
@@ -98,7 +98,7 @@ class BattleRepository {
           .limit(10);
 
       if (data.isEmpty) {
-        return const Success(_defaultTopPlayers);
+        return const Success([]);
       }
 
       final list = <BattlePlayerModel>[];
@@ -108,12 +108,12 @@ class BattleRepository {
           rank: i + 1,
           id: row['id'] as String? ?? 'p_$i',
           name: row['name'] as String? ?? 'Player ${i + 1}',
-          score: row['coins'] as int? ?? (12540 - (i * 800)),
+          score: (row['coins'] as num?)?.toInt() ?? 0,
         ));
       }
       return Success(list);
     } catch (_) {
-      return const Success(_defaultTopPlayers);
+      return const Success([]);
     }
   }
 
@@ -1710,10 +1710,4 @@ class BattleRepository {
     }
   }
 
-  static const List<BattlePlayerModel> _defaultTopPlayers = [
-    BattlePlayerModel(rank: 1, id: 'u_1', name: 'Aman Kumar', score: 12540),
-    BattlePlayerModel(rank: 2, id: 'u_2', name: 'Priya Singh', score: 11230),
-    BattlePlayerModel(rank: 3, id: 'u_3', name: 'Rohit Raj', score: 10980),
-    BattlePlayerModel(rank: 4, id: 'u_4', name: 'Sneha Patel', score: 9650),
-  ];
 }
