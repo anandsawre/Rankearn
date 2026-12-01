@@ -1,66 +1,119 @@
 import 'package:flutter/material.dart';
+import '../display/wave_background.dart';
+import '../../tokens/radii.dart';
 
 class ExamCategoryPalette {
-  final Color bg;
-  final Color bgEnd;
+  final Color waveLight;
+  final Color waveDark;
   final Color border;
   final Color accent;
+  final Color pillBg;
+  final Color pillFg;
+  final Color ctaStart;
+  final Color ctaEnd;
+  final Color ctaFg;
 
   const ExamCategoryPalette({
-    required this.bg,
-    required this.bgEnd,
+    required this.waveLight,
+    required this.waveDark,
     required this.border,
     required this.accent,
+    required this.pillBg,
+    required this.pillFg,
+    required this.ctaStart,
+    required this.ctaEnd,
+    this.ctaFg = Colors.white,
   });
 
   static const List<ExamCategoryPalette> defaultPalettes = [
+    // 0: Golden Yellow (All Exams)
     ExamCategoryPalette(
-      bg: Color(0xFFF5F7FF), // Soft Indigo
-      bgEnd: Color(0xFFE0E7FF),
-      border: Color(0xFFC7D2FE),
-      accent: Color(0xFF4F46E5),
-    ),
-    ExamCategoryPalette(
-      bg: Color(0xFFF0FDF4), // Soft Emerald
-      bgEnd: Color(0xFFD1FAE5),
-      border: Color(0xFFA7F3D0),
-      accent: Color(0xFF059669),
-    ),
-    ExamCategoryPalette(
-      bg: Color(0xFFFFFDF5), // Soft Amber
-      bgEnd: Color(0xFFFEF3C7),
-      border: Color(0xFFFDE68A),
-      accent: Color(0xFFD97706),
-    ),
-    ExamCategoryPalette(
-      bg: Color(0xFFFAF5FF), // Soft Purple
-      bgEnd: Color(0xFFF3E8FF),
-      border: Color(0xFFE9D5FF),
+      waveLight: Color(0xFFFEF08A),
+      waveDark: Color(0xFFFACC15),
+      border: Color(0xFFFDE047),
       accent: Color(0xFF7C3AED),
+      pillBg: Color(0xFFFEF08A),
+      pillFg: Color(0xFF713F12),
+      ctaStart: Color(0xFFFDE047),
+      ctaEnd: Color(0xFFF59E0B),
+      ctaFg: Color(0xFF0F172A),
     ),
+    // 1: Emerald Green (Railway / Target)
     ExamCategoryPalette(
-      bg: Color(0xFFFFF5F6), // Soft Rose
-      bgEnd: Color(0xFFFFE4E6),
-      border: Color(0xFFFECDD3),
+      waveLight: Color(0xFFBBF7D0),
+      waveDark: Color(0xFF22C55E),
+      border: Color(0xFF86EFAC),
+      accent: Color(0xFF16A34A),
+      pillBg: Color(0xFFDCFCE7),
+      pillFg: Color(0xFF166534),
+      ctaStart: Color(0xFF22C55E),
+      ctaEnd: Color(0xFF15803D),
+    ),
+    // 2: Indigo
+    ExamCategoryPalette(
+      waveLight: Color(0xFFC7D2FE),
+      waveDark: Color(0xFF6366F1),
+      border: Color(0xFFA5B4FC),
+      accent: Color(0xFF4F46E5),
+      pillBg: Color(0xFFE0E7FF),
+      pillFg: Color(0xFF3730A3),
+      ctaStart: Color(0xFF6366F1),
+      ctaEnd: Color(0xFF4338CA),
+    ),
+    // 3: Purple
+    ExamCategoryPalette(
+      waveLight: Color(0xFFE9D5FF),
+      waveDark: Color(0xFFA855F7),
+      border: Color(0xFFD8B4FE),
+      accent: Color(0xFF7C3AED),
+      pillBg: Color(0xFFF3E8FF),
+      pillFg: Color(0xFF6B21A8),
+      ctaStart: Color(0xFF9333EA),
+      ctaEnd: Color(0xFF6D28D9),
+    ),
+    // 4: Rose
+    ExamCategoryPalette(
+      waveLight: Color(0xFFFECDD3),
+      waveDark: Color(0xFFF43F5E),
+      border: Color(0xFFFDA4AF),
       accent: Color(0xFFE11D48),
+      pillBg: Color(0xFFFFE4E6),
+      pillFg: Color(0xFF9F1239),
+      ctaStart: Color(0xFFF43F5E),
+      ctaEnd: Color(0xFFBE123C),
     ),
+    // 5: Cyan
     ExamCategoryPalette(
-      bg: Color(0xFFF0FDFF), // Soft Cyan
-      bgEnd: Color(0xFFCFFAFE),
-      border: Color(0xFFA5F3FC),
+      waveLight: Color(0xFFA5F3FC),
+      waveDark: Color(0xFF06B6D4),
+      border: Color(0xFF67E8F9),
       accent: Color(0xFF0891B2),
+      pillBg: Color(0xFFCFFAFE),
+      pillFg: Color(0xFF155E75),
+      ctaStart: Color(0xFF06B6D4),
+      ctaEnd: Color(0xFF0E7490),
     ),
+    // 6: Orange
     ExamCategoryPalette(
-      bg: Color(0xFFFFF8F1), // Soft Orange
-      bgEnd: Color(0xFFFFEDD5),
-      border: Color(0xFFFED7AA),
+      waveLight: Color(0xFFFED7AA),
+      waveDark: Color(0xFFF97316),
+      border: Color(0xFFFDBA74),
       accent: Color(0xFFEA580C),
+      pillBg: Color(0xFFFFEDD5),
+      pillFg: Color(0xFF9A3412),
+      ctaStart: Color(0xFFF97316),
+      ctaEnd: Color(0xFFC2410C),
     ),
+    // 7: Teal
     ExamCategoryPalette(
-      bg: Color(0xFFF0FDF9), // Soft Teal
-      bgEnd: Color(0xFFCCFBF1),
-      border: Color(0xFF99F6E4),
+      waveLight: Color(0xFF99F6E4),
+      waveDark: Color(0xFF14B8A6),
+      border: Color(0xFF5EEAD4),
       accent: Color(0xFF0D9488),
+      pillBg: Color(0xFFCCFBF1),
+      pillFg: Color(0xFF115E59),
+      ctaStart: Color(0xFF14B8A6),
+      ctaEnd: Color(0xFF0F766E),
     ),
   ];
 
@@ -69,18 +122,49 @@ class ExamCategoryPalette {
   }
 }
 
-/// Standard Exam Category Card matching the reference Target Exam design
+class ExamStatItem {
+  final IconData icon;
+  final Color iconColor;
+  final String value;
+  final String label;
+
+  const ExamStatItem({
+    required this.icon,
+    required this.iconColor,
+    required this.value,
+    required this.label,
+  });
+}
+
+class ExamFeatureTile {
+  final IconData icon;
+  final Color iconColor;
+  final Color bgColor;
+  final String label;
+
+  const ExamFeatureTile({
+    required this.icon,
+    required this.iconColor,
+    required this.bgColor,
+    required this.label,
+  });
+}
+
+/// Rich Exam Category Showcase Card matching the Rankearn Explore by Exam design.
 class ExamCategoryCard extends StatelessWidget {
   final int index;
   final String id;
   final String name;
   final String badgeText;
+  final String? description;
   final IconData? icon;
+  final String? illustrationAssetPath;
+  final List<ExamStatItem>? stats;
+  final List<ExamFeatureTile>? features;
+  final String? ctaLabel;
   final bool isSelected;
   final VoidCallback onTap;
   final double? width;
-  final double? height;
-  final bool isHorizontal;
 
   const ExamCategoryCard({
     super.key,
@@ -88,12 +172,15 @@ class ExamCategoryCard extends StatelessWidget {
     required this.id,
     required this.name,
     required this.badgeText,
+    this.description,
     this.icon,
+    this.illustrationAssetPath,
+    this.stats,
+    this.features,
+    this.ctaLabel,
     this.isSelected = false,
     required this.onTap,
     this.width,
-    this.height,
-    this.isHorizontal = true,
   });
 
   static IconData resolveIcon(String name, String id) {
@@ -119,43 +206,29 @@ class ExamCategoryCard extends StatelessWidget {
     if (lower.contains('railway') ||
         lower.contains('rrb') ||
         lower.contains('ntpc') ||
-        lower.contains('group d')) {
-      return Icons.train_rounded;
-    }
-    if (lower.contains('ctest') ||
-        lower.contains('science') ||
-        lower.contains('tech') ||
-        lower.contains('lab')) {
-      return Icons.biotech_rounded;
+        lower.contains('technician')) {
+      return Icons.directions_transit_rounded;
     }
     if (lower.contains('bank') ||
         lower.contains('ibps') ||
-        lower.contains('sbi') ||
-        lower.contains('po') ||
-        lower.contains('clerk')) {
+        lower.contains('sbi')) {
       return Icons.savings_rounded;
     }
-    if (lower.contains('defence') ||
+    if (lower.contains('police') ||
+        lower.contains('defence') ||
         lower.contains('nda') ||
-        lower.contains('cds') ||
-        lower.contains('afcat')) {
+        lower.contains('cds')) {
       return Icons.shield_rounded;
+    }
+    if (lower.contains('neet') ||
+        lower.contains('jee') ||
+        lower.contains('gate')) {
+      return Icons.science_rounded;
     }
     if (lower.contains('teach') ||
         lower.contains('ctet') ||
-        lower.contains('tet') ||
-        lower.contains('bed')) {
-      return Icons.school_rounded;
-    }
-    if (lower.contains('police') ||
-        lower.contains('si') ||
-        lower.contains('constable')) {
-      return Icons.local_police_rounded;
-    }
-    if (lower.contains('math') ||
-        lower.contains('aptitude') ||
-        lower.contains('quant')) {
-      return Icons.calculate_rounded;
+        lower.contains('tet')) {
+      return Icons.menu_book_rounded;
     }
     return Icons.school_rounded;
   }
@@ -164,321 +237,423 @@ class ExamCategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = ExamCategoryPalette.forIndex(index);
     final iconData = icon ?? resolveIcon(name, id);
-    final cardWidth = width ?? (isHorizontal ? 190.0 : 122.0);
-    final cardHeight = height ?? (isHorizontal ? 66.0 : 144.0);
+    final cardWidth = width ?? 336.0;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
+    final effectiveDesc = description ??
+        (id == 'all'
+            ? 'Practice, learn and compete across all available competitive exams.'
+            : 'Targeted practice, previous year papers and mock tests for $name exam.');
+
+    final effectiveStats = stats ??
+        [
+          ExamStatItem(
+            icon: Icons.assignment_turned_in_rounded,
+            iconColor: palette.accent,
+            value: id == 'all' ? '10,000+' : '1,250+',
+            label: 'Tests',
+          ),
+          ExamStatItem(
+            icon: Icons.layers_rounded,
+            iconColor: const Color(0xFF16A34A),
+            value: id == 'all' ? '50+' : '5,000+',
+            label: id == 'all' ? 'Exams' : 'Questions',
+          ),
+          ExamStatItem(
+            icon: id == 'all' ? Icons.help_rounded : Icons.bar_chart_rounded,
+            iconColor: id == 'all'
+                ? const Color(0xFFF59E0B)
+                : const Color(0xFF16A34A),
+            value: id == 'all' ? '5 Lakh+' : '100%',
+            label: id == 'all' ? 'Questions' : 'Exam Focused',
+          ),
+        ];
+
+    final effectiveFeatures = features ??
+        const [
+          ExamFeatureTile(
+            icon: Icons.track_changes_rounded,
+            iconColor: Color(0xFFEF4444),
+            bgColor: Color(0xFFFFF7ED),
+            label: 'Mock\nTest',
+          ),
+          ExamFeatureTile(
+            icon: Icons.layers_rounded,
+            iconColor: Color(0xFF0284C7),
+            bgColor: Color(0xFFF0F9FF),
+            label: 'Sectional\nTest',
+          ),
+          ExamFeatureTile(
+            icon: Icons.description_rounded,
+            iconColor: Color(0xFF7C3AED),
+            bgColor: Color(0xFFF5F3FF),
+            label: 'PYQ\nPapers',
+          ),
+          ExamFeatureTile(
+            icon: Icons.sports_kabaddi_rounded,
+            iconColor: Color(0xFFF59E0B),
+            bgColor: Color(0xFFFFFBEB),
+            label: 'Quiz\nBattle',
+          ),
+        ];
+
+    return Container(
       width: cardWidth,
-      height: cardHeight,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [palette.bg, palette.bgEnd],
-        ),
-        borderRadius: BorderRadius.circular(isHorizontal ? 16 : 18),
+        color: Colors.white,
+        borderRadius: AppRadii.borderXl,
         border: Border.all(
-          color: isSelected ? palette.accent : palette.border.withAlpha(160),
-          width: isSelected ? 2 : 1.2,
+          color: isSelected ? palette.accent : palette.border,
+          width: isSelected ? 2 : 1.3,
         ),
         boxShadow: [
           BoxShadow(
-            color: isSelected
-                ? palette.accent.withAlpha(40)
-                : palette.accent.withAlpha(12),
-            blurRadius: isSelected ? 12 : 5,
-            offset: const Offset(0, 3),
+            color: palette.waveDark.withAlpha(32),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(isHorizontal ? 16 : 18),
+        borderRadius: AppRadii.borderXl,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
             child: Stack(
               children: [
-                if (isHorizontal) ...[
-                  // Background Design 1: Bottom-Right Watermark Icon
-                  Positioned(
-                    bottom: -6,
-                    right: -4,
-                    child: Transform.rotate(
-                      angle: -0.15,
-                      child: Icon(
-                        iconData,
-                        size: 46,
-                        color: palette.accent.withAlpha(isSelected ? 26 : 14),
-                      ),
-                    ),
+                Positioned.fill(
+                  child: WaveBackground(
+                    primaryColor: palette.waveDark,
+                    secondaryColor: palette.accent,
+                    accentColor: palette.waveLight,
+                    intensity: 1.35,
                   ),
-                  // Background Design 2: Top-Right Soft Glow Bubble
-                  Positioned(
-                    top: -12,
-                    right: -12,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: palette.accent.withAlpha(isSelected ? 24 : 14),
-                      ),
-                    ),
-                  ),
-                ] else ...[
-                  // Background Design 1: Top-Right Decorative Glow Circle
-                  Positioned(
-                    top: -16,
-                    right: -16,
-                    child: Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: palette.accent.withAlpha(isSelected ? 28 : 16),
-                      ),
-                    ),
-                  ),
-                  // Background Design 2: Top-Right Concentric Ring
-                  Positioned(
-                    top: -26,
-                    right: -26,
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: palette.accent.withAlpha(isSelected ? 32 : 18),
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Background Design 3: Bottom-Right Tilted Watermark Icon
-                  Positioned(
-                    bottom: -8,
-                    right: -8,
-                    child: Transform.rotate(
-                      angle: -0.15,
-                      child: Icon(
-                        iconData,
-                        size: 54,
-                        color: palette.accent.withAlpha(isSelected ? 30 : 18),
-                      ),
-                    ),
-                  ),
-                  // Background Design 4: Bottom-Left Soft White Highlight Bubble
-                  Positioned(
-                    bottom: -20,
-                    left: -20,
-                    child: Container(
-                      width: 55,
-                      height: 55,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withAlpha(isSelected ? 110 : 70),
-                      ),
-                    ),
-                  ),
-                ],
-
-                // Foreground Content
-                if (isHorizontal)
-                  SizedBox.expand(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1. Header + 3D Illustration
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: palette.accent.withAlpha(22),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              iconData,
-                              color: palette.accent,
-                              size: 21,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      width: 42,
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(12),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x140F172A),
+                                            blurRadius: 8,
+                                            offset: Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Icon(
+                                        iconData,
+                                        color: palette.accent,
+                                        size: 22,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w900,
+                                              color: Color(0xFF0F172A),
+                                              letterSpacing: -0.3,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: palette.pillBg,
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                            child: Text(
+                                              badgeText,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                                color: palette.pillFg,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
                                 Text(
-                                  name,
-                                  maxLines: 1,
+                                  effectiveDesc,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12.5,
-                                    color: isSelected
-                                        ? palette.accent
-                                        : const Color(0xFF1E293B),
-                                    height: 1.15,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF475569),
+                                    height: 1.35,
                                   ),
                                 ),
-                                const SizedBox(height: 3),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? palette.accent.withAlpha(25)
-                                        : Colors.white.withAlpha(200),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    badgeText,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: isSelected
-                                          ? palette.accent
-                                          : const Color(0xFF64748B),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _buildIllustration(palette, iconData),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      // 2. Stats Band
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withAlpha(242),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFF1F5F9)),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x0A0F172A),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: effectiveStats.take(3).map((s) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: s.iconColor.withAlpha(28),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      s.icon,
+                                      size: 15,
+                                      color: s.iconColor,
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (isSelected)
-                            Container(
-                              margin: const EdgeInsets.only(left: 4),
-                              padding: const EdgeInsets.all(2.5),
-                              decoration: BoxDecoration(
-                                color: palette.accent,
-                                shape: BoxShape.circle,
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          s.value,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w900,
+                                            color: Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                        Text(
+                                          s.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                              child: const Icon(
-                                Icons.check_rounded,
-                                color: Colors.white,
-                                size: 11,
-                              ),
-                            ),
-                        ],
+                            );
+                          }).toList(),
+                        ),
                       ),
-                    ),
-                  )
-                else
-                  SizedBox.expand(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(13),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: palette.accent.withAlpha(22),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              iconData,
-                              color: palette.accent,
-                              size: 23,
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                name,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12,
-                                  color: isSelected
-                                      ? palette.accent
-                                      : const Color(0xFF1E293B),
-                                  height: 1.2,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                      const SizedBox(height: 10),
+
+                      // 3. 4 Mini Feature Tiles
+                      Row(
+                        children: List.generate(effectiveFeatures.take(4).length,
+                            (i) {
+                          final f = effectiveFeatures[i];
+                          return Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                right: i < 3 ? 6 : 0,
                               ),
-                              const SizedBox(height: 5),
-                              Container(
+                              child: Container(
+                                height: 60,
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2.5,
+                                  horizontal: 4,
+                                  vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? palette.accent.withAlpha(25)
-                                      : Colors.white.withAlpha(190),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  badgeText,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: isSelected
-                                        ? palette.accent
-                                        : const Color(0xFF64748B),
+                                  color: f.bgColor,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: f.iconColor.withAlpha(28),
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(f.icon, size: 18, color: f.iconColor),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      f.label,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF1E293B),
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // 4. Pill CTA Button
+                      Container(
+                        height: 38,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [palette.ctaStart, palette.ctaEnd],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
                           ),
-                        ],
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: palette.ctaEnd.withAlpha(65),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: Text(
+                          ctaLabel ?? 'Explore $name',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: palette.ctaFg,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                if (isSelected && !isHorizontal)
-                  Positioned(
-                    top: 7,
-                    right: 7,
-                    child: Container(
-                      padding: const EdgeInsets.all(2.5),
-                      decoration: BoxDecoration(
-                        color: palette.accent,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 11,
-                      ),
-                    ),
-                  ),
+                ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildIllustration(ExamCategoryPalette palette, IconData iconData) {
+    if (illustrationAssetPath != null) {
+      return SizedBox(
+        width: 86,
+        height: 82,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset(
+            illustrationAssetPath!,
+            fit: BoxFit.contain,
+            colorBlendMode: BlendMode.multiply,
+            color: Colors.white,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: 78,
+      height: 78,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.white,
+            palette.waveLight.withAlpha(140),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.border.withAlpha(120)),
+        boxShadow: [
+          BoxShadow(
+            color: palette.waveDark.withAlpha(30),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            right: -6,
+            bottom: -6,
+            child: Icon(
+              iconData,
+              size: 46,
+              color: palette.accent.withAlpha(22),
+            ),
+          ),
+          Icon(
+            iconData,
+            size: 38,
+            color: palette.accent,
+          ),
+        ],
       ),
     );
   }

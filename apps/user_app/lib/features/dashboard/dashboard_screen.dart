@@ -694,29 +694,100 @@ class _DashboardScreenState extends State<DashboardScreen> {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ExamCategoryCard(
                   index: 0,
                   id: 'all',
                   name: 'All Exams',
-                  badgeText: 'All Tests',
+                  badgeText: 'Multiple Exams',
+                  stats: [
+                    ExamStatItem(
+                      icon: Icons.assignment_turned_in_rounded,
+                      iconColor: const Color(0xFF7C3AED),
+                      value: '${_examCategories.fold<int>(0, (sum, c) => sum + c.totalTests)}',
+                      label: 'Tests',
+                    ),
+                    ExamStatItem(
+                      icon: Icons.layers_rounded,
+                      iconColor: const Color(0xFF16A34A),
+                      value: '${_examCategories.length}+',
+                      label: 'Exams',
+                    ),
+                    const ExamStatItem(
+                      icon: Icons.help_rounded,
+                      iconColor: Color(0xFFF59E0B),
+                      value: '100%',
+                      label: 'Bilingual',
+                    ),
+                  ],
                   onTap: _openAllExams,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 for (int i = 0; i < _examCategories.length; i++) ...[
-                  ExamCategoryCard(
-                    index: i + 1,
-                    id: _examCategories[i].id,
-                    name: _examCategories[i].name,
-                    badgeText: _examCategories[i].totalMocks > 0 ||
-                            _examCategories[i].totalSectional > 0
-                        ? '${_examCategories[i].totalMocks} Mock • ${_examCategories[i].totalSectional} Sec'
-                        : (_examCategories[i].totalTests > 0
-                            ? '${_examCategories[i].totalTests} Tests'
-                            : 'Practice'),
-                    onTap: () => _openExam(_examCategories[i]),
+                  Builder(
+                    builder: (context) {
+                      final cat = _examCategories[i];
+                      return ExamCategoryCard(
+                        index: i + 1,
+                        id: cat.id,
+                        name: cat.name,
+                        badgeText: cat.totalMocks > 0 || cat.totalSectional > 0
+                            ? '${cat.totalMocks} Mock • ${cat.totalSectional} Sec'
+                            : (cat.totalTests > 0
+                                ? '${cat.totalTests} Tests'
+                                : 'Exam Series'),
+                        stats: [
+                          ExamStatItem(
+                            icon: Icons.assignment_turned_in_rounded,
+                            iconColor: ExamCategoryPalette.forIndex(i + 1).accent,
+                            value: '${cat.totalTests}',
+                            label: 'Tests',
+                          ),
+                          ExamStatItem(
+                            icon: Icons.track_changes_rounded,
+                            iconColor: const Color(0xFFEF4444),
+                            value: '${cat.totalMocks}',
+                            label: 'Mocks',
+                          ),
+                          ExamStatItem(
+                            icon: Icons.bar_chart_rounded,
+                            iconColor: const Color(0xFF16A34A),
+                            value: '${cat.totalSectional}',
+                            label: 'Sectional',
+                          ),
+                        ],
+                        features: const [
+                          ExamFeatureTile(
+                            icon: Icons.computer_rounded,
+                            iconColor: Color(0xFF2563EB),
+                            bgColor: Color(0xFFEFF6FF),
+                            label: 'Mock\nTest',
+                          ),
+                          ExamFeatureTile(
+                            icon: Icons.layers_rounded,
+                            iconColor: Color(0xFF7C3AED),
+                            bgColor: Color(0xFFF5F3FF),
+                            label: 'Previous\nYear Paper',
+                          ),
+                          ExamFeatureTile(
+                            icon: Icons.menu_book_rounded,
+                            iconColor: Color(0xFF16A34A),
+                            bgColor: Color(0xFFF0FDF4),
+                            label: 'Topic Wise\nPractice',
+                          ),
+                          ExamFeatureTile(
+                            icon: Icons.bar_chart_rounded,
+                            iconColor: Color(0xFFEC4899),
+                            bgColor: Color(0xFFFDF2F8),
+                            label: 'Performance\nAnalysis',
+                          ),
+                        ],
+                        onTap: () => _openExam(cat),
+                      );
+                    },
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                 ],
               ],
             ),
