@@ -852,146 +852,102 @@ class _QuizScreenState extends State<QuizScreen> {
         _getStatusCount(QuestionStatus.answeredAndMarked, 'All');
     final notVisited = _getStatusCount(QuestionStatus.notVisited, 'All');
 
-    final shouldSubmit = await showDialog<bool>(
+    final shouldSubmit = await AppBottomSheet.show<bool>(
       context: context,
-      builder: (ctx) {
-        final isMobile = MediaQuery.of(ctx).size.width < 480;
-        return Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          child: Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(maxWidth: 440),
-            padding: EdgeInsets.all(isMobile ? 18 : 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEFF6FF),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.help_outline_rounded,
-                    color: Color(0xFF007BFF),
-                    size: 32,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Submit Test?',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 22,
-                    color: Color(0xFF0F172A),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Are you sure you want to submit your test?\nYou will not be able to change your answers after submission.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFF64748B),
-                    fontSize: 13,
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Summary stats table matching reference screenshot
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildSummaryRow(
-                        'Total Questions',
-                        '$total',
-                        const Color(0xFF0F172A),
-                      ),
-                      const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                      _buildSummaryRow(
-                        'Answered',
-                        '$answered',
-                        const Color(0xFF28A745),
-                      ),
-                      const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                      _buildSummaryRow(
-                        'Not Answered',
-                        '$notAnswered',
-                        const Color(0xFFDC3545),
-                      ),
-                      const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                      _buildSummaryRow(
-                        'Marked for Review',
-                        '$marked',
-                        const Color(0xFF6F42C1),
-                      ),
-                      const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                      _buildSummaryRow(
-                        'Not Visited',
-                        '$notVisited',
-                        const Color(0xFF64748B),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppButton(
-                        label: 'Cancel',
-                        variant: AppButtonVariant.secondary,
-                        size: AppButtonSize.large,
-                        height: 48,
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF334155),
-                        borderColor: const Color(0xFFCBD5E1),
-                        borderRadius: BorderRadius.circular(14),
-                        customTextStyle: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                        ),
-                        onPressed: () => Navigator.of(ctx).pop(false),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: AppButton(
-                        label: 'Yes, Submit',
-                        variant: AppButtonVariant.primary,
-                        size: AppButtonSize.large,
-                        height: 48,
-                        backgroundColor: const Color(0xFF007BFF),
-                        foregroundColor: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        customTextStyle: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                        ),
-                        onPressed: () => Navigator.of(ctx).pop(true),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+      builder: (ctx) => AppBottomSheet(
+        title: 'Submit Test?',
+        subtitle: 'You will not be able to change your answers after submission.',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEFF6FF),
+            borderRadius: AppRadii.borderMd,
+            border: Border.all(
+              color: const Color(0xFF007BFF).withValues(alpha: 0.25),
             ),
           ),
-        );
-      },
+          child: const Icon(
+            Icons.help_outline_rounded,
+            color: Color(0xFF007BFF),
+            size: 20,
+          ),
+        ),
+        showCloseButton: false,
+        bottomAction: Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Cancel',
+                variant: AppButtonVariant.outlined,
+                fullWidth: true,
+                foregroundColor: const Color(0xFF475569),
+                borderColor: const Color(0xFFCBD5E1),
+                borderRadius: AppRadii.borderMd,
+                onPressed: () => Navigator.of(ctx).pop(false),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                label: 'Yes, Submit',
+                variant: AppButtonVariant.primary,
+                fullWidth: true,
+                backgroundColor: const Color(0xFF007BFF),
+                foregroundColor: Colors.white,
+                borderRadius: AppRadii.borderMd,
+                onPressed: () => Navigator.of(ctx).pop(true),
+              ),
+            ),
+          ],
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.adminNeutralLight,
+            borderRadius: AppRadii.borderLg,
+            border: Border.all(color: AppColors.bottomSheetBorder),
+          ),
+          child: Column(
+            children: [
+              _buildSummaryRow(
+                'Total Questions',
+                '$total',
+                const Color(0xFF0F172A),
+                icon: Icons.quiz_rounded,
+              ),
+              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              _buildSummaryRow(
+                'Answered',
+                '$answered',
+                const Color(0xFF28A745),
+                icon: Icons.check_circle_rounded,
+              ),
+              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              _buildSummaryRow(
+                'Not Answered',
+                '$notAnswered',
+                const Color(0xFFDC3545),
+                icon: Icons.cancel_rounded,
+              ),
+              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              _buildSummaryRow(
+                'Marked for Review',
+                '$marked',
+                const Color(0xFF6F42C1),
+                icon: Icons.bookmark_rounded,
+              ),
+              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              _buildSummaryRow(
+                'Not Visited',
+                '$notVisited',
+                const Color(0xFF64748B),
+                icon: Icons.visibility_off_rounded,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
 
     if (shouldSubmit == true && mounted) {
@@ -999,22 +955,37 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
-  Widget _buildSummaryRow(String label, String value, Color color) {
+  Widget _buildSummaryRow(
+    String label,
+    String value,
+    Color color, {
+    IconData? icon,
+  }) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: Color(0xFF475569),
-            fontWeight: FontWeight.w600,
+        if (icon != null) ...[
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 15, color: color),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: Text(
+            label,
+            style: AppTypography.bodyMedium.copyWith(
+              color: const Color(0xFF475569),
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         Text(
           value,
-          style: TextStyle(
-            fontSize: 14,
+          style: AppTypography.titleSmall.copyWith(
             fontWeight: FontWeight.w800,
             color: color,
           ),

@@ -799,45 +799,89 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
   }
 
   void _showPurchaseDialog(TestModel test) {
-    showDialog(
+    AppBottomSheet.show(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: const [
-            Icon(Icons.lock_open_rounded, color: Color(0xFFF59E0B)),
-            SizedBox(width: 8),
-            Text(
-              'Unlock Test Series',
-              style: TextStyle(fontWeight: FontWeight.w900),
+      builder: (ctx) => AppBottomSheet(
+        title: 'Unlock Test Series',
+        subtitle: test.title,
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFBEB),
+            borderRadius: AppRadii.borderMd,
+            border: Border.all(
+              color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+            ),
+          ),
+          child: const Icon(
+            Icons.lock_open_rounded,
+            color: Color(0xFFF59E0B),
+            size: 20,
+          ),
+        ),
+        showCloseButton: false,
+        bottomAction: Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Cancel',
+                variant: AppButtonVariant.outlined,
+                fullWidth: true,
+                foregroundColor: const Color(0xFF475569),
+                borderColor: const Color(0xFFCBD5E1),
+                borderRadius: AppRadii.borderMd,
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                label: 'Unlock & Start',
+                variant: AppButtonVariant.primary,
+                fullWidth: true,
+                backgroundColor: const Color(0xFFF59E0B),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFBBF24), Color(0xFFD97706)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                foregroundColor: Colors.white,
+                borderRadius: AppRadii.borderMd,
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  widget.onStartTest(test);
+                },
+              ),
             ),
           ],
         ),
-        content: Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              test.title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-            ),
-            const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadii.borderMd,
                 border: Border.all(color: const Color(0xFFFDE68A)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Price to Unlock:'),
+                  Text(
+                    'Price to Unlock:',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   Text(
                     '${test.unlockPriceCoins} Coins',
-                    style: const TextStyle(
+                    style: AppTypography.titleMedium.copyWith(
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFFD97706),
+                      color: const Color(0xFFD97706),
                     ),
                   ),
                 ],
@@ -846,35 +890,12 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
             const SizedBox(height: 10),
             Text(
               'Your current balance: ${widget.userCoins} Coins',
-              style: const TextStyle(
-                fontSize: 12,
+              style: AppTypography.bodySmall.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              widget.onStartTest(test);
-            },
-            child: const Text(
-              'Unlock & Start',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

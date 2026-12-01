@@ -1626,26 +1626,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _showStreakInfo(BuildContext context) {
-    showDialog(
+    AppBottomSheet.show(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: const [
-            Icon(Icons.local_fire_department_rounded, color: Color(0xFFF97316)),
-            SizedBox(width: 8),
-            Text('Daily Streak: 7 Days!', style: TextStyle(fontWeight: FontWeight.w900)),
-          ],
-        ),
-        content: const Text(
-          'Keep your momentum going! Attempt at least 1 mock test or quiz daily to maintain your streak and earn 50 bonus coins every 7 days.',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Got it!'),
+      builder: (ctx) => AppBottomSheet(
+        title: 'Daily Streak: 7 Days!',
+        subtitle: 'Daily learning consistency reward',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF7ED),
+            borderRadius: AppRadii.borderMd,
+            border: Border.all(
+              color: const Color(0xFFF97316).withValues(alpha: 0.25),
+            ),
           ),
-        ],
+          child: const Icon(
+            Icons.local_fire_department_rounded,
+            color: Color(0xFFF97316),
+            size: 20,
+          ),
+        ),
+        showCloseButton: false,
+        bottomAction: AppButton(
+          label: 'Got it!',
+          variant: AppButtonVariant.primary,
+          fullWidth: true,
+          backgroundColor: const Color(0xFFF97316),
+          foregroundColor: Colors.white,
+          borderRadius: AppRadii.borderMd,
+          onPressed: () => Navigator.pop(ctx),
+        ),
+        child: Text(
+          'Keep your momentum going! Attempt at least 1 mock test or quiz daily to maintain your streak and earn 50 bonus coins every 7 days.',
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.45,
+          ),
+        ),
       ),
     );
   }
