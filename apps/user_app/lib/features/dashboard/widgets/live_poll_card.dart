@@ -302,7 +302,7 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                           color: const Color(0xFFF8FAFC),
                           borderRadius: AppRadii.borderMd,
                           border: Border.all(
-                            color: isSelected ? AppColors.pollLeadingGreen : const Color(0xFFE2E8F0),
+                            color: isSelected ? const Color(0xFF7C3AED) : const Color(0xFFE2E8F0),
                             width: isSelected ? 1.5 : 1.0,
                           ),
                         ),
@@ -320,7 +320,7 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: isSelected
-                                          ? AppColors.pollLeadingGreen.withAlpha(35)
+                                          ? const Color(0xFF7C3AED).withAlpha(35)
                                           : accentColor.withAlpha(25),
                                     ),
                                   ),
@@ -340,7 +340,7 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                                       width: 26,
                                       height: 26,
                                       decoration: BoxDecoration(
-                                        color: isSelected ? AppColors.pollLeadingGreen : accentColor.withAlpha(40),
+                                        color: isSelected ? const Color(0xFF7C3AED) : accentColor.withAlpha(40),
                                         shape: BoxShape.circle,
                                       ),
                                       alignment: Alignment.center,
@@ -375,7 +375,7 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800,
-                                        color: isSelected ? AppColors.pollLeadingGreen : AppColors.textPrimary,
+                                        color: isSelected ? const Color(0xFF7C3AED) : AppColors.textPrimary,
                                       ),
                                     ),
                                   ],
