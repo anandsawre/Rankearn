@@ -384,6 +384,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _buildTopBanner(
                         borderRadius: AppRadii.borderMd,
                       ),
+                      _buildLiveNowDashboardSection(),
                       if (_isFeatureEnabled('live_poll')) ...[
                         const SizedBox(height: 20),
                         LivePollCard(profile: widget.profile),
@@ -419,8 +420,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         onTap: widget.onDailyStreakTap ?? () => _showStreakInfo(context),
                       ),
                       const SizedBox(height: 20),
-                      _buildDesktopUpcomingLiveTests(),
-                      const SizedBox(height: 20),
                       _buildDesktopLeaderboardCard(),
                       const SizedBox(height: 32),
                     ],
@@ -441,6 +440,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _buildTopBanner(
                 borderRadius: AppRadii.borderMd,
               ),
+              _buildLiveNowDashboardSection(),
               if (_isFeatureEnabled('live_poll')) ...[
                 const SizedBox(height: 18),
                 LivePollCard(profile: widget.profile),
@@ -452,13 +452,97 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _buildExploreByExamSection(),
               const SizedBox(height: 22),
               _buildPromotionalBannersSection(),
-              const SizedBox(height: 22),
-              _buildUpcomingLiveTestsSection(),
               const SizedBox(height: 24),
             ],
           ),
         );
       },
+    );
+  }
+
+  // --- 1b. Live Now Section (Above Opinion Poll) ---
+  Widget _buildLiveNowDashboardSection() {
+    if (!_isFeatureEnabled('live_quiz')) return const SizedBox.shrink();
+    final liveNow = _liveTests.where((t) => t.isLive).toList();
+    if (liveNow.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 18),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF1F2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.sensors_rounded,
+                      color: Color(0xFFF43F5E),
+                      size: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Live Now',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+            InkWell(
+              onTap: widget.onJoinContest,
+              child: const Text(
+                'View All',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFE11D48),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        for (int i = 0; i < liveNow.length; i++) ...[
+          if (i > 0) const SizedBox(height: 12),
+          LiveTestCard(
+            title: liveNow[i].title,
+            subject: liveNow[i].syllabus ?? (liveNow[i].categoryId ?? 'All Subjects'),
+            questionsCount: liveNow[i].totalQuestions > 0 ? liveNow[i].totalQuestions : 50,
+            durationMinutes: liveNow[i].durationMinutes > 0 ? liveNow[i].durationMinutes : 60,
+            participants: '${liveNow[i].totalParticipants}',
+            entryFeeCoins: liveNow[i].entryFeeCoins,
+            coinsReward: liveNow[i].prizePoolCoins > 0
+                ? liveNow[i].prizePoolCoins
+                : (liveNow[i].entryFeeCoins > 0 ? liveNow[i].entryFeeCoins * 10 : 100),
+            thumbnailBgColor: const Color(0xFFE11D48),
+            thumbnailIcon: liveNow[i].isTournament
+                ? Icons.emoji_events_rounded
+                : Icons.podcasts_rounded,
+            endsAt: liveNow[i].scheduledEndTime ??
+                liveNow[i].scheduledStartTime?.add(
+                  Duration(
+                    minutes: liveNow[i].durationMinutes > 0
+                        ? liveNow[i].durationMinutes
+                        : 60,
+                  ),
+                ),
+            onJoin: widget.onJoinContest,
+          ),
+        ],
+      ],
     );
   }
 
@@ -837,148 +921,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // --- 7. Upcoming Live Tests & Tournaments ---
-  Widget _buildUpcomingLiveTestsSection() {
-    if (!_isFeatureEnabled('live_quiz')) {
-      return const SizedBox.shrink();
-    }
-    final liveEvents = <({
-      String title,
-      String dateTime,
-      String questions,
-      Widget icon,
-      bool isLive,
-      LiveEventActionType actionType,
-      VoidCallback onAction,
-    })>[
-      if (_liveTests.isNotEmpty) ...[
-        for (final t in _liveTests.take(5))
-          (
-            title: t.title,
-            dateTime: t.scheduledStartTime != null
-                ? '${t.scheduledStartTime!.day} ${_monthName(t.scheduledStartTime!.month)} • ${_formatHour(t.scheduledStartTime!)}'
-                : 'Scheduled Live Test',
-            questions: '${t.totalQuestions} Questions',
-            icon: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: t.isLive ? const Color(0xFFF43F5E) : const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Center(
-                child: Icon(
-                  t.isLive ? Icons.sensors_rounded : Icons.calendar_month_rounded,
-                  color: t.isLive ? Colors.white : const Color(0xFF2587F8),
-                  size: 22,
-                ),
-              ),
-            ),
-            isLive: t.isLive,
-            actionType: t.isLive ? LiveEventActionType.joinNow : LiveEventActionType.register,
-            onAction: widget.onJoinContest,
-          ),
-      ],
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.sensors_rounded,
-                    color: Color(0xFFF43F5E),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  const Flexible(
-                    child: Text(
-                      'Upcoming Live Tests',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            InkWell(
-              onTap: widget.onJoinContest,
-              child: Row(
-                children: const [
-                  Text(
-                    'View All',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.brandPurple,
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: AppColors.brandPurple,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (liveEvents.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: const Center(
-              child: Text(
-                'No live tournaments currently scheduled.',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          )
-        else
-          SizedBox(
-            height: 142,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              itemCount: liveEvents.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final event = liveEvents[index];
-                return LiveEventCard(
-                  title: event.title,
-                  dateTime: event.dateTime,
-                  questionCount: event.questions,
-                  icon: event.icon,
-                  isLive: event.isLive,
-                  actionType: event.actionType,
-                  onAction: event.onAction,
-                );
-              },
-            ),
-          ),
-      ],
-    );
-  }
-
   // --- Desktop Specific Sidebar Components ---
   Widget _buildContinueLearningOnlySection() {
     final hasIncomplete = _incompleteTest != null;
@@ -1012,330 +954,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
       },
       onViewAll: widget.onExploreTests,
-    );
-  }
-
-  Widget _buildDesktopUpcomingLiveTests() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.calendar_month_rounded,
-                        color: Color(0xFF2587F8),
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Flexible(
-                    child: Text(
-                      'Upcoming Live Tests',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            InkWell(
-              onTap: widget.onJoinContest,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Text(
-                    'View All',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.brandPurple,
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: AppColors.brandPurple,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (_liveTests.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: const Center(
-              child: Text(
-                'No live tests scheduled right now.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            ),
-          )
-        else
-          for (final t in _liveTests.take(3)) ...[
-            _buildDesktopLiveEventCard(
-              iconBg: t.isLive ? const Color(0xFFF43F5E) : const Color(0xFF2587F8),
-              icon: Icon(
-                t.isLive ? Icons.sensors_rounded : Icons.calendar_month_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
-              isLive: t.isLive,
-              title: t.title,
-              dateTime: t.scheduledStartTime != null
-                  ? '${t.scheduledStartTime!.day} ${_monthName(t.scheduledStartTime!.month)} • ${_formatHour(t.scheduledStartTime!)}'
-                  : 'Scheduled Live Test',
-              questions: '${t.totalQuestions} Questions',
-              actionLabel: t.isLive ? 'Join Now →' : 'Register →',
-              actionColor: t.isLive ? const Color(0xFFE11D48) : const Color(0xFF2587F8),
-              actionBg: t.isLive ? const Color(0xFFFFE4E6) : const Color(0xFFEFF6FF),
-              onTap: widget.onJoinContest,
-            ),
-            const SizedBox(height: 10),
-          ],
-      ],
-    );
-  }
-
-  Widget _buildDesktopLiveEventCard({
-    required Color iconBg,
-    required Widget icon,
-    required bool isLive,
-    required String title,
-    required String dateTime,
-    required String questions,
-    required String actionLabel,
-    IconData? actionIcon,
-    required Color actionColor,
-    required Color actionBg,
-    required VoidCallback onTap,
-  }) {
-    IconData watermarkIcon = Icons.calendar_month_rounded;
-    if (title.contains('Science') || title.contains('Mega')) {
-      watermarkIcon = Icons.emoji_events_rounded;
-    } else if (title.contains('Tournament') || title.contains('Quiz')) {
-      watermarkIcon = Icons.military_tech_rounded;
-    }
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(iconBg.withAlpha(18), Colors.white),
-            Colors.white,
-          ],
-        ),
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: iconBg.withAlpha(45), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: iconBg.withAlpha(14),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-          const BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
-        child: Stack(
-          children: [
-            // 1. Soft Halo Glow in Top Right
-            Positioned(
-              top: -20,
-              right: -20,
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: iconBg.withAlpha(18),
-                ),
-              ),
-            ),
-
-            // 2. Concentric Arc Ring
-            Positioned(
-              top: -30,
-              right: -30,
-              child: Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: iconBg.withAlpha(16),
-                    width: 1.0,
-                  ),
-                ),
-              ),
-            ),
-
-            // 3. Faint Watermark Icon near right
-            Positioned(
-              right: 80,
-              bottom: -6,
-              child: IgnorePointer(
-                child: Transform.rotate(
-                  angle: -0.12,
-                  child: Icon(
-                    watermarkIcon,
-                    size: 56,
-                    color: iconBg.withAlpha(20),
-                  ),
-                ),
-              ),
-            ),
-
-            // 4. Foreground Content
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: iconBg,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(child: icon),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isLive) ...[
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFE4E6),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: const [
-                                    Icon(Icons.circle, color: Color(0xFFE11D48), size: 5),
-                                    SizedBox(width: 3),
-                                    Text(
-                                      'LIVE',
-                                      style: TextStyle(
-                                        color: Color(0xFFE11D48),
-                                        fontSize: 8.5,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 2),
-                        ],
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          dateTime,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        Text(
-                          questions,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    onTap: onTap,
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: actionBg,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (actionIcon != null) ...[
-                            Icon(actionIcon, size: 13, color: actionColor),
-                            const SizedBox(width: 4),
-                          ],
-                          Text(
-                            actionLabel,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: actionColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1707,18 +1325,5 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return str.replaceAllMapped(regex, (match) => '${match[1]},');
     }
     return '$val';
-  }
-
-  String _monthName(int month) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    if (month >= 1 && month <= 12) return months[month - 1];
-    return '';
-  }
-
-  String _formatHour(DateTime dt) {
-    final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-    final minute = dt.minute.toString().padLeft(2, '0');
-    return '$hour:$minute $ampm';
   }
 }

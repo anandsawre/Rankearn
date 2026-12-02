@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_metric_card.dart';
+import 'test_metric_card.dart';
 
 /// Individual statistics metric card for the Live Tests tab.
 /// Powered by the unified [AppMetricCard] engine.
@@ -23,13 +24,14 @@ class LiveTestMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppMetricCard(
+    return TestMetricCard(
       icon: icon,
-      iconColor: iconColor,
-      iconBgColor: iconBgColor,
       label: label,
       value: value,
+      accentColor: iconColor,
+      backgroundColor: iconBgColor,
       onTap: onTap,
+      showChevron: false,
     );
   }
 }
@@ -61,38 +63,38 @@ class LiveTestMetricsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppMetricsRow(
       breakpoint: 640,
-      spacing: 10,
+      spacing: 8,
       cards: [
-        AppMetricCard(
+        TestMetricCard(
           icon: Icons.sensors_rounded,
-          iconColor: const Color(0xFFF43F5E),
-          iconBgColor: const Color(0xFFFFE4E6),
           label: 'Live Now',
           value: '$liveNowCount',
+          accentColor: const Color(0xFFF43F5E),
+          backgroundColor: const Color(0xFFFFF1F2),
           onTap: onLiveNowTap,
         ),
-        AppMetricCard(
+        TestMetricCard(
           icon: Icons.group_rounded,
-          iconColor: const Color(0xFF0284C7),
-          iconBgColor: const Color(0xFFE0F2FE),
           label: 'Participants',
           value: participants,
+          accentColor: const Color(0xFF0284C7),
+          backgroundColor: const Color(0xFFF0F9FF),
           onTap: onParticipantsTap,
         ),
-        AppMetricCard(
+        TestMetricCard(
           icon: Icons.monetization_on_rounded,
-          iconColor: const Color(0xFFF59E0B),
-          iconBgColor: const Color(0xFFFEF3C7),
           label: 'Coins Earned',
           value: coinsEarned,
+          accentColor: const Color(0xFFF59E0B),
+          backgroundColor: const Color(0xFFFFFBEB),
           onTap: onCoinsTap,
         ),
-        AppMetricCard(
+        TestMetricCard(
           icon: Icons.workspace_premium_rounded,
-          iconColor: const Color(0xFF8B5CF6),
-          iconBgColor: const Color(0xFFEDE9FE),
           label: 'Rank Position',
           value: rankPosition,
+          accentColor: const Color(0xFF8B5CF6),
+          backgroundColor: const Color(0xFFF5F3FF),
           onTap: onRankTap,
         ),
       ],

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../display/wave_background.dart';
+import '../../tokens/radii.dart';
 
 /// UpcomingLiveTestCard:
 /// Calendar Date Tile | Title, Badges & Metadata | Starts in Countdown | Notify Me CTA
@@ -42,14 +44,16 @@ class UpcomingLiveTestCard extends StatelessWidget {
     );
   }
 
+  Color get _accent => typeBadgeColor ?? const Color(0xFF2563EB);
+
   BoxDecoration _cardDecoration({bool isCompact = false}) {
     return BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+      borderRadius: AppRadii.borderLg,
+      border: Border.all(color: _accent.withValues(alpha: 0.24), width: 1.1),
       boxShadow: [
         BoxShadow(
-          color: const Color(0xFF0F172A).withValues(alpha: isCompact ? 0.04 : 0.05),
+          color: _accent.withValues(alpha: isCompact ? 0.08 : 0.1),
           blurRadius: isCompact ? 12 : 16,
           offset: const Offset(0, 4),
         ),
@@ -57,114 +61,145 @@ class UpcomingLiveTestCard extends StatelessWidget {
     );
   }
 
+  Widget _buildWaveBackground() {
+    return Positioned.fill(
+      child: WaveBackground(
+        primaryColor: _accent,
+        secondaryColor: Color.lerp(_accent, const Color(0xFFF59E0B), 0.45)!,
+        accentColor: Color.lerp(_accent, Colors.white, 0.45)!,
+        intensity: 1.05,
+      ),
+    );
+  }
+
   Widget _buildDesktopLayout() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: _cardDecoration(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _buildDateTile(),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
-                    letterSpacing: -0.2,
+      child: ClipRRect(
+        borderRadius: AppRadii.borderLg,
+        child: Stack(
+          children: [
+            _buildWaveBackground(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _buildDateTile(),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF0F172A),
+                            letterSpacing: -0.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 6),
+                        _buildBadgesRow(),
+                        const SizedBox(height: 7),
+                        _buildMetadataRow(),
+                      ],
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
-                _buildBadgesRow(),
-                const SizedBox(height: 7),
-                _buildMetadataRow(),
-              ],
+                  const SizedBox(width: 16),
+                  Container(width: 1, height: 46, color: const Color(0xFFE2E8F0)),
+                  const SizedBox(width: 18),
+                  _buildCountdownBlock(),
+                  const SizedBox(width: 20),
+                  _buildNotifyButton(),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Container(width: 1, height: 46, color: const Color(0xFFE2E8F0)),
-          const SizedBox(width: 18),
-          _buildCountdownBlock(),
-          const SizedBox(width: 20),
-          _buildNotifyButton(),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildMobileLayout() {
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: _cardDecoration(isCompact: true),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildDateTile(isCompact: true),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+      child: ClipRRect(
+        borderRadius: AppRadii.borderLg,
+        child: Stack(
+          children: [
+            _buildWaveBackground(),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _buildDateTile(isCompact: true),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    title,
+                                    style: const TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF0F172A),
+                                      letterSpacing: -0.2,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _buildUpcomingPill(),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            _buildCoinsRow(),
+                            const SizedBox(height: 6),
+                            _buildMetadataRow(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                    ),
+                    child: Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            title,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
-                              letterSpacing: -0.2,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          child: _buildCountdownInline(),
                         ),
-                        const SizedBox(width: 8),
-                        _buildUpcomingPill(),
+                        const SizedBox(width: 10),
+                        _buildNotifyButton(isCompact: true),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    _buildCoinsRow(),
-                    const SizedBox(height: 6),
-                    _buildMetadataRow(),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _buildCountdownInline(),
-                ),
-                const SizedBox(width: 10),
-                _buildNotifyButton(isCompact: true),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -448,13 +483,13 @@ class UpcomingLiveTestCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
-            color: const Color(0xFFEFF6FF),
+            color: _accent.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.hourglass_top_rounded,
             size: 14,
-            color: Color(0xFF2563EB),
+            color: _accent,
           ),
         ),
         const SizedBox(width: 8),
@@ -490,11 +525,9 @@ class UpcomingLiveTestCard extends StatelessWidget {
   }
 
   Widget _buildNotifyButton({bool isCompact = false}) {
-    final bgColor =
-        isNotified ? const Color(0xFFECFDF5) : const Color(0xFF2563EB);
+    final bgColor = isNotified ? const Color(0xFFECFDF5) : _accent;
     final fgColor = isNotified ? const Color(0xFF059669) : Colors.white;
-    final borderColor =
-        isNotified ? const Color(0xFFA7F3D0) : const Color(0xFF2563EB);
+    final borderColor = isNotified ? const Color(0xFFA7F3D0) : _accent;
 
     return Material(
       color: Colors.transparent,
@@ -508,14 +541,21 @@ class UpcomingLiveTestCard extends StatelessWidget {
             vertical: isCompact ? 8 : 11,
           ),
           decoration: BoxDecoration(
-            color: bgColor,
+            color: isNotified ? bgColor : null,
+            gradient: isNotified
+                ? null
+                : LinearGradient(
+                    colors: [_accent, _accent.withValues(alpha: 0.84)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
             borderRadius: BorderRadius.circular(11),
             border: Border.all(color: borderColor, width: 1),
             boxShadow: isNotified
                 ? null
                 : [
                     BoxShadow(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.22),
+                      color: _accent.withValues(alpha: 0.24),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),

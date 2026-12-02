@@ -56,6 +56,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
   Timer? _ticker;
 
   Map<String, dynamic> _userStats = {};
+  List<BattlePlayerModel> _topPerformers = [];
   List<BannerModel> _testBanners = [];
   StreamSubscription<List<BannerModel>>? _bannersSub;
 
@@ -71,8 +72,16 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     }
     _extractUpcomingTests();
     _loadTests();
+    _loadTopPerformers();
     _loadBanners();
     _startCountdownTicker();
+  }
+
+  Future<void> _loadTopPerformers() async {
+    final res = await BattleRepository().getTopPlayers();
+    if (res is Success<List<BattlePlayerModel>> && mounted) {
+      setState(() => _topPerformers = res.data);
+    }
   }
 
   Future<void> _loadBanners() async {
@@ -668,136 +677,6 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     );
   }
 
-  void _showTestSeriesExplorerDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Row(
-          children: const [
-            Icon(Icons.military_tech_rounded, color: Color(0xFFFFD633)),
-            SizedBox(width: 8),
-            Text(
-              'Complete Test Series',
-              style: TextStyle(fontWeight: FontWeight.w900),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Enrolled in full preparation test series with detailed video explanations, All-India rank analytics, and exam-level mock simulations.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            if (_examCategories.isNotEmpty)
-              ..._examCategories.take(4).map((cat) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _buildSeriesTile(
-                      '${cat.name} Complete Series',
-                      'Comprehensive Mock Tests & Performance Analytics',
-                    ),
-                  ))
-            else if (_allCategories.isNotEmpty)
-              ..._allCategories.take(4).map((cat) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _buildSeriesTile(
-                      '${cat.name} Series',
-                      'Curated Questions & Real-Time Ranking',
-                    ),
-                  ))
-            else
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  'No specialized test series published yet.',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
-                ),
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF5B21B6),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              setState(() {
-                _selectedTypeIndex = 2; // Switch to Mock Tests
-              });
-            },
-            child: const Text(
-              'View All Series',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSeriesTile(String title, String subtitle) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: const Color(0xFF7C3AED).withAlpha(30),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(
-              Icons.assignment_turned_in_rounded,
-              color: Color(0xFF7C3AED),
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showPurchaseDialog(TestModel test) {
     AppBottomSheet.show(
       context: context,
@@ -939,11 +818,11 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
                       // 4. Filtered Tests Catalog List (Recommended Tests)
                       _buildFilteredCatalogSection(),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 20),
 
-                      // 7. Bottom Promotional Banners ("Test Series" & "Create Your Own Test")
+                      // 7. Bottom Promotional Banners ("Create Your Own Test")
                       _buildPromotionalBanners(isDesktop, isTablet),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
@@ -1008,19 +887,19 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
               // 5. Filtered Tests Catalog List (Recommended Tests)
               _buildFilteredCatalogSection(),
-              const SizedBox(height: 24),
+              const SizedBox(height: 18),
 
               // 8. Bottom Promotional Banners
               _buildPromotionalBanners(isDesktop, isTablet),
-              const SizedBox(height: 24),
+              const SizedBox(height: 18),
 
               // 9. Today's Goal
               _buildTodaysGoalSection(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // 10. Quick Actions & Rewards
               _buildQuickActionsCard(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // 11. Top Performers
               _buildTopPerformersSection(),
@@ -2141,6 +2020,26 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
   // --- Right Sidebar: 4. Top Performers ---
   Widget _buildTopPerformersSection() {
+    if (_topPerformers.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final currentUid = widget.userId;
+    const avatarPalette = [
+      Color(0xFF3B82F6),
+      Color(0xFFEC4899),
+      Color(0xFF10B981),
+      Color(0xFF8B5CF6),
+      Color(0xFFF59E0B),
+      Color(0xFF06B6D4),
+      Color(0xFF6366F1),
+      Color(0xFFF43F5E),
+      Color(0xFF14B8A6),
+      Color(0xFF84CC16),
+    ];
+
+    final performers = _topPerformers.take(10).toList();
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -2161,9 +2060,9 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
+                const Expanded(
                   child: Row(
-                    children: const [
+                    children: [
                       Icon(
                         Icons.emoji_events_rounded,
                         color: Color(0xFFF59E0B),
@@ -2189,32 +2088,15 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                   onTap: () {
                     if (widget.onOpenLeaderboard != null) {
                       widget.onOpenLeaderboard!();
-                    } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Viewing All-India Leaderboard...'),
-                        ),
-                      );
                     }
                   },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Text(
-                        'View All',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF2587F8),
-                        ),
-                      ),
-                      SizedBox(width: 2),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 14,
-                        color: Color(0xFF2587F8),
-                      ),
-                    ],
+                  child: const Text(
+                    'View All',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2587F8),
+                    ),
                   ),
                 ),
               ],
@@ -2224,107 +2106,41 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Column(
-              children: [
-                _buildLeaderboardRow(
-                  rank: 1,
-                  name: 'Aarav Sharma',
-                  coins: '3,420',
-                  rankBgColor: const Color(0xFFFEF3C7),
-                  rankTextColor: const Color(0xFFD97706),
-                  avatarColor: const Color(0xFF3B82F6),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 2,
-                  name: 'Priya Patel',
-                  coins: '2,980',
-                  rankBgColor: const Color(0xFFF1F5F9),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFFEC4899),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 3,
-                  name: 'Vikram Singh (You)',
-                  coins: '1,450',
-                  rankBgColor: const Color(0xFFFFEDD5),
-                  rankTextColor: const Color(0xFFB45309),
-                  avatarColor: const Color(0xFF10B981),
-                  isUser: true,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 4,
-                  name: 'Ananya Mishra',
-                  coins: '1,320',
-                  rankBgColor: const Color(0xFFF8FAFC),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFF8B5CF6),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 5,
-                  name: 'Rohan Verma',
-                  coins: '1,190',
-                  rankBgColor: const Color(0xFFF8FAFC),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFFF59E0B),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 6,
-                  name: 'Sneha Reddy',
-                  coins: '1,050',
-                  rankBgColor: const Color(0xFFF8FAFC),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFF06B6D4),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 7,
-                  name: 'Rahul Kumar',
-                  coins: '980',
-                  rankBgColor: const Color(0xFFF8FAFC),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFF6366F1),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 8,
-                  name: 'Pooja Gupta',
-                  coins: '890',
-                  rankBgColor: const Color(0xFFF8FAFC),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFFF43F5E),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 9,
-                  name: 'Amit Deshmukh',
-                  coins: '810',
-                  rankBgColor: const Color(0xFFF8FAFC),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFF14B8A6),
-                  isUser: false,
-                ),
-                const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                _buildLeaderboardRow(
-                  rank: 10,
-                  name: 'Neha Joshi',
-                  coins: '750',
-                  rankBgColor: const Color(0xFFF8FAFC),
-                  rankTextColor: const Color(0xFF64748B),
-                  avatarColor: const Color(0xFF84CC16),
-                  isUser: false,
-                ),
-              ],
+              children: List.generate(performers.length, (i) {
+                final p = performers[i];
+                final isMe = currentUid != null && p.id == currentUid;
+                final rank = p.rank;
+                final rankBg = rank == 1
+                    ? const Color(0xFFFEF3C7)
+                    : rank == 2
+                        ? const Color(0xFFF1F5F9)
+                        : rank == 3
+                            ? const Color(0xFFFFEDD5)
+                            : const Color(0xFFF8FAFC);
+                final rankFg = rank == 1
+                    ? const Color(0xFFD97706)
+                    : rank == 2
+                        ? const Color(0xFF475569)
+                        : rank == 3
+                            ? const Color(0xFFB45309)
+                            : const Color(0xFF64748B);
+
+                return Column(
+                  children: [
+                    if (i > 0)
+                      const Divider(height: 14, color: Color(0xFFF1F5F9)),
+                    _buildLeaderboardRow(
+                      rank: rank,
+                      name: isMe ? '${p.name} (You)' : p.name,
+                      coins: _formatNumber(p.score),
+                      rankBgColor: rankBg,
+                      rankTextColor: rankFg,
+                      avatarColor: avatarPalette[i % avatarPalette.length],
+                      isUser: isMe,
+                    ),
+                  ],
+                );
+              }),
             ),
           ),
         ],
@@ -2365,7 +2181,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
           radius: 14,
           backgroundColor: avatarColor,
           child: Text(
-            name[0],
+            name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'P',
             style: const TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w900,
@@ -2427,39 +2243,12 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
   // --- 6. Promotional Banners ---
   Widget _buildPromotionalBanners(bool isDesktop, bool isTablet) {
-    final testSeriesBanner = TestPromoCard(
-      title: 'Test Series',
-      description: 'Complete series for full preparation',
-      ctaText: 'Explore',
-      isDarkPurple: true,
-      onCtaPressed: _showTestSeriesExplorerDialog,
-    );
-
-    final createTestBanner = TestPromoCard(
+    return TestPromoCard(
       title: 'Create Your Own Test',
       description: 'Choose topics, set questions and practice.',
       ctaText: 'Create',
       isDarkPurple: false,
       onCtaPressed: _showCreateYourOwnTestDialog,
-    );
-
-    if (isDesktop || isTablet) {
-      return Row(
-        children: [
-          Expanded(child: testSeriesBanner),
-          const SizedBox(width: 14),
-          Expanded(child: createTestBanner),
-        ],
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        testSeriesBanner,
-        const SizedBox(height: 12),
-        createTestBanner,
-      ],
     );
   }
 
@@ -2565,11 +2354,10 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
             ),
           )
         else
-          for (final test in _filteredTests)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _buildTestCard(test),
-            ),
+          for (int i = 0; i < _filteredTests.length; i++) ...[
+            if (i > 0) const SizedBox(height: 14),
+            _buildTestCard(_filteredTests[i]),
+          ],
       ],
     );
   }
@@ -2581,9 +2369,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
     return ThemedCardBackground(
       accentColor: accent,
-      watermarkIcon: isFree ? Icons.quiz_rounded : null,
-      showWatermark: isFree,
-      watermarkSize: 54,
+      showWatermark: false,
       padding: EdgeInsets.all(isMobile ? 12 : 16),
       onTap: () {
         if (!isFree) {
@@ -2595,41 +2381,25 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          if (!isFree)
-            Positioned(
-              top: -10,
-              right: -8,
-              child: IgnorePointer(
-                child: Opacity(
-                  opacity: 0.22,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Transform.rotate(
-                        angle: -0.22,
-                        child: const Icon(
-                          Icons.monetization_on_rounded,
-                          size: 62,
-                          color: Color(0xFFF59E0B),
+          Positioned(
+            top: isFree ? -8 : -6,
+            right: -6,
+            width: isMobile ? 120 : 150,
+            height: 92,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.78,
+                child: CustomPaint(
+                  painter: isFree
+                      ? FreeTestCardDecorationPainter(isMobile: true)
+                      : CoinsTestCardDecorationPainter(
+                          isMobile: true,
+                          customStackY: 18,
                         ),
-                      ),
-                      Positioned(
-                        top: 26,
-                        left: -20,
-                        child: Transform.rotate(
-                          angle: 0.18,
-                          child: const Icon(
-                            Icons.monetization_on_rounded,
-                            size: 38,
-                            color: Color(0xFFD97706),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,

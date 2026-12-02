@@ -35,7 +35,7 @@ class TestPromoCard extends StatelessWidget {
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppRadii.borderLg,
           border: Border.all(
             color: const Color(0xFF7C3AED).withAlpha(100),
             width: 1,
@@ -183,7 +183,7 @@ class TestPromoCard extends StatelessWidget {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadii.borderLg,
         border: Border.all(color: const Color(0xFFA7F3D0), width: 1),
         boxShadow: const [
           BoxShadow(
@@ -301,24 +301,13 @@ class TestPromoCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          ctaText,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF047857),
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 13,
-                          color: Color(0xFF047857),
-                        ),
-                      ],
+                    child: Text(
+                      ctaText,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF047857),
+                      ),
                     ),
                   ),
                 ),

@@ -31,7 +31,7 @@ class ExamCategoryPalette {
       waveLight: Color(0xFFFEF08A),
       waveDark: Color(0xFFFACC15),
       border: Color(0xFFFDE047),
-      accent: Color(0xFF7C3AED),
+      accent: Color(0xFFF59E0B),
       pillBg: Color(0xFFFEF08A),
       pillFg: Color(0xFF713F12),
       ctaStart: Color(0xFFFDE047),
@@ -300,7 +300,7 @@ class ExamCategoryCard extends StatelessWidget {
       width: cardWidth,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: AppRadii.borderXl,
+        borderRadius: AppRadii.borderLg,
         border: Border.all(
           color: isSelected ? palette.accent : palette.border,
           width: isSelected ? 2 : 1.3,
@@ -314,7 +314,7 @@ class ExamCategoryCard extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: AppRadii.borderXl,
+        borderRadius: AppRadii.borderLg,
         child: Material(
           color: Colors.transparent,
           child: InkWell(

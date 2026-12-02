@@ -468,8 +468,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
               ],
 
               // Section 2: Upcoming Live Tests
-              if (_selectedTab == LiveTestFilterTab.allLiveTests ||
-                  _selectedTab == LiveTestFilterTab.upcoming) ...[
+              if (_upcomingTournaments.isNotEmpty &&
+                  (_selectedTab == LiveTestFilterTab.allLiveTests ||
+                      _selectedTab == LiveTestFilterTab.upcoming)) ...[
                 _buildSectionHeader(
                   title: 'Upcoming Live Tests',
                   icon: Icons.calendar_month_outlined,
@@ -707,10 +708,12 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
                 questionsCount: t.totalQuestions > 0 ? t.totalQuestions : 50,
                 durationMinutes: t.durationMinutes > 0 ? t.durationMinutes : 60,
                 participants: '${t.totalParticipants}',
+                entryFeeCoins: entryFee,
                 coinsReward: t.prizePoolCoins > 0 ? t.prizePoolCoins : (entryFee > 0 ? entryFee * 10 : 100),
-                thumbnailBgColor: isTournament ? const Color(0xFF581C87) : const Color(0xFF1E3A8A),
+                thumbnailBgColor: const Color(0xFFE11D48),
                 thumbnailIcon: isTournament ? Icons.emoji_events_rounded : Icons.podcasts_rounded,
                 thumbnailBadgeText: isTournament ? (entryFee > 0 ? '₹ $entryFee Coins' : 'FREE TOURNAMENT') : 'LIVE QUIZ NOW',
+                endsAt: t.scheduledEndTime ?? t.scheduledStartTime?.add(Duration(minutes: t.durationMinutes > 0 ? t.durationMinutes : 60)),
                 onJoin: () => _handleJoinTest(t),
               ),
             ),
@@ -719,30 +722,28 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
       );
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        children: _liveNowTournaments.map((t) {
-          final isTournament = t.isTournament;
-          final entryFee = t.entryFeeCoins;
-          return Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: LiveTestCard(
-              title: t.title,
-              subject: t.syllabus ?? (t.categoryId ?? 'All Subjects'),
-              questionsCount: t.totalQuestions > 0 ? t.totalQuestions : 50,
-              durationMinutes: t.durationMinutes > 0 ? t.durationMinutes : 60,
-              participants: '${t.totalParticipants}',
-              coinsReward: t.prizePoolCoins > 0 ? t.prizePoolCoins : (entryFee > 0 ? entryFee * 10 : 100),
-              thumbnailBgColor: isTournament ? const Color(0xFF581C87) : const Color(0xFF1E3A8A),
-              thumbnailIcon: isTournament ? Icons.emoji_events_rounded : Icons.podcasts_rounded,
-              thumbnailBadgeText: isTournament ? (entryFee > 0 ? '₹ $entryFee Coins' : 'FREE TOURNAMENT') : 'LIVE QUIZ NOW',
-              onJoin: () => _handleJoinTest(t),
-            ),
-          );
-        }).toList(),
-      ),
+    return Column(
+      children: _liveNowTournaments.map((t) {
+        final isTournament = t.isTournament;
+        final entryFee = t.entryFeeCoins;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: LiveTestCard(
+            title: t.title,
+            subject: t.syllabus ?? (t.categoryId ?? 'All Subjects'),
+            questionsCount: t.totalQuestions > 0 ? t.totalQuestions : 50,
+            durationMinutes: t.durationMinutes > 0 ? t.durationMinutes : 60,
+            participants: '${t.totalParticipants}',
+            entryFeeCoins: entryFee,
+            coinsReward: t.prizePoolCoins > 0 ? t.prizePoolCoins : (entryFee > 0 ? entryFee * 10 : 100),
+            thumbnailBgColor: const Color(0xFFE11D48),
+            thumbnailIcon: isTournament ? Icons.emoji_events_rounded : Icons.podcasts_rounded,
+            thumbnailBadgeText: isTournament ? (entryFee > 0 ? '₹ $entryFee Coins' : 'FREE TOURNAMENT') : 'LIVE QUIZ NOW',
+            endsAt: t.scheduledEndTime ?? t.scheduledStartTime?.add(Duration(minutes: t.durationMinutes > 0 ? t.durationMinutes : 60)),
+            onJoin: () => _handleJoinTest(t),
+          ),
+        );
+      }).toList(),
     );
   }
 
