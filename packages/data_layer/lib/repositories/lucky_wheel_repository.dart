@@ -134,6 +134,22 @@ class LuckyWheelRepository {
     }
   }
 
+  /// Delete a campaign from Supabase.
+  Future<Result<bool>> deleteCampaign(String campaignId) async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database not connected');
+    }
+
+    try {
+      await client.from('lucky_wheel_campaigns').delete().eq('id', campaignId);
+      return const Success(true);
+    } catch (e) {
+      debugPrint('LuckyWheelRepo deleteCampaign error: $e');
+      return Failure('Failed to delete campaign: $e');
+    }
+  }
+
   /// Save / Replace reward slices & probabilities for a campaign in Supabase.
   Future<Result<List<WheelRewardSegment>>> saveCampaignSlices({
     required String campaignId,

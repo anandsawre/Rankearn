@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:design_system/design_system.dart';
+import '../models/lucky_wheel_item.dart';
 
 class ExportWheelReportsDialog extends StatefulWidget {
-  const ExportWheelReportsDialog({super.key});
+  final List<LuckyWheelCampaignItem> campaigns;
+  final List<Map<String, dynamic>> spinHistory;
+
+  const ExportWheelReportsDialog({
+    super.key,
+    this.campaigns = const [],
+    this.spinHistory = const [],
+  });
 
   @override
   State<ExportWheelReportsDialog> createState() => _ExportWheelReportsDialogState();
@@ -23,21 +32,40 @@ class _ExportWheelReportsDialogState extends State<ExportWheelReportsDialog> {
   static const List<String> _dateScopeOptions = [
     'Last 7 Days',
     'Last 30 Days',
-    'This Month (October 2026)',
+    'This Month',
     'All Time',
   ];
 
   static const List<String> _formatOptions = [
     'CSV (.csv)',
-    'Excel Spreadsheet (.xlsx)',
-    'PDF Document (.pdf)',
   ];
 
-  void _export() {
+  Future<void> _export() async {
+    final buffer = StringBuffer();
+    if (_reportType == 'Spin Audit & Reward Ledger') {
+      buffer.writeln('Spin ID,Campaign ID,User ID,Reward Label,Reward Type,Reward Value,Created At');
+      for (final s in widget.spinHistory) {
+        buffer.writeln(
+          '"${s['id']}","${s['campaign_id']}","${s['user_id']}","${s['reward_label']}","${s['reward_type']}",${s['reward_value'] ?? 0},"${s['created_at']}"',
+        );
+      }
+    } else {
+      buffer.writeln('Campaign ID,Title,Reward Type,Status,Total Spins,Participants,Start Date,End Date');
+      for (final c in widget.campaigns) {
+        buffer.writeln(
+          '"${c.id}","${c.title}","${c.rewardType.label}","${c.status.label}",${c.totalSpins},${c.participants},"${c.startDate.toIso8601String()}","${c.endDate.toIso8601String()}"',
+        );
+      }
+    }
+
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (!mounted) return;
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Exporting $_reportType ($_format) for $_dateScope... Download will begin shortly.'),
+        content: Text(
+          '$_reportType ($_dateScope) CSV copied to clipboard (${widget.campaigns.length} campaigns, ${widget.spinHistory.length} spins).',
+        ),
         backgroundColor: const Color(0xFF10B981),
       ),
     );

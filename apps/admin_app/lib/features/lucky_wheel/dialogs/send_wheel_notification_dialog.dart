@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
+import 'package:data_layer/data_layer.dart';
 
 class SendWheelNotificationDialog extends StatefulWidget {
   const SendWheelNotificationDialog({super.key});
@@ -11,15 +12,16 @@ class SendWheelNotificationDialog extends StatefulWidget {
 class _SendWheelNotificationDialogState extends State<SendWheelNotificationDialog> {
   final _titleController = TextEditingController(text: '🎡 Free Daily Spin is Ready!');
   final _messageController = TextEditingController(
-    text: 'Spin the Lucky Wheel today to win up to 500 Coins and exclusive rewards. Don’t miss your lucky day!',
+    text: 'Spin the Lucky Wheel today to win Coins and exclusive rewards. Don’t miss your lucky day!',
   );
-  String _target = 'All Users';
+  String _target = 'all';
+  bool _isSending = false;
 
   static const List<Map<String, String>> _targetOptions = [
-    {'value': 'All Users', 'label': 'All Registered Users (24,560)'},
-    {'value': 'Active Today', 'label': 'Active Today (6,820)'},
-    {'value': 'Inactive Users', 'label': 'Inactive for >3 days (8,410)'},
-    {'value': 'New Users', 'label': 'New Users (<7 days) (2,120)'},
+    {'value': 'all', 'label': 'All Registered Users'},
+    {'value': 'active', 'label': 'Active Today'},
+    {'value': 'inactive', 'label': 'Inactive Users (>3 days)'},
+    {'value': 'new', 'label': 'New Users (<7 days)'},
   ];
 
   @override
@@ -29,12 +31,42 @@ class _SendWheelNotificationDialogState extends State<SendWheelNotificationDialo
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
+    final title = _titleController.text.trim();
+    final body = _messageController.text.trim();
+    if (title.isEmpty || body.isEmpty) return;
+
+    setState(() => _isSending = true);
+    bool success = false;
+
+    final client = SupabaseConfig.clientSafe;
+    if (client != null) {
+      try {
+        await client.from('notifications').insert({
+          'id': 'notif-wheel-${DateTime.now().millisecondsSinceEpoch}',
+          'user_id': 'global',
+          'title': title,
+          'message': body,
+          'type': 'lucky_wheel',
+          'target_segment': _target,
+          'created_at': DateTime.now().toUtc().toIso8601String(),
+        });
+        success = true;
+      } catch (e) {
+        debugPrint('Wheel notification insert error: $e');
+      }
+    }
+
+    if (!mounted) return;
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Push notification broadcasted to $_target!'),
-        backgroundColor: const Color(0xFF10B981),
+        content: Text(
+          success
+              ? 'Push notification broadcasted to $_target!'
+              : 'Failed to send notification. Check database connection.',
+        ),
+        backgroundColor: success ? const Color(0xFF10B981) : const Color(0xFFEF4444),
       ),
     );
   }
@@ -61,7 +93,7 @@ class _SendWheelNotificationDialogState extends State<SendWheelNotificationDialo
         ),
         const SizedBox(width: 8),
         ElevatedButton.icon(
-          onPressed: _send,
+          onPressed: _isSending ? null : _send,
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF5636F5),
             foregroundColor: Colors.white,

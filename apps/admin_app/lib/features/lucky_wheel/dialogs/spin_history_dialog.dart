@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
+import 'package:data_layer/data_layer.dart'
+    hide WheelRewardType, WheelCampaignStatus, WheelRewardSegment;
 import '../models/lucky_wheel_item.dart';
 
 class SpinHistoryDialog extends StatefulWidget {
-  const SpinHistoryDialog({super.key});
+  final String? campaignId;
+  final List<LuckyWheelCampaignItem> campaigns;
+
+  const SpinHistoryDialog({
+    super.key,
+    this.campaignId,
+    this.campaigns = const [],
+  });
 
   @override
   State<SpinHistoryDialog> createState() => _SpinHistoryDialogState();
@@ -11,87 +20,76 @@ class SpinHistoryDialog extends StatefulWidget {
 
 class _SpinHistoryDialogState extends State<SpinHistoryDialog> {
   String _search = '';
+  bool _isLoading = true;
+  List<WheelSpinRecord> _records = [];
 
-  final List<WheelSpinRecord> _records = [
-    WheelSpinRecord(
-      id: 'SPIN-98214',
-      campaignId: 'wheel-camp-001',
-      campaignTitle: 'Daily Spin Rewards',
-      userName: 'Rahul Sharma',
-      userAvatar: 'RS',
-      rewardLabel: '50 Coins',
-      rewardType: WheelRewardType.coins,
-      rewardValue: 50,
-      timestamp: DateTime(2026, 10, 21, 18, 42),
-      status: 'Credited',
-      transactionId: 'TXN-COIN-49210',
-    ),
-    WheelSpinRecord(
-      id: 'SPIN-98213',
-      campaignId: 'wheel-camp-002',
-      campaignTitle: 'Festive Mega Spin',
-      userName: 'Priya Patel',
-      userAvatar: 'PP',
-      rewardLabel: '₹50 Cashback',
-      rewardType: WheelRewardType.cashback,
-      rewardValue: 50,
-      timestamp: DateTime(2026, 10, 21, 18, 15),
-      status: 'Credited',
-      transactionId: 'TXN-CASH-19208',
-    ),
-    WheelSpinRecord(
-      id: 'SPIN-98212',
-      campaignId: 'wheel-camp-001',
-      campaignTitle: 'Daily Spin Rewards',
-      userName: 'Aman Verma',
-      userAvatar: 'AV',
-      rewardLabel: '100 Coins',
-      rewardType: WheelRewardType.coins,
-      rewardValue: 100,
-      timestamp: DateTime(2026, 10, 21, 17, 50),
-      status: 'Credited',
-      transactionId: 'TXN-COIN-49209',
-    ),
-    WheelSpinRecord(
-      id: 'SPIN-98211',
-      campaignId: 'wheel-camp-003',
-      campaignTitle: 'New User Bonus Spin',
-      userName: 'Sneha Rao',
-      userAvatar: 'SR',
-      rewardLabel: 'Free Re-Spin',
-      rewardType: WheelRewardType.gift,
-      rewardValue: 10,
-      timestamp: DateTime(2026, 10, 21, 17, 12),
-      status: 'Redeemed',
-      transactionId: 'TXN-GIFT-83102',
-    ),
-    WheelSpinRecord(
-      id: 'SPIN-98210',
-      campaignId: 'wheel-camp-001',
-      campaignTitle: 'Daily Spin Rewards',
-      userName: 'Vikas Kumar',
-      userAvatar: 'VK',
-      rewardLabel: 'Better Luck Next Time',
-      rewardType: WheelRewardType.noPrize,
-      rewardValue: 0,
-      timestamp: DateTime(2026, 10, 21, 16, 40),
-      status: 'Completed',
-      transactionId: 'N/A',
-    ),
-    WheelSpinRecord(
-      id: 'SPIN-98209',
-      campaignId: 'wheel-camp-004',
-      campaignTitle: 'Weekend Lucky Draw',
-      userName: 'Ananya Gupta',
-      userAvatar: 'AG',
-      rewardLabel: '20% Discount Coupon',
-      rewardType: WheelRewardType.discount,
-      rewardValue: 20,
-      timestamp: DateTime(2026, 10, 21, 16, 10),
-      status: 'Issued',
-      transactionId: 'CPN-LUCKY20-891',
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadRealSpinHistory();
+  }
+
+  Future<void> _loadRealSpinHistory() async {
+    final res = await LuckyWheelRepository().getSpinHistory(
+      campaignId: widget.campaignId,
+      limit: 100,
+    );
+
+    final campaignNames = {
+      for (final c in widget.campaigns) c.id: c.title,
+    };
+
+    if (!mounted) return;
+
+    if (res.isSuccess && res.dataOrNull != null) {
+      final rows = res.dataOrNull!;
+      setState(() {
+        _records = rows.map((r) {
+          final id = r['id']?.toString() ?? '';
+          final campId = r['campaign_id']?.toString() ?? '';
+          final userId = r['user_id']?.toString() ?? 'user';
+          final shortUser =
+              userId.length > 8 ? userId.substring(0, 8) : userId;
+          final rewardTypeStr =
+              r['reward_type']?.toString().toLowerCase() ?? 'coins';
+          final rewardType = WheelRewardType.values.firstWhere(
+            (e) => e.name.toLowerCase() == rewardTypeStr,
+            orElse: () => WheelRewardType.coins,
+          );
+          final rewardVal = (r['reward_value'] as num?)?.toInt() ?? 0;
+          final rewardLabel =
+              r['reward_label']?.toString() ?? '$rewardVal Coins';
+          final createdAt = DateTime.tryParse(
+                r['created_at']?.toString() ?? '',
+              )?.toLocal() ??
+              DateTime.now();
+
+          return WheelSpinRecord(
+            id: id.length > 10 ? id.substring(0, 10) : id,
+            campaignId: campId,
+            campaignTitle: campaignNames[campId] ??
+                (campId.isNotEmpty ? campId : 'Lucky Wheel'),
+            userName: 'User $shortUser',
+            userAvatar: shortUser.length >= 2
+                ? shortUser.substring(0, 2).toUpperCase()
+                : 'U',
+            rewardLabel: rewardLabel,
+            rewardType: rewardType,
+            rewardValue: rewardVal,
+            timestamp: createdAt,
+            status: rewardVal > 0 ? 'Credited' : 'Completed',
+            transactionId: id,
+          );
+        }).toList();
+        _isLoading = false;
+      });
+    } else {
+      setState(() {
+        _records = [];
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -142,13 +140,33 @@ class _SpinHistoryDialogState extends State<SpinHistoryDialog> {
           const SizedBox(height: 14),
 
           // Ledger Table
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFCBD5E1)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: SingleChildScrollView(
+          if (_isLoading)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (filtered.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(32),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFCBD5E1)),
+              ),
+              child: const Center(
+                child: Text(
+                  'No spin records found in database.',
+                  style: TextStyle(fontSize: 13, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                ),
+              ),
+            )
+          else
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFCBD5E1)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: DataTable(
                 headingRowColor: WidgetStateProperty.all(const Color(0xFFF8FAFC)),

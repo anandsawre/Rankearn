@@ -10,14 +10,18 @@ class LuckyWheelMetricsRow extends StatelessWidget {
   final int totalRewardsGiven;
   final int activeCampaigns;
   final int totalSpins;
+  final int spinsThisMonth;
+  final List<double> spinsSparkline;
 
   const LuckyWheelMetricsRow({
     super.key,
-    this.totalCampaigns = 18,
-    this.totalParticipants = 24560,
-    this.totalRewardsGiven = 12450,
-    this.activeCampaigns = 5,
-    this.totalSpins = 78320,
+    this.totalCampaigns = 0,
+    this.totalParticipants = 0,
+    this.totalRewardsGiven = 0,
+    this.activeCampaigns = 0,
+    this.totalSpins = 0,
+    this.spinsThisMonth = 0,
+    this.spinsSparkline = const [],
   });
 
   String _formatNumber(int number) {
@@ -37,56 +41,59 @@ class LuckyWheelMetricsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flatLine = const [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    final sparkline = spinsSparkline.length >= 2 ? spinsSparkline : flatLine;
+
     final metrics = [
       (
         title: 'Total Campaigns',
         value: _formatNumber(totalCampaigns),
-        growth: '+28%',
+        growth: '',
         isGrowthPositive: true,
-        subtitle: '+4 this month',
+        subtitle: '$activeCampaigns active',
         icon: Icons.track_changes_rounded,
         color: const Color(0xFF3B82F6),
-        sparklineData: const [20.0, 40.0, 35.0, 65.0, 50.0, 85.0, 100.0],
+        sparklineData: flatLine,
       ),
       (
         title: 'Total Participants',
         value: _formatNumber(totalParticipants),
-        growth: '+32%',
+        growth: '',
         isGrowthPositive: true,
-        subtitle: '+5,842 this month',
+        subtitle: 'Distinct spinners',
         icon: Icons.group_rounded,
         color: const Color(0xFF10B981),
-        sparklineData: const [15.0, 35.0, 30.0, 60.0, 55.0, 80.0, 100.0],
+        sparklineData: sparkline,
       ),
       (
         title: 'Total Rewards Given',
-        value: '₹ ${_formatNumber(totalRewardsGiven)}',
-        growth: '+18%',
+        value: '${_formatNumber(totalRewardsGiven)} Coins',
+        growth: '',
         isGrowthPositive: true,
-        subtitle: '+2,210 this month',
+        subtitle: 'Credited via spins',
         icon: Icons.card_giftcard_rounded,
         color: const Color(0xFFF59E0B),
-        sparklineData: const [30.0, 40.0, 50.0, 45.0, 70.0, 85.0, 100.0],
+        sparklineData: sparkline,
       ),
       (
         title: 'Active Campaigns',
         value: _formatNumber(activeCampaigns),
-        growth: '+25%',
+        growth: '',
         isGrowthPositive: true,
-        subtitle: '+1 this month',
+        subtitle: 'Live on app',
         icon: Icons.play_circle_fill_rounded,
         color: const Color(0xFF8B5CF6),
-        sparklineData: const [10.0, 25.0, 20.0, 40.0, 35.0, 70.0, 100.0],
+        sparklineData: flatLine,
       ),
       (
         title: 'Total Spins',
         value: _formatNumber(totalSpins),
-        growth: '+35%',
+        growth: '',
         isGrowthPositive: true,
-        subtitle: '+12,450 this month',
+        subtitle: '+${_formatNumber(spinsThisMonth)} this month',
         icon: Icons.rotate_right_rounded,
         color: const Color(0xFFEF4444),
-        sparklineData: const [15.0, 30.0, 25.0, 50.0, 45.0, 80.0, 100.0],
+        sparklineData: sparkline,
       ),
     ];
 
