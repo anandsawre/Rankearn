@@ -394,6 +394,8 @@ class UserAppShell extends StatefulWidget {
 class _UserAppShellState extends State<UserAppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   UserNavTab _activeTab = UserNavTab.home;
+  final List<UserNavTab> _tabHistory = [];
+  bool _isExitDialogOpen = false;
   late UserProfile _profile;
 
   @override
@@ -1264,9 +1266,9 @@ class _UserAppShellState extends State<UserAppShell> {
   }
 
   void _openSupportDialog() {
-    showDialog(
+    AppBottomSheet.show(
       context: context,
-      builder: (dialogCtx) => _UserSupportChatDialog(profile: _profile),
+      builder: (sheetCtx) => _UserSupportChatSheet(profile: _profile),
     );
   }
 
@@ -1476,9 +1478,133 @@ class _UserAppShellState extends State<UserAppShell> {
       );
       return;
     }
-    setState(() => _activeTab = tab);
+    if (tab == _activeTab) return;
+    setState(() {
+      _tabHistory.add(_activeTab);
+      if (_tabHistory.length > 20) {
+        _tabHistory.removeAt(0);
+      }
+      _activeTab = tab;
+    });
     if (tab == UserNavTab.wallet || tab == UserNavTab.home) {
       _syncProfileWithDatabase();
+    }
+  }
+
+  Future<void> _handleSystemBack() async {
+    if (_scaffoldKey.currentState?.isDrawerOpen == true) {
+      _scaffoldKey.currentState?.closeDrawer();
+      return;
+    }
+    if (_tabHistory.isNotEmpty) {
+      final previousTab = _tabHistory.removeLast();
+      setState(() => _activeTab = previousTab);
+      return;
+    }
+    if (_activeTab != UserNavTab.home) {
+      setState(() => _activeTab = UserNavTab.home);
+      return;
+    }
+    await _showExitConfirmationDialog();
+  }
+
+  Future<void> _showExitConfirmationDialog() async {
+    if (_isExitDialogOpen || !mounted) return;
+    _isExitDialogOpen = true;
+    try {
+      final shouldExit = await showDialog<bool>(
+        context: context,
+        barrierDismissible: true,
+        builder: (dialogCtx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: AppRadii.borderLg),
+          backgroundColor: Colors.white,
+          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+          contentPadding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+          actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.adminDangerLight,
+                  borderRadius: AppRadii.borderMd,
+                ),
+                child: const Icon(
+                  Icons.exit_to_app_rounded,
+                  color: AppColors.adminDanger,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Exit Rankearn?',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: const Text(
+            'Are you sure you want to close the app?',
+            style: TextStyle(
+              fontSize: 13.5,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                      side: const BorderSide(color: AppColors.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadii.borderSm,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () => Navigator.of(dialogCtx).pop(false),
+                    child: const Text(
+                      'Stay',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.adminDanger,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadii.borderSm,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () => Navigator.of(dialogCtx).pop(true),
+                    child: const Text(
+                      'Exit App',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      if (shouldExit == true) {
+        await SystemNavigator.pop();
+      }
+    } finally {
+      _isExitDialogOpen = false;
     }
   }
 
@@ -1488,7 +1614,13 @@ class _UserAppShellState extends State<UserAppShell> {
     final isDesktop = MediaQuery.of(context).size.width >= 850;
     final isSpinTab = _activeTab == UserNavTab.spin && !isDesktop;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleSystemBack();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: isSpinTab
           ? const SystemUiOverlayStyle(
               statusBarColor: Color(0xFF00B96B),
@@ -1714,12 +1846,13 @@ class _UserAppShellState extends State<UserAppShell> {
             onLogout: _handleLogout,
             onOpenSupport: _openSupportDialog,
             onOpenFeedback: _openFeedbackDialog,
-            onNavigateToTab: (tab) => setState(() => _activeTab = tab),
+            onNavigateToTab: _navigateToTab,
           ),
         },
       ),
     ],
   ),
+),
 ),
 );
 }
@@ -2096,15 +2229,15 @@ class _UserAppShellState extends State<UserAppShell> {
   }
 }
 
-class _UserSupportChatDialog extends StatefulWidget {
+class _UserSupportChatSheet extends StatefulWidget {
   final UserProfile profile;
-  const _UserSupportChatDialog({required this.profile});
+  const _UserSupportChatSheet({required this.profile});
 
   @override
-  State<_UserSupportChatDialog> createState() => _UserSupportChatDialogState();
+  State<_UserSupportChatSheet> createState() => _UserSupportChatSheetState();
 }
 
-class _UserSupportChatDialogState extends State<_UserSupportChatDialog> {
+class _UserSupportChatSheetState extends State<_UserSupportChatSheet> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   StreamSubscription<List<Map<String, dynamic>>>? _messagesSub;
@@ -2155,6 +2288,30 @@ class _UserSupportChatDialogState extends State<_UserSupportChatDialog> {
     if (mounted) setState(() => _isLoading = false);
   }
 
+  String _formatLocalTime(DateTime dt) {
+    final local = dt.toLocal();
+    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final minute = local.minute.toString().padLeft(2, '0');
+    final period = local.hour >= 12 ? 'PM' : 'AM';
+    return '$hour12:$minute $period';
+  }
+
+  String _parseMessageTime(dynamic rawCreatedAt) {
+    if (rawCreatedAt == null) return '';
+    var raw = rawCreatedAt.toString().trim();
+    if (raw.isEmpty) return '';
+    // Ensure timestamps without an explicit offset are treated as UTC
+    final hasTz = raw.endsWith('Z') ||
+        raw.endsWith('z') ||
+        RegExp(r'[+-]\d{2}(:\d{2})?$').hasMatch(raw);
+    if (!hasTz && raw.contains('T')) {
+      raw = '${raw}Z';
+    }
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return '';
+    return _formatLocalTime(parsed);
+  }
+
   void _subscribeToMessages(String ticketId) {
     _messagesSub?.cancel();
     final client = SupabaseConfig.clientSafe;
@@ -2177,9 +2334,7 @@ class _UserSupportChatDialogState extends State<_UserSupportChatDialog> {
         final updated = data.map<Map<String, dynamic>>((m) => <String, dynamic>{
           'isUser': m['role'] == 'user',
           'text': m['text']?.toString() ?? '',
-          'time': m['created_at'] != null
-              ? m['created_at'].toString().split('T').last.substring(0, 5)
-              : '',
+          'time': _parseMessageTime(m['created_at']),
         }).toList();
 
         setState(() {
@@ -2197,11 +2352,11 @@ class _UserSupportChatDialogState extends State<_UserSupportChatDialog> {
   }
 
   void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scrollController.hasClients) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
+          0.0,
+          duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
         );
       }
@@ -2213,8 +2368,7 @@ class _UserSupportChatDialogState extends State<_UserSupportChatDialog> {
     if (text.isEmpty) return;
 
     final client = SupabaseConfig.clientSafe;
-    final timeNow =
-        '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}';
+    final timeNow = _formatLocalTime(DateTime.now());
 
     setState(() {
       _messages = [
@@ -2231,7 +2385,7 @@ class _UserSupportChatDialogState extends State<_UserSupportChatDialog> {
 
     if (client != null) {
       try {
-        final nowIso = DateTime.now().toIso8601String();
+        final nowIso = DateTime.now().toUtc().toIso8601String();
         final currentAuthId = client.auth.currentUser?.id;
 
         if (_activeTicketId == null) {
@@ -2284,170 +2438,226 @@ class _UserSupportChatDialogState extends State<_UserSupportChatDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        width: 480,
-        height: 520,
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    final screenHeight = MediaQuery.of(context).size.height;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: AppBottomSheet(
+        showDragHandle: true,
+        showCloseButton: false,
+        scrollable: false,
+        maxHeightRatio: 0.85,
+        title: 'Live Support Chat',
+        subtitle: 'Rankearn Helpdesk Online',
+        leadingIcon: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: const BoxDecoration(
+            color: AppColors.primarySubtle,
+            borderRadius: AppRadii.borderMd,
+          ),
+          child: const Icon(
+            Icons.support_agent_rounded,
+            color: AppColors.primary,
+            size: 20,
+          ),
+        ),
+        headerTrailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.adminSuccessLight,
+            borderRadius: AppRadii.borderPill,
+            border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.success,
+                ),
+              ),
+              const SizedBox(width: 5),
+              const Text(
+                'Online',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.success,
+                ),
+              ),
+            ],
+          ),
+        ),
+        bottomAction: Row(
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.support_agent_rounded,
-                      color: AppColors.primary, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Live Support Chat',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w900, fontSize: 16)),
-                      Row(
-                        children: [
-                          Container(
-                              width: 7,
-                              height: 7,
-                              decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Color(0xFF10B981))),
-                          const SizedBox(width: 5),
-                          const Text('Rankearn Helpdesk Online',
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const Divider(height: 20),
             Expanded(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.primary))
-                  : _messages.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.chat_bubble_outline_rounded,
-                                  size: 40, color: AppColors.textMuted),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Hello ${widget.profile.name}! 👋',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 14),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Need help with tests, wallets, or payouts?\nSend a message below to start a live support ticket.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ListView.builder(
-                          controller: _scrollController,
-                          itemCount: _messages.length,
-                          itemBuilder: (context, idx) {
-                            final m = _messages[idx];
-                            final isUser = m['isUser'] == true;
-                            return Align(
-                              alignment: isUser
-                                  ? Alignment.centerRight
-                                  : Alignment.centerLeft,
-                              child: Container(
-                                margin:
-                                    const EdgeInsets.symmetric(vertical: 4),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                constraints: const BoxConstraints(maxWidth: 320),
-                                decoration: BoxDecoration(
-                                  color: isUser
-                                      ? AppColors.primary
-                                      : const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: isUser
-                                      ? CrossAxisAlignment.end
-                                      : CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      m['text'] ?? '',
-                                      style: TextStyle(
-                                        color: isUser
-                                            ? Colors.white
-                                            : Colors.black87,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    if ((m['time'] ?? '').isNotEmpty) ...[
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        m['time'] ?? '',
-                                        style: TextStyle(
-                                          color: isUser
-                                              ? Colors.white70
-                                              : Colors.black45,
-                                          fontSize: 9,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+              child: TextField(
+                controller: _messageController,
+                style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary),
+                decoration: InputDecoration(
+                  hintText: 'Type your message...',
+                  hintStyle: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                  filled: true,
+                  fillColor: AppColors.surfaceMuted,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadii.borderPill,
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadii.borderPill,
+                    borderSide: const BorderSide(color: AppColors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadii.borderPill,
+                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                  ),
+                ),
+                onSubmitted: (_) => _sendMessage(),
+              ),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    decoration: InputDecoration(
-                      hintText: 'Type your message...',
-                      hintStyle: const TextStyle(fontSize: 13),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24)),
-                    ),
-                    onSubmitted: (_) => _sendMessage(),
-                  ),
+            const SizedBox(width: 8),
+            CircleAvatar(
+              radius: 22,
+              backgroundColor: AppColors.primary,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.send_rounded,
+                  color: Colors.white,
+                  size: 18,
                 ),
-                const SizedBox(width: 8),
-                CircleAvatar(
-                  backgroundColor: AppColors.primary,
-                  child: IconButton(
-                    icon: const Icon(Icons.send_rounded,
-                        color: Colors.white, size: 18),
-                    onPressed: _sendMessage,
-                  ),
-                ),
-              ],
+                onPressed: _sendMessage,
+              ),
             ),
           ],
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: 240,
+            maxHeight: screenHeight * 0.48,
+          ),
+          child: _isLoading
+              ? const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                )
+              : _messages.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              size: 40,
+                              color: AppColors.textMuted,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Hello ${widget.profile.name}! 👋',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14.5,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Need help with tests, wallets, or payouts?\nSend a message below to start a live support ticket.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.textSecondary,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      reverse: true,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      itemCount: _messages.length,
+                      itemBuilder: (context, idx) {
+                        final m = _messages[_messages.length - 1 - idx];
+                        final isUser = m['isUser'] == true;
+                        return Align(
+                          alignment: isUser
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            constraints: const BoxConstraints(maxWidth: 300),
+                            decoration: BoxDecoration(
+                              color: isUser
+                                  ? AppColors.success
+                                  : AppColors.adminSuccessLight,
+                              borderRadius: BorderRadius.only(
+                                topLeft: const Radius.circular(16),
+                                topRight: const Radius.circular(16),
+                                bottomLeft: Radius.circular(isUser ? 16 : 4),
+                                bottomRight: Radius.circular(isUser ? 4 : 16),
+                              ),
+                              border: isUser
+                                  ? null
+                                  : Border.all(
+                                      color: AppColors.success.withValues(alpha: 0.22),
+                                    ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.04),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: isUser
+                                  ? CrossAxisAlignment.end
+                                  : CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  m['text'] ?? '',
+                                  style: TextStyle(
+                                    color: isUser
+                                        ? Colors.white
+                                        : AppColors.textPrimary,
+                                    fontSize: 13.5,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                if ((m['time'] ?? '').isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    m['time'] ?? '',
+                                    style: TextStyle(
+                                      color: isUser
+                                          ? Colors.white.withValues(alpha: 0.8)
+                                          : AppColors.textSecondary,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
         ),
       ),
     );

@@ -124,7 +124,7 @@ class _SupportTabState extends State<SupportTab> {
           msgs = (mRes as List).map((m) => {
             'isUser': m['role'] == 'user',
             'text': m['text']?.toString() ?? '',
-            'time': m['created_at'] != null ? m['created_at'].toString().split('T').last.substring(0, 5) : '',
+            'time': _parseMessageTime(m['created_at']),
           }).toList();
         } catch (_) {}
 
@@ -204,9 +204,32 @@ class _SupportTabState extends State<SupportTab> {
     });
   }
 
+  String _formatLocalTime(DateTime dt) {
+    final local = dt.toLocal();
+    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final minute = local.minute.toString().padLeft(2, '0');
+    final period = local.hour >= 12 ? 'PM' : 'AM';
+    return '$hour12:$minute $period';
+  }
+
+  String _parseMessageTime(dynamic rawCreatedAt) {
+    if (rawCreatedAt == null) return '';
+    var raw = rawCreatedAt.toString().trim();
+    if (raw.isEmpty) return '';
+    final hasTz = raw.endsWith('Z') ||
+        raw.endsWith('z') ||
+        RegExp(r'[+-]\d{2}(:\d{2})?$').hasMatch(raw);
+    if (!hasTz && raw.contains('T')) {
+      raw = '${raw}Z';
+    }
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return '';
+    return _formatLocalTime(parsed);
+  }
+
   Future<void> _handleSendMessage(Map<String, dynamic> ticket, String text) async {
     final ticketId = ticket['id']?.toString() ?? '';
-    final timeStr = 'Just Now';
+    final timeStr = _formatLocalTime(DateTime.now());
 
     setState(() {
       ticket['messages'] = [
@@ -235,7 +258,7 @@ class _SupportTabState extends State<SupportTab> {
         });
         await client.from('support_tickets').update({
           'last_message': text,
-          'last_updated': DateTime.now().toIso8601String(),
+          'last_updated': DateTime.now().toUtc().toIso8601String(),
         }).eq('id', ticketId);
       } catch (e) {
         debugPrint('Admin sendMessage error: $e');

@@ -160,7 +160,10 @@ class AdminAppShell extends StatefulWidget {
 }
 
 class _AdminAppShellState extends State<AdminAppShell> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late AdminNavTab _activeTab = widget.initialTab;
+  final List<AdminNavTab> _tabHistory = [];
+  bool _isExitDialogOpen = false;
   late bool _isLoggedIn = widget.startLoggedIn;
   bool _isCheckingAuth = false;
   final ScrollController _navScrollController = ScrollController();
@@ -397,9 +400,131 @@ class _AdminAppShellState extends State<AdminAppShell> {
   }
 
   void _navigateToTab(AdminNavTab tab) {
+    if (tab == _activeTab) return;
     setState(() {
+      _tabHistory.add(_activeTab);
+      if (_tabHistory.length > 20) {
+        _tabHistory.removeAt(0);
+      }
       _activeTab = tab;
     });
+  }
+
+  Future<void> _handleSystemBack() async {
+    if (_scaffoldKey.currentState?.isDrawerOpen == true) {
+      _scaffoldKey.currentState?.closeDrawer();
+      return;
+    }
+    if (_tabHistory.isNotEmpty) {
+      final previousTab = _tabHistory.removeLast();
+      setState(() => _activeTab = previousTab);
+      return;
+    }
+    if (_activeTab != AdminNavTab.overview) {
+      setState(() => _activeTab = AdminNavTab.overview);
+      return;
+    }
+    await _showExitConfirmationDialog();
+  }
+
+  Future<void> _showExitConfirmationDialog() async {
+    if (_isExitDialogOpen || !mounted) return;
+    _isExitDialogOpen = true;
+    try {
+      final shouldExit = await showDialog<bool>(
+        context: context,
+        barrierDismissible: true,
+        builder: (dialogCtx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: AppRadii.borderLg),
+          backgroundColor: Colors.white,
+          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+          contentPadding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
+          actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.adminDangerLight,
+                  borderRadius: AppRadii.borderMd,
+                ),
+                child: const Icon(
+                  Icons.exit_to_app_rounded,
+                  color: AppColors.adminDanger,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Exit Rankearn Admin?',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: const Text(
+            'Are you sure you want to close the app?',
+            style: TextStyle(
+              fontSize: 13.5,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.textSecondary,
+                      side: const BorderSide(color: AppColors.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadii.borderSm,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () => Navigator.of(dialogCtx).pop(false),
+                    child: const Text(
+                      'Stay',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.adminDanger,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadii.borderSm,
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () => Navigator.of(dialogCtx).pop(true),
+                    child: const Text(
+                      'Exit App',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      if (shouldExit == true) {
+        await SystemNavigator.pop();
+      }
+    } finally {
+      _isExitDialogOpen = false;
+    }
   }
 
   @override
@@ -432,71 +557,79 @@ class _AdminAppShellState extends State<AdminAppShell> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isNarrow = screenWidth < 800;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.white,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.white,
-        systemNavigationBarIconBrightness: Brightness.dark,
-      ),
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
-        drawer: isNarrow ? _buildAdminDrawer(context) : null,
-        bottomNavigationBar: isNarrow ? _buildMobileBottomNav(context) : null,
-        body: Column(
-          children: [
-            // 1. Pixel-perfect Top Navigation Bar with Seamless Status Bar Integration
-            Container(
-              color: Colors.white,
-              child: SafeArea(
-                bottom: false,
-                child: _buildPixelPerfectHeaderBar(context, isNarrow, screenWidth),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleSystemBack();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.white,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.white,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          key: _scaffoldKey,
+          backgroundColor: const Color(0xFFF8FAFC),
+          drawer: isNarrow ? _buildAdminDrawer(context) : null,
+          bottomNavigationBar: isNarrow ? _buildMobileBottomNav(context) : null,
+          body: Column(
+            children: [
+              // 1. Pixel-perfect Top Navigation Bar with Seamless Status Bar Integration
+              Container(
+                color: Colors.white,
+                child: SafeArea(
+                  bottom: false,
+                  child: _buildPixelPerfectHeaderBar(context, isNarrow, screenWidth),
+                ),
               ),
-            ),
 
-            // 2. Main Page Content (Full Width)
-            Expanded(
-              child: Container(
-                color: const Color(0xFFF8FAFC),
-                width: double.infinity,
-                child: switch (_activeTab) {
-                  AdminNavTab.overview => OverviewTab(
-                      onGoToTests: () => setState(() => _activeTab = AdminNavTab.tests),
-                      onGoToFinance: () => setState(() => _activeTab = AdminNavTab.finance),
-                      onGoToUsers: () => setState(() => _activeTab = AdminNavTab.users),
-                      onGoToAiCreator: () => setState(() => _activeTab = AdminNavTab.aiCreator),
-                      onGoToNotifications: () => setState(() => _activeTab = AdminNavTab.notifications),
-                      onGoToCategories: () => setState(() => _activeTab = AdminNavTab.patterns),
-                      onGoToLiveQuiz: () => setState(() => _activeTab = AdminNavTab.contests),
-                      onGoToTournaments: () => setState(() => _activeTab = AdminNavTab.leaderboard),
-                    ),
-                  AdminNavTab.tests => const TestsTab(),
-                  AdminNavTab.users => const UsersTab(),
-                  AdminNavTab.patterns => const CategoriesTab(),
-                  AdminNavTab.aiCreator => AiCreatorTab(
-                      onSavedToTests: () => setState(() => _activeTab = AdminNavTab.tests),
-                    ),
-                  AdminNavTab.finance => const PaymentsTab(),
-                  AdminNavTab.contests => ContestsTab(
-                      onManageQuestions: () => setState(() => _activeTab = AdminNavTab.battleQs),
-                    ),
-                  AdminNavTab.banners => const BannersTab(),
-                  AdminNavTab.notifications => const NotificationsTab(),
-                  AdminNavTab.wheel => const LuckyWheelTab(),
-                  AdminNavTab.leaderboard => const TournamentsTab(),
-                  AdminNavTab.referrals => const ReferralsTab(),
-                  AdminNavTab.posts => const PostsTab(),
-                  AdminNavTab.support => const SupportTab(),
-                  AdminNavTab.feedback => const FeedbackTab(),
-                  AdminNavTab.battleQs => const QuestionsTab(),
-                  AdminNavTab.battles => const BattleDashboardTab(),
-                  AdminNavTab.polls => const PollsTab(),
-                  AdminNavTab.settings => const SettingsTab(),
-                },
+              // 2. Main Page Content (Full Width)
+              Expanded(
+                child: Container(
+                  color: const Color(0xFFF8FAFC),
+                  width: double.infinity,
+                  child: switch (_activeTab) {
+                    AdminNavTab.overview => OverviewTab(
+                        onGoToTests: () => _navigateToTab(AdminNavTab.tests),
+                        onGoToFinance: () => _navigateToTab(AdminNavTab.finance),
+                        onGoToUsers: () => _navigateToTab(AdminNavTab.users),
+                        onGoToAiCreator: () => _navigateToTab(AdminNavTab.aiCreator),
+                        onGoToNotifications: () => _navigateToTab(AdminNavTab.notifications),
+                        onGoToCategories: () => _navigateToTab(AdminNavTab.patterns),
+                        onGoToLiveQuiz: () => _navigateToTab(AdminNavTab.contests),
+                        onGoToTournaments: () => _navigateToTab(AdminNavTab.leaderboard),
+                      ),
+                    AdminNavTab.tests => const TestsTab(),
+                    AdminNavTab.users => const UsersTab(),
+                    AdminNavTab.patterns => const CategoriesTab(),
+                    AdminNavTab.aiCreator => AiCreatorTab(
+                        onSavedToTests: () => _navigateToTab(AdminNavTab.tests),
+                      ),
+                    AdminNavTab.finance => const PaymentsTab(),
+                    AdminNavTab.contests => ContestsTab(
+                        onManageQuestions: () => _navigateToTab(AdminNavTab.battleQs),
+                      ),
+                    AdminNavTab.banners => const BannersTab(),
+                    AdminNavTab.notifications => const NotificationsTab(),
+                    AdminNavTab.wheel => const LuckyWheelTab(),
+                    AdminNavTab.leaderboard => const TournamentsTab(),
+                    AdminNavTab.referrals => const ReferralsTab(),
+                    AdminNavTab.posts => const PostsTab(),
+                    AdminNavTab.support => const SupportTab(),
+                    AdminNavTab.feedback => const FeedbackTab(),
+                    AdminNavTab.battleQs => const QuestionsTab(),
+                    AdminNavTab.battles => const BattleDashboardTab(),
+                    AdminNavTab.polls => const PollsTab(),
+                    AdminNavTab.settings => const SettingsTab(),
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

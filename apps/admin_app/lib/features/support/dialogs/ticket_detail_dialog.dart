@@ -30,6 +30,7 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
   late String _currentStatus;
   late String _currentPriority;
   bool _isSending = false;
+  int _mobileTabIndex = 0;
 
   @override
   void initState() {
@@ -44,6 +45,29 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
     }
 
     _subscribeToLiveMessages();
+  }
+
+  String _formatLocalTime(DateTime dt) {
+    final local = dt.toLocal();
+    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+    final minute = local.minute.toString().padLeft(2, '0');
+    final period = local.hour >= 12 ? 'PM' : 'AM';
+    return '$hour12:$minute $period';
+  }
+
+  String _parseMessageTime(dynamic rawCreatedAt) {
+    if (rawCreatedAt == null) return '';
+    var raw = rawCreatedAt.toString().trim();
+    if (raw.isEmpty) return '';
+    final hasTz = raw.endsWith('Z') ||
+        raw.endsWith('z') ||
+        RegExp(r'[+-]\d{2}(:\d{2})?$').hasMatch(raw);
+    if (!hasTz && raw.contains('T')) {
+      raw = '${raw}Z';
+    }
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return '';
+    return _formatLocalTime(parsed);
   }
 
   void _subscribeToLiveMessages() {
@@ -66,9 +90,7 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
         final updated = data.map<Map<String, dynamic>>((m) => <String, dynamic>{
           'isUser': m['role'] == 'user',
           'text': m['text']?.toString() ?? '',
-          'time': m['created_at'] != null
-              ? m['created_at'].toString().split('T').last.substring(0, 5)
-              : '',
+          'time': _parseMessageTime(m['created_at']),
         }).toList();
 
         setState(() {
@@ -81,11 +103,11 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
   }
 
   void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scrollController.hasClients) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
+          0.0,
+          duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
         );
       }
@@ -131,7 +153,9 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
         AppModalDialog.cancelButton(context, label: 'Close'),
       ],
       child: SizedBox(
-        height: 540,
+        height: MediaQuery.of(context).size.width < 640
+            ? (MediaQuery.of(context).size.height * 0.72).clamp(480.0, 720.0)
+            : 560.0,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isNarrow = constraints.maxWidth < 580;
@@ -185,10 +209,11 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
                         )
                       : ListView.builder(
                           controller: _scrollController,
+                          reverse: true,
                           itemCount: _messages.length,
-                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const EdgeInsets.symmetric(vertical: 6),
                           itemBuilder: (context, idx) {
-                            final m = _messages[idx];
+                            final m = _messages[_messages.length - 1 - idx];
                             final isUser = m['isUser'] == true;
                             return Align(
                               alignment: isUser ? Alignment.centerLeft : Alignment.centerRight,
@@ -197,14 +222,23 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
                                 constraints: const BoxConstraints(maxWidth: 340),
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: isUser ? AppColors.surfaceSubtle : AppColors.adminPurple,
+                                  color: isUser ? AppColors.adminSuccessLight : AppColors.success,
                                   borderRadius: BorderRadius.only(
-                                    topLeft: const Radius.circular(AppRadii.md),
-                                    topRight: const Radius.circular(AppRadii.md),
-                                    bottomLeft: Radius.circular(isUser ? 3.0 : AppRadii.md),
-                                    bottomRight: Radius.circular(isUser ? AppRadii.md : 3.0),
+                                    topLeft: const Radius.circular(16),
+                                    topRight: const Radius.circular(16),
+                                    bottomLeft: Radius.circular(isUser ? 4.0 : 16.0),
+                                    bottomRight: Radius.circular(isUser ? 16.0 : 4.0),
                                   ),
-                                  border: isUser ? Border.all(color: AppColors.adminBorder) : null,
+                                  border: isUser
+                                      ? Border.all(color: AppColors.success.withValues(alpha: 0.22))
+                                      : null,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.04),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                                 ),
                                 child: Column(
                                   crossAxisAlignment: isUser ? CrossAxisAlignment.start : CrossAxisAlignment.end,
@@ -217,12 +251,12 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
                                         height: 1.35,
                                       ),
                                     ),
-                                    const SizedBox(height: 3),
+                                    const SizedBox(height: 4),
                                     Text(
                                       m['time']?.toString() ?? '',
                                       style: AppTypography.labelSmall.copyWith(
                                         fontSize: 9.5,
-                                        color: isUser ? AppColors.adminSecondaryText : Colors.white70,
+                                        color: isUser ? AppColors.adminSecondaryText : Colors.white.withValues(alpha: 0.8),
                                       ),
                                     ),
                                   ],
@@ -355,9 +389,112 @@ class _TicketDetailDialogState extends State<TicketDetailDialog> {
             if (isNarrow) {
               return Column(
                 children: [
-                  Expanded(child: conversationPane),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSubtle,
+                      borderRadius: AppRadii.adminControl,
+                      border: Border.all(color: AppColors.adminBorder),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => setState(() => _mobileTabIndex = 0),
+                            borderRadius: AppRadii.adminTab,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: _mobileTabIndex == 0 ? Colors.white : Colors.transparent,
+                                borderRadius: AppRadii.adminTab,
+                                boxShadow: _mobileTabIndex == 0
+                                    ? [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.05),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.chat_bubble_outline_rounded,
+                                    size: 14,
+                                    color: _mobileTabIndex == 0
+                                        ? AppColors.adminPrimaryText
+                                        : AppColors.adminSecondaryText,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Chat (${_messages.length})',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: _mobileTabIndex == 0 ? FontWeight.w700 : FontWeight.w500,
+                                      color: _mobileTabIndex == 0
+                                          ? AppColors.adminPrimaryText
+                                          : AppColors.adminSecondaryText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => setState(() => _mobileTabIndex = 1),
+                            borderRadius: AppRadii.adminTab,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: _mobileTabIndex == 1 ? Colors.white : Colors.transparent,
+                                borderRadius: AppRadii.adminTab,
+                                boxShadow: _mobileTabIndex == 1
+                                    ? [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.05),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.tune_rounded,
+                                    size: 14,
+                                    color: _mobileTabIndex == 1
+                                        ? AppColors.adminPrimaryText
+                                        : AppColors.adminSecondaryText,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    'Details & Notes',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: _mobileTabIndex == 1 ? FontWeight.w700 : FontWeight.w500,
+                                      color: _mobileTabIndex == 1
+                                          ? AppColors.adminPrimaryText
+                                          : AppColors.adminSecondaryText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
-                  sidebarControls,
+                  Expanded(
+                    child: _mobileTabIndex == 0 ? conversationPane : sidebarControls,
+                  ),
                 ],
               );
             }
