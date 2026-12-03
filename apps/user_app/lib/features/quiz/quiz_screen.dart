@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 import '../tests/screens/test_result_screen.dart';
@@ -1054,7 +1055,13 @@ class _QuizScreenState extends State<QuizScreen> {
             if (didPop) return;
             _confirmAndExit();
           },
-          child: Scaffold(
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarColor: Color(0xFF2C3E50),
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+            ),
+            child: Scaffold(
           key: _scaffoldKey,
           resizeToAvoidBottomInset: false,
           backgroundColor: const Color(0xFFF0F2F5),
@@ -1100,18 +1107,30 @@ class _QuizScreenState extends State<QuizScreen> {
                     ),
                   ),
                 ),
-          body: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 1. Top Bar (TCS iON Dark Slate style)
-                _buildTopBar(isDesktop),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 1. Top Bar with matching status bar background (TCS iON Dark Slate)
+              Container(
+                color: const Color(0xFF2C3E50),
+                child: SafeArea(
+                  bottom: false,
+                  child: _buildTopBar(isDesktop),
+                ),
+              ),
 
-                // 2. Section Tabs Bar
-                _buildSectionTabsBar(),
+              // 2. Remaining body inside SafeArea(top: false)
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Section Tabs Bar
+                      _buildSectionTabsBar(),
 
-                // 3. Main Exam Viewport (Split 2-Column on Desktop, Full Width on Mobile)
-                Expanded(
+                      // Main Exam Viewport (Split 2-Column on Desktop, Full Width on Mobile)
+                      Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -1166,11 +1185,15 @@ class _QuizScreenState extends State<QuizScreen> {
                     ],
                   ),
                 ),
-              ],
-            ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    );
     },
     );
   }

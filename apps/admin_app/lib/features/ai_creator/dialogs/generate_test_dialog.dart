@@ -25,7 +25,7 @@ class _GenerateTestDialogState extends State<GenerateTestDialog> {
   static const String _allSubSubjects = 'All Sub-Subjects';
   static const String _allTopics = 'All Topics';
 
-  String _selectedSubjectName = AiTestSubject.generalScience.label;
+  String _selectedSubjectName = '';
   String _selectedSubSubject = _allSubSubjects;
   String _selectedTopicName = _allTopics;
   String _lastAutoTopic = '';
@@ -36,14 +36,15 @@ class _GenerateTestDialogState extends State<GenerateTestDialog> {
   List<CategoryModel> _dbCategories = const [];
   List<SubcategoryModel> _dbSubcategories = const [];
   List<TopicModel> _dbTopics = const [];
-  List<String> _examOptions = ['General Competitive Exam'];
-  String _selectedExam = 'General Competitive Exam';
-  List<String> _subjectOptions = AiTestSubject.values.map((s) => s.label).toList();
+  List<String> _examOptions = const [];
+  String _selectedExam = '';
+  List<String> _subjectOptions = const [];
   List<String> _subSubjectOptions = const [_allSubSubjects];
   List<String> _topicOptions = const [_allTopics];
   String _selectedLanguage = 'Bilingual (English + Hindi)';
   bool _includeExplanations = true;
   bool _negativeMarking = true;
+  bool _isLoadingCatalog = true;
 
   bool _isGenerating = false;
   double _generationProgress = 0.0;
@@ -87,13 +88,16 @@ class _GenerateTestDialogState extends State<GenerateTestDialog> {
       _dbCategories = cats;
       _dbSubcategories = subs;
       _dbTopics = topics;
-      if (exams.isNotEmpty) {
-        _examOptions = exams.map((e) => e.name).toSet().toList();
+      _examOptions = exams.map((e) => e.name.trim()).where((n) => n.isNotEmpty).toSet().toList();
+      if (_examOptions.isNotEmpty) {
         if (!_examOptions.contains(_selectedExam)) {
           _selectedExam = _examOptions.first;
         }
+      } else {
+        _selectedExam = '';
       }
       _syncSubjectOptionsForSelectedExam();
+      _isLoadingCatalog = false;
     });
   }
 
@@ -142,15 +146,13 @@ class _GenerateTestDialogState extends State<GenerateTestDialog> {
     final merged = <String>{
       ...examSubjects,
       ...allDbSubjects,
-      if (examSubjects.isEmpty && allDbSubjects.isEmpty)
-        ...AiTestSubject.values.map((s) => s.label),
     }.toList();
 
     _subjectOptions = merged;
     if (examSubjects.isNotEmpty && !examSubjects.contains(_selectedSubjectName)) {
       _selectedSubjectName = examSubjects.first;
-    } else if (!_subjectOptions.contains(_selectedSubjectName) && _subjectOptions.isNotEmpty) {
-      _selectedSubjectName = _subjectOptions.first;
+    } else if (!_subjectOptions.contains(_selectedSubjectName)) {
+      _selectedSubjectName = _subjectOptions.isNotEmpty ? _subjectOptions.first : '';
     }
     _syncSubSubjectsAndTopics(resetSubSubject: true);
   }
@@ -433,7 +435,17 @@ class _GenerateTestDialogState extends State<GenerateTestDialog> {
   }
 
   Widget _buildFormView() {
-    final activeExam = _examOptions.contains(_selectedExam) ? _selectedExam : _examOptions.first;
+    if (_isLoadingCatalog) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 48),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final examItems = _examOptions.isNotEmpty ? _examOptions : const ['No Exams Found'];
+    final activeExam = examItems.contains(_selectedExam) ? _selectedExam : examItems.first;
+    final subjectItems = _subjectOptions.isNotEmpty ? _subjectOptions : const ['No Subjects Found'];
+    final activeSubject = subjectItems.contains(_selectedSubjectName) ? _selectedSubjectName : subjectItems.first;
 
     return Form(
       key: _formKey,
@@ -472,12 +484,10 @@ class _GenerateTestDialogState extends State<GenerateTestDialog> {
                 child: AppDropdown.simple(
                   label: 'Select Subject *',
                   inlineLabel: true,
-                  value: _subjectOptions.contains(_selectedSubjectName)
-                      ? _selectedSubjectName
-                      : _subjectOptions.first,
-                  items: _subjectOptions,
+                  value: activeSubject,
+                  items: subjectItems,
                   onChanged: (val) {
-                    if (val != null) {
+                    if (val != null && _subjectOptions.contains(val)) {
                       setState(() {
                         _selectedSubjectName = val;
                         _syncSubSubjectsAndTopics(resetSubSubject: true);
@@ -582,9 +592,9 @@ class _GenerateTestDialogState extends State<GenerateTestDialog> {
                   label: 'Target Exam / Pattern',
                   inlineLabel: true,
                   value: activeExam,
-                  items: _examOptions,
+                  items: examItems,
                   onChanged: (val) {
-                    if (val != null) {
+                    if (val != null && _examOptions.contains(val)) {
                       setState(() {
                         _selectedExam = val;
                         _syncSubjectOptionsForSelectedExam();

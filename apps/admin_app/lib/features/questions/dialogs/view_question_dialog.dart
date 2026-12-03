@@ -13,20 +13,18 @@ class ViewQuestionDialog extends StatelessWidget {
       title: 'Question #${item.questionNumber}',
       subtitle: '${item.subject} • ${item.testSeriesTitle.replaceAll('\n', ' ')}',
       iconData: item.subjectIcon,
-      gradientColors: const [Color(0xFFFF9500), Color(0xFFF59E0B)],
+      gradientColors: const [AppColors.brandOrange, AppColors.adminWarning],
       maxWidth: 600,
       maxHeight: 700,
+      scrollable: true,
       actions: [
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFF9500),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-            elevation: 0,
-          ),
+        AppModalDialog.primaryButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
+          backgroundColor: AppColors.brandOrange,
+          child: const Text(
+            'Close',
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+          ),
         ),
       ],
       child: Column(
@@ -50,7 +48,7 @@ class ViewQuestionDialog extends StatelessWidget {
           // Question Text
           const Text(
             'QUESTION',
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 0.8),
+            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textMuted, letterSpacing: 0.8),
           ),
           const SizedBox(height: 4),
           Text(
@@ -58,7 +56,7 @@ class ViewQuestionDialog extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF101A3A),
+              color: AppColors.textPrimary,
               height: 1.35,
             ),
           ),
@@ -66,7 +64,7 @@ class ViewQuestionDialog extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               item.questionTextHindi!,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), height: 1.3),
+              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.3),
             ),
           ],
           const SizedBox(height: 18),
@@ -74,7 +72,7 @@ class ViewQuestionDialog extends StatelessWidget {
           // Options
           const Text(
             'OPTIONS',
-            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 0.8),
+            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textMuted, letterSpacing: 0.8),
           ),
           const SizedBox(height: 8),
 
@@ -89,7 +87,7 @@ class ViewQuestionDialog extends StatelessWidget {
           if (item.explanation != null && item.explanation!.isNotEmpty) ...[
             const Text(
               'EXPLANATION & REASONING',
-              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 0.8),
+              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textMuted, letterSpacing: 0.8),
             ),
             const SizedBox(height: 6),
             Container(
@@ -97,7 +95,7 @@ class ViewQuestionDialog extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFFEF3C7),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppRadii.borderMd,
                 border: Border.all(color: const Color(0xFFFDE68A)),
               ),
               child: Text(
@@ -115,10 +113,10 @@ class ViewQuestionDialog extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isCorrect ? const Color(0xFFDCFCE7) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(8),
+        color: isCorrect ? const Color(0xFFDCFCE7) : AppColors.surfaceMuted,
+        borderRadius: AppRadii.borderSm,
         border: Border.all(
-          color: isCorrect ? const Color(0xFF16A34A) : const Color(0xFFCBD5E1),
+          color: isCorrect ? const Color(0xFF16A34A) : AppColors.borderSubtle,
           width: isCorrect ? 1.4 : 1,
         ),
       ),
