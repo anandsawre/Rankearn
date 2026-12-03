@@ -5,12 +5,14 @@ import '../models/tournament_item.dart';
 
 class CreateTournamentDialog extends StatefulWidget {
   final TournamentItem? editItem;
+  final List<String> availableCategories;
   final ValueChanged<TournamentItem> onSave;
   final void Function(TournamentItem item, String? sourceTestId)? onSaveWithSource;
 
   const CreateTournamentDialog({
     super.key,
     this.editItem,
+    this.availableCategories = const [],
     required this.onSave,
     this.onSaveWithSource,
   });
@@ -38,28 +40,28 @@ class _CreateTournamentDialogState extends State<CreateTournamentDialog> {
   List<Map<String, dynamic>> _availableSourceTests = [];
   String? _selectedSourceTestId;
 
-  final List<String> _categories = [
-    'Railway',
-    'General Science',
-    'Mathematics',
-    'Current Affairs',
-    'State Level',
-    'Reasoning',
-    'Biology',
-    'Mixed',
-  ];
+  late final List<String> _categories;
 
   @override
   void initState() {
     super.initState();
     final item = widget.editItem;
+    final catSet = <String>{
+      ...widget.availableCategories.where((c) => c.trim().isNotEmpty),
+      if (item != null && item.category.trim().isNotEmpty) item.category.trim(),
+    };
+    if (catSet.isEmpty) {
+      catSet.add('General');
+    }
+    _categories = catSet.toList();
+
     _titleController = TextEditingController(text: item?.title ?? '');
     _subtitleController = TextEditingController(text: item?.subtitle ?? '');
     _entryFeeController = TextEditingController(text: (item?.entryFee ?? 0).toString());
     _prizePoolController = TextEditingController(text: (item?.prizePool ?? 10000).toString());
     _maxParticipantsController = TextEditingController(text: (item?.maxParticipants ?? 5000).toString());
 
-    _category = item?.category ?? 'Railway';
+    _category = item?.category ?? _categories.first;
     _status = item?.status ?? TournamentStatus.upcoming;
 
     final now = DateTime.now();
@@ -164,15 +166,10 @@ class _CreateTournamentDialogState extends State<CreateTournamentDialog> {
   Widget build(BuildContext context) {
     final isEdit = widget.editItem != null;
 
-    final availableCategories = <String>[
-      'General',
+    final availableCategories = <String>{
       ..._categories,
-      'SSC',
-      'Banking',
-    ];
-    if (_category.trim().isNotEmpty && !availableCategories.contains(_category.trim())) {
-      availableCategories.add(_category.trim());
-    }
+      if (_category.trim().isNotEmpty) _category.trim(),
+    }.toList();
 
     final selectedCategory = availableCategories.contains(_category)
         ? _category

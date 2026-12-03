@@ -6,6 +6,7 @@ import '../models/tournament_item.dart';
 class TournamentsTableCard extends StatefulWidget {
   final List<TournamentItem> items;
   final int totalCount;
+  final List<String> categories;
   final String selectedCategory;
   final String selectedStatus;
   final String searchQuery;
@@ -31,6 +32,7 @@ class TournamentsTableCard extends StatefulWidget {
     super.key,
     required this.items,
     required this.totalCount,
+    this.categories = const ['All Categories'],
     required this.selectedCategory,
     required this.selectedStatus,
     required this.searchQuery,
@@ -59,17 +61,6 @@ class TournamentsTableCard extends StatefulWidget {
 
 class _TournamentsTableCardState extends State<TournamentsTableCard> {
   final Set<String> _selectedIds = {};
-
-  final List<String> _categories = const [
-    'All Categories',
-    'Railway',
-    'General Science',
-    'Mathematics',
-    'Current Affairs',
-    'State Level',
-    'Reasoning',
-    'Biology',
-  ];
 
   final List<String> _statuses = const [
     'All Status',
@@ -135,7 +126,7 @@ class _TournamentsTableCardState extends State<TournamentsTableCard> {
             ),
             AdminTableDropdown(
               value: widget.selectedCategory,
-              items: _categories,
+              items: widget.categories,
               onChanged: widget.onCategoryChanged,
             ),
             AdminTableDateRangeButton(

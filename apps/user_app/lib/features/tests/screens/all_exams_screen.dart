@@ -385,24 +385,35 @@ class _AllExamsScreenState extends State<AllExamsScreen> {
                       t.examCategoryId!.toLowerCase().contains(examQuery) ||
                       examQuery.contains(t.examCategoryId!.toLowerCase()));
               final matchesTitle = t.title.toLowerCase().contains(examQuery);
-              return matchesExamId || matchesTitle;
+              final matchesCategory = t.categoryId != null &&
+                  t.categoryId!.toLowerCase().contains(examQuery);
+
+              final testCat = widget.allCategories.cast<CategoryModel?>().firstWhere(
+                (c) =>
+                    c != null &&
+                    (c.id == t.categoryId ||
+                        c.name.toLowerCase() == t.categoryId?.toLowerCase()),
+                orElse: () => null,
+              );
+              final matchesExamCat = testCat != null &&
+                  testCat.examCategoryId != null &&
+                  testCat.examCategoryId!.toLowerCase() == examQuery;
+
+              return matchesExamId ||
+                  matchesTitle ||
+                  matchesCategory ||
+                  matchesExamCat;
             }).toList();
 
-            final actualMocks =
+            final displayMocks =
                 matchingTests.where((t) => t.testMode == 'mock').length;
-            final displayMocks = actualMocks > 0 ? actualMocks : exam.totalMocks;
-
-            final actualSec = matchingTests
+            final displaySec = matchingTests
                 .where((t) =>
                     t.testMode == 'chapter' ||
                     t.testMode == 'topic' ||
                     t.testMode == 'sectional')
                 .length;
-            final displaySec =
-                actualSec > 0 ? actualSec : exam.totalSectional;
-            final displayTests = matchingTests.isNotEmpty
-                ? matchingTests.length
-                : exam.totalTests;
+            final displayTests = matchingTests.length;
 
             return ExamCategoryCard(
               index: index + 1,

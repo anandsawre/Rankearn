@@ -27,6 +27,7 @@ class TournamentsTab extends StatefulWidget {
 
 class _TournamentsTabState extends State<TournamentsTab> {
   List<TournamentItem> _tournaments = [];
+  List<String> _dbCategories = [];
   bool _isLoading = false;
   Timer? _statusTimer;
 
@@ -57,34 +58,51 @@ class _TournamentsTabState extends State<TournamentsTab> {
   Future<void> _loadTournaments() async {
     setState(() => _isLoading = true);
 
+    List<TournamentItem> loadedTournaments = [];
+    final categorySet = <String>{};
+
     try {
       final client = SupabaseConfig.clientSafe;
       if (client != null) {
-        final res = await client
-            .from('tests')
-            .select()
-            .eq('is_tournament', true)
-            .order('created_at', ascending: false);
+        final results = await Future.wait([
+          client
+              .from('tests')
+              .select()
+              .eq('is_tournament', true)
+              .order('created_at', ascending: false),
+          client
+              .from('categories')
+              .select('name')
+              .order('display_order', ascending: true),
+        ]);
 
-        final list = (res as List).map((row) => TournamentItem.fromSupabase(row as Map<String, dynamic>)).toList();
-        if (list.isNotEmpty) {
-          if (mounted) {
-            setState(() {
-              _tournaments = list;
-              _isLoading = false;
-            });
-          }
-          return;
+        final testRows = results[0] as List;
+        loadedTournaments = testRows
+            .map((row) => TournamentItem.fromSupabase(row as Map<String, dynamic>))
+            .toList();
+
+        final catRows = results[1] as List;
+        for (final row in catRows) {
+          final name = row['name']?.toString().trim() ?? '';
+          if (name.isNotEmpty) categorySet.add(name);
+        }
+        for (final t in loadedTournaments) {
+          final cat = t.category.trim();
+          if (cat.isNotEmpty) categorySet.add(cat);
         }
       }
     } catch (e) {
       debugPrint('Error loading tournaments from Supabase: $e');
     }
 
-    // Fallback to pixel-accurate reference specification mock data
     if (mounted) {
       setState(() {
-        _tournaments = List.from(TournamentItem.mockTournaments);
+        _tournaments = loadedTournaments;
+        _dbCategories = categorySet.toList();
+        if (_selectedCategory != 'All Categories' &&
+            !_dbCategories.contains(_selectedCategory)) {
+          _selectedCategory = 'All Categories';
+        }
         _isLoading = false;
       });
     }
@@ -169,6 +187,30 @@ class _TournamentsTabState extends State<TournamentsTab> {
     }).toList();
   }
 
+  // --- Dynamic Participants Trend (Last 7 Days) ---
+  List<DailyTournamentParticipantsData> _buildParticipantsTrendData() {
+    if (_tournaments.isEmpty) return const [];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final now = DateTime.now();
+    final List<DailyTournamentParticipantsData> points = [];
+    for (int i = 6; i >= 0; i--) {
+      final day = DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+      final nextDay = day.add(const Duration(days: 1));
+      int totalForDay = 0;
+      for (final t in _tournaments) {
+        final dt = t.startDate.toLocal();
+        if (!dt.isBefore(day) && dt.isBefore(nextDay)) {
+          totalForDay += t.participants;
+        }
+      }
+      points.add(DailyTournamentParticipantsData(
+        dateLabel: '${months[day.month - 1]} ${day.day}',
+        count: totalForDay,
+      ));
+    }
+    return points;
+  }
+
   // --- Dynamic Recent Activities ---
   List<TournamentActivityItem> _generateRecentActivities() {
     if (_tournaments.isEmpty) return const [];
@@ -238,6 +280,7 @@ class _TournamentsTabState extends State<TournamentsTab> {
       barrierDismissible: false,
       builder: (ctx) => CreateTournamentDialog(
         editItem: editItem,
+        availableCategories: _dbCategories,
         onSave: (newItem) {},
         onSaveWithSource: (newItem, sourceTestId) async {
           final isEditing = editItem != null;
@@ -630,6 +673,8 @@ class _TournamentsTabState extends State<TournamentsTab> {
 
     final categorySlices = _calculateCategorySlices();
     final recentActivities = _generateRecentActivities();
+    final participantsTrend = _buildParticipantsTrendData();
+    final filterCategories = ['All Categories', ..._dbCategories];
 
     return SingleChildScrollView(
       padding: AppSpacing.pagePadding(context),
@@ -698,6 +743,7 @@ class _TournamentsTabState extends State<TournamentsTab> {
                   child: TournamentsTableCard(
                     items: _paginatedTournaments,
                     totalCount: _filteredTournaments.length,
+                    categories: filterCategories,
                     selectedCategory: _selectedCategory,
                     selectedStatus: _selectedStatus,
                     searchQuery: _searchQuery,
@@ -779,44 +825,17 @@ class _TournamentsTabState extends State<TournamentsTab> {
                     children: [
                       TournamentsCategoryDonutCard(
                         totalCount: _tournaments.length,
-                        slices: categorySlices.isNotEmpty
-                            ? categorySlices
-                            : const [
-                                DonutSlice(label: 'Railway', percentage: 28, color: Color(0xFF2587F8), count: 7),
-                                DonutSlice(label: 'General Science', percentage: 18, color: Color(0xFF6B4EFF), count: 4),
-                                DonutSlice(label: 'Mathematics', percentage: 15, color: Color(0xFFF04483), count: 4),
-                                DonutSlice(label: 'Current Affairs', percentage: 12, color: Color(0xFFFF9F0A), count: 3),
-                                DonutSlice(label: 'State Level', percentage: 10, color: Color(0xFF00C48C), count: 2),
-                                DonutSlice(label: 'Reasoning', percentage: 8, color: Color(0xFF06B6D4), count: 2),
-                                DonutSlice(label: 'Biology', percentage: 6, color: Color(0xFF10B981), count: 2),
-                                DonutSlice(label: 'Others', percentage: 3, color: Color(0xFFFBC531), count: 1),
-                              ],
+                        slices: categorySlices,
                         onViewAll: () {},
                       ),
                       const SizedBox(height: 12),
                       TournamentsParticipantsBarChartCard(
+                        dailyData: participantsTrend,
                         onViewAll: () {},
                       ),
                       const SizedBox(height: 12),
                       TournamentsRecentActivityCard(
-                        activities: recentActivities.isNotEmpty
-                            ? recentActivities
-                            : const [
-                                TournamentActivityItem(
-                                  icon: Icons.emoji_events_rounded,
-                                  iconColor: Color(0xFF6B4EFF),
-                                  iconBgColor: Color(0xFFF3F0FF),
-                                  title: 'New tournament created: RRB Technician',
-                                  timeAgo: '10 minutes ago',
-                                ),
-                                TournamentActivityItem(
-                                  icon: Icons.people_alt_rounded,
-                                  iconColor: Color(0xFF2587F8),
-                                  iconBgColor: Color(0xFFEFF6FF),
-                                  title: '500 new participants joined',
-                                  timeAgo: '25 minutes ago',
-                                ),
-                              ],
+                        activities: recentActivities,
                         onViewAll: () {},
                       ),
                     ],
@@ -829,6 +848,7 @@ class _TournamentsTabState extends State<TournamentsTab> {
             TournamentsTableCard(
               items: _paginatedTournaments,
               totalCount: _filteredTournaments.length,
+              categories: filterCategories,
               selectedCategory: _selectedCategory,
               selectedStatus: _selectedStatus,
               searchQuery: _searchQuery,
@@ -866,13 +886,15 @@ class _TournamentsTabState extends State<TournamentsTab> {
             const SizedBox(height: 14),
             TournamentsCategoryDonutCard(
               totalCount: _tournaments.length,
-              slices: categorySlices.isNotEmpty ? categorySlices : const [],
+              slices: categorySlices,
             ),
             const SizedBox(height: 12),
-            const TournamentsParticipantsBarChartCard(),
+            TournamentsParticipantsBarChartCard(
+              dailyData: participantsTrend,
+            ),
             const SizedBox(height: 12),
             TournamentsRecentActivityCard(
-              activities: recentActivities.isNotEmpty ? recentActivities : const [],
+              activities: recentActivities,
             ),
           ],
         ],

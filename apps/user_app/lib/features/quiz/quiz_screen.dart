@@ -43,7 +43,7 @@ class _QuizScreenState extends State<QuizScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   int _currentIndex = 0;
-  bool _isHindi = false;
+  bool _isHindi = true;
   late int _secondsRemaining;
   Timer? _countdownTimer;
   bool _isPaused = false;

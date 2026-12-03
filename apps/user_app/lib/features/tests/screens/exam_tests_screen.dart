@@ -275,17 +275,61 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
     final actualDaily = examTests.where((t) => t.testMode == 'daily').length;
     final dailyCount = actualDaily > 0 ? actualDaily : 1;
 
-    final cardMock = _buildFeaturedModeCard(
-      title: 'MOCK TESTS',
-      subtitle: 'FULL LENGTH PAPERS',
+    final cardMock = ExamCategoryCard(
+      index: 1,
+      id: 'mock',
+      name: 'MOCK TESTS',
+      badgeText: 'FULL LENGTH PAPERS',
       description:
           'Full length mock tests based on latest actual exam patterns with detailed solutions and ranking.',
       icon: Icons.description_outlined,
-      accentColor: const Color(0xFF00B67A),
-      stat1Text: '$mockCount TESTS AVAILABLE',
-      stat1Icon: Icons.check_circle_outline_rounded,
-      stat2Text: 'PREMIUM & FREE OPTIONS',
-      buttonLabel: 'EXPLORE MOCK TESTS',
+      stats: [
+        ExamStatItem(
+          icon: Icons.check_circle_outline_rounded,
+          iconColor: ExamCategoryPalette.forIndex(1).accent,
+          value: '$mockCount',
+          label: 'Tests',
+        ),
+        const ExamStatItem(
+          icon: Icons.lock_open_rounded,
+          iconColor: Color(0xFFF59E0B),
+          value: 'Free',
+          label: '& Paid',
+        ),
+        const ExamStatItem(
+          icon: Icons.analytics_outlined,
+          iconColor: Color(0xFF2563EB),
+          value: '100%',
+          label: 'Solutions',
+        ),
+      ],
+      features: const [
+        ExamFeatureTile(
+          icon: Icons.assignment_rounded,
+          iconColor: Color(0xFFEF4444),
+          bgColor: Color(0xFFFFF7ED),
+          label: 'Full\nLength',
+        ),
+        ExamFeatureTile(
+          icon: Icons.auto_awesome_rounded,
+          iconColor: Color(0xFF0284C7),
+          bgColor: Color(0xFFF0F9FF),
+          label: 'Latest\nPattern',
+        ),
+        ExamFeatureTile(
+          icon: Icons.lightbulb_outline_rounded,
+          iconColor: Color(0xFF7C3AED),
+          bgColor: Color(0xFFF5F3FF),
+          label: 'Detailed\nSolutions',
+        ),
+        ExamFeatureTile(
+          icon: Icons.emoji_events_rounded,
+          iconColor: Color(0xFFF59E0B),
+          bgColor: Color(0xFFFFFBEB),
+          label: 'Live\nRanking',
+        ),
+      ],
+      ctaLabel: 'Explore Mock Tests',
       onTap: () {
         final filtered = examTests.where((t) => t.testMode == 'mock').toList();
         _openModeTests(
@@ -299,17 +343,61 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
       },
     );
 
-    final cardSectional = _buildFeaturedModeCard(
-      title: 'SECTIONAL TESTS',
-      subtitle: 'SUBJECT & TOPIC WISE',
+    final cardSectional = ExamCategoryCard(
+      index: 2,
+      id: 'sectional',
+      name: 'SECTIONAL TESTS',
+      badgeText: 'SUBJECT & TOPIC WISE',
       description:
           'Subject and Topic-wise practice tests to master specific areas and build a strong foundation.',
       icon: Icons.menu_book_outlined,
-      accentColor: const Color(0xFF2563EB),
-      stat1Text: '$secCount TESTS AVAILABLE',
-      stat1Icon: Icons.layers_outlined,
-      stat2Text: 'PREMIUM & FREE OPTIONS',
-      buttonLabel: 'EXPLORE SECTIONAL TESTS',
+      stats: [
+        ExamStatItem(
+          icon: Icons.layers_outlined,
+          iconColor: ExamCategoryPalette.forIndex(2).accent,
+          value: '$secCount',
+          label: 'Tests',
+        ),
+        const ExamStatItem(
+          icon: Icons.lock_open_rounded,
+          iconColor: Color(0xFFF59E0B),
+          value: 'Free',
+          label: '& Paid',
+        ),
+        const ExamStatItem(
+          icon: Icons.psychology_outlined,
+          iconColor: Color(0xFF16A34A),
+          value: 'Topic',
+          label: 'Focused',
+        ),
+      ],
+      features: const [
+        ExamFeatureTile(
+          icon: Icons.menu_book_rounded,
+          iconColor: Color(0xFF0284C7),
+          bgColor: Color(0xFFF0F9FF),
+          label: 'Subject\nWise',
+        ),
+        ExamFeatureTile(
+          icon: Icons.layers_rounded,
+          iconColor: Color(0xFF7C3AED),
+          bgColor: Color(0xFFF5F3FF),
+          label: 'Topic\nPractice',
+        ),
+        ExamFeatureTile(
+          icon: Icons.psychology_rounded,
+          iconColor: Color(0xFF16A34A),
+          bgColor: Color(0xFFF0FDF4),
+          label: 'Concept\nBuilder',
+        ),
+        ExamFeatureTile(
+          icon: Icons.speed_rounded,
+          iconColor: Color(0xFFF59E0B),
+          bgColor: Color(0xFFFFFBEB),
+          label: 'Speed\nDrills',
+        ),
+      ],
+      ctaLabel: 'Explore Sectional Tests',
       onTap: () {
         final filtered = examTests
             .where((t) =>
@@ -328,17 +416,61 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
       },
     );
 
-    final cardPyq = _buildFeaturedModeCard(
-      title: 'PREVIOUS YEAR',
-      subtitle: 'ACTUAL EXAM PAPERS',
+    final cardPyq = ExamCategoryCard(
+      index: 3,
+      id: 'previous-year',
+      name: 'PREVIOUS YEAR',
+      badgeText: 'ACTUAL EXAM PAPERS',
       description:
           'Practice with original previous year question papers to understand the real exam difficulty and pattern.',
       icon: Icons.access_time_rounded,
-      accentColor: const Color(0xFF9333EA),
-      stat1Text: '$pyqCount PAPERS AVAILABLE',
-      stat1Icon: Icons.access_time_rounded,
-      stat2Text: 'VERIFIED SOLUTIONS',
-      buttonLabel: 'EXPLORE PYQ TESTS',
+      stats: [
+        ExamStatItem(
+          icon: Icons.access_time_rounded,
+          iconColor: ExamCategoryPalette.forIndex(3).accent,
+          value: '$pyqCount',
+          label: 'Papers',
+        ),
+        const ExamStatItem(
+          icon: Icons.verified_outlined,
+          iconColor: Color(0xFF16A34A),
+          value: '100%',
+          label: 'Verified',
+        ),
+        const ExamStatItem(
+          icon: Icons.fact_check_outlined,
+          iconColor: Color(0xFFF59E0B),
+          value: 'Real',
+          label: 'Pattern',
+        ),
+      ],
+      features: const [
+        ExamFeatureTile(
+          icon: Icons.description_rounded,
+          iconColor: Color(0xFF7C3AED),
+          bgColor: Color(0xFFF5F3FF),
+          label: 'Official\nPapers',
+        ),
+        ExamFeatureTile(
+          icon: Icons.trending_up_rounded,
+          iconColor: Color(0xFFEF4444),
+          bgColor: Color(0xFFFFF7ED),
+          label: 'Real\nDifficulty',
+        ),
+        ExamFeatureTile(
+          icon: Icons.verified_rounded,
+          iconColor: Color(0xFF16A34A),
+          bgColor: Color(0xFFF0FDF4),
+          label: 'Verified\nAnswers',
+        ),
+        ExamFeatureTile(
+          icon: Icons.bar_chart_rounded,
+          iconColor: Color(0xFF0284C7),
+          bgColor: Color(0xFFF0F9FF),
+          label: 'Trend\nAnalysis',
+        ),
+      ],
+      ctaLabel: 'Explore PYQ Tests',
       onTap: () {
         final filtered =
             examTests.where((t) => t.testMode == 'previous-year').toList();
@@ -353,17 +485,61 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
       },
     );
 
-    final cardDaily = _buildFeaturedModeCard(
-      title: 'DAILY TEST',
-      subtitle: 'DAILY SPEED BOOST',
+    final cardDaily = ExamCategoryCard(
+      index: 6,
+      id: 'daily',
+      name: 'DAILY TEST',
+      badgeText: 'DAILY SPEED BOOST',
       description:
           'Daily fresh practice questions to maintain consistency, improve speed, and boost your rank.',
       icon: Icons.local_fire_department_rounded,
-      accentColor: const Color(0xFFF97316),
-      stat1Text: '$dailyCount TESTS TODAY',
-      stat1Icon: Icons.local_fire_department_rounded,
-      stat2Text: 'EARN COINS & STREAK',
-      buttonLabel: 'EXPLORE DAILY TESTS',
+      stats: [
+        ExamStatItem(
+          icon: Icons.local_fire_department_rounded,
+          iconColor: ExamCategoryPalette.forIndex(6).accent,
+          value: '$dailyCount',
+          label: 'Today',
+        ),
+        const ExamStatItem(
+          icon: Icons.monetization_on_outlined,
+          iconColor: Color(0xFFF59E0B),
+          value: 'Earn',
+          label: 'Coins',
+        ),
+        const ExamStatItem(
+          icon: Icons.bolt_rounded,
+          iconColor: Color(0xFF16A34A),
+          value: 'Daily',
+          label: 'Streak',
+        ),
+      ],
+      features: const [
+        ExamFeatureTile(
+          icon: Icons.bolt_rounded,
+          iconColor: Color(0xFFEA580C),
+          bgColor: Color(0xFFFFF7ED),
+          label: 'Fresh\nQuestions',
+        ),
+        ExamFeatureTile(
+          icon: Icons.local_fire_department_rounded,
+          iconColor: Color(0xFFEF4444),
+          bgColor: Color(0xFFFEF2F2),
+          label: 'Daily\nStreak',
+        ),
+        ExamFeatureTile(
+          icon: Icons.monetization_on_rounded,
+          iconColor: Color(0xFFF59E0B),
+          bgColor: Color(0xFFFFFBEB),
+          label: 'Earn\nCoins',
+        ),
+        ExamFeatureTile(
+          icon: Icons.flash_on_rounded,
+          iconColor: Color(0xFF16A34A),
+          bgColor: Color(0xFFF0FDF4),
+          label: 'Quick\nRevision',
+        ),
+      ],
+      ctaLabel: 'Explore Daily Tests',
       onTap: () {
         final filtered = examTests.where((t) => t.testMode == 'daily').toList();
         _openModeTests(
@@ -377,17 +553,61 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
       },
     );
 
-    final cardMyTests = _buildFeaturedModeCard(
-      title: 'MY TESTS',
-      subtitle: 'ATTEMPTED & SAVED',
+    final cardMyTests = ExamCategoryCard(
+      index: 5,
+      id: 'my-tests',
+      name: 'MY TESTS',
+      badgeText: 'ATTEMPTED & SAVED',
       description:
           'Review your attempted test papers, detailed answer analysis, and bookmarked questions.',
       icon: Icons.bookmark_border_rounded,
-      accentColor: const Color(0xFF0EA5E9),
-      stat1Text: 'PERSONAL ATTEMPTS',
-      stat1Icon: Icons.history_rounded,
-      stat2Text: 'DETAILED ACCURACY REPORT',
-      buttonLabel: 'VIEW MY TESTS',
+      stats: [
+        ExamStatItem(
+          icon: Icons.history_rounded,
+          iconColor: ExamCategoryPalette.forIndex(5).accent,
+          value: 'My',
+          label: 'Attempts',
+        ),
+        const ExamStatItem(
+          icon: Icons.bookmark_outline_rounded,
+          iconColor: Color(0xFFF59E0B),
+          value: 'Saved',
+          label: 'Qs',
+        ),
+        const ExamStatItem(
+          icon: Icons.insights_rounded,
+          iconColor: Color(0xFF16A34A),
+          value: 'Full',
+          label: 'Report',
+        ),
+      ],
+      features: const [
+        ExamFeatureTile(
+          icon: Icons.history_rounded,
+          iconColor: Color(0xFF0284C7),
+          bgColor: Color(0xFFF0F9FF),
+          label: 'Attempted\nHistory',
+        ),
+        ExamFeatureTile(
+          icon: Icons.bookmark_rounded,
+          iconColor: Color(0xFF7C3AED),
+          bgColor: Color(0xFFF5F3FF),
+          label: 'Saved\nQuestions',
+        ),
+        ExamFeatureTile(
+          icon: Icons.insights_rounded,
+          iconColor: Color(0xFF16A34A),
+          bgColor: Color(0xFFF0FDF4),
+          label: 'Accuracy\nReport',
+        ),
+        ExamFeatureTile(
+          icon: Icons.track_changes_rounded,
+          iconColor: Color(0xFFEF4444),
+          bgColor: Color(0xFFFFF7ED),
+          label: 'Weak\nAreas',
+        ),
+      ],
+      ctaLabel: 'View My Tests',
       onTap: () {
         final filtered = examTests
             .where((t) =>
@@ -404,17 +624,61 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
       },
     );
 
-    final cardAll = _buildFeaturedModeCard(
-      title: 'ALL TESTS',
-      subtitle: 'COMPLETE CATALOG',
+    final cardAll = ExamCategoryCard(
+      index: 0,
+      id: 'all',
+      name: 'ALL TESTS',
+      badgeText: 'COMPLETE CATALOG',
       description:
           'Explore the complete repository of mock papers, sectional practice, and official question sets together.',
       icon: Icons.grid_view_rounded,
-      accentColor: const Color(0xFF6366F1),
-      stat1Text: '${examTests.length} TOTAL TESTS',
-      stat1Icon: Icons.grid_view_rounded,
-      stat2Text: 'FULL SYLLABUS ACCESS',
-      buttonLabel: 'EXPLORE ALL TESTS',
+      stats: [
+        ExamStatItem(
+          icon: Icons.grid_view_rounded,
+          iconColor: const Color(0xFF7C3AED),
+          value: '${examTests.length}',
+          label: 'Tests',
+        ),
+        const ExamStatItem(
+          icon: Icons.layers_rounded,
+          iconColor: Color(0xFF16A34A),
+          value: 'All',
+          label: 'Modes',
+        ),
+        const ExamStatItem(
+          icon: Icons.verified_rounded,
+          iconColor: Color(0xFFF59E0B),
+          value: 'Full',
+          label: 'Syllabus',
+        ),
+      ],
+      features: const [
+        ExamFeatureTile(
+          icon: Icons.track_changes_rounded,
+          iconColor: Color(0xFFEF4444),
+          bgColor: Color(0xFFFFF7ED),
+          label: 'Mock\nTests',
+        ),
+        ExamFeatureTile(
+          icon: Icons.layers_rounded,
+          iconColor: Color(0xFF0284C7),
+          bgColor: Color(0xFFF0F9FF),
+          label: 'Sectional\nTests',
+        ),
+        ExamFeatureTile(
+          icon: Icons.description_rounded,
+          iconColor: Color(0xFF7C3AED),
+          bgColor: Color(0xFFF5F3FF),
+          label: 'PYQ\nPapers',
+        ),
+        ExamFeatureTile(
+          icon: Icons.local_fire_department_rounded,
+          iconColor: Color(0xFFF59E0B),
+          bgColor: Color(0xFFFFFBEB),
+          label: 'Daily\nPractice',
+        ),
+      ],
+      ctaLabel: 'Explore All Tests',
       onTap: () {
         _openModeTests(
           modeKey: 'all',
@@ -427,316 +691,26 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
       },
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: const [
-                Icon(Icons.tune_rounded, color: Color(0xFF10B981), size: 19),
-                SizedBox(width: 8),
-                Text(
-                  'Test Format & Mode',
-                  style: TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-            InkWell(
-              onTap: () => _openModeTests(
-                modeKey: 'all',
-                modeTitle: 'ALL TESTS',
-                modeSubtitle: 'COMPLETE CATALOG',
-                modeIcon: Icons.grid_view_rounded,
-                accentColor: const Color(0xFF6366F1),
-                tests: examTests,
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(Icons.grid_view_rounded,
-                        size: 13, color: Color(0xFF2587F8)),
-                    SizedBox(width: 5),
-                    Text(
-                      'View All Tests',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF2587F8),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SingleChildScrollView(
+    return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 330, height: 340, child: cardMock),
-              const SizedBox(width: 16),
-              SizedBox(width: 330, height: 340, child: cardSectional),
-              const SizedBox(width: 16),
-              SizedBox(width: 330, height: 340, child: cardPyq),
-              const SizedBox(width: 16),
-              SizedBox(width: 330, height: 340, child: cardDaily),
-              const SizedBox(width: 16),
-              SizedBox(width: 330, height: 340, child: cardMyTests),
-              const SizedBox(width: 16),
-              SizedBox(width: 330, height: 340, child: cardAll),
+              cardMock,
+              const SizedBox(width: 12),
+              cardSectional,
+              const SizedBox(width: 12),
+              cardPyq,
+              const SizedBox(width: 12),
+              cardDaily,
+              const SizedBox(width: 12),
+              cardMyTests,
+              const SizedBox(width: 12),
+              cardAll,
             ],
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFeaturedModeCard({
-    required String title,
-    required String subtitle,
-    required String description,
-    required IconData icon,
-    required Color accentColor,
-    required String stat1Text,
-    required IconData stat1Icon,
-    required String stat2Text,
-    required String buttonLabel,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        height: 340,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: const Color(0xFFE2E8F0),
-            width: 1.0,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x08000000),
-              blurRadius: 8,
-              offset: Offset(0, 4),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            // Top-Left Corner Decorative Ribbon Wave
-            Positioned(
-              top: 0,
-              left: 0,
-              child: CustomPaint(
-                size: const Size(88, 88),
-                painter: CornerRibbonPainter(color: accentColor),
-              ),
-            ),
-
-            // Main Card Content
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Top Row: Avatar Icon + Title + Subtitle
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: const Color(0xFFF1F5F9), width: 1.5),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x12000000),
-                              blurRadius: 10,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Icon(icon, color: accentColor, size: 23),
-                        ),
-                      ),
-                      const SizedBox(width: 13),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF1E293B),
-                                letterSpacing: 0.3,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              subtitle,
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF64748B),
-                                letterSpacing: 0.4,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-
-                  // Description with fixed height for equal vertical rhythm
-                  SizedBox(
-                    height: 40,
-                    child: Text(
-                      description,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF64748B),
-                        height: 1.45,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Divider
-                  const Divider(color: Color(0xFFF1F5F9), height: 1, thickness: 1),
-                  const SizedBox(height: 12),
-
-                  // Stat Row 1
-                  Row(
-                    children: [
-                      Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: accentColor.withAlpha(25),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Icon(stat1Icon, color: accentColor, size: 12),
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          stat1Text,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF334155),
-                            letterSpacing: 0.3,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Stat Row 2
-                  Row(
-                    children: [
-                      Container(
-                        width: 22,
-                        height: 22,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFFEF3C7),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Icon(Icons.lock_outline_rounded,
-                              color: Color(0xFFF59E0B), size: 12),
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          stat2Text,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF334155),
-                            letterSpacing: 0.3,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const Spacer(),
-
-                  // Bottom Action Button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 42,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: accentColor,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: onTap,
-                      child: Text(
-                        buttonLabel,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+        );
   }
 
   // --- Exam Preparation Highlights ---

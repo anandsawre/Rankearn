@@ -25,7 +25,12 @@ class _TournamentRegistrationsDialogState extends State<TournamentRegistrationsD
   Future<void> _loadRegistrations() async {
     final client = SupabaseConfig.clientSafe;
     if (client == null || widget.tournament == null) {
-      _loadMockRegistrations();
+      if (mounted) {
+        setState(() {
+          _participants = [];
+          _isLoading = false;
+        });
+      }
       return;
     }
 
@@ -36,7 +41,7 @@ class _TournamentRegistrationsDialogState extends State<TournamentRegistrationsD
           .eq('test_id', widget.tournament!.id)
           .limit(50);
 
-      if (mounted && res.isNotEmpty) {
+      if (mounted) {
         setState(() {
           _participants = res.map((r) {
             final uid = r['user_id']?.toString() ?? 'user';
@@ -54,28 +59,15 @@ class _TournamentRegistrationsDialogState extends State<TournamentRegistrationsD
           }).toList();
           _isLoading = false;
         });
-      } else {
-        _loadMockRegistrations();
       }
     } catch (e) {
       debugPrint('Error loading tournament registrations: $e');
-      _loadMockRegistrations();
-    }
-  }
-
-  void _loadMockRegistrations() {
-    if (mounted) {
-      setState(() {
-        _participants = [
-          {'name': 'Aarav Sharma', 'email': 'aarav.sharma@gmail.com', 'joined': 'Oct 24, 02:30 PM', 'fee': 'Free', 'status': 'Confirmed', 'initials': 'AS', 'color': const Color(0xFF5636F5)},
-          {'name': 'Priya Patel', 'email': 'priya.patel@outlook.com', 'joined': 'Oct 24, 01:15 PM', 'fee': 'Free', 'status': 'Confirmed', 'initials': 'PP', 'color': const Color(0xFF10B981)},
-          {'name': 'Rohan Gupta', 'email': 'rohan.gupta@yahoo.com', 'joined': 'Oct 23, 08:45 PM', 'fee': 'Free', 'status': 'Confirmed', 'initials': 'RG', 'color': const Color(0xFFFF9F0A)},
-          {'name': 'Sneha Rao', 'email': 'sneha.rao@gmail.com', 'joined': 'Oct 23, 06:20 PM', 'fee': 'Free', 'status': 'Confirmed', 'initials': 'SR', 'color': const Color(0xFFEC4899)},
-          {'name': 'Vikram Singh', 'email': 'vikram.singh@gmail.com', 'joined': 'Oct 23, 03:10 PM', 'fee': 'Free', 'status': 'Confirmed', 'initials': 'VS', 'color': const Color(0xFF00C48C)},
-          {'name': 'Neha Deshmukh', 'email': 'neha.d@gmail.com', 'joined': 'Oct 22, 11:05 AM', 'fee': 'Free', 'status': 'Confirmed', 'initials': 'ND', 'color': const Color(0xFF7C3AED)},
-        ];
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _participants = [];
+          _isLoading = false;
+        });
+      }
     }
   }
 

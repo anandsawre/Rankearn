@@ -77,24 +77,48 @@ class TestsRepository {
           .select()
           .order('display_order', ascending: true);
 
-      // Fetch test counts grouped by exam_category_id and test_mode
+      // Fetch categories to resolve exam_category_id for tests linked via category_id
+      final catsData = await client
+          .from('categories')
+          .select('id, name, exam_category_id');
+      final catExamById = <String, String>{};
+      final catExamByName = <String, String>{};
+      for (final c in (catsData as List)) {
+        final exId = c['exam_category_id']?.toString() ?? '';
+        if (exId.isEmpty) continue;
+        final cId = c['id']?.toString() ?? '';
+        final cName = c['name']?.toString().toLowerCase() ?? '';
+        if (cId.isNotEmpty) catExamById[cId] = exId;
+        if (cName.isNotEmpty) catExamByName[cName] = exId;
+      }
+
+      // Fetch real non-tournament test counts grouped by resolved exam_category_id and test_mode
       final testsData = await client
           .from('tests')
-          .select('exam_category_id, test_mode, status')
-          .neq('status', 'archived');
+          .select('exam_category_id, category_id, test_mode, status, is_tournament')
+          .neq('status', 'archived')
+          .eq('is_tournament', false);
 
       final mockCounts = <String, int>{};
       final sectionalCounts = <String, int>{};
       final totalCounts = <String, int>{};
 
       for (final t in (testsData as List)) {
-        final examId = t['exam_category_id']?.toString() ?? '';
+        var examId = t['exam_category_id']?.toString() ?? '';
+        if (examId.isEmpty) {
+          final catId = t['category_id']?.toString() ?? '';
+          examId = catExamById[catId] ??
+              catExamByName[catId.toLowerCase()] ??
+              '';
+        }
         final mode = t['test_mode']?.toString() ?? 'mock';
         if (examId.isNotEmpty) {
           totalCounts[examId] = (totalCounts[examId] ?? 0) + 1;
           if (mode == 'mock') {
             mockCounts[examId] = (mockCounts[examId] ?? 0) + 1;
-          } else if (mode == 'sectional') {
+          } else if (mode == 'sectional' ||
+              mode == 'chapter' ||
+              mode == 'topic') {
             sectionalCounts[examId] = (sectionalCounts[examId] ?? 0) + 1;
           }
         }

@@ -295,10 +295,10 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
                 children: [
                   // Professional Modern Search Bar
                   Container(
-                    height: 50,
+                    height: 46,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: _searchQuery.isNotEmpty
                             ? widget.accentColor
@@ -324,7 +324,7 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
                           margin: const EdgeInsets.only(left: 10, right: 8),
                           decoration: BoxDecoration(
                             color: widget.accentColor.withAlpha(22),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Center(
                             child: Icon(
@@ -361,7 +361,7 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
                           ),
                         ),
 
-                        // Clear Button or Filter Badge
+                        // Clear Button
                         if (_searchQuery.isNotEmpty)
                           IconButton(
                             splashRadius: 18,
@@ -374,38 +374,6 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
                             },
-                          )
-                        else
-                          Container(
-                            margin: const EdgeInsets.only(right: 12),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(
-                                  Icons.tune_rounded,
-                                  size: 12,
-                                  color: Color(0xFF64748B),
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Filter',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF64748B),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
                       ],
                     ),
@@ -580,370 +548,22 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
   Widget _buildAttemptTestCard(TestModel test, {required bool isMobile}) {
     final isFree = !test.isPremium && test.unlockPriceCoins <= 0;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isFree ? const Color(0xFFD1FAE5) : const Color(0xFFFEF3C7),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 14,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          // 1. Right Vector Illustration Background (NO image asset - pure CustomPaint vector)
-          Positioned(
-            top: 0,
-            right: 0,
-            bottom: 0,
-            width: isMobile ? 150 : 280,
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: isFree
-                    ? FreeTestCardDecorationPainter(isMobile: isMobile)
-                    : CoinsTestCardDecorationPainter(isMobile: isMobile),
-              ),
-            ),
-          ),
-
-          // 2. Card Content
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 14 : 18,
-              vertical: isMobile ? 14 : 16,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Row: Badges (bounded by Expanded so Duration badge NEVER overflows on mobile)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          // Category pill
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.menu_book_rounded,
-                                  size: 13,
-                                  color: Color(0xFF2587F8),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  test.categoryId ?? widget.exam.name,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF2587F8),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Free or Coins pill
-                          if (isFree)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFECFDF5),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: const [
-                                  Icon(
-                                    Icons.card_giftcard_rounded,
-                                    size: 13,
-                                    color: Color(0xFF00B67A),
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    '100% Free',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF00B67A),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          else
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFFBEB),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 14,
-                                    height: 14,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFF59E0B),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Center(
-                                      child: Text(
-                                        '₹',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '${test.unlockPriceCoins} Coins',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFFD97706),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-
-                    // Duration pill (right)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.access_time_rounded,
-                            size: 13,
-                            color: Color(0xFF475569),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${test.durationMinutes} mins',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF334155),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                // Title
-                Text(
-                  test.title,
-                  style: TextStyle(
-                    fontSize: isMobile ? 17 : 19,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF0F172A),
-                    letterSpacing: 0.2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-
-                // Subtitle metadata row (Atomic rows inside Wrap to never split icon from label)
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.description_outlined,
-                          size: 13.5,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${test.totalQuestions} Questions',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Text('•', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.auto_graph_rounded,
-                          size: 14,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '-${test.negativeMarking} Negative',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Text('•', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.description_outlined,
-                          size: 13.5,
-                          color: Color(0xFF64748B),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Pattern: ${test.testMode.toUpperCase()}',
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // Bottom feature text & "Attempt Test" button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Icon(
-                            isFree ? Icons.bolt_rounded : Icons.lock_rounded,
-                            size: isFree ? 18 : 16,
-                            color: isFree
-                                ? const Color(0xFF00B67A)
-                                : const Color(0xFFF59E0B),
-                          ),
-                          const SizedBox(width: 5),
-                          Expanded(
-                            child: Text(
-                              isFree
-                                  ? (isMobile ? 'Free Mock Test' : 'Free Mock Test • Instant Result & Analysis')
-                                  : (isMobile ? 'Requires ${test.unlockPriceCoins} Coins' : 'Requires ${test.unlockPriceCoins} Coins to Unlock'),
-                              style: TextStyle(
-                                fontSize: isMobile ? 12 : 13,
-                                fontWeight: FontWeight.w800,
-                                color: isFree
-                                    ? const Color(0xFF00B67A)
-                                    : const Color(0xFFD97706),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-
-                    // Solid Green Button "▶ Attempt Test"
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00B67A),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isMobile ? 15 : 22,
-                          vertical: isMobile ? 9 : 12,
-                        ),
-                      ),
-                      onPressed: () {
-                        if (!isFree) {
-                          _showPurchaseDialog(test);
-                        } else {
-                          widget.onStartTest(test);
-                        }
-                      },
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.play_arrow_rounded,
-                            size: isMobile ? 17 : 19,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Attempt Test',
-                            style: TextStyle(
-                              fontSize: isMobile ? 13 : 14,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return TestPaperCard(
+      title: test.title,
+      testMode: test.testMode,
+      categoryLabel: test.categoryId ?? widget.exam.name,
+      totalQuestions: test.totalQuestions,
+      durationMinutes: test.durationMinutes,
+      negativeMarking: test.negativeMarking,
+      isFree: isFree,
+      unlockPriceCoins: test.unlockPriceCoins,
+      onTap: () {
+        if (!isFree) {
+          _showPurchaseDialog(test);
+        } else {
+          widget.onStartTest(test);
+        }
+      },
     );
   }
 
