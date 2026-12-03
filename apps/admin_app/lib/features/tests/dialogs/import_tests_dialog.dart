@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:data_layer/data_layer.dart';
 import 'package:design_system/design_system.dart';
 import '../models/test_series_item.dart';
@@ -27,6 +28,8 @@ class _ImportTestsDialogState extends State<ImportTestsDialog> {
 
   List<TestSeriesItem> _parsedTests = [];
   String? _parseError;
+  String? _uploadedFileName;
+  bool _isReadingFile = false;
 
   @override
   void initState() {
@@ -214,6 +217,64 @@ class _ImportTestsDialogState extends State<ImportTestsDialog> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _pickLocalFile() async {
+    setState(() {
+      _isReadingFile = true;
+      _parseError = null;
+    });
+
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['csv', 'tsv', 'txt', 'json'],
+      );
+
+      if (files.isEmpty) {
+        if (mounted) setState(() => _isReadingFile = false);
+        return;
+      }
+
+      final file = files.first;
+      final bytes = await file.xFile.readAsBytes();
+      if (bytes.isEmpty) {
+        if (mounted) {
+          setState(() {
+            _isReadingFile = false;
+            _parseError = 'Selected file is empty or could not be read.';
+          });
+        }
+        return;
+      }
+
+      final content = utf8.decode(bytes, allowMalformed: true);
+      final lowerName = file.name.toLowerCase();
+      String detectedFormat = _selectedFormat;
+      if (lowerName.endsWith('.json')) {
+        detectedFormat = 'JSON';
+      } else if (lowerName.endsWith('.tsv') || lowerName.endsWith('.txt')) {
+        detectedFormat = 'Excel';
+      } else if (lowerName.endsWith('.csv')) {
+        detectedFormat = 'CSV';
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _uploadedFileName = file.name;
+        _selectedFormat = detectedFormat;
+        _rawInputController.text = content;
+        _isReadingFile = false;
+      });
+      _parseData();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isReadingFile = false;
+          _parseError = 'Failed to read local file: $e';
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppModalDialog(
@@ -224,28 +285,50 @@ class _ImportTestsDialogState extends State<ImportTestsDialog> {
       maxWidth: 680,
       scrollable: true,
       actions: [
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: Color(0xFFCBD5E1)),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          ),
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600, fontSize: 12.5)),
-        ),
-        const SizedBox(width: 8),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFF9500),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-            elevation: 0,
-          ),
-          onPressed: _parsedTests.isNotEmpty ? _submit : null,
-          child: Text(
-            _parsedTests.isNotEmpty ? 'Import ${_parsedTests.length} Tests' : 'Import Tests',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFFCBD5E1)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600, fontSize: 12)),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1E293B),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  elevation: 0,
+                ),
+                onPressed: _parseData,
+                icon: const Icon(Icons.bolt_rounded, size: 15),
+                label: const Text('Parse & Preview Data', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFF9500),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  elevation: 0,
+                ),
+                onPressed: _parsedTests.isNotEmpty ? _submit : null,
+                child: Text(
+                  _parsedTests.isNotEmpty ? 'Import ${_parsedTests.length} Tests' : 'Import Tests',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -264,10 +347,13 @@ class _ImportTestsDialogState extends State<ImportTestsDialog> {
                     AppDropdown<String>(
                       value: _examList.any((e) => e.id == _targetExam) ? _targetExam : null,
                       hint: _isLoadingExams ? 'Loading exams...' : 'Select Target Exam...',
+                      focusedBorderColor: const Color(0xFFFF9500),
+                      selectedItemColor: const Color(0xFFFF9500),
+                      selectedItemBackgroundColor: const Color(0xFFFFF7ED),
                       items: _examList
                           .map((e) => AppDropdownItem(
                                 value: e.id,
-                                label: '${e.iconUrl ?? "🎯"} ${e.name}',
+                                label: e.name,
                               ))
                           .toList(),
                       onChanged: (val) => setState(() => _targetExam = val),
@@ -284,10 +370,25 @@ class _ImportTestsDialogState extends State<ImportTestsDialog> {
                     const SizedBox(height: 6),
                     AppDropdown<String>(
                       value: _selectedFormat,
+                      focusedBorderColor: const Color(0xFFFF9500),
+                      selectedItemColor: const Color(0xFFFF9500),
+                      selectedItemBackgroundColor: const Color(0xFFFFF7ED),
                       items: const [
-                        AppDropdownItem(value: 'CSV', label: '📄 CSV (Comma Separated)'),
-                        AppDropdownItem(value: 'Excel', label: '📊 Excel / TSV (Tab Separated)'),
-                        AppDropdownItem(value: 'JSON', label: '📦 Structured JSON'),
+                        AppDropdownItem(
+                          value: 'CSV',
+                          label: 'CSV (Comma Separated)',
+                          icon: Icons.description_outlined,
+                        ),
+                        AppDropdownItem(
+                          value: 'Excel',
+                          label: 'Excel / TSV (Tab Separated)',
+                          icon: Icons.table_chart_outlined,
+                        ),
+                        AppDropdownItem(
+                          value: 'JSON',
+                          label: 'Structured JSON',
+                          icon: Icons.data_object_rounded,
+                        ),
                       ],
                       onChanged: (val) {
                         if (val != null) {
@@ -303,6 +404,102 @@ class _ImportTestsDialogState extends State<ImportTestsDialog> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+
+          // Local File Upload Box
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: const Color(0xFFFDE68A),
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF9500).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.upload_file_rounded,
+                    color: Color(0xFFD97706),
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _uploadedFileName ?? 'Upload Dataset from Computer',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _uploadedFileName != null
+                            ? 'Loaded into editor & parsed ($_selectedFormat)'
+                            : 'Supports .csv, .tsv, .txt, or .json files',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_uploadedFileName != null) ...[
+                  IconButton(
+                    tooltip: 'Clear file',
+                    icon: const Icon(Icons.close_rounded, size: 17, color: Color(0xFF64748B)),
+                    onPressed: () {
+                      setState(() {
+                        _uploadedFileName = null;
+                        _rawInputController.clear();
+                        _parsedTests.clear();
+                        _parseError = null;
+                      });
+                    },
+                  ),
+                ],
+                const SizedBox(width: 6),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF9500),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: _isReadingFile ? null : _pickLocalFile,
+                  icon: _isReadingFile
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.folder_open_rounded, size: 15),
+                  label: Text(
+                    _uploadedFileName != null ? 'Change File' : 'Browse File',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
 
@@ -329,24 +526,6 @@ class _ImportTestsDialogState extends State<ImportTestsDialog> {
               focusColor: const Color(0xFFFF9500),
               isMultiline: true,
               contentPadding: const EdgeInsets.all(12),
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Action button to parse
-          Align(
-            alignment: Alignment.centerRight,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1E293B),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                elevation: 0,
-              ),
-              onPressed: _parseData,
-              icon: const Icon(Icons.bolt_rounded, size: 16),
-              label: const Text('Parse & Preview Data', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
 
