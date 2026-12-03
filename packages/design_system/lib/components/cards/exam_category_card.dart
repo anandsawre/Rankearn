@@ -555,7 +555,7 @@ class ExamCategoryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
 
-                      // 4. Pill CTA Button
+                      // 4. CTA Button
                       Container(
                         height: 38,
                         decoration: BoxDecoration(
@@ -564,7 +564,7 @@ class ExamCategoryCard extends StatelessWidget {
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
                           ),
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: AppRadii.borderMd,
                           boxShadow: [
                             BoxShadow(
                               color: palette.ctaEnd.withAlpha(65),
@@ -653,6 +653,189 @@ class ExamCategoryCard extends StatelessWidget {
             size: 38,
             color: palette.accent,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lightweight data transfer object for [ExamCategoryCarousel].
+class ExamCategoryCardData {
+  final String id;
+  final String name;
+  final int totalTests;
+  final int totalMocks;
+  final int totalSectional;
+
+  const ExamCategoryCardData({
+    required this.id,
+    required this.name,
+    this.totalTests = 0,
+    this.totalMocks = 0,
+    this.totalSectional = 0,
+  });
+}
+
+/// Reusable horizontal carousel of [ExamCategoryCard]s ("All Exams" + categories),
+/// shared across Home and Tests tabs without duplicating card or layout code.
+class ExamCategoryCarousel extends StatelessWidget {
+  final List<ExamCategoryCardData> categories;
+  final String? selectedId;
+  final VoidCallback onTapAll;
+  final void Function(ExamCategoryCardData category) onTapCategory;
+  final String emptyMessage;
+  final double? cardWidth;
+  final bool showOnlyAllCard;
+
+  const ExamCategoryCarousel({
+    super.key,
+    required this.categories,
+    this.selectedId,
+    required this.onTapAll,
+    required this.onTapCategory,
+    this.emptyMessage = 'No exam categories available right now.',
+    this.cardWidth,
+    this.showOnlyAllCard = false,
+  });
+
+  static const List<ExamFeatureTile> _categoryFeatures = [
+    ExamFeatureTile(
+      icon: Icons.computer_rounded,
+      iconColor: Color(0xFF2563EB),
+      bgColor: Color(0xFFEFF6FF),
+      label: 'Mock\nTest',
+    ),
+    ExamFeatureTile(
+      icon: Icons.layers_rounded,
+      iconColor: Color(0xFF7C3AED),
+      bgColor: Color(0xFFF5F3FF),
+      label: 'Previous\nYear Paper',
+    ),
+    ExamFeatureTile(
+      icon: Icons.menu_book_rounded,
+      iconColor: Color(0xFF16A34A),
+      bgColor: Color(0xFFF0FDF4),
+      label: 'Topic Wise\nPractice',
+    ),
+    ExamFeatureTile(
+      icon: Icons.bar_chart_rounded,
+      iconColor: Color(0xFFEC4899),
+      bgColor: Color(0xFFFDF2F8),
+      label: 'Performance\nAnalysis',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    if (categories.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Center(
+          child: Text(
+            emptyMessage,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF64748B),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final totalTestsAll = categories.fold<int>(0, (sum, c) => sum + c.totalTests);
+    final allExamsCard = ExamCategoryCard(
+      index: 0,
+      id: 'all',
+      name: 'All Exams',
+      badgeText: 'Multiple Exams',
+      isSelected: selectedId == 'all',
+      width: showOnlyAllCard ? double.infinity : cardWidth,
+      stats: [
+        ExamStatItem(
+          icon: Icons.assignment_turned_in_rounded,
+          iconColor: const Color(0xFF7C3AED),
+          value: '$totalTestsAll',
+          label: 'Tests',
+        ),
+        ExamStatItem(
+          icon: Icons.layers_rounded,
+          iconColor: const Color(0xFF16A34A),
+          value: '${categories.length}+',
+          label: 'Exams',
+        ),
+        const ExamStatItem(
+          icon: Icons.help_rounded,
+          iconColor: Color(0xFFF59E0B),
+          value: '100%',
+          label: 'Bilingual',
+        ),
+      ],
+      onTap: onTapAll,
+    );
+
+    if (showOnlyAllCard) {
+      return allExamsCard;
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          allExamsCard,
+          const SizedBox(width: 12),
+          for (int i = 0; i < categories.length; i++) ...[
+            Builder(
+              builder: (context) {
+                final cat = categories[i];
+                final badgeText = cat.totalMocks > 0 || cat.totalSectional > 0
+                    ? '${cat.totalMocks} Mock • ${cat.totalSectional} Sec'
+                    : (cat.totalTests > 0
+                        ? '${cat.totalTests} Tests'
+                        : 'Exam Series');
+
+                return ExamCategoryCard(
+                  index: i + 1,
+                  id: cat.id,
+                  name: cat.name,
+                  badgeText: badgeText,
+                  isSelected: selectedId == cat.id,
+                  width: cardWidth,
+                  stats: [
+                    ExamStatItem(
+                      icon: Icons.assignment_turned_in_rounded,
+                      iconColor: ExamCategoryPalette.forIndex(i + 1).accent,
+                      value: '${cat.totalTests}',
+                      label: 'Tests',
+                    ),
+                    ExamStatItem(
+                      icon: Icons.track_changes_rounded,
+                      iconColor: const Color(0xFFEF4444),
+                      value: '${cat.totalMocks}',
+                      label: 'Mocks',
+                    ),
+                    ExamStatItem(
+                      icon: Icons.bar_chart_rounded,
+                      iconColor: const Color(0xFF16A34A),
+                      value: '${cat.totalSectional}',
+                      label: 'Sectional',
+                    ),
+                  ],
+                  features: _categoryFeatures,
+                  onTap: () => onTapCategory(cat),
+                );
+              },
+            ),
+            if (i < categories.length - 1) const SizedBox(width: 12),
+          ],
         ],
       ),
     );

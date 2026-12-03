@@ -263,6 +263,52 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                     intensity: 1.1,
                   ),
                 ),
+                // 1. Soft Halo Glow in Top Right
+                Positioned(
+                  top: -25,
+                  right: -25,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 90,
+                      height: 90,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFF7C3AED).withAlpha(20),
+                      ),
+                    ),
+                  ),
+                ),
+                // 2. Concentric Arc Ring in Top Right
+                Positioned(
+                  top: -35,
+                  right: -35,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 110,
+                      height: 110,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFF7C3AED).withAlpha(18),
+                          width: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // 3. Dot-Matrix Tech Grid in Top Right
+                Positioned(
+                  right: 28,
+                  top: 10,
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      size: const Size(40, 24),
+                      painter: _PollMiniDotPainter(
+                        color: const Color(0xFF7C3AED).withAlpha(35),
+                      ),
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
                   child: Column(
@@ -610,4 +656,35 @@ class _DotWavePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DotWavePainter oldDelegate) =>
       oldDelegate.progress != progress;
+}
+
+class _PollMiniDotPainter extends CustomPainter {
+  final Color color;
+
+  const _PollMiniDotPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const spacing = 8.0;
+    const dotRadius = 1.0;
+    const cols = 5;
+    const rows = 3;
+    final dotPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    for (int r = 0; r < rows; r++) {
+      for (int c = 0; c < cols; c++) {
+        canvas.drawCircle(
+          Offset(c * spacing, r * spacing),
+          dotRadius,
+          dotPaint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PollMiniDotPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

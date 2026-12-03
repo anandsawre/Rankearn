@@ -260,8 +260,8 @@ class TodayGoalCard extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: progress,
                         backgroundColor: const Color(0xFFE2E8F0),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.brandGreen,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          accentColor,
                         ),
                         minHeight: 6,
                       ),
