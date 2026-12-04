@@ -199,7 +199,9 @@ class _PollsTabState extends State<PollsTab> {
           children: [
             Icon(Icons.stop_circle_outlined, color: AppColors.error),
             SizedBox(width: 8),
-            Text('End Live Poll?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Expanded(
+              child: Text('End Live Poll?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            ),
           ],
         ),
         content: const Text('Are you sure you want to end this live poll? Candidate voting will be closed immediately.'),

@@ -98,43 +98,61 @@ class PaymentsRevenueBarChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Bar Chart with Y-Axis and X-Axis
-          SizedBox(
-            height: 100,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Y-Axis labels (60K, 40K, 20K, 0)
-                const Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.end,
+          // Bar Chart with Dynamic Y-Axis and X-Axis
+          Builder(
+            builder: (context) {
+              final rawMax = dailyData.fold<double>(
+                0.0,
+                (prev, d) => d.amount > prev ? d.amount : prev,
+              );
+              final maxVal = rawMax > 0 ? rawMax * 1.15 : 1000.0;
+              return SizedBox(
+                height: 100,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('60K', style: TextStyle(fontSize: 8, color: AppColors.textMuted)),
-                    Text('40K', style: TextStyle(fontSize: 8, color: AppColors.textMuted)),
-                    Text('20K', style: TextStyle(fontSize: 8, color: AppColors.textMuted)),
-                    Text('0', style: TextStyle(fontSize: 8, color: AppColors.textMuted)),
+                    // Dynamic Y-Axis labels
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(_formatAxisLabel(maxVal), style: const TextStyle(fontSize: 8, color: AppColors.textMuted)),
+                        Text(_formatAxisLabel(maxVal * 2 / 3), style: const TextStyle(fontSize: 8, color: AppColors.textMuted)),
+                        Text(_formatAxisLabel(maxVal / 3), style: const TextStyle(fontSize: 8, color: AppColors.textMuted)),
+                        const Text('0', style: TextStyle(fontSize: 8, color: AppColors.textMuted)),
+                      ],
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Bars & Date labels
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: dailyData.map((d) => Expanded(child: _buildBar(d, maxVal))).toList(),
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(width: 8),
-
-                // Bars & Date labels
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: dailyData.map((d) => Expanded(child: _buildBar(d))).toList(),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBar(DailyRevenueData data) {
-    const maxVal = 65000.0;
-    final normalized = (data.amount / maxVal).clamp(0.08, 1.0);
+  static String _formatAxisLabel(double val) {
+    if (val >= 100000) {
+      return '${(val / 100000).toStringAsFixed(1)}L';
+    }
+    if (val >= 1000) {
+      return '${(val / 1000).round()}K';
+    }
+    return '${val.round()}';
+  }
+
+  Widget _buildBar(DailyRevenueData data, double maxVal) {
+    final normalized = maxVal > 0 ? (data.amount / maxVal).clamp(0.08, 1.0) : 0.08;
     const chartHeight = 65.0;
 
     return Column(

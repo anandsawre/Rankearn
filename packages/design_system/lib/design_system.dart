@@ -9,6 +9,7 @@ export 'tokens/radii.dart';
 export 'tokens/shadows.dart';
 export 'tokens/motion.dart';
 export 'tokens/icons.dart';
+export 'tokens/breakpoints.dart';
 
 // Theme
 export 'theme/app_theme.dart';

@@ -218,7 +218,9 @@ class _ReferralsTabState extends State<ReferralsTab> {
               children: [
                 const Icon(Icons.currency_exchange_rounded, color: AppColors.adminPurple),
                 const SizedBox(width: 8),
-                Text('Coin Value & Conversion Rules', style: AppTypography.adminCardTitle),
+                Expanded(
+                  child: Text('Coin Value & Conversion Rules', style: AppTypography.adminCardTitle),
+                ),
               ],
             ),
             content: Column(
@@ -241,7 +243,12 @@ class _ReferralsTabState extends State<ReferralsTab> {
                     children: [
                       const Icon(Icons.stars_rounded, color: AppColors.adminPurple),
                       const SizedBox(width: 8),
-                      Text('100 Coins = ₹10.00 INR (10:1 Ratio)', style: AppTypography.adminTablePrimary.copyWith(fontWeight: FontWeight.w600)),
+                      Expanded(
+                        child: Text(
+                          '100 Coins = ₹10.00 INR (10:1 Ratio)',
+                          style: AppTypography.adminTablePrimary.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
                     ],
                   ),
                 ),

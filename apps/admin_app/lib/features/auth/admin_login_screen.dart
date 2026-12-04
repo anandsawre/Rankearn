@@ -296,7 +296,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               // 2. Main Responsive Layout (Locks scrolling on desktop when fitting viewport)
               SafeArea(
                 child: SingleChildScrollView(
-                  physics: isDesktop && constraints.maxHeight >= 640
+                  physics: isDesktop && constraints.maxHeight >= 740
                       ? const NeverScrollableScrollPhysics()
                       : const ClampingScrollPhysics(),
                   padding: EdgeInsets.symmetric(
@@ -446,8 +446,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         SizedBox(height: vScale(6, 10)),
 
         // 4. Subtitle
-        SizedBox(
-          width: 520,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
           child: Text(
             'Manage test series, questions, users, live quizzes, tournaments and track platform performance — all in one place.',
             style: TextStyle(

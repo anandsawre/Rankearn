@@ -619,7 +619,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
     }
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final isNarrow = screenWidth < 800;
+    final isNarrow = screenWidth < AppBreakpoints.desktopMin;
 
     return PopScope(
       canPop: false,
@@ -656,7 +656,9 @@ class _AdminAppShellState extends State<AdminAppShell> {
                 child: Container(
                   color: const Color(0xFFF8FAFC),
                   width: double.infinity,
-                  child: switch (_activeTab) {
+                  child: SafeArea(
+                    top: false,
+                    child: switch (_activeTab) {
                     AdminNavTab.overview => OverviewTab(
                         onGoToTests: () => _navigateToTab(AdminNavTab.tests),
                         onGoToFinance: () => _navigateToTab(AdminNavTab.finance),
@@ -692,6 +694,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                   },
                 ),
               ),
+            ),
             ],
           ),
         ),
@@ -879,7 +882,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                   size: 22,
                 ),
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 onPressed: () => setState(() => _activeTab = AdminNavTab.notifications),
               ),
               const SizedBox(width: 8),
@@ -1029,7 +1032,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                 size: 24,
               ),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               onPressed: () => Scaffold.of(ctx).openDrawer(),
               tooltip: 'Open Menu',
             ),

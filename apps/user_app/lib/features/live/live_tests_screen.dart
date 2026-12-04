@@ -694,31 +694,39 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
     }
 
     if (isDesktop) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: _liveNowTournaments.map((t) {
-          final isTournament = t.isTournament;
-          final entryFee = t.entryFeeCoins;
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: LiveTestCard(
-                title: t.title,
-                subject: t.syllabus ?? (t.categoryId ?? 'All Subjects'),
-                questionsCount: t.totalQuestions > 0 ? t.totalQuestions : 50,
-                durationMinutes: t.durationMinutes > 0 ? t.durationMinutes : 60,
-                participants: '${t.totalParticipants}',
-                entryFeeCoins: entryFee,
-                coinsReward: t.prizePoolCoins > 0 ? t.prizePoolCoins : (entryFee > 0 ? entryFee * 10 : 100),
-                thumbnailBgColor: const Color(0xFFE11D48),
-                thumbnailIcon: isTournament ? Icons.emoji_events_rounded : Icons.podcasts_rounded,
-                thumbnailBadgeText: isTournament ? (entryFee > 0 ? '₹ $entryFee Coins' : 'FREE TOURNAMENT') : 'LIVE QUIZ NOW',
-                endsAt: t.scheduledEndTime ?? t.scheduledStartTime?.add(Duration(minutes: t.durationMinutes > 0 ? t.durationMinutes : 60)),
-                onJoin: () => _handleJoinTest(t),
-              ),
-            ),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final maxWidth = constraints.maxWidth;
+          final columns = maxWidth >= 900 && _liveNowTournaments.length >= 3
+              ? 3
+              : (maxWidth >= 560 && _liveNowTournaments.length >= 2 ? 2 : 1);
+          final cardWidth = (maxWidth - ((columns - 1) * 12)) / columns;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: _liveNowTournaments.map((t) {
+              final isTournament = t.isTournament;
+              final entryFee = t.entryFeeCoins;
+              return SizedBox(
+                width: cardWidth,
+                child: LiveTestCard(
+                  title: t.title,
+                  subject: t.syllabus ?? (t.categoryId ?? 'All Subjects'),
+                  questionsCount: t.totalQuestions > 0 ? t.totalQuestions : 50,
+                  durationMinutes: t.durationMinutes > 0 ? t.durationMinutes : 60,
+                  participants: '${t.totalParticipants}',
+                  entryFeeCoins: entryFee,
+                  coinsReward: t.prizePoolCoins > 0 ? t.prizePoolCoins : (entryFee > 0 ? entryFee * 10 : 100),
+                  thumbnailBgColor: const Color(0xFFE11D48),
+                  thumbnailIcon: isTournament ? Icons.emoji_events_rounded : Icons.podcasts_rounded,
+                  thumbnailBadgeText: isTournament ? (entryFee > 0 ? '₹ $entryFee Coins' : 'FREE TOURNAMENT') : 'LIVE QUIZ NOW',
+                  endsAt: t.scheduledEndTime ?? t.scheduledStartTime?.add(Duration(minutes: t.durationMinutes > 0 ? t.durationMinutes : 60)),
+                  onJoin: () => _handleJoinTest(t),
+                ),
+              );
+            }).toList(),
           );
-        }).toList(),
+        },
       );
     }
 

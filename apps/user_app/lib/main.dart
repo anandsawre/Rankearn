@@ -1609,7 +1609,7 @@ class _UserAppShellState extends State<UserAppShell> {
   @override
   Widget build(BuildContext context) {
     final isPro = _profile.subscriptionStatus == 'premium';
-    final isDesktop = MediaQuery.of(context).size.width >= 850;
+    final isDesktop = AppBreakpoints.isDesktop(MediaQuery.of(context).size.width);
     final isSpinTab = _activeTab == UserNavTab.spin && !isDesktop;
 
     return PopScope(
@@ -1684,7 +1684,9 @@ class _UserAppShellState extends State<UserAppShell> {
                 ),
               ),
             Expanded(
-              child: switch (_activeTab) {
+              child: SafeArea(
+                top: false,
+                child: switch (_activeTab) {
           UserNavTab.home => DashboardScreen(
             profile: _profile,
             featureFlags: _featureFlags,
@@ -1847,6 +1849,7 @@ class _UserAppShellState extends State<UserAppShell> {
             onNavigateToTab: _navigateToTab,
           ),
         },
+              ),
       ),
     ],
   ),

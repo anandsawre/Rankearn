@@ -854,8 +854,8 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                   },
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(10),

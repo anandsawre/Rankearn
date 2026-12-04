@@ -1362,24 +1362,23 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       );
     }
 
-    // Mobile / Tablet 2x2 grid
+    // Mobile / Tablet safe 2-column grid (guards against < 4 cards)
+    if (cards.isEmpty) return const SizedBox.shrink();
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(child: cards[0]),
-            const SizedBox(width: 8),
-            Expanded(child: cards[1]),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(child: cards[2]),
-            const SizedBox(width: 8),
-            Expanded(child: cards[3]),
-          ],
-        ),
+        for (int i = 0; i < cards.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(child: cards[i]),
+              const SizedBox(width: 8),
+              if (i + 1 < cards.length)
+                Expanded(child: cards[i + 1])
+              else
+                const Spacer(),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -1413,23 +1412,20 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       );
     }
 
-    // Mobile / Tablet 2x2 grid
+    // Mobile / Tablet safe 2-column grid
+    if (cards.isEmpty) return const SizedBox.shrink();
     return Column(
       children: [
-        Row(
-          children: [
-            Expanded(child: cards[0]),
-            const SizedBox(width: 8),
-            if (cards.length > 1) Expanded(child: cards[1]),
-          ],
-        ),
-        if (cards.length > 2) ...[
-          const SizedBox(height: 8),
+        for (int i = 0; i < cards.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: cards[2]),
+              Expanded(child: cards[i]),
               const SizedBox(width: 8),
-              if (cards.length > 3) Expanded(child: cards[3]),
+              if (i + 1 < cards.length)
+                Expanded(child: cards[i + 1])
+              else
+                const Spacer(),
             ],
           ),
         ],

@@ -85,7 +85,8 @@ class _TestSeriesTableCardState extends State<TestSeriesTableCard> {
         widget.items.every((i) => _selectedIds.contains(i.id));
 
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final cardWidth = (screenWidth - 340).clamp(860.0, 1800.0);
+    final effectiveWidth = screenWidth >= 1100 ? (screenWidth - 340) : (screenWidth - 32);
+    final cardWidth = effectiveWidth.clamp(860.0, 1440.0);
     final double detailsWidth = (cardWidth * 0.22).clamp(180.0, 360.0);
     const double fixedColumnsWidth = 24.0 + 22.0 + 85.0 + 60.0 + 75.0 + 55.0 + 75.0 + 75.0 + 80.0 + 110.0 + 32.0;
     final double remainingSpace = cardWidth - (fixedColumnsWidth + detailsWidth);

@@ -96,7 +96,8 @@ class _TournamentsTableCardState extends State<TournamentsTableCard> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final cardWidth = (screenWidth - 340).clamp(860.0, 1800.0);
+    final effectiveWidth = screenWidth >= 1100 ? (screenWidth - 340) : (screenWidth - 32);
+    final cardWidth = effectiveWidth.clamp(860.0, 1440.0);
     const double fixedColumnsWidth = 24.0 + 20.0 + 82.0 + 85.0 + 85.0 + 82.0 + 60.0 + 78.0 + 82.0 + 108.0 + 16.0;
     final double detailsWidth = (cardWidth * 0.22).clamp(180.0, 360.0);
     final double totalNeededWidth = fixedColumnsWidth + detailsWidth;

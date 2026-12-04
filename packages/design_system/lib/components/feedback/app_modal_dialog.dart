@@ -46,7 +46,7 @@ class AppModalDialog extends StatelessWidget {
     this.maxWidth = 640,
     this.maxHeight,
     this.contentPadding,
-    this.scrollable = false,
+    this.scrollable = true,
     this.fullScreenOnMobile = true,
     required this.child,
     this.footerLeft,

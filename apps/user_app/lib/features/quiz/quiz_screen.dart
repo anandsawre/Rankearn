@@ -1218,33 +1218,30 @@ class _QuizScreenState extends State<QuizScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Row(
         children: [
-          // Left: "R" Logo & Test Title (immune to overflow via horizontal scroll wrapper)
+          // Left: "R" Logo & Test Title (properly ellipsizes instead of clipping)
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const NeverScrollableScrollPhysics(),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      'R',
-                      style: TextStyle(
-                        color: Color(0xFF2C3E50),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                      ),
+            child: Row(
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'R',
+                    style: TextStyle(
+                      color: Color(0xFF2C3E50),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const SizedBox(width: 5),
-                  Text(
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
                     widget.test.title.toUpperCase(),
                     style: const TextStyle(
                       color: Colors.white,
@@ -1255,8 +1252,8 @@ class _QuizScreenState extends State<QuizScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 4),
@@ -1268,20 +1265,25 @@ class _QuizScreenState extends State<QuizScreen> {
               // Save & Exit / Close Button
               InkWell(
                 onTap: _confirmAndExit,
-                borderRadius: BorderRadius.circular(6),
-                child: Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.15),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                     ),
-                  ),
-                  child: const Icon(
-                    Icons.close_rounded,
-                    color: Colors.white,
-                    size: 14,
                   ),
                 ),
               ),

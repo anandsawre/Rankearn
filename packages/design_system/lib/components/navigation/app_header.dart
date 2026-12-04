@@ -93,8 +93,8 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                         onPressed: onMenuTap,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
+                          minWidth: 44,
+                          minHeight: 44,
                         ),
                         tooltip: 'Open Menu',
                       ),
@@ -386,8 +386,8 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                         onPressed: onSupportTap,
                         padding: const EdgeInsets.all(4),
                         constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
+                          minWidth: 44,
+                          minHeight: 44,
                         ),
                         tooltip: 'Support Chat',
                       ),
@@ -407,8 +407,8 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                           onPressed: onNotificationTap,
                           padding: const EdgeInsets.all(4),
                           constraints: const BoxConstraints(
-                            minWidth: 32,
-                            minHeight: 32,
+                            minWidth: 44,
+                            minHeight: 44,
                           ),
                         ),
                         if (unreadNotifications > 0)

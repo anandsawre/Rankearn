@@ -598,8 +598,8 @@ class AdminDataTableCard extends StatelessWidget {
       onTap: isEnabled ? onTap : null,
       borderRadius: BorderRadius.circular(6),
       child: Container(
-        width: 26,
-        height: 26,
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
           color: const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(6),
@@ -684,8 +684,8 @@ class AdminDataTableCard extends StatelessWidget {
       onTap: onPageChanged != null ? () => onPageChanged!(page) : null,
       borderRadius: BorderRadius.circular(6),
       child: Container(
-        width: 26,
-        height: 26,
+        width: 38,
+        height: 38,
         decoration: BoxDecoration(
           color: isSelected ? AppColors.brandPurple : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(6),
