@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:data_layer/data_layer.dart';
 import '../models/ai_test_item.dart';
@@ -12,43 +11,38 @@ class AiCreatorService {
     _loadStoredConfig();
   }
 
-  String _geminiWorkerUrl = 'https://testkarlo.alleduupdated.workers.dev';
-  String _geminiApiKey = '';
+  String _geminiWorkerUrl = '';
   double _temperature = 0.7;
   String _systemPrompt =
       'You are an expert Indian Competitive Examination paper setter specializing in Railway RRB, SSC, and State PSC test series.';
 
   String get workerUrl => _geminiWorkerUrl;
-  String get apiKey => _geminiApiKey;
+  String get apiKey => '';
   double get temperature => _temperature;
   String get systemPrompt => _systemPrompt;
 
   Future<void> _loadStoredConfig() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _geminiApiKey = prefs.getString('gemini_api_key') ?? '';
-      _geminiWorkerUrl = prefs.getString('gemini_worker_url') ?? _geminiWorkerUrl;
+      // Purge any legacy plaintext API key from SharedPreferences
+      if (prefs.containsKey('gemini_api_key')) {
+        await prefs.remove('gemini_api_key');
+      }
       _systemPrompt = prefs.getString('gemini_system_prompt') ?? _systemPrompt;
       _temperature = prefs.getDouble('gemini_temperature') ?? _temperature;
     } catch (_) {}
   }
 
   Future<void> setApiKey(String key) async {
-    _geminiApiKey = key.trim();
+    // Client-side API keys are deprecated; AI requests route through authenticated gemini-proxy.
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('gemini_api_key', _geminiApiKey);
+      await prefs.remove('gemini_api_key');
     } catch (_) {}
   }
 
   Future<void> setWorkerUrl(String url) async {
-    if (url.trim().isNotEmpty) {
-      _geminiWorkerUrl = url.trim();
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('gemini_worker_url', _geminiWorkerUrl);
-      } catch (_) {}
-    }
+    _geminiWorkerUrl = url.trim();
   }
 
   Future<void> setTemperature(double temp) async {
@@ -153,123 +147,10 @@ Return pure JSON array only.
       List<AiTestQuestion> chunkQuestions = [];
       final baseProgress = 0.12 + (allGenerated.length / count) * 0.78;
 
-      // Attempt 1: Google Gemini API directly when API key is configured
-      if (_geminiApiKey.isNotEmpty) {
-        try {
-          onProgress?.call(
-            baseProgress,
-            'Generating ${allGenerated.length + 1}-${(allGenerated.length + currentChunkCount).clamp(1, count)} of $count questions via Gemini API...',
-          );
-          final directUri = Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=$_geminiApiKey',
-          );
-
-          final directResp = await http
-              .post(
-                directUri,
-                headers: {'Content-Type': 'application/json'},
-                body: jsonEncode({
-                  'contents': [
-                    {
-                      'role': 'user',
-                      'parts': [
-                        {'text': prompt}
-                      ]
-                    }
-                  ],
-                  'generationConfig': {
-                    'temperature': _temperature,
-                    'maxOutputTokens': 8192,
-                    'responseMimeType': 'application/json',
-                  }
-                }),
-              )
-              .timeout(const Duration(seconds: 60));
-
-          if (directResp.statusCode == 200) {
-            final resJson = jsonDecode(directResp.body);
-            final candidates = resJson['candidates'] as List<dynamic>?;
-            if (candidates != null && candidates.isNotEmpty) {
-              final text = (candidates[0]['content']?['parts']?[0]?['text'] ?? '').toString();
-              final clean = _extractJson(text);
-              if (clean.isNotEmpty) {
-                chunkQuestions = _parseJsonQuestions(clean, subject, difficulty);
-              }
-            }
-          } else {
-            lastError = 'Gemini API returned HTTP ${directResp.statusCode}.';
-          }
-        } catch (e) {
-          lastError = 'Gemini API request failed: $e';
-          debugPrint(lastError);
-        }
-      }
-
-      // Attempt 2: Cloudflare Edge Worker (matches React Admin protocol)
-      if (chunkQuestions.isEmpty && _geminiWorkerUrl.trim().isNotEmpty) {
-        try {
-          onProgress?.call(
-            baseProgress + 0.08,
-            'Generating ${allGenerated.length + 1}-${(allGenerated.length + currentChunkCount).clamp(1, count)} of $count questions via Edge Gateway...',
-          );
-          final workerUri = Uri.parse(_geminiWorkerUrl.trim());
-          final response = await http
-              .post(
-                workerUri,
-                headers: {'Content-Type': 'application/json'},
-                body: jsonEncode({
-                  'model': 'gemini-2.5-flash',
-                  'contents': [
-                    {
-                      'role': 'user',
-                      'parts': [
-                        {'text': prompt}
-                      ]
-                    }
-                  ],
-                  'generationConfig': {
-                    'temperature': _temperature,
-                    'maxOutputTokens': 8192,
-                    'responseMimeType': 'application/json',
-                  },
-                }),
-              )
-              .timeout(const Duration(seconds: 60));
-
-          if (response.statusCode == 200) {
-            final body = jsonDecode(response.body);
-            String rawText = '';
-            if (body is Map) {
-              final candidates = body['candidates'] as List<dynamic>?;
-              if (candidates != null && candidates.isNotEmpty) {
-                rawText = (candidates[0]['content']?['parts']?[0]?['text'] ?? '').toString();
-              } else {
-                rawText = (body['text'] ?? body['content'] ?? body['result'] ?? '').toString();
-              }
-              if (rawText.isEmpty && body['error'] != null) {
-                lastError = 'Edge Gateway Gemini error: ${body['error']}';
-              }
-            }
-            final cleanJson = _extractJson(rawText);
-            if (cleanJson.isNotEmpty) {
-              chunkQuestions = _parseJsonQuestions(cleanJson, subject, difficulty);
-            }
-            if (chunkQuestions.isEmpty) {
-              lastError ??= 'Edge Gateway returned 200 but no valid questions were parsed.';
-            }
-          } else {
-            lastError = 'Edge Gateway returned HTTP ${response.statusCode}: ${response.body}';
-          }
-        } catch (e) {
-          lastError = 'Edge Gateway unreachable: $e';
-          debugPrint(lastError);
-        }
-      }
-
-      // Attempt 3: Supabase Edge Function `gemini-proxy` fallback (if signed in as Admin)
+      // Authenticated Supabase Edge Function `gemini-proxy` (server-side GEMINI_API_KEY + Admin RBAC)
       final client = SupabaseConfig.clientSafe;
       final currentSession = client?.auth.currentSession;
-      if (chunkQuestions.isEmpty && client != null && currentSession != null) {
+      if (client != null && currentSession != null) {
         try {
           var accessToken = currentSession.accessToken;
           if (currentSession.isExpired) {

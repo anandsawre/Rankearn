@@ -52,12 +52,8 @@ class _WalletScreenState extends State<WalletScreen> {
   void initState() {
     super.initState();
     _currentCoins = widget.profile.coins;
-    _totalEarned = widget.profile.totalEarned > 0
-        ? widget.profile.totalEarned
-        : 12500;
-    _totalWithdrawn = widget.profile.totalSpent > 0
-        ? widget.profile.totalSpent
-        : 5000;
+    _totalEarned = widget.profile.totalEarned;
+    _totalWithdrawn = widget.profile.totalSpent;
 
     if (widget.initialTransactions != null &&
         widget.initialTransactions!.isNotEmpty) {
@@ -122,118 +118,25 @@ class _WalletScreenState extends State<WalletScreen> {
       );
       if (!mounted) return;
 
-      if (res is Success<List<WalletTransactionModel>> && res.data.isNotEmpty) {
+      if (res is Success<List<WalletTransactionModel>>) {
         setState(() {
           _transactions = res.data;
           _isLoadingTransactions = false;
         });
       } else {
-        // Fallback to reference transactions for zero-latency faithful display
         setState(() {
-          _transactions = _getSampleTransactions();
+          _transactions = [];
           _isLoadingTransactions = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('WalletScreen loadTransactions error: $e');
       if (!mounted) return;
       setState(() {
-        _transactions = _getSampleTransactions();
+        _transactions = [];
         _isLoadingTransactions = false;
       });
     }
-  }
-
-  List<WalletTransactionModel> _getSampleTransactions() {
-    return [
-      WalletTransactionModel(
-        id: 'tx_01',
-        userId: widget.profile.id,
-        amount: 50,
-        type: 'earn',
-        category: 'quiz_reward',
-        title: 'Quiz Test Reward',
-        referenceId: 'Completed Full Test (RRB)',
-        balanceAfter: 1250,
-        createdAt: DateTime(2026, 10, 24, 18, 15),
-      ),
-      WalletTransactionModel(
-        id: 'tx_02',
-        userId: widget.profile.id,
-        amount: 100,
-        type: 'earn',
-        category: 'battle_win',
-        title: '1v1 Battle Win',
-        referenceId: 'Won against Rohit',
-        balanceAfter: 1200,
-        createdAt: DateTime(2026, 10, 24, 17, 40),
-      ),
-      WalletTransactionModel(
-        id: 'tx_03',
-        userId: widget.profile.id,
-        amount: 20,
-        type: 'earn',
-        category: 'lucky_wheel_win',
-        title: 'Spin & Win',
-        referenceId: 'Daily Spin Reward',
-        balanceAfter: 1100,
-        createdAt: DateTime(2026, 10, 24, 16, 12),
-      ),
-      WalletTransactionModel(
-        id: 'tx_04',
-        userId: widget.profile.id,
-        amount: 50,
-        type: 'earn',
-        category: 'mock_test',
-        title: 'Mock Test Reward',
-        referenceId: 'Scored 80% in Mock Test',
-        balanceAfter: 1080,
-        createdAt: DateTime(2026, 10, 23, 21, 30),
-      ),
-      WalletTransactionModel(
-        id: 'tx_05',
-        userId: widget.profile.id,
-        amount: 200,
-        type: 'earn',
-        category: 'referral',
-        title: 'Referral Bonus',
-        referenceId: 'Your friend joined',
-        balanceAfter: 1030,
-        createdAt: DateTime(2026, 10, 22, 11, 20),
-      ),
-      WalletTransactionModel(
-        id: 'tx_06',
-        userId: widget.profile.id,
-        amount: -1000,
-        type: 'spend',
-        category: 'withdrawal',
-        title: 'Withdrawal to UPI',
-        referenceId: 'UPI: vikram@upi',
-        balanceAfter: 830,
-        createdAt: DateTime(2026, 10, 21, 15, 10),
-      ),
-      WalletTransactionModel(
-        id: 'tx_07',
-        userId: widget.profile.id,
-        amount: 10,
-        type: 'earn',
-        category: 'daily_login',
-        title: 'Daily Login',
-        referenceId: 'Login Bonus',
-        balanceAfter: 1830,
-        createdAt: DateTime(2026, 10, 20, 8, 5),
-      ),
-      WalletTransactionModel(
-        id: 'tx_08',
-        userId: widget.profile.id,
-        amount: 50,
-        type: 'earn',
-        category: 'offer',
-        title: 'Offer Reward',
-        referenceId: 'Special Event Reward',
-        balanceAfter: 1820,
-        createdAt: DateTime(2026, 10, 19, 19, 45),
-      ),
-    ];
   }
 
   List<WalletTransactionModel> _getFilteredTransactions() {

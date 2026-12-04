@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import '../ai_test_creator_hero_data.dart';
 
 class AiTestCreatorHeroCard extends StatelessWidget {
   const AiTestCreatorHeroCard({super.key});
@@ -139,8 +138,8 @@ class AiTestCreatorHeroCard extends StatelessWidget {
                 // Right Illustration: 3D Student with AI Laptop, idea bulb & checklist
                 Padding(
                   padding: const EdgeInsets.only(right: 12, bottom: 2),
-                  child: Image.memory(
-                    kAiTestCreatorHeroIllustrationBytes,
+                  child: Image.asset(
+                    'assets/images/ai_test_creator_hero_illustration.jpg',
                     height: 118,
                     fit: BoxFit.contain,
                     alignment: Alignment.bottomRight,

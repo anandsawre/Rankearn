@@ -7,9 +7,15 @@ import 'auth_logger.dart';
 class SupabaseConfig {
   SupabaseConfig._();
 
-  static const String defaultUrl = 'https://jybjomgwmabouahvvcuo.supabase.co';
-  static const String defaultAnonKey =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5YmpvbWd3bWFib3VhaHZ2Y3VvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0MzIwNDksImV4cCI6MjA5MDAwODA0OX0.Bc8Bw-vGJ3gCrEzV-YsMEl-6PLFSAPBg1hEOM15lKX4';
+  static const String defaultUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://jybjomgwmabouahvvcuo.supabase.co',
+  );
+  static const String defaultAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5YmpvbWd3bWFib3VhaHZ2Y3VvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0MzIwNDksImV4cCI6MjA5MDAwODA0OX0.Bc8Bw-vGJ3gCrEzV-YsMEl-6PLFSAPBg1hEOM15lKX4',
+  );
 
   static String _activeUrl = defaultUrl;
   static bool _initialized = false;

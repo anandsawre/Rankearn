@@ -361,15 +361,48 @@ class _PaymentsTabState extends State<PaymentsTab> {
         initialPayment: initialPayment,
         availablePayments: _payments.where((p) => p.status == PaymentStatus.success).toList(),
         onConfirmRefund: (payment, refundAmount, reason) async {
+          final isPartial = refundAmount < payment.amount;
+          final nextStatus = isPartial ? PaymentStatus.partiallyRefunded : PaymentStatus.refunded;
+          final now = DateTime.now().toUtc();
+          final client = SupabaseConfig.clientSafe;
+          if (client == null) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Database not connected. Cannot persist refund.'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+            return;
+          }
+          try {
+            await client.from('payments').update({
+              'status': isPartial ? 'partially_refunded' : 'refunded',
+              'refund_amount': refundAmount,
+              'refund_reason': reason,
+              'refund_date': now.toIso8601String(),
+            }).eq('id', payment.id);
+          } catch (e) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Failed to persist refund: $e'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+            return;
+          }
+          if (!mounted) return;
           setState(() {
             final idx = _payments.indexWhere((p) => p.id == payment.id);
             if (idx != -1) {
-              final isPartial = refundAmount < payment.amount;
               _payments[idx] = payment.copyWith(
-                status: isPartial ? PaymentStatus.partiallyRefunded : PaymentStatus.refunded,
+                status: nextStatus,
                 refundAmount: refundAmount,
                 refundReason: reason,
-                refundDate: DateTime.now(),
+                refundDate: now.toLocal(),
               );
             }
           });

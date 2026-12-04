@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import '../users_hero_data.dart';
 
 /// Users Management Hero Card fully tokenized using design system's [AdminHeroCard].
 class UsersHeroCard extends StatelessWidget {
@@ -24,8 +23,8 @@ class UsersHeroCard extends StatelessWidget {
             topRight: Radius.circular(16),
             bottomRight: Radius.circular(16),
           ),
-          child: Image.memory(
-            kUsersHeroIllustrationBytes,
+          child: Image.asset(
+            'assets/images/users_hero_illustration.png',
             fit: BoxFit.contain,
             alignment: Alignment.centerRight,
             height: 124,

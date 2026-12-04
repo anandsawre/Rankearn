@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import '../questions_hero_data.dart';
 
 class QuestionsHeroCard extends StatelessWidget {
   const QuestionsHeroCard({super.key});
@@ -44,8 +43,8 @@ class QuestionsHeroCard extends StatelessWidget {
                     _buildTextSection(),
                     const SizedBox(height: 12),
                     Center(
-                      child: Image.memory(
-                        kQuestionsHeroStudentBytes,
+                      child: Image.asset(
+                        'assets/images/questions_hero_student.png',
                         height: 85,
                         fit: BoxFit.contain,
                       ),
@@ -64,8 +63,8 @@ class QuestionsHeroCard extends StatelessWidget {
                     child: _buildTextSection(),
                   ),
                   const SizedBox(width: 12),
-                  Image.memory(
-                    kQuestionsHeroStudentBytes,
+                  Image.asset(
+                    'assets/images/questions_hero_student.png',
                     height: 100,
                     fit: BoxFit.contain,
                   ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import '../test_series_hero_data.dart';
 
 /// Test Series Management Hero Card
 /// Recreating the exact gradient, typography, and student illustration from the reference image.
@@ -142,8 +141,8 @@ class TestSeriesHeroCard extends StatelessWidget {
                           constraints: BoxConstraints(
                             maxWidth: (constraints.maxWidth * 0.35).clamp(80.0, 160.0),
                           ),
-                          child: Image.memory(
-                            kTestSeriesHeroStudentBytes,
+                          child: Image.asset(
+                            'assets/images/test_series_hero_student.png',
                             height: 120,
                             fit: BoxFit.contain,
                             alignment: Alignment.bottomRight,

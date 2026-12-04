@@ -403,12 +403,21 @@ class _UsersTabState extends State<UsersTab> {
   }
 
   Future<void> _syncUserRoleInDb(dynamic client, String userId, UserRole role) async {
-    await client.from('user_roles').delete().eq('user_id', userId);
     if (role == UserRole.admin || role == UserRole.moderator) {
-      await client.from('user_roles').insert({
-        'user_id': userId,
-        'role': role.dbRoleName,
-      });
+      await client.from('user_roles').upsert(
+        {
+          'user_id': userId,
+          'role': role.dbRoleName,
+        },
+        onConflict: 'user_id,role',
+      );
+      await client
+          .from('user_roles')
+          .delete()
+          .eq('user_id', userId)
+          .neq('role', role.dbRoleName);
+    } else {
+      await client.from('user_roles').delete().eq('user_id', userId);
     }
   }
 

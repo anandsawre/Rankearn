@@ -70,8 +70,16 @@ void main() async {
     cachedAdminEmail = prefs.getString('rankearn_admin_email') ?? supaUser?.email;
     cachedAdminRole = prefs.getString('rankearn_admin_role');
 
-    // ONLY establish authenticated status if a real Supabase SDK session exists
-    startLoggedIn = session != null && supaUser != null;
+    // ONLY establish authenticated status if a real Supabase SDK session AND verified admin role exist
+    if (session != null && supaUser != null && client != null) {
+      final isAdmin = await _verifyAdminRole(client, supaUser);
+      if (isAdmin) {
+        startLoggedIn = true;
+      } else {
+        await client.auth.signOut();
+        startLoggedIn = false;
+      }
+    }
   } catch (e) {
     debugPrint('Admin startup session restore error: $e');
   }
@@ -88,6 +96,33 @@ void main() async {
   );
 }
 
+/// Verifies admin authorization strictly via server-side `user_roles`, `is_admin()` RPC,
+/// or server-controlled `appMetadata['role']` (never user-editable `userMetadata`).
+Future<bool> _verifyAdminRole(SupabaseClient client, User user) async {
+  try {
+    final roleCheck = await client
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .inFilter('role', ['admin', 'super_admin'])
+        .maybeSingle()
+        .timeout(const Duration(seconds: 8));
+    if (roleCheck != null) return true;
+  } catch (e) {
+    debugPrint('Admin user_roles verification failed: $e');
+  }
+
+  try {
+    final rpcRes = await client.rpc('is_admin').timeout(const Duration(seconds: 8));
+    if (rpcRes == true) return true;
+  } catch (e) {
+    debugPrint('Admin is_admin RPC verification failed: $e');
+  }
+
+  final appRole = user.appMetadata['role']?.toString().toLowerCase();
+  return appRole == 'admin' || appRole == 'super_admin';
+}
+
 class RankearnAdminApp extends StatelessWidget {
   final bool startLoggedIn;
   final AdminNavTab initialTab;
@@ -97,7 +132,7 @@ class RankearnAdminApp extends StatelessWidget {
 
   const RankearnAdminApp({
     super.key,
-    this.startLoggedIn = true,
+    this.startLoggedIn = false,
     this.initialTab = AdminNavTab.overview,
     this.initialAdminName,
     this.initialAdminEmail,
@@ -148,7 +183,7 @@ class AdminAppShell extends StatefulWidget {
 
   const AdminAppShell({
     super.key,
-    this.startLoggedIn = true,
+    this.startLoggedIn = false,
     this.initialTab = AdminNavTab.overview,
     this.initialAdminName,
     this.initialAdminEmail,
@@ -226,23 +261,38 @@ class _AdminAppShellState extends State<AdminAppShell> {
   }
 
   Future<void> _checkAndRestoreSession() async {
+    if (!SupabaseConfig.isInitialized) {
+      if (mounted && _isCheckingAuth) {
+        setState(() => _isCheckingAuth = false);
+      }
+      return;
+    }
     try {
       final session = await SupabaseConfig.ensureSessionReady();
       final client = SupabaseConfig.clientSafe;
       final supaUser = client?.auth.currentUser;
-      final hasRealSession = session != null && supaUser != null;
+      bool hasRealAdminSession = false;
+
+      if (session != null && supaUser != null && client != null) {
+        hasRealAdminSession = await _verifyAdminRole(client, supaUser);
+        if (!hasRealAdminSession) {
+          await client.auth.signOut();
+        }
+      }
 
       if (mounted) {
         setState(() {
-          _isLoggedIn = hasRealSession;
+          _isLoggedIn = hasRealAdminSession;
           _isCheckingAuth = false;
         });
       }
 
-      if (hasRealSession) {
+      if (hasRealAdminSession) {
         _syncCurrentAdminProfile();
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Admin session restore check failed: $e');
+    }
     if (mounted && _isCheckingAuth) {
       setState(() => _isCheckingAuth = false);
     }
@@ -260,6 +310,17 @@ class _AdminAppShellState extends State<AdminAppShell> {
           (event == AuthChangeEvent.initialSession ||
            event == AuthChangeEvent.signedIn ||
            event == AuthChangeEvent.tokenRefreshed)) {
+        final isAdmin = await _verifyAdminRole(client, session.user);
+        if (!isAdmin) {
+          await client.auth.signOut();
+          if (mounted) {
+            setState(() {
+              _isLoggedIn = false;
+              _isCheckingAuth = false;
+            });
+          }
+          return;
+        }
         try {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setBool('rankearn_admin_logged_in', true);
@@ -272,24 +333,22 @@ class _AdminAppShellState extends State<AdminAppShell> {
         }
         _syncCurrentAdminProfile();
       } else if (event == AuthChangeEvent.signedOut) {
-        // ONLY clear admin credentials if the sign out was explicitly user initiated
-        if (data.signOutReason == SignOutReason.userInitiated) {
-          try {
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setBool('rankearn_admin_logged_in', false);
-            await prefs.remove('rankearn_admin_id');
-            await prefs.remove('rankearn_admin_email');
-            await prefs.remove('rankearn_admin_name');
-            await prefs.remove('rankearn_admin_role');
-          } catch (_) {}
-          if (mounted && _isLoggedIn) {
-            setState(() {
-              _isLoggedIn = false;
-              _isCheckingAuth = false;
-              _adminDisplayName = 'Admin User';
-              _adminEmail = '';
-            });
-          }
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool('rankearn_admin_logged_in', false);
+          await prefs.remove('rankearn_admin_id');
+          await prefs.remove('rankearn_admin_email');
+          await prefs.remove('rankearn_admin_name');
+          await prefs.remove('rankearn_admin_role');
+        } catch (_) {}
+        if (mounted && _isLoggedIn) {
+          setState(() {
+            _isLoggedIn = false;
+            _isCheckingAuth = false;
+            _adminDisplayName = 'Admin User';
+            _adminEmail = '';
+            _adminRoleLabel = 'Admin';
+          });
         }
       }
     });
@@ -336,11 +395,16 @@ class _AdminAppShellState extends State<AdminAppShell> {
           ? user.userMetadata!['name'].toString().trim()
           : (user.email?.split('@').first ?? (_adminDisplayName.isNotEmpty ? _adminDisplayName : 'Admin User'));
 
+      final resolvedRole = user.appMetadata['role']?.toString().trim();
       if (mounted) {
         setState(() {
           _adminDisplayName = fallbackName;
           _adminEmail = user.email ?? _adminEmail;
-          _adminRoleLabel = 'Super Admin';
+          if (resolvedRole != null && resolvedRole.isNotEmpty) {
+            _adminRoleLabel = resolvedRole;
+          } else if (_adminRoleLabel.isEmpty) {
+            _adminRoleLabel = 'Admin';
+          }
         });
       }
 
@@ -808,41 +872,15 @@ class _AdminAppShellState extends State<AdminAppShell> {
             mainAxisSize: MainAxisSize.min,
             children: [
               // Notification Bell with Red Badge "3"
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.notifications_none_rounded,
-                      color: Color(0xFF64748B),
-                      size: 22,
-                    ),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                    onPressed: () => setState(() => _activeTab = AdminNavTab.notifications),
-                  ),
-                  Positioned(
-                    top: 2,
-                    right: 2,
-                    child: Container(
-                      width: 15,
-                      height: 15,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEF4444),
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        '3',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              IconButton(
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: Color(0xFF64748B),
+                  size: 22,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                onPressed: () => setState(() => _activeTab = AdminNavTab.notifications),
               ),
               const SizedBox(width: 8),
 

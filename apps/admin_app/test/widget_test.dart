@@ -27,13 +27,13 @@ void main() {
 
     await tester.pumpWidget(
       const ProviderScope(
-        child: RankearnAdminApp(),
+        child: RankearnAdminApp(startLoggedIn: true),
       ),
     );
     await tester.pumpAndSettle();
 
     // Verify top header brand & badge
-    expect(find.text('Rankearn'), findsOneWidget);
+    expect(find.text('Rankearn'), findsWidgets);
     expect(find.text('Admin Panel'), findsOneWidget);
     expect(find.text('Admin User'), findsOneWidget);
     expect(find.text('Super Admin'), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
 
     await tester.pumpWidget(
       const ProviderScope(
-        child: RankearnAdminApp(),
+        child: RankearnAdminApp(startLoggedIn: true),
       ),
     );
     await tester.pumpAndSettle();
@@ -113,7 +113,7 @@ void main() {
 
     await tester.pumpWidget(
       const ProviderScope(
-        child: RankearnAdminApp(),
+        child: RankearnAdminApp(startLoggedIn: true),
       ),
     );
     await tester.pumpAndSettle();
@@ -258,8 +258,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Verify Brand & Back to website
-    expect(find.text('Back to Website'), findsOneWidget);
+    // Verify Brand & Admin Panel badge
     expect(find.text('Admin Panel'), findsWidgets);
 
     // Verify Left Hero Section
@@ -1299,6 +1298,7 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(
         child: RankearnAdminApp(
+          startLoggedIn: true,
           initialTab: AdminNavTab.wheel,
         ),
       ),

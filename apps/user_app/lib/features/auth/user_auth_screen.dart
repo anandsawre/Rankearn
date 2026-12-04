@@ -154,6 +154,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           rememberMe: _rememberMe,
         );
 
+        if (!mounted) return;
         if (res is Success<UserProfile>) {
           _handleSuccess(res.data);
           return;
@@ -176,6 +177,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           referralCode: referralCode.isNotEmpty ? referralCode.toUpperCase() : null,
         );
 
+        if (!mounted) return;
         if (res is Success<UserProfile>) {
           _handleSuccess(res.data);
           return;
@@ -188,6 +190,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
         }
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _errorMessage = _formatAuthError(e.toString());
       });
@@ -412,15 +415,12 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                             modalError = null;
                           });
                           final res = await _authRepository.sendPhoneOtp(rawPhone);
+                          if (!ctx.mounted) return;
                           setModalState(() => isSubmitting = false);
                           if (res is Success) {
                             setModalState(() => otpSent = true);
                           } else {
-                            if (!SupabaseConfig.isInitialized || SupabaseConfig.clientSafe == null) {
-                              setModalState(() => otpSent = true);
-                            } else {
-                              setModalState(() => modalError = (res as Failure).message);
-                            }
+                            setModalState(() => modalError = (res as Failure).message);
                           }
                         } else {
                           final otp = otpController.text.trim();
@@ -433,26 +433,13 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                             modalError = null;
                           });
                           final verifyRes = await _authRepository.verifyPhoneOtp(phone: rawPhone, token: otp);
+                          if (!ctx.mounted) return;
                           setModalState(() => isSubmitting = false);
                           if (verifyRes is Success<UserProfile>) {
-                            if (ctx.mounted) Navigator.pop(ctx);
+                            Navigator.pop(ctx);
                             _handleSuccess(verifyRes.data);
                           } else {
-                            if (!SupabaseConfig.isInitialized || SupabaseConfig.clientSafe == null) {
-                              if (ctx.mounted) Navigator.pop(ctx);
-                              final phoneProfile = UserProfile(
-                                id: 'usr_phone_${DateTime.now().millisecondsSinceEpoch}',
-                                name: 'Student Aspirant',
-                                email: '$digits@phone.rankearn.in',
-                                phone: rawPhone,
-                                coins: 1250,
-                                subscriptionStatus: 'active',
-                                createdAt: DateTime.now(),
-                              );
-                              _handleSuccess(phoneProfile);
-                            } else {
-                              setModalState(() => modalError = (verifyRes as Failure).message);
-                            }
+                            setModalState(() => modalError = (verifyRes as Failure).message);
                           }
                         }
                       },
@@ -547,12 +534,13 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                               );
                               return;
                             }
+                            final messenger = ScaffoldMessenger.of(context);
                             setSheetState(() => isSending = true);
                             final res = await _authRepository.sendPasswordResetEmail(email);
                             if (ctx.mounted) {
                               Navigator.pop(ctx);
                               if (res is Success) {
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                messenger.showSnackBar(
                                   const SnackBar(
                                     content: Text('Password recovery instructions sent to your email!'),
                                     backgroundColor: Color(0xFF00B96B),
@@ -560,7 +548,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                                 );
                               } else {
                                 final err = (res as Failure).message;
-                                ScaffoldMessenger.of(context).showSnackBar(
+                                messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(err),
                                     backgroundColor: const Color(0xFFDC2626),

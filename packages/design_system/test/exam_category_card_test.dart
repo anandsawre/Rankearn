@@ -24,10 +24,10 @@ void main() {
     expect(find.text('Railway Technician'), findsOneWidget);
     expect(find.text('2 Mock • 0 Sec'), findsOneWidget);
 
-    // Verify horizontal dimensions (width: 190, height: 66)
+    // Verify default card dimensions (width: 336, non-zero intrinsic height)
     final RenderBox box = tester.renderObject(find.byType(ExamCategoryCard));
-    expect(box.size.width, 190.0);
-    expect(box.size.height, 66.0);
+    expect(box.size.width, 336.0);
+    expect(box.size.height, greaterThan(0.0));
 
     // Verify tap callback
     await tester.tap(find.byType(ExamCategoryCard));

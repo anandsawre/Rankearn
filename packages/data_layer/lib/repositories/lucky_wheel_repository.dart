@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_core/shared_core.dart';
@@ -315,24 +314,15 @@ class LuckyWheelRepository {
     }
 
     try {
-      dynamic rpcRes;
-      try {
-        // Authoritative campaign engine respecting dynamic daily_limit & configured slices
-        rpcRes = await client.rpc(
-          'fn_spin_lucky_wheel',
-          params: {
-            'p_campaign_id': campaignId,
-            'p_idempotency_key': idempotencyKey,
-          },
-        );
-      } catch (err) {
-        // When fn_spin_lucky_wheel is not yet deployed on Supabase (e.g. 404),
-        // we DO NOT call legacy spin_lucky_wheel because it has hardcoded
-        // coin amounts (5, 10, 25) and fixed static probabilities in SQL that ignore admin settings.
-        rpcRes = null;
-      }
+      final rpcRes = await client.rpc(
+        'fn_spin_lucky_wheel',
+        params: {
+          'p_campaign_id': campaignId,
+          'p_idempotency_key': idempotencyKey,
+        },
+      );
 
-      if (rpcRes != null && rpcRes is Map<String, dynamic>) {
+      if (rpcRes is Map<String, dynamic>) {
         final sliceId = rpcRes['slice_id'] as String? ?? '';
         int targetIndex = -1;
         if (sliceId.isNotEmpty) {
@@ -370,167 +360,7 @@ class LuckyWheelRepository {
         ));
       }
 
-      // =======================================================================
-      // DIRECT DATABASE LEDGER FALLBACK (When Supabase RPC function is 404 / not installed)
-      // =======================================================================
-      final authUserId = client.auth.currentUser?.id ?? userId;
-
-      // 1. Fetch dynamic daily limit from campaign in database
-      int dynamicLimit = 5;
-      if (campaignId.isNotEmpty) {
-        try {
-          final campRes = await client
-              .from('lucky_wheel_campaigns')
-              .select('daily_limit')
-              .eq('id', campaignId)
-              .maybeSingle();
-          if (campRes != null && campRes['daily_limit'] != null) {
-            dynamicLimit = (campRes['daily_limit'] as num).toInt();
-          }
-        } catch (_) {}
-      }
-
-      // 2. Verify daily spin count
-      final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day).toIso8601String();
-      try {
-        var query = client
-            .from('lucky_wheel_spins')
-            .select('id')
-            .eq('user_id', authUserId)
-            .gte('created_at', startOfDay);
-
-        if (campaignId.isNotEmpty) {
-          query = query.eq('campaign_id', campaignId);
-        }
-
-        final existingSpinsRes = await query;
-        final todaySpinsCount = (existingSpinsRes as List).length;
-        if (todaySpinsCount >= dynamicLimit) {
-          return Failure('Daily spin limit of $dynamicLimit reached for this campaign.');
-        }
-      } catch (_) {}
-
-      // 3. Deterministic RNG slice selection strictly based on admin's configured probability weights
-      final slicesToUse = currentSlices.isNotEmpty ? currentSlices : [
-        WheelRewardSegment(label: '100 Coins', rewardType: WheelRewardType.coins, rewardValue: 100, probability: 17, color: Color(0xFFF59E0B)),
-        WheelRewardSegment(label: '50 Coins', rewardType: WheelRewardType.coins, rewardValue: 50, probability: 25, color: Color(0xFF10B981)),
-        WheelRewardSegment(label: 'Rank Booster', rewardType: WheelRewardType.gift, rewardValue: 0, probability: 5, color: Color(0xFFD97706)),
-        WheelRewardSegment(label: 'Surprise Gift', rewardType: WheelRewardType.gift, rewardValue: 150, probability: 3, color: Color(0xFFF43F5E)),
-        WheelRewardSegment(label: '10 Coins', rewardType: WheelRewardType.coins, rewardValue: 10, probability: 30, color: Color(0xFFF59E0B)),
-        WheelRewardSegment(label: '500 Coins', rewardType: WheelRewardType.coins, rewardValue: 500, probability: 2, color: Color(0xFFEF4444)),
-        WheelRewardSegment(label: '200 Coins', rewardType: WheelRewardType.coins, rewardValue: 200, probability: 10, color: Color(0xFF8B5CF6)),
-        WheelRewardSegment(label: 'Extra Attempt', rewardType: WheelRewardType.gift, rewardValue: 0, probability: 8, color: Color(0xFF0284C7)),
-      ];
-
-      final totalWeight = slicesToUse.fold<int>(0, (sum, s) => sum + s.probability);
-      final weightBase = totalWeight > 0 ? totalWeight : 100;
-      final randVal = math.Random().nextDouble() * weightBase;
-      double cumulative = 0.0;
-      int selectedIdx = 0;
-      for (int i = 0; i < slicesToUse.length; i++) {
-        cumulative += slicesToUse[i].probability;
-        if (randVal < cumulative) {
-          selectedIdx = i;
-          break;
-        }
-      }
-      final selectedSlice = slicesToUse[selectedIdx];
-      final coinsWon = selectedSlice.rewardType == WheelRewardType.coins
-          ? selectedSlice.rewardValue
-          : (selectedSlice.rewardType == WheelRewardType.gift || selectedSlice.rewardType == WheelRewardType.cashback
-              ? selectedSlice.rewardValue
-              : 0);
-
-      final spinId = 'spin_${DateTime.now().millisecondsSinceEpoch}';
-      final txnId = 'TXN_WHEEL_${DateTime.now().millisecondsSinceEpoch}';
-
-      // 4. Record spin in audit ledger
-      try {
-        await client.from('lucky_wheel_spins').insert({
-          'id': spinId,
-          if (campaignId.isNotEmpty) 'campaign_id': campaignId,
-          'user_id': authUserId,
-          'user_name': userName ?? 'User',
-          if (selectedSlice.id.isNotEmpty) 'slice_id': selectedSlice.id,
-          'reward_label': selectedSlice.label,
-          'reward_type': selectedSlice.rewardType.name,
-          'reward_value': selectedSlice.rewardValue,
-          'spin_cost_paid': 0,
-          'status': 'credited',
-          'transaction_id': txnId,
-          'idempotency_key': ?idempotencyKey,
-        });
-      } catch (_) {}
-
-      // 5. Credit coins to user profile & record wallet transaction
-      if (coinsWon > 0) {
-        try {
-          final prof = await client
-              .from('profiles')
-              .select('coins, total_earned')
-              .eq('id', authUserId)
-              .maybeSingle();
-          if (prof != null) {
-            final curr = (prof['coins'] as num?)?.toInt() ?? 0;
-            final earned = (prof['total_earned'] as num?)?.toInt() ?? 0;
-            final newBalance = curr + coinsWon;
-            await client
-                .from('profiles')
-                .update({
-                  'coins': newBalance,
-                  'total_earned': earned + coinsWon,
-                  'last_spin_date': DateTime.now().toIso8601String(),
-                  'updated_at': DateTime.now().toIso8601String(),
-                })
-                .eq('id', authUserId);
-
-            try {
-              await client.from('wallet_transactions').insert({
-                'id': txnId,
-                'user_id': authUserId,
-                'amount': coinsWon,
-                'type': 'earn',
-                'category': 'spin_wheel',
-                'title': 'Daily Wheel Spin: Won $coinsWon Coins',
-                'balance_after': newBalance,
-                'created_at': DateTime.now().toIso8601String(),
-              });
-            } catch (_) {}
-          }
-        } catch (_) {}
-      }
-
-      // 6. Atomically update campaign spin counter
-      if (campaignId.isNotEmpty) {
-        try {
-          final camp = await client
-              .from('lucky_wheel_campaigns')
-              .select('total_spins')
-              .eq('id', campaignId)
-              .maybeSingle();
-          if (camp != null) {
-            final totalSpins = (camp['total_spins'] as num?)?.toInt() ?? 0;
-            await client
-                .from('lucky_wheel_campaigns')
-                .update({
-                  'total_spins': totalSpins + 1,
-                  'updated_at': DateTime.now().toIso8601String(),
-                })
-                .eq('id', campaignId);
-          }
-        } catch (_) {}
-      }
-
-      return Success(WheelSpinResult(
-        isSuccess: true,
-        spinId: spinId,
-        rewardLabel: selectedSlice.label,
-        rewardType: selectedSlice.rewardType.name,
-        rewardValue: coinsWon,
-        transactionId: txnId,
-        targetIndex: selectedIdx,
-      ));
+      return const Failure('Spin could not be completed. Please try again.');
     } catch (e) {
       debugPrint('LuckyWheelRepo spinWheel error: $e');
       return Failure('Spin execution failed: $e');

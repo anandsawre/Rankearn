@@ -25,14 +25,14 @@ class _LiveNowDashboardDialogState extends State<LiveNowDashboardDialog> {
   int _secondsLeft = 45;
   bool _isPaused = false;
   Timer? _timer;
-  int _correctAnswers = 1420;
-  int _incorrectAnswers = 430;
+  int _correctAnswers = 0;
+  int _incorrectAnswers = 0;
 
   @override
   void initState() {
     super.initState();
     _currentQ = widget.item.currentQuestionIndex;
-    _connectedUsers = widget.item.participantsCount > 0 ? widget.item.participantsCount : 1240;
+    _connectedUsers = widget.item.participantsCount;
     _startTimer();
   }
 

@@ -214,7 +214,7 @@ class _RankearnUserAppState extends State<RankearnUserApp> {
                     'Rankearn Aspirant',
                 email: session.user.email ?? 'aspirant@rankearn.in',
                 phone: session.user.phone ?? meta['phone']?.toString(),
-                coins: 100,
+                coins: 0,
                 subscriptionStatus: 'free',
                 examPreparingFor: meta['exam_goal']?.toString() ?? 'Competitive Aspirant',
                 state: 'India',
@@ -404,15 +404,13 @@ class _UserAppShellState extends State<UserAppShell> {
     _profile =
         widget.initialProfile ??
         UserProfile(
-          id: 'usr_vikram_70',
-          name: 'Vikram Singh',
-          email: 'vikram.singh@rankearn.in',
-          phone: '+91 98765 43210',
-          coins: 1450,
-          subscriptionStatus: 'premium',
-          examPreparingFor: '70th BPSC Aspirant',
-          state: 'Bihar, India',
-          createdAt: DateTime(2026, 10, 1),
+          id: '',
+          name: 'Student',
+          email: '',
+          coins: 0,
+          subscriptionStatus: 'free',
+          examPreparingFor: 'Competitive Aspirant',
+          createdAt: DateTime.now(),
         );
     _syncProfileWithDatabase();
     _syncPlatformConfigs();

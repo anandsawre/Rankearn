@@ -1222,70 +1222,18 @@ class BattleRepository {
     final client = _client;
     if (client == null || battleId.isEmpty || userId.isEmpty) return null;
     try {
-      final row = await client
-          .from('battles')
-          .select('id, creator_id, opponent_id, creator_score, opponent_score, status, winner_id, entry_fee, completed_at')
-          .eq('id', battleId)
-          .maybeSingle();
-      if (row == null) return null;
-
-      final creatorId = row['creator_id']?.toString() ?? '';
-      final opponentId = row['opponent_id']?.toString() ?? '';
-      final isCreator = creatorId == userId;
-      final currentStatus = (row['status'] ?? '').toString().toLowerCase();
-      final otherAlreadyFinished = row['completed_at'] != null;
-
-      int creatorScore = (row['creator_score'] as num?)?.toInt() ?? 0;
-      int opponentScore = (row['opponent_score'] as num?)?.toInt() ?? 0;
-      if (isCreator) {
-        creatorScore = myScore;
-      } else if (opponentId == userId) {
-        opponentScore = myScore;
+      final res = await client.rpc(
+        'finalize_1v1_battle',
+        params: {
+          'p_battle_id': battleId,
+          'p_my_score': myScore,
+          'p_force_complete': forceComplete,
+        },
+      );
+      if (res is Map) {
+        return Map<String, dynamic>.from(res);
       }
-
-      if (currentStatus == 'completed') {
-        // Already completed by the other player — ensure our final score is saved if needed
-        if (isCreator && ((row['creator_score'] as num?)?.toInt() ?? 0) != myScore) {
-          await client.from('battles').update({'creator_score': myScore}).eq('id', battleId);
-        } else if (!isCreator && opponentId == userId && ((row['opponent_score'] as num?)?.toInt() ?? 0) != myScore) {
-          await client.from('battles').update({'opponent_score': myScore}).eq('id', battleId);
-        }
-        return Map<String, dynamic>.from(row);
-      }
-
-      final nowIso = DateTime.now().toUtc().toIso8601String();
-      if (otherAlreadyFinished || forceComplete) {
-        String? winnerId;
-        if (creatorScore > opponentScore && creatorId.isNotEmpty) {
-          winnerId = creatorId;
-        } else if (opponentScore > creatorScore && opponentId.isNotEmpty) {
-          winnerId = opponentId;
-        }
-        final updated = await client
-            .from('battles')
-            .update({
-              if (isCreator) 'creator_score': myScore else 'opponent_score': myScore,
-              'status': 'completed',
-              'winner_id': winnerId,
-              if (row['completed_at'] == null) 'completed_at': nowIso,
-            })
-            .eq('id', battleId)
-            .select('id, creator_id, opponent_id, creator_score, opponent_score, status, winner_id, entry_fee, completed_at')
-            .maybeSingle();
-        return updated != null ? Map<String, dynamic>.from(updated) : null;
-      } else {
-        // We finished first -> mark `completed_at` and keep `status = 'active'` so opponent finishes too
-        final updated = await client
-            .from('battles')
-            .update({
-              if (isCreator) 'creator_score': myScore else 'opponent_score': myScore,
-              'completed_at': nowIso,
-            })
-            .eq('id', battleId)
-            .select('id, creator_id, opponent_id, creator_score, opponent_score, status, winner_id, entry_fee, completed_at')
-            .maybeSingle();
-        return updated != null ? Map<String, dynamic>.from(updated) : null;
-      }
+      return null;
     } catch (_) {
       return null;
     }
@@ -1450,7 +1398,7 @@ class BattleRepository {
     }
   }
 
-  /// Distribute battle victory prize with wallet ledger record
+  /// Distribute battle victory prize atomically via server RPC
   Future<Result<int>> distributeBattleWinnings({
     required String userId,
     required int coinsWon,
@@ -1462,43 +1410,25 @@ class BattleRepository {
       return Success(coinsWon);
     }
     try {
-      final userProfile = await client
-          .from('profiles')
-          .select('coins, total_earned')
-          .eq('id', userId)
-          .maybeSingle();
-
-      final currentCoins = (userProfile?['coins'] as num?)?.toInt() ?? 0;
-      final currentEarned = (userProfile?['total_earned'] as num?)?.toInt() ?? 0;
-      final newBalance = currentCoins + coinsWon;
-
-      await client
-          .from('profiles')
-          .update({
-            'coins': newBalance,
-            'total_earned': currentEarned + coinsWon,
-          })
-          .eq('id', userId);
-
-      await client.from('wallet_transactions').insert({
-        'id': 'TXN_BT_WIN_${DateTime.now().millisecondsSinceEpoch}',
-        'user_id': userId,
-        'amount': coinsWon,
-        'type': 'earn',
-        'category': 'battle_win',
-        'reference_id': battleId,
-        'title': 'Prize Won: $battleTitle',
-        'balance_after': newBalance,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
-      });
-
-      return Success(newBalance);
+      final res = await client.rpc(
+        'distribute_battle_winnings',
+        params: {
+          'p_battle_id': battleId,
+          'p_coins_won': coinsWon,
+          'p_battle_title': battleTitle,
+        },
+      );
+      if (res is Map && res['success'] == true) {
+        final newBalance = (res['new_balance'] as num?)?.toInt() ?? 0;
+        return Success(newBalance);
+      }
+      return const Failure('Battle payout RPC did not succeed');
     } catch (e) {
       return Failure('Failed to credit prize coins: $e', e);
     }
   }
 
-  /// Refund battle entry fee if match was aborted or cancelled by Admin
+  /// Refund battle entry fee atomically via server RPC
   Future<Result<int>> refundBattleEntryFee({
     required String userId,
     required int entryFee,
@@ -1510,33 +1440,18 @@ class BattleRepository {
       return const Success(0);
     }
     try {
-      final userProfile = await client
-          .from('profiles')
-          .select('coins')
-          .eq('id', userId)
-          .maybeSingle();
-
-      final currentCoins = (userProfile?['coins'] as num?)?.toInt() ?? 0;
-      final newBalance = currentCoins + entryFee;
-
-      await client
-          .from('profiles')
-          .update({'coins': newBalance})
-          .eq('id', userId);
-
-      await client.from('wallet_transactions').insert({
-        'id': 'TXN_BT_REF_${DateTime.now().millisecondsSinceEpoch}',
-        'user_id': userId,
-        'amount': entryFee,
-        'type': 'earn',
-        'category': 'battle_refund',
-        'reference_id': battleId,
-        'title': 'Refund: Match $battleId ($reason)',
-        'balance_after': newBalance,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
-      });
-
-      return Success(newBalance);
+      final res = await client.rpc(
+        'refund_battle_entry_fee',
+        params: {
+          'p_battle_id': battleId,
+          'p_reason': reason,
+        },
+      );
+      if (res is Map && res['success'] == true) {
+        final newBalance = (res['new_balance'] as num?)?.toInt() ?? 0;
+        return Success(newBalance);
+      }
+      return const Failure('Battle refund RPC did not succeed');
     } catch (e) {
       return Failure('Failed to refund entry fee: $e', e);
     }

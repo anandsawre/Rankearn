@@ -91,10 +91,12 @@ class _AdjustCoinsDialogState extends State<AdjustCoinsDialog> {
 
     setState(() => _isLoading = true);
 
+    final adminEmail = SupabaseConfig.clientSafe?.auth.currentUser?.email;
     final res = await _walletRepo.adjustUserCoins(
       userId: widget.user.id,
       coinsDelta: delta,
       reason: reason,
+      adminEmail: adminEmail,
     );
 
     if (!mounted) return;

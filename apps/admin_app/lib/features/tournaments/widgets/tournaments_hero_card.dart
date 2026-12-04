@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import '../tournaments_hero_data.dart';
 
 /// Tournaments Management Hero Card
 /// Recreating the exact gradient, typography, and 3D tournament illustration from the reference image.
@@ -130,8 +129,8 @@ class TournamentsHeroCard extends StatelessWidget {
                 // Right Illustration: 3D Boy with trophy, podium & gifts
                 Padding(
                   padding: const EdgeInsets.only(right: 8, bottom: 0),
-                  child: Image.memory(
-                    kTournamentsHeroIllustrationBytes,
+                  child: Image.asset(
+                    'assets/images/tournaments_hero_illustration.jpg',
                     height: 120,
                     fit: BoxFit.contain,
                     alignment: Alignment.bottomRight,

@@ -12,8 +12,11 @@ const corsHeaders = {
 
 interface SubmitQuizPayload {
   testId: string;
-  answers: Record<string, number>; // questionId -> selectedOptionIndex (0-3)
+  answers: Record<string, number | null>; // questionId -> selectedOptionIndex (0-3)
   timeTakenSeconds: number;
+  startTime?: string;
+  endTime?: string;
+  isTournament?: boolean;
 }
 
 serve(async (req: Request) => {
@@ -65,7 +68,7 @@ serve(async (req: Request) => {
     // 1. Fetch Test configuration
     const { data: test, error: testError } = await adminClient
       .from("tests")
-      .select("id, title, total_marks, negative_mark_per_wrong, passing_marks")
+      .select("id, title, negative_marking, is_tournament")
       .eq("id", testId)
       .single();
 
@@ -79,7 +82,7 @@ serve(async (req: Request) => {
     // 2. Fetch all true questions for this test
     const { data: questions, error: qError } = await adminClient
       .from("questions")
-      .select("id, correct_answer_index, marks_positive, marks_negative")
+      .select("id, correct_answer")
       .eq("test_id", testId);
 
     if (qError || !questions) {
@@ -94,6 +97,7 @@ serve(async (req: Request) => {
     let wrongCount = 0;
     let skippedCount = 0;
     let rawScore = 0.0;
+    const negMark = Number(test.negative_marking || 0.0);
 
     for (const q of questions) {
       const selected = answers[q.id];
@@ -102,44 +106,44 @@ serve(async (req: Request) => {
         continue;
       }
 
-      if (selected === q.correct_answer_index) {
+      if (selected === q.correct_answer) {
         correctCount++;
-        rawScore += Number(q.marks_positive || 1.0);
+        rawScore += 1.0;
       } else {
         wrongCount++;
-        const neg = Number(q.marks_negative || test.negative_mark_per_wrong || 0.0);
-        rawScore -= neg;
+        rawScore -= negMark;
       }
     }
 
     const totalQuestions = questions.length;
-    const attemptedCount = correctCount + wrongCount;
-    const accuracy = attemptedCount > 0 ? (correctCount / attemptedCount) * 100.0 : 0.0;
+    const accuracy = totalQuestions > 0 ? (correctCount / totalQuestions) * 100.0 : 0.0;
     const finalScore = Math.max(0.0, Math.round(rawScore * 100) / 100);
-    const isPassed = finalScore >= (test.passing_marks || 0);
+    const roundedAccuracy = Math.round(accuracy * 100) / 100;
+    const attemptId = `ATT_${Date.now()}_${user.id.slice(0, 6)}`;
+    const nowIso = new Date().toISOString();
 
-    // 4. Save Attempt Record via RPC or direct insert
+    // 4. Save Attempt Record into public.attempts
     const { data: attempt, error: attemptError } = await adminClient
-      .from("quiz_attempts")
+      .from("attempts")
       .insert({
+        id: attemptId,
         user_id: user.id,
         test_id: testId,
+        answers,
+        start_time: body.startTime || nowIso,
+        end_time: body.endTime || nowIso,
+        time_taken_seconds: Math.max(0, Math.round(timeTakenSeconds || 0)),
         score: finalScore,
-        accuracy: Math.round(accuracy * 10) / 10,
-        total_questions: totalQuestions,
-        correct_answers: correctCount,
-        wrong_answers: wrongCount,
-        skipped_answers: skippedCount,
-        time_taken_seconds: timeTakenSeconds || 0,
+        accuracy: roundedAccuracy,
+        is_tournament: Boolean(body.isTournament ?? test.is_tournament),
         status: "completed",
-        completed_at: new Date().toISOString(),
-        user_responses: answers,
+        created_at: nowIso,
       })
-      .select()
+      .select("id")
       .single();
 
     if (attemptError) {
-      return new Response(JSON.stringify({ error: "Failed to persist attempt record" }), {
+      return new Response(JSON.stringify({ error: "Failed to persist attempt record", details: attemptError.message }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -150,12 +154,11 @@ serve(async (req: Request) => {
         success: true,
         attemptId: attempt.id,
         score: finalScore,
-        accuracy: Math.round(accuracy * 10) / 10,
+        accuracy: roundedAccuracy,
         totalQuestions,
         correctCount,
         wrongCount,
         skippedCount,
-        isPassed,
       }),
       {
         status: 200,

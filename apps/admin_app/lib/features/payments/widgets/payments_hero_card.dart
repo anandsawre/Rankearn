@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import '../payments_hero_data.dart';
 
 /// Payments Management Hero Card
 /// Recreating the exact gradient, typography, and 3D illustration from the reference image.
@@ -141,8 +140,8 @@ class PaymentsHeroCard extends StatelessWidget {
                 // Right Illustration: 3D character with credit card, rupee coins, receipt
                 Padding(
                   padding: const EdgeInsets.only(right: 12, bottom: 0),
-                  child: Image.memory(
-                    kPaymentsHeroIllustrationBytes,
+                  child: Image.asset(
+                    'assets/images/payments_hero_illustration.jpg',
                     height: 120,
                     fit: BoxFit.contain,
                     alignment: Alignment.bottomRight,

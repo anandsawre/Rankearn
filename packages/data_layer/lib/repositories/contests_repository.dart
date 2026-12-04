@@ -295,86 +295,12 @@ class ContestsRepository {
       final authId = client.auth.currentUser?.id;
       final targetUserId = (authId != null && authId.isNotEmpty) ? authId : userId;
 
-      // 1. Try atomic RPC if available
-      try {
-        final res = await client.rpc(
-          'join_tournament',
-          params: {'p_test_id': testId, 'p_user_id': targetUserId},
-        );
-        if (res != null) return const Success(true);
-      } catch (_) {}
-
-      // 2. Direct fallback balance check & debit
-      if (entryFee > 0) {
-        final prof = await client
-            .from('profiles')
-            .select('coins')
-            .eq('id', targetUserId)
-            .maybeSingle();
-
-        final currentCoins = (prof?['coins'] as num?)?.toInt() ?? 0;
-        if (currentCoins < entryFee) {
-          return Failure('Insufficient coins! You need $entryFee coins to enter this contest.');
-        }
-
-        final newBal = currentCoins - entryFee;
-        await client.from('profiles').update({'coins': newBal}).eq('id', targetUserId);
-
-        try {
-          await client.from('wallet_transactions').insert({
-            'id': 'TXN_JOIN_${DateTime.now().millisecondsSinceEpoch}',
-            'user_id': targetUserId,
-            'amount': -entryFee,
-            'type': 'spend',
-            'category': 'contest_entry',
-            'reference_id': testId,
-            'title': 'Joined Live Contest Entry',
-            'balance_after': newBal,
-            'created_at': DateTime.now().toUtc().toIso8601String(),
-          });
-        } catch (_) {}
-      } else {
-        // Free registration entry tracking
-        try {
-          await client.from('wallet_transactions').insert({
-            'id': 'TXN_REG_${DateTime.now().millisecondsSinceEpoch}',
-            'user_id': targetUserId,
-            'amount': 0,
-            'type': 'spend',
-            'category': 'contest_entry',
-            'reference_id': testId,
-            'title': 'Registered for Live Contest',
-            'balance_after': 0,
-            'created_at': DateTime.now().toUtc().toIso8601String(),
-          });
-        } catch (_) {}
-      }
-
-      // 3. Record in tournament_participants table
-      try {
-        await client.from('tournament_participants').upsert({
-          'test_id': testId,
-          'user_id': targetUserId,
-          'fee_paid': entryFee,
-          'status': 'registered',
-        }, onConflict: 'test_id,user_id');
-      } catch (_) {}
-
-      // 4. Increment test total_participants count
-      try {
-        final testDoc = await client
-            .from('tests')
-            .select('total_participants')
-            .eq('id', testId)
-            .maybeSingle();
-        final parts = (testDoc?['total_participants'] as num?)?.toInt() ?? 0;
-        await client
-            .from('tests')
-            .update({'total_participants': parts + 1})
-            .eq('id', testId);
-      } catch (_) {}
-
-      return const Success(true);
+      final res = await client.rpc(
+        'join_tournament',
+        params: {'p_test_id': testId, 'p_user_id': targetUserId},
+      );
+      if (res != null) return const Success(true);
+      return const Failure('Unable to join contest. Please try again.');
     } catch (e) {
       return Failure('Failed to join contest: $e', e);
     }
@@ -457,7 +383,7 @@ class ContestsRepository {
     }
   }
 
-  /// Submit Quiz / Test Attempt
+  /// Submit Quiz / Test Attempt via server-authoritative `submit-quiz` Edge Function
   Future<Result<String>> submitAttempt({
     required String testId,
     required String userId,
@@ -473,33 +399,40 @@ class ContestsRepository {
     if (client == null) {
       return const Failure('Database not connected');
     }
-    final attemptId = 'ATT_${DateTime.now().millisecondsSinceEpoch}';
     try {
-      // If user is in demo/preview mode or userId is not a valid UUID format (e.g. 'usr_vikram_70'),
-      // or if there is no active Supabase auth session, return local Success without triggering a 403 Forbidden network error.
       final isUuid = RegExp(
         r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
       ).hasMatch(userId);
 
       if (!isUuid || client.auth.currentUser == null) {
+        return const Failure('Authenticated session required to submit attempt');
+      }
+
+      final response = await client.functions.invoke(
+        'submit-quiz',
+        body: {
+          'testId': testId,
+          'answers': answers,
+          'timeTakenSeconds': timeTakenSeconds,
+          'startTime': startTime.toUtc().toIso8601String(),
+          'endTime': endTime.toUtc().toIso8601String(),
+          'isTournament': isTournament,
+        },
+      );
+
+      final data = response.data;
+      if (response.status >= 200 &&
+          response.status < 300 &&
+          data is Map &&
+          data['success'] == true) {
+        final attemptId = data['attemptId']?.toString() ??
+            'ATT_${DateTime.now().millisecondsSinceEpoch}';
         return Success(attemptId);
       }
 
-      await client.from('attempts').insert({
-        'id': attemptId,
-        'test_id': testId,
-        'user_id': userId,
-        'answers': answers,
-        'start_time': startTime.toUtc().toIso8601String(),
-        'end_time': endTime.toUtc().toIso8601String(),
-        'time_taken_seconds': timeTakenSeconds,
-        'score': score,
-        'accuracy': accuracy,
-        'is_tournament': isTournament,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
-      });
-
-      return Success(attemptId);
+      final errMsg = (data is Map ? data['error']?.toString() : null) ??
+          'Server quiz submission failed (${response.status})';
+      return Failure(errMsg);
     } catch (e) {
       return Failure('Failed to record attempt: $e', e);
     }

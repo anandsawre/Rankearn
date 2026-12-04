@@ -371,9 +371,9 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
-  void _submitTest() {
+  Future<void> _submitTest() async {
     if (!mounted || _isSubmitting) return;
-    _isSubmitting = true;
+    setState(() => _isSubmitting = true);
     _countdownTimer?.cancel();
 
     int correct = 0;
@@ -397,9 +397,9 @@ class _QuizScreenState extends State<QuizScreen> {
       profile: widget.userProfile,
     );
 
-    // Record attempt if logged in
-    if (widget.userProfile != null) {
-      ContestsRepository().submitAttempt(
+    // Record attempt via server-authoritative Edge Function when authenticated
+    if (widget.userProfile != null && widget.userProfile!.id.isNotEmpty) {
+      final submitRes = await ContestsRepository().submitAttempt(
         testId: widget.test.id,
         userId: widget.userProfile!.id,
         answers: _userAnswers,
@@ -410,6 +410,15 @@ class _QuizScreenState extends State<QuizScreen> {
         accuracy: result.accuracy,
         isTournament: widget.test.isTournament,
       );
+      if (!mounted) return;
+      if (submitRes case Failure(:final message)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Warning: Server sync issue ($message)'),
+            backgroundColor: Colors.orange.shade700,
+          ),
+        );
+      }
     }
 
     // Clear any saved in-progress state since test is now submitted
@@ -417,13 +426,14 @@ class _QuizScreenState extends State<QuizScreen> {
 
     widget.onSubmitted?.call(correct, accuracy);
 
+    if (!mounted) return;
     // Navigate to TestResultScreen replacing QuizScreen
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (resultCtx) => TestResultScreen(
           result: result,
           userProfile: widget.userProfile,
-          userCoins: widget.userProfile?.coins ?? 1250,
+          userCoins: widget.userProfile?.coins ?? 0,
           onBackToTests: () {
             if (Navigator.of(resultCtx).canPop()) {
               Navigator.of(resultCtx).pop();

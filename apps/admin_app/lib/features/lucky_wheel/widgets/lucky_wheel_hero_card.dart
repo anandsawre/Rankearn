@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../lucky_wheel_hero_data.dart';
 
 class LuckyWheelHeroCard extends StatelessWidget {
   const LuckyWheelHeroCard({super.key});
@@ -129,17 +128,13 @@ class LuckyWheelHeroCard extends StatelessWidget {
               // Right: 3D Illustration
               Padding(
                 padding: const EdgeInsets.only(right: 12, top: 4, bottom: 4),
-                child: Image.memory(
-                  kLuckyWheelHeroIllustrationBytes,
+                child: Image.asset(
+                  'assets/images/lucky_wheel_hero_illustration.png',
                   fit: BoxFit.contain,
-                  errorBuilder: (ctx, err, stack) => Image.asset(
-                    'assets/images/lucky_wheel_hero_illustration.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (c, e, s) => const Icon(
-                      Icons.donut_large_rounded,
-                      size: 80,
-                      color: Color(0xFF5636F5),
-                    ),
+                  errorBuilder: (c, e, s) => const Icon(
+                    Icons.donut_large_rounded,
+                    size: 80,
+                    color: Color(0xFF5636F5),
                   ),
                 ),
               ),

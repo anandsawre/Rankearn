@@ -64,6 +64,7 @@ class _MultiplayerArenaScreenState extends State<MultiplayerArenaScreen> {
   Timer? _lobbyTickTimer;
   Timer? _turnTimer;
   Timer? _liveLeaderboardTimer;
+  Timer? _advanceQuestionTimer;
 
   @override
   void initState() {
@@ -77,6 +78,7 @@ class _MultiplayerArenaScreenState extends State<MultiplayerArenaScreen> {
     _lobbyTickTimer?.cancel();
     _turnTimer?.cancel();
     _liveLeaderboardTimer?.cancel();
+    _advanceQuestionTimer?.cancel();
     super.dispose();
   }
 
@@ -293,7 +295,8 @@ class _MultiplayerArenaScreenState extends State<MultiplayerArenaScreen> {
       );
     }
 
-    Timer(const Duration(milliseconds: 900), () {
+    _advanceQuestionTimer?.cancel();
+    _advanceQuestionTimer = Timer(const Duration(milliseconds: 900), () {
       if (!mounted) return;
       if (!isLast) {
         setState(() => _currentQuestionIndex++);

@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:data_layer/data_layer.dart';
 import 'package:design_system/design_system.dart' show AppModalDialog, AppColors;
-import 'login_image_data.dart';
 import 'widgets/auth_feature_tile.dart';
 import 'widgets/auth_stats_card.dart';
 import 'widgets/auth_security_notice.dart';
@@ -92,27 +91,28 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             .from('user_roles')
             .select('role')
             .eq('user_id', user.id)
-            .eq('role', 'admin')
+            .inFilter('role', ['admin', 'super_admin'])
             .maybeSingle()
             .timeout(const Duration(seconds: 8));
-      } catch (_) {}
+      } catch (roleErr) {
+        debugPrint('Admin user_roles check failed: $roleErr');
+      }
 
       bool rpcIsAdmin = false;
       if (roleCheck == null) {
         try {
           final rpcRes = await client.rpc('is_admin').timeout(const Duration(seconds: 8));
           rpcIsAdmin = rpcRes == true;
-        } catch (_) {}
+        } catch (rpcErr) {
+          debugPrint('Admin is_admin RPC failed: $rpcErr');
+        }
       }
 
       final appRole = user.appMetadata['role']?.toString().toLowerCase();
-      final userRole = user.userMetadata?['role']?.toString().toLowerCase();
       final isAdmin = roleCheck != null ||
           rpcIsAdmin ||
           appRole == 'admin' ||
-          appRole == 'super_admin' ||
-          userRole == 'admin' ||
-          userRole == 'super_admin';
+          appRole == 'super_admin';
 
       if (!isAdmin) {
         await client.auth.signOut().timeout(const Duration(seconds: 5));
@@ -127,7 +127,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         final name = (user.userMetadata?['name'] ?? user.userMetadata?['full_name'])?.toString().trim();
         final effectiveName = (name != null && name.isNotEmpty) ? name : email.split('@').first;
         await prefs.setString('rankearn_admin_name', effectiveName);
-        await prefs.setString('rankearn_admin_role', appRole ?? userRole ?? 'Super Admin');
+        final resolvedRole = roleCheck?['role']?.toString() ?? appRole ?? 'Admin';
+        await prefs.setString('rankearn_admin_role', resolvedRole);
       } catch (_) {}
 
       if (mounted) {
@@ -580,8 +581,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 child: Transform.scale(
                   scale: vScale(1.05, 1.20),
                   alignment: Alignment.center,
-                  child: Image.memory(
-                    kAdminLoginHeroBytes,
+                  child: Image.asset(
+                    'assets/images/admin_login_hero_asset.png',
                     fit: BoxFit.contain,
                   ),
                 ),

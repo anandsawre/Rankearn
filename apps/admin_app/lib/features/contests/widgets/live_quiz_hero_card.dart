@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import '../../tests/test_series_hero_data.dart';
 
 /// Live Quiz Management Hero Card
 /// Recreates the lavender-blue gradient, typography, and live-quiz educational illustration.
@@ -142,8 +141,8 @@ class LiveQuizHeroCard extends StatelessWidget {
                           right: 0,
                           bottom: 0,
                           top: 4,
-                          child: Image.memory(
-                            kTestSeriesHeroStudentBytes,
+                          child: Image.asset(
+                            'assets/images/test_series_hero_student.png',
                             height: 116,
                             fit: BoxFit.contain,
                             alignment: Alignment.bottomRight,

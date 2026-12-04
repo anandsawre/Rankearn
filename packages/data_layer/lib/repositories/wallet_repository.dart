@@ -99,19 +99,8 @@ class WalletRepository {
         'created_at': DateTime.now().toUtc().toIso8601String(),
       };
 
-      try {
-        await client.from('topup_requests').insert(payload);
-        return const Success(true);
-      } catch (insertError) {
-        final errStr = insertError.toString();
-        // If Postgres rejected due to strict UUID constraint (prior to running SQL migration)
-        if (errStr.contains('22P02') || errStr.contains('invalid input syntax for type uuid')) {
-          payload['user_id'] = '2a67dcfb-8e51-4de2-b934-b29a365fea21';
-          await client.from('topup_requests').insert(payload);
-          return const Success(true);
-        }
-        rethrow;
-      }
+      await client.from('topup_requests').insert(payload);
+      return const Success(true);
     } catch (e) {
       if (e.toString().contains('duplicate key') || e.toString().contains('topup_requests_utr_key')) {
         return const Failure('This UTR has already been submitted. Please check your transaction reference.');
@@ -160,18 +149,8 @@ class WalletRepository {
         payload['user_email'] = userEmail;
       }
 
-      try {
-        await client.from('withdrawal_requests').insert(payload);
-        return const Success(true);
-      } catch (insertError) {
-        final errStr = insertError.toString();
-        if (errStr.contains('22P02') || errStr.contains('invalid input syntax for type uuid')) {
-          payload['user_id'] = '2a67dcfb-8e51-4de2-b934-b29a365fea21';
-          await client.from('withdrawal_requests').insert(payload);
-          return const Success(true);
-        }
-        rethrow;
-      }
+      await client.from('withdrawal_requests').insert(payload);
+      return const Success(true);
     } catch (e) {
       return Failure('Failed to submit withdrawal request: $e', e);
     }
@@ -217,7 +196,7 @@ class WalletRepository {
     }
   }
 
-  /// Admin: Approve Top-up Request and atomically credit coins to user
+  /// Admin: Approve Top-up Request and atomically credit coins to user via RPC
   Future<Result<bool>> approveTopUpRequest({
     required String requestId,
     required String userId,
@@ -230,68 +209,16 @@ class WalletRepository {
       return const Failure('Database not connected');
     }
     try {
-      // 1. First attempt atomic RPC 'admin_approve_topup' (super-user definer bypasses RLS)
-      try {
-        final rpcRes = await client.rpc('admin_approve_topup', params: {
-          'p_request_id': requestId,
-          'p_coins': coinsAwarded,
-        });
-        if (rpcRes != null && (rpcRes['success'] == true)) {
-          return const Success(true);
-        }
-      } catch (_) {
-        // Fallback to direct table operations if RPC not yet run in Supabase
+      final rpcRes = await client.rpc('admin_approve_topup', params: {
+        'p_request_id': requestId,
+        'p_coins': coinsAwarded,
+      });
+      if (rpcRes is Map && rpcRes['success'] == true) {
+        return const Success(true);
       }
-
-      // 2. Fetch current profile coins
-      int newBalance = coinsAwarded;
-      try {
-        final userProfile = await client
-            .from('profiles')
-            .select('coins, total_earned')
-            .eq('id', userId)
-            .maybeSingle();
-
-        final currentCoins = (userProfile?['coins'] as num?)?.toInt() ?? 0;
-        final currentEarned = (userProfile?['total_earned'] as num?)?.toInt() ?? 0;
-        newBalance = currentCoins + coinsAwarded;
-
-        // 3. Update user profile coins
-        await client
-            .from('profiles')
-            .update({
-              'coins': newBalance,
-              'total_earned': currentEarned + coinsAwarded,
-              'updated_at': DateTime.now().toUtc().toIso8601String(),
-            })
-            .eq('id', userId);
-      } catch (_) {}
-
-      // 4. Record wallet transaction
-      try {
-        await client.from('wallet_transactions').insert({
-          'id': 'TXN_${DateTime.now().millisecondsSinceEpoch}',
-          'user_id': userId,
-          'amount': coinsAwarded,
-          'type': 'earn',
-          'category': 'topup',
-          'reference_id': utr.isNotEmpty ? utr : requestId,
-          'title': 'UPI Top-up Approved (UTR: ${utr.isNotEmpty ? utr : "Verified"})',
-          'balance_after': newBalance,
-          'created_at': DateTime.now().toUtc().toIso8601String(),
-        });
-      } catch (_) {}
-
-      // 5. Mark topup_request as approved
-      await client
-          .from('topup_requests')
-          .update({
-            'status': 'approved',
-            'processed_at': DateTime.now().toUtc().toIso8601String(),
-          })
-          .eq('id', requestId);
-
-      return const Success(true);
+      final msg = (rpcRes is Map ? rpcRes['message']?.toString() : null) ??
+          'Top-up approval RPC did not succeed';
+      return Failure(msg);
     } catch (e) {
       return Failure('Failed to approve top-up: $e', e);
     }
@@ -322,7 +249,7 @@ class WalletRepository {
     }
   }
 
-  /// Admin: Process and mark coin withdrawal payout as completed
+  /// Admin: Process and mark coin withdrawal payout as completed atomically via RPC
   Future<Result<bool>> processWithdrawalPayout({
     required String requestId,
     required String payoutRef,
@@ -333,22 +260,21 @@ class WalletRepository {
       return const Failure('Database not connected');
     }
     try {
-      await client
-          .from('withdrawal_requests')
-          .update({
-            'status': 'completed',
-            'rejection_reason': null,
-            'processed_at': DateTime.now().toUtc().toIso8601String(),
-          })
-          .eq('id', requestId);
-
-      return const Success(true);
+      final rpcRes = await client.rpc('process_withdrawal_request', params: {
+        'p_request_id': requestId,
+        'p_action': 'complete',
+        'p_rejection_reason': null,
+      });
+      if (rpcRes is Map && rpcRes['success'] == true) {
+        return const Success(true);
+      }
+      return const Failure('Withdrawal payout RPC did not succeed');
     } catch (e) {
       return Failure('Failed to process withdrawal payout: $e', e);
     }
   }
 
-  /// Admin: Reject withdrawal request and refund coins to candidate wallet
+  /// Admin: Reject withdrawal request and atomically refund coins via RPC
   Future<Result<bool>> rejectWithdrawalRequest({
     required String requestId,
     required String userId,
@@ -360,57 +286,21 @@ class WalletRepository {
       return const Failure('Database not connected');
     }
     try {
-      // 1. Fetch current user coins
-      final isUuid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$').hasMatch(userId);
-      if (isUuid && userId.isNotEmpty) {
-        try {
-          final userProfile = await client
-              .from('profiles')
-              .select('coins')
-              .eq('id', userId)
-              .maybeSingle();
-
-          final currentCoins = (userProfile?['coins'] as num?)?.toInt() ?? 0;
-          final newBalance = currentCoins + coinsDeducted;
-
-          // 2. Refund coins back to profile
-          await client
-              .from('profiles')
-              .update({'coins': newBalance})
-              .eq('id', userId);
-
-          // 3. Record audit entry in wallet_transactions
-          await client.from('wallet_transactions').insert({
-            'id': 'TXN_REF_${DateTime.now().millisecondsSinceEpoch}',
-            'user_id': userId,
-            'amount': coinsDeducted,
-            'type': 'earn',
-            'category': 'refund',
-            'reference_id': requestId,
-            'title': 'Withdrawal Rejected - Coins Refunded',
-            'balance_after': newBalance,
-            'created_at': DateTime.now().toUtc().toIso8601String(),
-          });
-        } catch (_) {}
+      final rpcRes = await client.rpc('process_withdrawal_request', params: {
+        'p_request_id': requestId,
+        'p_action': 'reject',
+        'p_rejection_reason': reason ?? 'Payout request rejected by admin',
+      });
+      if (rpcRes is Map && rpcRes['success'] == true) {
+        return const Success(true);
       }
-
-      // 4. Mark withdrawal request as rejected in database
-      await client
-          .from('withdrawal_requests')
-          .update({
-            'status': 'rejected',
-            'rejection_reason': reason ?? 'Payout request rejected by admin',
-            'processed_at': DateTime.now().toUtc().toIso8601String(),
-          })
-          .eq('id', requestId);
-
-      return const Success(true);
+      return const Failure('Withdrawal rejection RPC did not succeed');
     } catch (e) {
       return Failure('Failed to reject withdrawal: $e', e);
     }
   }
 
-  /// Admin: Directly Credit or Debit User Coins with audit trail
+  /// Admin: Directly Credit or Debit User Coins atomically via RPC
   Future<Result<int>> adjustUserCoins({
     required String userId,
     required int coinsDelta,
@@ -422,38 +312,19 @@ class WalletRepository {
       return const Failure('Database not connected');
     }
     try {
-      // 1. Fetch current profile coins
-      final userProfile = await client
-          .from('profiles')
-          .select('coins')
-          .eq('id', userId)
-          .maybeSingle();
-
-      final currentCoins = (userProfile?['coins'] as num?)?.toInt() ?? 0;
-      final newBalance = (currentCoins + coinsDelta).clamp(0, 999999999);
-
-      // 2. Update user profile coins
-      await client
-          .from('profiles')
-          .update({'coins': newBalance})
-          .eq('id', userId);
-
-      // 3. Record in wallet_transactions ledger
-      await client.from('wallet_transactions').insert({
-        'id': 'TXN_ADM_${DateTime.now().millisecondsSinceEpoch}',
-        'user_id': userId,
-        'amount': coinsDelta,
-        'type': coinsDelta >= 0 ? 'earn' : 'spend',
-        'category': coinsDelta >= 0 ? 'admin_credit' : 'admin_debit',
-        'reference_id': adminEmail ?? 'admin',
-        'title': reason.trim().isNotEmpty
-            ? reason.trim()
-            : (coinsDelta >= 0 ? 'Admin Coin Grant' : 'Admin Coin Deduction'),
-        'balance_after': newBalance,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
+      final effectiveReason = reason.trim().isNotEmpty
+          ? '${reason.trim()} (by ${adminEmail ?? "admin"})'
+          : (coinsDelta >= 0 ? 'Admin Coin Grant' : 'Admin Coin Deduction');
+      final rpcRes = await client.rpc('admin_adjust_balance', params: {
+        'p_user_id': userId,
+        'p_amount': coinsDelta,
+        'p_reason': effectiveReason,
       });
-
-      return Success(newBalance);
+      if (rpcRes is Map && rpcRes['success'] == true) {
+        final newBalance = (rpcRes['new_balance'] as num?)?.toInt() ?? 0;
+        return Success(newBalance);
+      }
+      return const Failure('Balance adjustment RPC did not succeed');
     } catch (e) {
       return Failure('Failed to adjust coins: $e', e);
     }
