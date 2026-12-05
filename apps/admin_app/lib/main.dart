@@ -104,7 +104,7 @@ Future<bool> _verifyAdminRole(SupabaseClient client, User user) async {
         .from('user_roles')
         .select('role')
         .eq('user_id', user.id)
-        .inFilter('role', ['admin', 'super_admin'])
+        .eq('role', 'admin')
         .maybeSingle()
         .timeout(const Duration(seconds: 8));
     if (roleCheck != null) return true;
@@ -727,7 +727,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
         children: [
           // LEFT: (Hamburger menu if narrow) + Brand Trophy + Rankearn & Admin Panel
           if (isNarrow)
-            Flexible(child: _buildBrandHeaderLeft(isNarrow))
+            Expanded(child: _buildBrandHeaderLeft(isNarrow))
           else
             _buildBrandHeaderLeft(isNarrow),
 
@@ -868,7 +868,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
             ),
             const SizedBox(width: 14),
           ] else
-            const Spacer(),
+            const SizedBox(width: 8),
 
           // RIGHT: Notifications Bell + User Profile Avatar
           Row(
@@ -1037,7 +1037,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
               tooltip: 'Open Menu',
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 2),
         ],
         Container(
           width: isNarrow ? 28 : 34,
@@ -1053,12 +1053,13 @@ class _AdminAppShellState extends State<AdminAppShell> {
             size: isNarrow ? 18 : 22,
           ),
         ),
-        const SizedBox(width: 8),
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
+        SizedBox(width: isNarrow ? 6 : 8),
+        Flexible(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
             Text.rich(
               TextSpan(
                 children: [
@@ -1111,6 +1112,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
               ),
             ),
           ],
+        ),
         ),
       ],
     );

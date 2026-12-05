@@ -91,7 +91,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             .from('user_roles')
             .select('role')
             .eq('user_id', user.id)
-            .inFilter('role', ['admin', 'super_admin'])
+            .eq('role', 'admin')
             .maybeSingle()
             .timeout(const Duration(seconds: 8));
       } catch (roleErr) {

@@ -31,6 +31,7 @@ class CreateNotificationCard extends StatefulWidget {
   final String? targetUserName;
   final VoidCallback? onSelectSpecificUser;
   final VoidCallback? onClearSpecificUser;
+  final double? minHeight;
 
   const CreateNotificationCard({
     super.key,
@@ -62,6 +63,7 @@ class CreateNotificationCard extends StatefulWidget {
     this.targetUserName,
     this.onSelectSpecificUser,
     this.onClearSpecificUser,
+    this.minHeight,
   });
 
   @override
@@ -236,6 +238,9 @@ class _CreateNotificationCardState extends State<CreateNotificationCard> {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
+      constraints: widget.minHeight != null
+          ? BoxConstraints(minHeight: widget.minHeight!)
+          : null,
       decoration: const BoxDecoration(
         color: AppColors.adminCardBackground,
         borderRadius: AppRadii.adminCard,

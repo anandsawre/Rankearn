@@ -6,6 +6,7 @@ class NotificationDeliveryAnalyticsCard extends StatelessWidget {
   final int totalClicks;
   final int totalUnopened;
   final void Function(String actionId)? onQuickAction;
+  final bool expandToMatchHeight;
 
   const NotificationDeliveryAnalyticsCard({
     super.key,
@@ -13,17 +14,8 @@ class NotificationDeliveryAnalyticsCard extends StatelessWidget {
     this.totalClicks = 0,
     this.totalUnopened = 0,
     this.onQuickAction,
+    this.expandToMatchHeight = false,
   });
-
-  String _formatCount(int count, String unit) {
-    if (count >= 1000000) {
-      return '${(count / 1000000).toStringAsFixed(1)}M $unit';
-    }
-    if (count >= 1000) {
-      return '${(count / 1000).toStringAsFixed(1)}k $unit';
-    }
-    return '$count $unit';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +56,7 @@ class NotificationDeliveryAnalyticsCard extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: expandToMatchHeight ? MainAxisSize.max : MainAxisSize.min,
       children: [
         // 1. Delivery Analytics Card with Donut Chart
         Container(
@@ -109,7 +102,7 @@ class NotificationDeliveryAnalyticsCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
 
               // Donut Chart
               Center(
@@ -117,169 +110,157 @@ class NotificationDeliveryAnalyticsCard extends StatelessWidget {
                   slices: slices,
                   totalCount: total,
                   totalLabel: 'Dispatches',
-                  chartSize: 130,
-                  strokeWidth: 16,
+                  chartSize: 110,
+                  strokeWidth: 14,
                 ),
-              ),
-              const SizedBox(height: 18),
-
-              // Metric breakdowns
-              _buildMetricBreakdown(
-                label: 'Read Rate',
-                value: '${readPct.toStringAsFixed(1)}%',
-                count: _formatCount(totalReads, 'reads'),
-                color: AppColors.adminSuccess,
-              ),
-              const SizedBox(height: 10),
-              _buildMetricBreakdown(
-                label: 'Click Rate (CTR)',
-                value: '${clickPct.toStringAsFixed(1)}%',
-                count: _formatCount(totalClicks, 'clicks'),
-                color: AppColors.adminPurple,
-              ),
-              const SizedBox(height: 10),
-              _buildMetricBreakdown(
-                label: 'Unopened Rate',
-                value: '${unopenedPct.toStringAsFixed(1)}%',
-                count: _formatCount(totalUnopened, 'unopened'),
-                color: AppColors.adminSecondaryText,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
 
         // 2. Quick Actions Card
-        Container(
-          width: double.infinity,
-          decoration: const BoxDecoration(
-            color: AppColors.adminCardBackground,
-            borderRadius: AppRadii.adminCard,
-            border: Border.fromBorderSide(BorderSide(color: AppColors.adminBorder)),
-            boxShadow: AppShadows.adminCard,
-          ),
-          padding: AppSpacing.adminCardPaddingCompact,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Row(
+        if (expandToMatchHeight)
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                color: AppColors.adminCardBackground,
+                borderRadius: AppRadii.adminCard,
+                border: Border.fromBorderSide(BorderSide(color: AppColors.adminBorder)),
+                boxShadow: AppShadows.adminCard,
+              ),
+              padding: AppSpacing.adminCardPaddingCompact,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(Icons.bolt_rounded, size: 20, color: AppColors.adminWarning),
-                  SizedBox(width: 8),
-                  Text(
-                    'Quick Actions',
-                    style: AppTypography.adminSectionTitle,
+                  const Row(
+                    children: [
+                      Icon(Icons.bolt_rounded, size: 20, color: AppColors.adminWarning),
+                      SizedBox(width: 8),
+                      Text(
+                        'Quick Actions',
+                        style: AppTypography.adminSectionTitle,
+                      ),
+                    ],
+                  ),
+                  _buildQuickActionTile(
+                    icon: Icons.campaign_rounded,
+                    title: 'Send to All Users',
+                    subtitle: 'Immediate global push notification',
+                    color: AppColors.adminPurple,
+                    onTap: () => onQuickAction?.call('send_all'),
+                  ),
+                  _buildQuickActionTile(
+                    icon: Icons.person_search_rounded,
+                    title: 'Send to Specific Users',
+                    subtitle: 'Target by user ID or mobile number',
+                    color: AppColors.adminBlue,
+                    onTap: () => onQuickAction?.call('send_specific'),
+                  ),
+                  _buildQuickActionTile(
+                    icon: Icons.schedule_rounded,
+                    title: 'Manage Scheduled',
+                    subtitle: 'View upcoming automated queue',
+                    color: AppColors.adminTeal,
+                    onTap: () => onQuickAction?.call('manage_scheduled'),
+                  ),
+                  _buildQuickActionTile(
+                    icon: Icons.drafts_rounded,
+                    title: 'View Drafts',
+                    subtitle: 'Edit pending saved notifications',
+                    color: AppColors.adminOrange,
+                    onTap: () => onQuickAction?.call('view_drafts'),
+                  ),
+                  _buildQuickActionTile(
+                    icon: Icons.history_rounded,
+                    title: 'Notification History',
+                    subtitle: 'Full audit log and delivery reports',
+                    color: AppColors.adminViolet,
+                    onTap: () => onQuickAction?.call('history'),
+                  ),
+                  _buildQuickActionTile(
+                    icon: Icons.settings_suggest_rounded,
+                    title: 'Notification Settings',
+                    subtitle: 'FCM keys, templates & rate limits',
+                    color: AppColors.adminNeutral,
+                    onTap: () => onQuickAction?.call('settings'),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              _buildQuickActionTile(
-                icon: Icons.campaign_rounded,
-                title: 'Send to All Users',
-                subtitle: 'Immediate global push notification',
-                color: AppColors.adminPurple,
-                onTap: () => onQuickAction?.call('send_all'),
-              ),
-              _buildQuickActionTile(
-                icon: Icons.person_search_rounded,
-                title: 'Send to Specific Users',
-                subtitle: 'Target by user ID or mobile number',
-                color: AppColors.adminBlue,
-                onTap: () => onQuickAction?.call('send_specific'),
-              ),
-              _buildQuickActionTile(
-                icon: Icons.schedule_rounded,
-                title: 'Manage Scheduled',
-                subtitle: 'View upcoming automated queue',
-                color: AppColors.adminTeal,
-                onTap: () => onQuickAction?.call('manage_scheduled'),
-              ),
-              _buildQuickActionTile(
-                icon: Icons.drafts_rounded,
-                title: 'View Drafts',
-                subtitle: 'Edit pending saved notifications',
-                color: AppColors.adminOrange,
-                onTap: () => onQuickAction?.call('view_drafts'),
-              ),
-              _buildQuickActionTile(
-                icon: Icons.history_rounded,
-                title: 'Notification History',
-                subtitle: 'Full audit log and delivery reports',
-                color: AppColors.adminViolet,
-                onTap: () => onQuickAction?.call('history'),
-              ),
-              _buildQuickActionTile(
-                icon: Icons.settings_suggest_rounded,
-                title: 'Notification Settings',
-                subtitle: 'FCM keys, templates & rate limits',
-                color: AppColors.adminNeutral,
-                onTap: () => onQuickAction?.call('settings'),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMetricBreakdown({
-    required String label,
-    required String value,
-    required String count,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.adminBackground,
-        borderRadius: AppRadii.borderMd,
-        border: Border.all(color: AppColors.adminBorder),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
+            ),
+          )
+        else
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              color: AppColors.adminCardBackground,
+              borderRadius: AppRadii.adminCard,
+              border: Border.fromBorderSide(BorderSide(color: AppColors.adminBorder)),
+              boxShadow: AppShadows.adminCard,
+            ),
+            padding: AppSpacing.adminCardPaddingCompact,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: AppTypography.adminTablePrimary.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                const Row(
+                  children: [
+                    Icon(Icons.bolt_rounded, size: 20, color: AppColors.adminWarning),
+                    SizedBox(width: 8),
+                    Text(
+                      'Quick Actions',
+                      style: AppTypography.adminSectionTitle,
                     ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _buildQuickActionTile(
+                  icon: Icons.campaign_rounded,
+                  title: 'Send to All Users',
+                  subtitle: 'Immediate global push notification',
+                  color: AppColors.adminPurple,
+                  onTap: () => onQuickAction?.call('send_all'),
+                ),
+                _buildQuickActionTile(
+                  icon: Icons.person_search_rounded,
+                  title: 'Send to Specific Users',
+                  subtitle: 'Target by user ID or mobile number',
+                  color: AppColors.adminBlue,
+                  onTap: () => onQuickAction?.call('send_specific'),
+                ),
+                _buildQuickActionTile(
+                  icon: Icons.schedule_rounded,
+                  title: 'Manage Scheduled',
+                  subtitle: 'View upcoming automated queue',
+                  color: AppColors.adminTeal,
+                  onTap: () => onQuickAction?.call('manage_scheduled'),
+                ),
+                _buildQuickActionTile(
+                  icon: Icons.drafts_rounded,
+                  title: 'View Drafts',
+                  subtitle: 'Edit pending saved notifications',
+                  color: AppColors.adminOrange,
+                  onTap: () => onQuickAction?.call('view_drafts'),
+                ),
+                _buildQuickActionTile(
+                  icon: Icons.history_rounded,
+                  title: 'Notification History',
+                  subtitle: 'Full audit log and delivery reports',
+                  color: AppColors.adminViolet,
+                  onTap: () => onQuickAction?.call('history'),
+                ),
+                _buildQuickActionTile(
+                  icon: Icons.settings_suggest_rounded,
+                  title: 'Notification Settings',
+                  subtitle: 'FCM keys, templates & rate limits',
+                  color: AppColors.adminNeutral,
+                  onTap: () => onQuickAction?.call('settings'),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                value,
-                style: AppTypography.adminTableNumber.copyWith(color: color),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '($count)',
-                style: AppTypography.adminTableSecondary.copyWith(fontSize: 11),
-              ),
-            ],
-          ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -294,7 +275,7 @@ class NotificationDeliveryAnalyticsCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadii.adminControl,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
         child: Row(
           children: [
             Container(

@@ -43,6 +43,44 @@ class _NotificationsTabState extends State<NotificationsTab> {
   final _titleController = TextEditingController();
   final _messageController = TextEditingController();
   final _imageUrlController = TextEditingController();
+  final GlobalKey _createCardKey = GlobalKey();
+  final GlobalKey _analyticsCardKey = GlobalKey();
+  double? _createCardHeight;
+  double? _analyticsNaturalHeight;
+
+  void _scheduleRowHeightsMeasure(bool isStretchingAnalytics) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      bool changed = false;
+      final createCtx = _createCardKey.currentContext;
+      if (createCtx != null) {
+        final box = createCtx.findRenderObject() as RenderBox?;
+        if (box != null && box.hasSize) {
+          final h = box.size.height;
+          if (_createCardHeight == null || (_createCardHeight! - h).abs() > 1.0) {
+            _createCardHeight = h;
+            changed = true;
+          }
+        }
+      }
+      if (!isStretchingAnalytics) {
+        final analyticsCtx = _analyticsCardKey.currentContext;
+        if (analyticsCtx != null) {
+          final box = analyticsCtx.findRenderObject() as RenderBox?;
+          if (box != null && box.hasSize) {
+            final h = box.size.height;
+            if (_analyticsNaturalHeight == null || (_analyticsNaturalHeight! - h).abs() > 1.0) {
+              _analyticsNaturalHeight = h;
+              changed = true;
+            }
+          }
+        }
+      }
+      if (changed) {
+        setState(() {});
+      }
+    });
+  }
   final _actionLabelController = TextEditingController();
   final _actionUrlController = TextEditingController(text: '/tests');
   final _titleFocusNode = FocusNode();
@@ -1204,6 +1242,7 @@ class _NotificationsTabState extends State<NotificationsTab> {
                 onSendNow: _dispatchNotification,
                 onSaveDraft: _saveDraft,
                 onReset: _resetForm,
+                minHeight: constraints.maxWidth > 1080 ? _analyticsNaturalHeight : null,
               );
 
               final analyticsCard = NotificationDeliveryAnalyticsCard(
@@ -1214,20 +1253,45 @@ class _NotificationsTabState extends State<NotificationsTab> {
               );
 
               if (constraints.maxWidth > 1080) {
+                final shouldStretch = _createCardHeight != null &&
+                    _analyticsNaturalHeight != null &&
+                    _createCardHeight! > _analyticsNaturalHeight! + 2.0;
+                _scheduleRowHeightsMeasure(shouldStretch);
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Left Column: Create Notification Form
                     Expanded(
                       flex: 5,
-                      child: createCard,
+                      child: NotificationListener<SizeChangedLayoutNotification>(
+                        onNotification: (_) {
+                          _scheduleRowHeightsMeasure(shouldStretch);
+                          return false;
+                        },
+                        child: SizeChangedLayoutNotifier(
+                          child: KeyedSubtree(
+                            key: _createCardKey,
+                            child: createCard,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.adminGapCard),
 
                     // Right Column: Delivery Analytics Donut + Quick Actions
                     SizedBox(
                       width: 400,
-                      child: analyticsCard,
+                      height: shouldStretch ? _createCardHeight : null,
+                      child: KeyedSubtree(
+                        key: _analyticsCardKey,
+                        child: NotificationDeliveryAnalyticsCard(
+                          totalReads: _totalReads,
+                          totalClicks: _totalClicks,
+                          totalUnopened: _totalUnopened,
+                          onQuickAction: _handleQuickAction,
+                          expandToMatchHeight: shouldStretch,
+                        ),
+                      ),
                     ),
                   ],
                 );

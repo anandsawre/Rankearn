@@ -150,7 +150,9 @@ class _NotificationsDataTableState extends State<NotificationsDataTable> {
           ? null
           : [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.brandPurple.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),

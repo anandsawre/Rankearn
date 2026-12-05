@@ -224,43 +224,52 @@ class AdminDataTableCard extends StatelessWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(child: titleWidget),
-                          if (headerActions != null && headerActions!.isNotEmpty) ...[
+                          titleWidget,
+                          if (headerActions != null && headerActions!.isNotEmpty)
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: headerActions!,
+                            ),
+                        ],
+                      ),
+                      if (searchWidget != null && secondaryControls.length == 1) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(child: searchWidget),
                             const SizedBox(width: 8),
-                            Row(
+                            secondaryControls.first,
+                          ],
+                        ),
+                      ] else ...[
+                        if (searchWidget != null) ...[
+                          const SizedBox(height: 10),
+                          searchWidget,
+                        ],
+                        if (secondaryControls.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                for (int i = 0; i < headerActions!.length; i++) ...[
+                                for (int i = 0; i < secondaryControls.length; i++) ...[
                                   if (i > 0) const SizedBox(width: 8),
-                                  headerActions![i],
+                                  secondaryControls[i],
                                 ],
                               ],
                             ),
-                          ],
-                        ],
-                      ),
-                      if (searchWidget != null) ...[
-                        const SizedBox(height: 10),
-                        searchWidget,
-                      ],
-                      if (secondaryControls.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (int i = 0; i < secondaryControls.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 8),
-                                secondaryControls[i],
-                              ],
-                            ],
                           ),
-                        ),
+                        ],
                       ],
                     ],
                   );
@@ -271,22 +280,19 @@ class AdminDataTableCard extends StatelessWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(child: titleWidget),
-                          if (headerActions != null && headerActions!.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                for (int i = 0; i < headerActions!.length; i++) ...[
-                                  if (i > 0) const SizedBox(width: 8),
-                                  headerActions![i],
-                                ],
-                              ],
+                          titleWidget,
+                          if (headerActions != null && headerActions!.isNotEmpty)
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: headerActions!,
                             ),
-                          ],
                         ],
                       ),
                       const SizedBox(height: 10),
