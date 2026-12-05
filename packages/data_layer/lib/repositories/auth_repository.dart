@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:shared_core/shared_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supa;
@@ -7,6 +8,17 @@ import '../models/user_profile.dart';
 import '../supabase/supabase_config.dart';
 import '../supabase/auth_logger.dart';
 import '../services/push_notification_service.dart';
+import '../services/avatar_compressor.dart';
+
+class AvatarUploadResult {
+  final UserProfile profile;
+  final int compressedBytes;
+
+  const AvatarUploadResult({
+    required this.profile,
+    required this.compressedBytes,
+  });
+}
 
 /// Authentication & User Profile Repository
 class AuthRepository {
@@ -667,6 +679,64 @@ class AuthRepository {
       return Success(updated);
     } catch (e) {
       return Failure('Error updating profile: $e', e);
+    }
+  }
+
+  /// Compress any image to <= 20 KB JPEG and upload to Supabase Storage `avatars` bucket.
+  Future<Result<AvatarUploadResult>> uploadProfileAvatar({
+    required String userId,
+    required Uint8List rawImageBytes,
+    int maxBytes = AvatarCompressor.defaultMaxBytes,
+  }) async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database not connected');
+    }
+    final authUserId = client.auth.currentUser?.id;
+    final targetUserId = (authUserId != null && authUserId.isNotEmpty) ? authUserId : userId;
+    if (targetUserId.isEmpty) {
+      return const Failure('Authenticated user required to upload profile photo');
+    }
+
+    try {
+      final compressed = await AvatarCompressor.compressToMaxBytes(
+        rawImageBytes,
+        maxBytes: maxBytes,
+      );
+      if (compressed.length > maxBytes) {
+        return Failure('Compressed image exceeds ${maxBytes ~/ 1024} KB limit');
+      }
+
+      final storagePath = '$targetUserId/avatar.jpg';
+      await client.storage.from('avatars').uploadBinary(
+        storagePath,
+        compressed,
+        fileOptions: const supa.FileOptions(
+          contentType: 'image/jpeg',
+          upsert: true,
+          cacheControl: '3600',
+        ),
+      );
+
+      final baseUrl = client.storage.from('avatars').getPublicUrl(storagePath);
+      final cacheBustedUrl = '$baseUrl?v=${DateTime.now().millisecondsSinceEpoch}';
+
+      final updateRes = await updateProfile(
+        userId: targetUserId,
+        photoUrl: cacheBustedUrl,
+      );
+
+      return switch (updateRes) {
+        Success(data: final updatedProfile) => Success(
+            AvatarUploadResult(
+              profile: updatedProfile,
+              compressedBytes: compressed.length,
+            ),
+          ),
+        Failure(message: final msg, error: final err) => Failure(msg, err),
+      };
+    } catch (e) {
+      return Failure('Failed to upload profile photo: $e', e);
     }
   }
 

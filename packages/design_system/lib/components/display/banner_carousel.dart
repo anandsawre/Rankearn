@@ -128,7 +128,13 @@ class _BannerCarouselState extends State<BannerCarousel> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.maxWidth < 420;
-        final effectiveHeight = widget.height ?? (isCompact ? 172.0 : 219.0);
+        final isWideDesktop = constraints.maxWidth >= 800;
+        final effectiveHeight = widget.height ??
+            (isCompact
+                ? 172.0
+                : (isWideDesktop
+                    ? (constraints.maxWidth * 0.28).clamp(240.0, 320.0)
+                    : 219.0));
 
         return Column(
           mainAxisSize: MainAxisSize.min,

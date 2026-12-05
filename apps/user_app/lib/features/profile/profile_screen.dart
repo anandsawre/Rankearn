@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
@@ -56,6 +57,87 @@ class _ProfileScreenState extends State<ProfileScreen> {
     widget.onUpdateProfile(updated);
   }
 
+  bool _isUploadingAvatar = false;
+
+  Future<void> _pickAndUploadAvatar() async {
+    if (_isUploadingAvatar) return;
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.image,
+      );
+      if (files.isEmpty) return;
+
+      final bytes = await files.first.xFile.readAsBytes();
+      if (bytes.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not read selected image file.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      setState(() => _isUploadingAvatar = true);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Compressing & uploading photo (max 20 KB)...'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+
+      final res = await AuthRepository().uploadProfileAvatar(
+        userId: _currentProfile.id,
+        rawImageBytes: bytes,
+      );
+
+      if (!mounted) return;
+      setState(() => _isUploadingAvatar = false);
+
+      switch (res) {
+        case Success(data: final uploadRes):
+          _handleProfileUpdate(uploadRes.profile);
+          final kb = (uploadRes.compressedBytes / 1024).toStringAsFixed(1);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Profile photo updated ($kb KB)!'),
+              backgroundColor: const Color(0xFF00B96B),
+            ),
+          );
+        case Failure(message: final msg):
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(msg),
+              backgroundColor: Colors.red,
+            ),
+          );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isUploadingAvatar = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Upload failed: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _resetAvatarToDefault() async {
+    final updated = _currentProfile.copyWith(profilePhotoUrl: '');
+    _handleProfileUpdate(updated);
+    if (_currentProfile.id.isNotEmpty) {
+      await AuthRepository().updateProfile(
+        userId: _currentProfile.id,
+        photoUrl: '',
+      );
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // INTERACTION HANDLERS
   // ---------------------------------------------------------------------------
@@ -82,39 +164,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Change Profile Photo', style: AppTypography.cardHeading),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: const Icon(
-                  Icons.camera_alt_rounded,
-                  color: Color(0xFF0F766E),
-                ),
-                title: const Text(
-                  'Take a photo from camera',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Camera opened — avatar updated!'),
-                    ),
-                  );
-                },
+              const SizedBox(height: 6),
+              Text(
+                'Auto-compressed to ≤ 20 KB for fast loading',
+                style: AppTypography.supporting,
               ),
+              const SizedBox(height: 14),
               ListTile(
                 leading: const Icon(
-                  Icons.photo_library_rounded,
+                  Icons.cloud_upload_rounded,
                   color: Color(0xFF2563EB),
                 ),
                 title: const Text(
-                  'Choose from gallery',
+                  'Upload Photo (Gallery / Files)',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
+                subtitle: const Text('Any size image — saved under 20 KB'),
                 onTap: () {
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Gallery photo selected!')),
-                  );
+                  _pickAndUploadAvatar();
                 },
               ),
               ListTile(
@@ -127,9 +195,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 onTap: () {
-                  final updated = _currentProfile.copyWith(profilePhotoUrl: '');
-                  _handleProfileUpdate(updated);
                   Navigator.pop(ctx);
+                  _resetAvatarToDefault();
                 },
               ),
             ],

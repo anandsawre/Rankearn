@@ -1988,73 +1988,6 @@ class _UserAppShellState extends State<UserAppShell> {
                   const SizedBox(height: 12),
                   const Divider(),
 
-                  // Stats Box (Matching React App.tsx:1186-1200)
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.canvasDark,
-                      borderRadius: AppRadii.borderMd,
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.bolt,
-                                  color: Color(0xFFF59E0B),
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${_profile.coins} Coins',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primarySubtle,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: const Text(
-                                'LEVEL 4',
-                                style: TextStyle(
-                                  color: AppColors.primaryDark,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: const LinearProgressIndicator(
-                            value: 0.68,
-                            backgroundColor: AppColors.border,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Color(0xFFF59E0B),
-                            ),
-                            minHeight: 6,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
                   const SizedBox(height: 8),
                   const Text(
                     'HELP & SUPPORT',
@@ -2132,27 +2065,6 @@ class _UserAppShellState extends State<UserAppShell> {
                     shape: RoundedRectangleBorder(
                       borderRadius: AppRadii.borderMd,
                     ),
-                    leading: const Icon(
-                      Icons.login_rounded,
-                      color: AppColors.primary,
-                    ),
-                    title: const Text(
-                      'Sign In / Switch Account',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                        fontSize: 13,
-                      ),
-                    ),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openAuthScreen(mode: AuthScreenMode.login);
-                    },
-                  ),
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadii.borderMd,
-                    ),
                     leading: const Icon(Icons.logout, color: Color(0xFFE11D48)),
                     title: const Text(
                       'Logout',
@@ -2187,16 +2099,16 @@ class _UserAppShellState extends State<UserAppShell> {
       dense: true,
       selected: isSelected,
       shape: RoundedRectangleBorder(borderRadius: AppRadii.borderMd),
-      selectedTileColor: AppColors.primarySubtle,
+      selectedTileColor: AppColors.brandGreen.withValues(alpha: 0.12),
       leading: Icon(
         icon,
-        color: isSelected ? AppColors.primary : AppColors.textSecondary,
+        color: isSelected ? AppColors.brandGreen : AppColors.textSecondary,
         size: 20,
       ),
       title: Text(
         label,
         style: TextStyle(
-          color: isSelected ? AppColors.primary : AppColors.textPrimary,
+          color: isSelected ? AppColors.brandGreen : AppColors.textPrimary,
           fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
           fontSize: 13,
         ),

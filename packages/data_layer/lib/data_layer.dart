@@ -41,3 +41,4 @@ export 'repositories/feature_flags_repository.dart';
 export 'repositories/notifications_repository.dart';
 export 'services/push_notification_service.dart';
 export 'services/firebase_options.dart';
+export 'services/avatar_compressor.dart';
