@@ -82,12 +82,6 @@ class _RankearnAdminBootstrapAppState extends State<RankearnAdminBootstrapApp> {
       }
 
       try {
-        await PushNotificationService.initialize();
-      } catch (e) {
-        debugPrint('PushNotificationService initialization: $e');
-      }
-
-      try {
         final session = await SupabaseConfig.ensureSessionReady();
         final client = SupabaseConfig.clientSafe;
         final supaUser = client?.auth.currentUser;
@@ -123,6 +117,15 @@ class _RankearnAdminBootstrapAppState extends State<RankearnAdminBootstrapApp> {
       _cachedAdminEmail = cachedAdminEmail;
       _cachedAdminRole = cachedAdminRole;
       _ready = true;
+    });
+
+    // Request notification permission only after splash screen has transitioned
+    Future<void>.delayed(const Duration(milliseconds: 500), () async {
+      try {
+        await PushNotificationService.initialize();
+      } catch (e) {
+        debugPrint('PushNotificationService initialization: $e');
+      }
     });
   }
 

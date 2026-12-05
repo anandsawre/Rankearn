@@ -67,15 +67,6 @@ class _RankearnBootstrapAppState extends State<RankearnBootstrapApp> {
       }
 
       try {
-        await PushNotificationService.initialize();
-      } catch (e) {
-        AuthLogger.log(
-          'PushNotificationService initialization error',
-          {'error': e.toString()},
-        );
-      }
-
-      try {
         final authRepo = AuthRepository();
         final res = await authRepo.restoreSession();
         if (res case Success(:final data)) {
@@ -95,6 +86,18 @@ class _RankearnBootstrapAppState extends State<RankearnBootstrapApp> {
     setState(() {
       _initialProfile = restoredProfile;
       _ready = true;
+    });
+
+    // Request notification permission only after splash screen has transitioned
+    Future<void>.delayed(const Duration(milliseconds: 500), () async {
+      try {
+        await PushNotificationService.initialize();
+      } catch (e) {
+        AuthLogger.log(
+          'PushNotificationService initialization error',
+          {'error': e.toString()},
+        );
+      }
     });
   }
 
@@ -1624,6 +1627,7 @@ class _UserAppShellState extends State<UserAppShell> {
             : AppHeader(
                 coins: _profile.coins,
                 userName: _profile.name,
+                userPhotoUrl: _profile.profilePhotoUrl,
                 isPro: isPro,
                 unreadNotifications: _unreadNotifications,
                 showMenuButton: true,
