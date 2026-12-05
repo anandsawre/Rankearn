@@ -5,6 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
+import '../about/about_us_screen.dart';
+import '../about/contact_us_screen.dart';
+import '../about/privacy_policy_screen.dart';
+import '../about/social_handles_screen.dart';
+import '../about/terms_of_use_screen.dart';
 
 enum AuthScreenMode { login, signUp }
 
@@ -701,7 +706,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                           ? SizedBox(
                               height: math.max(
                                 (constraints.maxHeight - 32).clamp(0.0, double.infinity),
-                                560.0,
+                                constraints.maxWidth < 1180 ? 820.0 : 630.0,
                               ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -737,6 +742,68 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildDesktopFooterLinks(BuildContext context) {
+    final links = [
+      (
+        icon: Icons.description_outlined,
+        label: 'Terms & Conditions',
+        screen: const TermsOfUseScreen(),
+      ),
+      (
+        icon: Icons.shield_outlined,
+        label: 'Privacy Policy',
+        screen: const PrivacyPolicyScreen(),
+      ),
+      (
+        icon: Icons.contact_mail_outlined,
+        label: 'Contact Us',
+        screen: const ContactUsScreen(),
+      ),
+      (
+        icon: Icons.public_rounded,
+        label: 'Social Handles',
+        screen: const SocialHandlesScreen(),
+      ),
+      (
+        icon: Icons.info_outline_rounded,
+        label: 'About Rankearn',
+        screen: const AboutUsScreen(),
+      ),
+    ];
+
+    return Wrap(
+      alignment: WrapAlignment.start,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      runSpacing: 4,
+      children: links.map((item) {
+          return TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => item.screen),
+            ),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF334155),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            icon: Icon(item.icon, size: 15, color: const Color(0xFF059669)),
+            label: Text(
+              item.label,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+          );
+        }).toList(),
     );
   }
 
@@ -1052,7 +1119,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                     child: _buildMascotArtwork(
                       maxHeight: isDesktop ? 350 : 250,
                       scale: isDesktop ? 1.38 : 1.15,
-                      offsetY: isDesktop ? -20.0 : -6.0,
+                      offsetY: isDesktop ? -38.0 : -6.0,
                     ),
                   ),
                 ],
@@ -1072,8 +1139,12 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
         ),
         const SizedBox(height: 14),
 
-        // 5. Bottom 3-Metric Statistics Card
-        if (isDesktop) const Spacer(),
+        // 5. Desktop Quick Links Bar + Bottom 3-Metric Statistics Card (aligned with AuthCard bottom)
+        if (isDesktop) ...[
+          const Spacer(),
+          _buildDesktopFooterLinks(context),
+          const SizedBox(height: 10),
+        ],
         const AuthStatsCard(),
       ],
     );
@@ -1201,7 +1272,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             )
           : null, // Full-screen on mobile: zero card borders, zero radius, zero shadow!
       padding: isDesktop
-          ? const EdgeInsets.symmetric(horizontal: 24, vertical: 18)
+          ? EdgeInsets.symmetric(horizontal: 24, vertical: isLogin ? 18 : 14)
           : EdgeInsets.zero,
       child: AutofillGroup(
         child: Form(
@@ -1405,13 +1476,13 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             if (!isLogin) ...[
               if (isMobile) const SizedBox(height: 6),
               _buildNameFieldSection(),
-              const SizedBox(height: 18),
+              SizedBox(height: isDesktop ? 10 : 18),
               _buildPhoneFieldSection(isLogin: false),
-              const SizedBox(height: 18),
+              SizedBox(height: isDesktop ? 10 : 18),
               _buildEmailFieldSection(isLogin: false),
-              const SizedBox(height: 18),
+              SizedBox(height: isDesktop ? 10 : 18),
               _buildPasswordFieldSection(isLogin: false),
-              const SizedBox(height: 18),
+              SizedBox(height: isDesktop ? 10 : 18),
 
               // Class / Exam Goal (Sign Up only)
               AppDropdown<String>.simple(
@@ -1429,11 +1500,11 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                 focusedBorderColor: const Color(0xFF00B96B),
                 onChanged: (val) => setState(() => _selectedExamGoal = val),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: isDesktop ? 10 : 18),
 
               // Referral Code (Optional)
               _buildReferralFieldSection(),
-              const SizedBox(height: 14),
+              SizedBox(height: isDesktop ? 10 : 14),
 
               // Sign Up Terms Checkbox
               Row(

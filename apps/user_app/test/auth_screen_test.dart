@@ -195,7 +195,7 @@ void main() {
       // 5. Terms Checkbox
       expect(find.textContaining('I agree to the'), findsOneWidget);
       expect(find.textContaining('Terms of Service'), findsOneWidget);
-      expect(find.textContaining('Privacy Policy'), findsOneWidget);
+      expect(find.textContaining('Privacy Policy'), findsWidgets);
 
       // 6. Action Button
       expect(find.text('Register'), findsOneWidget);
