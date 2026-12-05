@@ -21,6 +21,11 @@ import 'features/tournament/screens/tournament_screen.dart';
 import 'features/notifications/web_notification_helper.dart';
 import 'features/notifications/in_app_notification_dialog.dart';
 import 'features/splash/splash_screen.dart';
+import 'features/about/about_us_screen.dart';
+import 'features/about/contact_us_screen.dart';
+import 'features/about/privacy_policy_screen.dart';
+import 'features/about/social_handles_screen.dart';
+import 'features/about/terms_of_use_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -2007,9 +2012,9 @@ class _UserAppShellState extends State<UserAppShell> {
                     label: 'Contact Us',
                     onTap: () {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Reach us at support@rankearn.in'),
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ContactUsScreen(),
                         ),
                       );
                     },
@@ -2019,9 +2024,9 @@ class _UserAppShellState extends State<UserAppShell> {
                     label: 'Privacy Policy',
                     onTap: () {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Opening Platform Privacy Policy...'),
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const PrivacyPolicyScreen(),
                         ),
                       );
                     },
@@ -2031,9 +2036,33 @@ class _UserAppShellState extends State<UserAppShell> {
                     label: 'Terms of Use',
                     onTap: () {
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Opening Terms of Use...'),
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TermsOfUseScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDrawerActionTile(
+                    icon: Icons.info_outline_rounded,
+                    label: 'About Us',
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const AboutUsScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDrawerActionTile(
+                    icon: Icons.public_rounded,
+                    label: 'Social Handles',
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const SocialHandlesScreen(),
                         ),
                       );
                     },

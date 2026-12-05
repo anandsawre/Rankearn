@@ -14,6 +14,8 @@ class ProfileSettingsList extends StatelessWidget {
   final VoidCallback onInviteFriends;
   final VoidCallback onTermsConditions;
   final VoidCallback onPrivacyPolicy;
+  final VoidCallback? onContactUs;
+  final VoidCallback? onSocialHandles;
   final VoidCallback onAboutRankearn;
   final VoidCallback onLogout;
   final String appVersion;
@@ -29,6 +31,8 @@ class ProfileSettingsList extends StatelessWidget {
     required this.onInviteFriends,
     required this.onTermsConditions,
     required this.onPrivacyPolicy,
+    this.onContactUs,
+    this.onSocialHandles,
     required this.onAboutRankearn,
     required this.onLogout,
     this.appVersion = 'v1.0.0',
@@ -212,6 +216,22 @@ class ProfileSettingsList extends StatelessWidget {
               title: 'Privacy Policy',
               onTap: onPrivacyPolicy,
             ),
+            if (onContactUs != null) ...[
+              _buildDivider(),
+              _buildSimpleNavRow(
+                icon: Icons.mail_outline_rounded,
+                title: 'Contact Us',
+                onTap: onContactUs!,
+              ),
+            ],
+            if (onSocialHandles != null) ...[
+              _buildDivider(),
+              _buildSimpleNavRow(
+                icon: Icons.public_rounded,
+                title: 'Social Handles',
+                onTap: onSocialHandles!,
+              ),
+            ],
             _buildDivider(),
             _buildSimpleNavRow(
               icon: Icons.info_outline_rounded,

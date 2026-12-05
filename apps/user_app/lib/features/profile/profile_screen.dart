@@ -9,6 +9,11 @@ import 'components/profile_shortcuts_grid.dart';
 import 'components/profile_premium_banner.dart';
 import 'components/profile_settings_list.dart';
 import 'components/profile_modals.dart';
+import '../about/about_us_screen.dart';
+import '../about/contact_us_screen.dart';
+import '../about/privacy_policy_screen.dart';
+import '../about/social_handles_screen.dart';
+import '../about/terms_of_use_screen.dart';
 
 /// Rankearn Profile Dashboard Tab
 /// Full responsive architecture supporting both Mobile native app experience
@@ -805,23 +810,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       context: context,
                       referralCode: _currentProfile.referralCode ?? 'RANK100',
                     ),
-                    onTermsConditions: () => ProfileModals.showInfoModal(
-                      context: context,
-                      title: 'Terms & Conditions',
-                      content:
-                          'Welcome to Rankearn. By accessing our platform, test series, 1v1 battle arena, and coin rewards, you agree to abide by our code of conduct, fair-play policies, and academic integrity standards.',
+                    onTermsConditions: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const TermsOfUseScreen(),
+                      ),
                     ),
-                    onPrivacyPolicy: () => ProfileModals.showInfoModal(
-                      context: context,
-                      title: 'Privacy Policy',
-                      content:
-                          'Rankearn is committed to safeguarding your privacy. Your personal information, phone number, and performance statistics are encrypted and securely stored. We never sell your personal data to third parties.',
+                    onPrivacyPolicy: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const PrivacyPolicyScreen(),
+                      ),
                     ),
-                    onAboutRankearn: () => ProfileModals.showInfoModal(
-                      context: context,
-                      title: 'About Rankearn',
-                      content:
-                          'Rankearn is India\'s premier competitive learning platform where students learn, practice with high-yield test series, and earn rewards for academic excellence.',
+                    onContactUs: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ContactUsScreen(),
+                      ),
+                    ),
+                    onSocialHandles: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const SocialHandlesScreen(),
+                      ),
+                    ),
+                    onAboutRankearn: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const AboutUsScreen(),
+                      ),
                     ),
                     onLogout: widget.onLogout,
                     appVersion: 'v1.0.0',
@@ -909,23 +921,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   context: context,
                   referralCode: _currentProfile.referralCode ?? 'RANK100',
                 ),
-                onTermsConditions: () => ProfileModals.showInfoModal(
-                  context: context,
-                  title: 'Terms & Conditions',
-                  content:
-                      'Welcome to Rankearn. By accessing our platform, test series, 1v1 battle arena, and coin rewards, you agree to abide by our code of conduct, fair-play policies, and academic integrity standards.',
+                onTermsConditions: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const TermsOfUseScreen(),
+                  ),
                 ),
-                onPrivacyPolicy: () => ProfileModals.showInfoModal(
-                  context: context,
-                  title: 'Privacy Policy',
-                  content:
-                      'Rankearn is committed to safeguarding your privacy. Your personal information, phone number, and performance statistics are encrypted and securely stored. We never sell your personal data to third parties.',
+                onPrivacyPolicy: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
                 ),
-                onAboutRankearn: () => ProfileModals.showInfoModal(
-                  context: context,
-                  title: 'About Rankearn',
-                  content:
-                      'Rankearn is India\'s premier competitive learning platform where students learn, practice with high-yield test series, and earn rewards for academic excellence.',
+                onContactUs: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const ContactUsScreen(),
+                  ),
+                ),
+                onSocialHandles: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const SocialHandlesScreen(),
+                  ),
+                ),
+                onAboutRankearn: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const AboutUsScreen(),
+                  ),
                 ),
                 onLogout: widget.onLogout,
                 appVersion: 'v1.0.0',
