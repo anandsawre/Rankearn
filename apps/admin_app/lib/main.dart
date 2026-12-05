@@ -31,6 +31,7 @@ import 'features/polls/polls_tab.dart';
 import 'features/settings/settings_tab.dart';
 import 'features/auth/admin_login_screen.dart';
 import 'features/battle_dashboard/battle_dashboard_tab.dart';
+import 'features/splash/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,57 +44,111 @@ void main() async {
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
-  try {
-    await SupabaseConfig.initialize();
-  } catch (e) {
-    debugPrint('Supabase initialization: $e');
+  runApp(const ProviderScope(child: RankearnAdminBootstrapApp()));
+}
+
+class RankearnAdminBootstrapApp extends StatefulWidget {
+  const RankearnAdminBootstrapApp({super.key});
+
+  @override
+  State<RankearnAdminBootstrapApp> createState() =>
+      _RankearnAdminBootstrapAppState();
+}
+
+class _RankearnAdminBootstrapAppState extends State<RankearnAdminBootstrapApp> {
+  bool _ready = false;
+  bool _startLoggedIn = false;
+  String? _cachedAdminName;
+  String? _cachedAdminEmail;
+  String? _cachedAdminRole;
+
+  @override
+  void initState() {
+    super.initState();
+    _bootstrap();
   }
 
-  // Initialize Push & In-App Notification Service
-  try {
-    await PushNotificationService.initialize();
-  } catch (e) {
-    debugPrint('PushNotificationService initialization: $e');
-  }
+  Future<void> _bootstrap() async {
+    bool startLoggedIn = false;
+    String? cachedAdminName;
+    String? cachedAdminEmail;
+    String? cachedAdminRole;
 
-  // Restore authenticated admin session across browser page reloads (F5) and APK restarts
-  bool startLoggedIn = false;
-  String? cachedAdminName;
-  String? cachedAdminEmail;
-  String? cachedAdminRole;
-  try {
-    final session = await SupabaseConfig.ensureSessionReady();
-    final client = SupabaseConfig.clientSafe;
-    final supaUser = client?.auth.currentUser;
-    final prefs = await SharedPreferences.getInstance();
-    cachedAdminName = prefs.getString('rankearn_admin_name');
-    cachedAdminEmail = prefs.getString('rankearn_admin_email') ?? supaUser?.email;
-    cachedAdminRole = prefs.getString('rankearn_admin_role');
+    Future<void> initServices() async {
+      try {
+        await SupabaseConfig.initialize();
+      } catch (e) {
+        debugPrint('Supabase initialization: $e');
+      }
 
-    // ONLY establish authenticated status if a real Supabase SDK session AND verified admin role exist
-    if (session != null && supaUser != null && client != null) {
-      final isAdmin = await _verifyAdminRole(client, supaUser);
-      if (isAdmin) {
-        startLoggedIn = true;
-      } else {
-        await client.auth.signOut();
-        startLoggedIn = false;
+      try {
+        await PushNotificationService.initialize();
+      } catch (e) {
+        debugPrint('PushNotificationService initialization: $e');
+      }
+
+      try {
+        final session = await SupabaseConfig.ensureSessionReady();
+        final client = SupabaseConfig.clientSafe;
+        final supaUser = client?.auth.currentUser;
+        final prefs = await SharedPreferences.getInstance();
+        cachedAdminName = prefs.getString('rankearn_admin_name');
+        cachedAdminEmail =
+            prefs.getString('rankearn_admin_email') ?? supaUser?.email;
+        cachedAdminRole = prefs.getString('rankearn_admin_role');
+
+        if (session != null && supaUser != null && client != null) {
+          final isAdmin = await _verifyAdminRole(client, supaUser);
+          if (isAdmin) {
+            startLoggedIn = true;
+          } else {
+            await client.auth.signOut();
+            startLoggedIn = false;
+          }
+        }
+      } catch (e) {
+        debugPrint('Admin startup session restore error: $e');
       }
     }
-  } catch (e) {
-    debugPrint('Admin startup session restore error: $e');
+
+    await Future.wait([
+      initServices(),
+      Future<void>.delayed(const Duration(milliseconds: 1200)),
+    ]);
+
+    if (!mounted) return;
+    setState(() {
+      _startLoggedIn = startLoggedIn;
+      _cachedAdminName = cachedAdminName;
+      _cachedAdminEmail = cachedAdminEmail;
+      _cachedAdminRole = cachedAdminRole;
+      _ready = true;
+    });
   }
 
-  runApp(
-    ProviderScope(
-      child: RankearnAdminApp(
-        startLoggedIn: startLoggedIn,
-        initialAdminName: cachedAdminName,
-        initialAdminEmail: cachedAdminEmail,
-        initialAdminRole: cachedAdminRole,
-      ),
-    ),
-  );
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: _ready
+          ? RankearnAdminApp(
+              key: const ValueKey('admin_app'),
+              startLoggedIn: _startLoggedIn,
+              initialAdminName: _cachedAdminName,
+              initialAdminEmail: _cachedAdminEmail,
+              initialAdminRole: _cachedAdminRole,
+            )
+          : MaterialApp(
+              key: const ValueKey('admin_splash_app'),
+              title: 'Rankearn Admin',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              home: const SplashScreen(),
+            ),
+    );
+  }
 }
 
 /// Verifies admin authorization strictly via server-side `user_roles`, `is_admin()` RPC,

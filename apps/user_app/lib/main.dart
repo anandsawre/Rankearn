@@ -20,6 +20,7 @@ import 'features/leaderboard/leaderboard_screen.dart';
 import 'features/tournament/screens/tournament_screen.dart';
 import 'features/notifications/web_notification_helper.dart';
 import 'features/notifications/in_app_notification_dialog.dart';
+import 'features/splash/splash_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,40 +36,89 @@ void main() async {
     ),
   );
   AuthLogger.log('UserApp main starting');
-  try {
-    await SupabaseConfig.initialize();
-  } catch (e) {
-    AuthLogger.logInit(success: false, error: e.toString());
+  runApp(const ProviderScope(child: RankearnBootstrapApp()));
+}
+
+class RankearnBootstrapApp extends StatefulWidget {
+  const RankearnBootstrapApp({super.key});
+
+  @override
+  State<RankearnBootstrapApp> createState() => _RankearnBootstrapAppState();
+}
+
+class _RankearnBootstrapAppState extends State<RankearnBootstrapApp> {
+  bool _ready = false;
+  UserProfile? _initialProfile;
+
+  @override
+  void initState() {
+    super.initState();
+    _bootstrap();
   }
 
-  // Initialize Push & In-App Notification Service
-  try {
-    await PushNotificationService.initialize();
-  } catch (e) {
-    AuthLogger.log('PushNotificationService initialization error', {'error': e.toString()});
-  }
+  Future<void> _bootstrap() async {
+    UserProfile? restoredProfile;
 
-  // Restore authenticated user session before runApp to eliminate re-login on APK reopen
-  UserProfile? initialProfile;
-  try {
-    final authRepo = AuthRepository();
-    // Only establish authenticated status if a verified Supabase SDK session exists!
-    final res = await authRepo.restoreSession();
-    if (res case Success(:final data)) {
-      initialProfile = data;
+    Future<void> initServices() async {
+      try {
+        await SupabaseConfig.initialize();
+      } catch (e) {
+        AuthLogger.logInit(success: false, error: e.toString());
+      }
+
+      try {
+        await PushNotificationService.initialize();
+      } catch (e) {
+        AuthLogger.log(
+          'PushNotificationService initialization error',
+          {'error': e.toString()},
+        );
+      }
+
+      try {
+        final authRepo = AuthRepository();
+        final res = await authRepo.restoreSession();
+        if (res case Success(:final data)) {
+          restoredProfile = data;
+        }
+      } catch (e) {
+        AuthLogger.log('Startup session restore error', {'error': e.toString()});
+      }
     }
-  } catch (e) {
-    AuthLogger.log('Startup session restore error', {'error': e.toString()});
+
+    await Future.wait([
+      initServices(),
+      Future<void>.delayed(const Duration(milliseconds: 1200)),
+    ]);
+
+    if (!mounted) return;
+    setState(() {
+      _initialProfile = restoredProfile;
+      _ready = true;
+    });
   }
 
-  runApp(
-    ProviderScope(
-      child: RankearnUserApp(
-        initialProfile: initialProfile,
-        showAuthInitially: initialProfile == null,
-      ),
-    ),
-  );
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      child: _ready
+          ? RankearnUserApp(
+              key: const ValueKey('user_app'),
+              initialProfile: _initialProfile,
+              showAuthInitially: _initialProfile == null,
+            )
+          : MaterialApp(
+              key: const ValueKey('splash_app'),
+              title: 'Rankearn',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              home: const SplashScreen(),
+            ),
+    );
+  }
 }
 
 class RankearnUserApp extends StatefulWidget {
@@ -264,75 +314,7 @@ class _RankearnUserAppState extends State<RankearnUserApp> {
         title: 'Rankearn',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: Scaffold(
-          backgroundColor: Colors.white,
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF059669), Color(0xFF10B981)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF059669).withAlpha(60),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'R',
-                      style: TextStyle(
-                        fontSize: 38,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Rankearn',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Learn • Practice • Earn',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const SizedBox(
-                  width: 26,
-                  height: 26,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        home: const SplashScreen(),
       );
     }
 
