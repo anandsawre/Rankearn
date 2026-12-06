@@ -131,6 +131,7 @@ class _TestPreviewDialogState extends State<TestPreviewDialog> {
           '${widget.test.displaySubject} • ${_questions.isNotEmpty ? _questions.length : widget.test.questionCount} Questions • ${widget.test.durationMinutes} min • ${widget.test.difficulty.label}',
       maxWidth: 740,
       maxHeight: 680,
+      scrollable: false,
       footerLeft: AppModalDialog.secondaryButton(
         onPressed: _isPushingToBattle || _questions.isEmpty ? null : _pushToBattlePool,
         icon: _isPushingToBattle
