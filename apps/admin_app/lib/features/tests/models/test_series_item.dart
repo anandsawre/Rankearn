@@ -146,13 +146,13 @@ class TestSeriesItem {
       'is_tournament': isTournament,
       'entry_fee_coins': entryFeeCoins,
       'prize_pool_coins': prizePoolCoins,
-      'scheduled_start_time': scheduledStartTime?.toIso8601String(),
-      'scheduled_end_time': scheduledEndTime?.toIso8601String(),
+      'scheduled_start_time': scheduledStartTime?.toUtc().toIso8601String(),
+      'scheduled_end_time': scheduledEndTime?.toUtc().toIso8601String(),
       'total_participants': enrollments,
       'status': status.name,
       'exam_category_id': (examCategoryId != null && examCategoryId!.isNotEmpty) ? examCategoryId : null,
       'category_id': subject.isNotEmpty ? subject : null,
-      'created_at': createdAt.toIso8601String(),
+      'created_at': createdAt.toUtc().toIso8601String(),
     };
   }
 

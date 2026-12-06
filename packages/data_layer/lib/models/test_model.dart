@@ -168,8 +168,8 @@ class TestModel {
       'entry_fee_coins': entryFeeCoins,
       'prize_pool_coins': prizePoolCoins,
       'total_participants': totalParticipants,
-      'scheduled_start_time': scheduledStartTime?.toIso8601String(),
-      'scheduled_end_time': scheduledEndTime?.toIso8601String(),
+      'scheduled_start_time': scheduledStartTime?.toUtc().toIso8601String(),
+      'scheduled_end_time': scheduledEndTime?.toUtc().toIso8601String(),
       'is_result_declared': isResultDeclared,
       'syllabus': syllabus,
     };
