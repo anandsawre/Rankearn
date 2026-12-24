@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Daily Streak Card matching the Rankearn reference dashboard sidebar
 class DailyStreakCard extends StatelessWidget {
@@ -24,33 +25,9 @@ class DailyStreakCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(accentColor.withAlpha(20), Colors.white),
-            Colors.white,
-          ],
-        ),
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: accentColor.withAlpha(45), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withAlpha(16),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-          const BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      decoration: AppGlossyDecorations.warmAmberCard(radius: 22),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             // 1. Soft Halo Glow in Top Right
@@ -115,35 +92,15 @@ class DailyStreakCard extends StatelessWidget {
                       // Top Row: Flame Icon + Streak Details
                       Row(
                         children: [
-                          // 3D Styled Flame Icon
-                          Container(
-                            width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const RadialGradient(
-                        colors: [Color(0xFFFFF7ED), Color(0xFFFFEDD5)],
-                      ),
-                      border: Border.all(
-                        color: const Color(0xFFFED7AA),
-                        width: 1.5,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x15F97316),
-                          blurRadius: 8,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.local_fire_department_rounded,
-                        color: Color(0xFFF97316),
-                        size: 30,
-                      ),
-                    ),
-                  ),
+                          // Glossy 3D Flame Pod
+                          const GlossyIconPod(
+                            icon: Icons.local_fire_department_rounded,
+                            gradient: AppGlossyGradients.amber,
+                            color: Color(0xFFF57C08),
+                            size: 48,
+                            iconSize: 28,
+                            circle: true,
+                          ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -186,23 +143,28 @@ class DailyStreakCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 24,
-                          height: 24,
+                          width: 26,
+                          height: 26,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
+                            gradient: isCompleted
+                                ? AppGlossyGradients.emerald
+                                : null,
                             color: isCompleted
-                                ? const Color(0xFF10B981) // Vibrant Brand Green
-                                : const Color(
-                                    0xFFE2E8F0,
-                                  ), // Inactive light grey
+                                ? null
+                                : Colors.white.withValues(alpha: 0.78),
+                            border: Border.all(
+                              color: isCompleted
+                                  ? Colors.white.withValues(alpha: 0.6)
+                                  : const Color(0xFFFCD34D).withValues(alpha: 0.6),
+                              width: 1.0,
+                            ),
                             boxShadow: isCompleted
-                                ? const [
-                                    BoxShadow(
-                                      color: Color(0x3310B981),
-                                      blurRadius: 6,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ]
+                                ? AppGlossyShadows.glow(
+                                    const Color(0xFF16870A),
+                                    blur: 6,
+                                    dy: 2,
+                                  )
                                 : null,
                           ),
                           child: Center(

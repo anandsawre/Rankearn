@@ -204,55 +204,23 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.poll_rounded,
-                  color: Color(0xFFEF4444),
-                  size: 16,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'Opinion Poll',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
+        GlossySectionHeader(
+          icon: Icons.poll_rounded,
+          gradient: AppGlossyGradients.crimson,
+          accentColor: const Color(0xFFE11D48),
+          title: 'Opinion Poll',
         ),
         const SizedBox(height: 12),
         Container(
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 18),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: AppRadii.borderLg,
-            border: Border.all(
-              color: const Color(0xFF7C3AED).withValues(alpha: 0.24),
-              width: 1.1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF7C3AED).withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 22,
+            accent: const Color(0xFF7C3AED),
+            topAlpha: 22,
           ),
           child: ClipRRect(
-            borderRadius: AppRadii.borderLg,
+            borderRadius: BorderRadius.circular(20),
             child: Stack(
               children: [
                 const Positioned.fill(
@@ -544,13 +512,23 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                     const SizedBox(width: 6),
                     // LIVE POLL Badge (Rightmost)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                       decoration: BoxDecoration(
-                        color: isTimeUp ? const Color(0xFFF1F5F9) : const Color(0xFFEF4444),
-                        borderRadius: BorderRadius.circular(6),
+                        gradient: isTimeUp ? null : AppGlossyGradients.crimson,
+                        color: isTimeUp ? const Color(0xFFF1F5F9) : null,
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: isTimeUp ? const Color(0xFFCBD5E1) : const Color(0xFFDC2626),
+                          color: isTimeUp
+                              ? const Color(0xFFCBD5E1)
+                              : Colors.white.withValues(alpha: 0.45),
                         ),
+                        boxShadow: isTimeUp
+                            ? null
+                            : AppGlossyShadows.glow(
+                                const Color(0xFFE11D48),
+                                blur: 6,
+                                dy: 2,
+                              ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

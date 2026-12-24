@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Unified reusable Metric Card component for user statistics
 /// (Coins, Rank, Streak, Attempts, Accuracy, Live Tests, etc.).
@@ -59,6 +60,12 @@ class AppMetricCard extends StatelessWidget {
   /// Whether to render decorative ambient background shapes (gradient, orb, ring, watermark).
   final bool showDecorativeBackground;
 
+  /// Optional gradient for the leading icon container (e.g. glossy 3D pods).
+  final Gradient? iconGradient;
+
+  /// Opt-in glossy porcelain styling matching the Results Dashboard aesthetic.
+  final bool useGlossyPorcelain;
+
   const AppMetricCard({
     super.key,
     this.icon,
@@ -79,6 +86,8 @@ class AppMetricCard extends StatelessWidget {
     this.valueStyle,
     this.watermarkIcon,
     this.showDecorativeBackground = false,
+    this.iconGradient,
+    this.useGlossyPorcelain = false,
   });
 
   @override
@@ -87,36 +96,42 @@ class AppMetricCard extends StatelessWidget {
     final effectiveIconBg = iconBgColor ?? iconColor.withValues(alpha: 0.12);
     final themeColor = iconBgColor ?? iconColor;
 
-    final effectiveGradient = showDecorativeBackground
-        ? LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.alphaBlend(themeColor.withAlpha(26), Colors.white),
-              Color.alphaBlend(themeColor.withAlpha(10), Colors.white),
-              backgroundColor,
-            ],
-          )
-        : null;
+    final effectiveGradient = useGlossyPorcelain
+        ? AppGlossyGradients.tintedPorcelain(themeColor, topAlpha: 28)
+        : (showDecorativeBackground
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(themeColor.withAlpha(26), Colors.white),
+                  Color.alphaBlend(themeColor.withAlpha(10), Colors.white),
+                  backgroundColor,
+                ],
+              )
+            : null);
 
-    final effectiveBorderColor = borderColor ??
-        (showDecorativeBackground
-            ? themeColor.withAlpha(50)
-            : const Color(0xFFE2E8F0));
+    final effectiveBorderColor = useGlossyPorcelain
+        ? Colors.white
+        : (borderColor ??
+            (showDecorativeBackground
+                ? themeColor.withAlpha(50)
+                : const Color(0xFFE2E8F0)));
 
-    final effectiveShadow = [
-      if (showDecorativeBackground)
-        BoxShadow(
-          color: themeColor.withAlpha(20),
-          blurRadius: 8,
-          offset: const Offset(0, 3),
-        ),
-      const BoxShadow(
-        color: Color(0x06101A3A),
-        blurRadius: 8,
-        offset: Offset(0, 2),
-      ),
-    ];
+    final effectiveShadow = useGlossyPorcelain
+        ? AppGlossyShadows.accentedCard(themeColor)
+        : [
+            if (showDecorativeBackground)
+              BoxShadow(
+                color: themeColor.withAlpha(20),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            const BoxShadow(
+              color: Color(0x06101A3A),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ];
 
     return Container(
       decoration: BoxDecoration(
@@ -125,7 +140,7 @@ class AppMetricCard extends StatelessWidget {
         borderRadius: effectiveRadius,
         border: Border.all(
           color: effectiveBorderColor,
-          width: 1.1,
+          width: useGlossyPorcelain ? 1.8 : 1.1,
         ),
         boxShadow: effectiveShadow,
       ),
@@ -202,9 +217,16 @@ class AppMetricCard extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: effectiveIconBg,
+                            color: iconGradient == null ? effectiveIconBg : null,
+                            gradient: iconGradient,
                             borderRadius:
                                 iconBorderRadius ?? BorderRadius.circular(10),
+                            border: useGlossyPorcelain
+                                ? Border.all(
+                                    color: Colors.white.withValues(alpha: 0.45),
+                                    width: 1.0,
+                                  )
+                                : null,
                             boxShadow: iconShadow,
                           ),
                           child: Center(

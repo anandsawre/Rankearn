@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../display/wave_background.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 class ExamCategoryPalette {
   final Color waveLight;
@@ -299,22 +299,27 @@ class ExamCategoryCard extends StatelessWidget {
     return Container(
       width: cardWidth,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
+        gradient: AppGlossyGradients.tintedPorcelain(palette.waveDark, topAlpha: 22),
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: isSelected ? palette.accent : palette.border,
-          width: isSelected ? 2 : 1.3,
+          color: isSelected ? palette.accent : Colors.white,
+          width: isSelected ? 2.2 : 2.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: palette.waveDark.withAlpha(32),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
+            color: palette.waveDark.withValues(alpha: 0.18),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+          const BoxShadow(
+            color: Color(0x0F182258),
+            blurRadius: 8,
+            offset: Offset(0, 3),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -346,26 +351,15 @@ class ExamCategoryCard extends StatelessWidget {
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Container(
-                                      width: 42,
-                                      height: 42,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color: Color(0x140F172A),
-                                            blurRadius: 8,
-                                            offset: Offset(0, 3),
-                                          ),
-                                        ],
+                                    GlossyIconPod(
+                                      icon: iconData,
+                                      gradient: AppGlossyGradients.glossyFromColor(
+                                        palette.accent,
                                       ),
-                                      alignment: Alignment.center,
-                                      child: Icon(
-                                        iconData,
-                                        color: palette.accent,
-                                        size: 22,
-                                      ),
+                                      color: palette.accent,
+                                      size: 42,
+                                      iconSize: 22,
+                                      radius: 13,
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
@@ -380,7 +374,7 @@ class ExamCategoryCard extends StatelessWidget {
                                             style: const TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w900,
-                                              color: Color(0xFF0F172A),
+                                              color: AppGlossyColors.navyHeading,
                                               letterSpacing: -0.3,
                                             ),
                                           ),
@@ -432,21 +426,21 @@ class ExamCategoryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
 
-                      // 2. Stats Band
+                      // 2. Glossy Frosted Stats Band
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
-                          vertical: 8,
+                          vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withAlpha(242),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFF1F5F9)),
+                          color: Colors.white.withValues(alpha: 0.90),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.white, width: 1.5),
                           boxShadow: const [
                             BoxShadow(
-                              color: Color(0x0A0F172A),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
+                              color: Color(0x12182258),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
                             ),
                           ],
                         ),
@@ -523,11 +517,23 @@ class ExamCategoryCard extends StatelessWidget {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: f.bgColor,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: f.iconColor.withAlpha(28),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Colors.white, f.bgColor],
                                   ),
+                                  borderRadius: BorderRadius.circular(13),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1.4,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: f.iconColor.withValues(alpha: 0.14),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -555,34 +561,44 @@ class ExamCategoryCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
 
-                      // 4. CTA Button
-                      Container(
-                        height: 38,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [palette.ctaStart, palette.ctaEnd],
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                          ),
-                          borderRadius: AppRadii.borderMd,
-                          boxShadow: [
-                            BoxShadow(
-                              color: palette.ctaEnd.withAlpha(65),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
+                      // 4. Glossy CTA Button
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          height: 40,
+                          decoration: AppGlossyDecorations.glossyButton(
+                            color: palette.ctaEnd,
+                            gradient: LinearGradient(
+                              colors: [palette.ctaStart, palette.ctaEnd],
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
                             ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        child: Text(
-                          ctaLabel ?? 'Explore $name',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: palette.ctaFg,
+                            radius: 14,
+                            blur: 12,
+                            dy: 4,
+                            borderOpacity: 0.55,
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              const Positioned.fill(
+                                child: GlossySheenOverlay(opacity: 0.34),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 14),
+                                child: Text(
+                                  ctaLabel ?? 'Explore $name',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                    color: palette.ctaFg,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -621,18 +637,18 @@ class ExamCategoryCard extends StatelessWidget {
         gradient: LinearGradient(
           colors: [
             Colors.white,
-            palette.waveLight.withAlpha(140),
+            palette.waveLight.withValues(alpha: 0.72),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.border.withAlpha(120)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white, width: 1.8),
         boxShadow: [
           BoxShadow(
-            color: palette.waveDark.withAlpha(30),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: palette.waveDark.withValues(alpha: 0.20),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),

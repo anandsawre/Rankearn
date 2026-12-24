@@ -471,49 +471,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1F2),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.sensors_rounded,
-                      color: Color(0xFFF43F5E),
-                      size: 16,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Live Now',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-            InkWell(
-              onTap: widget.onJoinContest,
-              child: const Text(
-                'View All',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFE11D48),
-                ),
-              ),
-            ),
-          ],
+        GlossySectionHeader(
+          icon: Icons.sensors_rounded,
+          gradient: AppGlossyGradients.crimson,
+          accentColor: const Color(0xFFE11D48),
+          title: 'Live Now',
+          actionLabel: 'View All',
+          onAction: widget.onJoinContest,
         ),
         const SizedBox(height: 12),
         for (int i = 0; i < liveNow.length; i++) ...[
@@ -696,63 +660,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: AppColors.brandBlueLight,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.school_rounded,
-                        color: AppColors.brandBlue,
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Flexible(
-                    child: Text(
-                      'Explore by Exam',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            InkWell(
-              onTap: _openAllExams,
-              child: Row(
-                children: const [
-                  Text(
-                    'View All',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.brandPurple,
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: AppColors.brandPurple,
-                  ),
-                ],
-              ),
-            ),
-          ],
+        GlossySectionHeader(
+          icon: Icons.school_rounded,
+          gradient: AppGlossyGradients.blue,
+          accentColor: const Color(0xFF0677E8),
+          title: 'Explore by Exam',
+          actionLabel: 'View All',
+          onAction: _openAllExams,
         ),
         const SizedBox(height: 12),
         ExamCategoryCarousel(
@@ -860,34 +774,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(accentColor.withAlpha(20), Colors.white),
-            Colors.white,
-            Colors.white,
-          ],
-        ),
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: accentColor.withAlpha(45), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withAlpha(14),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-          const BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      decoration: AppGlossyDecorations.warmAmberCard(radius: 22),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             // 1. Soft Halo Glow in Top Right
@@ -943,65 +832,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.military_tech_rounded,
-                          color: Color(0xFFD97706),
-                          size: 16,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Flexible(
-                      child: Text(
-                        'Top Performers',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              InkWell(
-                onTap: widget.onLeaderboardTap ?? () => _showRankInfo(context),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Text(
-                      'View All',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.brandPurple,
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 16,
-                      color: AppColors.brandPurple,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          GlossySectionHeader(
+            icon: Icons.military_tech_rounded,
+            gradient: AppGlossyGradients.amber,
+            accentColor: const Color(0xFFD97706),
+            title: 'Top Performers',
+            actionLabel: 'View All',
+            onAction: widget.onLeaderboardTap ?? () => _showRankInfo(context),
           ),
           const SizedBox(height: 14),
           if (_leaderboardUsers.isEmpty)

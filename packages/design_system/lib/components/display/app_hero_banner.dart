@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/typography.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Standardized, reusable Hero Banner component across the Rankearn app.
 /// Ensures consistent vertical height, typography hierarchy, responsive padding,
@@ -738,13 +739,19 @@ class AppHeroBanner extends StatelessWidget {
       ctaLabel: 'Start Learning',
       onCtaPressed: onStartLearning,
       imageAssetPath: imageAssetPath,
-      borderRadius: borderRadius,
-      gradient: AppColors.heroGradient,
+      borderRadius: borderRadius ?? BorderRadius.circular(22),
+      gradient: AppGlossyGradients.primaryCta,
+      borderColor: Colors.white.withValues(alpha: 0.45),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x333920C9),
-          blurRadius: 20,
-          offset: Offset(0, 8),
+          color: Color(0x524D26C4),
+          blurRadius: 24,
+          offset: Offset(0, 10),
+        ),
+        BoxShadow(
+          color: Color(0x1F182258),
+          blurRadius: 8,
+          offset: Offset(0, 3),
         ),
       ],
       ambientGlows: [
@@ -989,47 +996,60 @@ class AppHeroBanner extends StatelessWidget {
                                   if (ctaLabel != null) ...[
                                     Material(
                                       color: Colors.transparent,
+                                      borderRadius: AppRadii.borderPill,
                                       child: InkWell(
                                         onTap: onCtaPressed,
                                         borderRadius: AppRadii.borderPill,
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: isVeryCompact ? 12 : 16,
-                                            vertical: 7.5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: ctaColor,
-                                            borderRadius: AppRadii.borderPill,
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: ctaColor.withValues(
-                                                  alpha: 0.35,
+                                        child: ClipRRect(
+                                          borderRadius: AppRadii.borderPill,
+                                          child: Container(
+                                            decoration: AppGlossyDecorations
+                                                .glossyButton(
+                                              color: ctaColor,
+                                              radius: 999,
+                                              blur: 12,
+                                              dy: 4,
+                                              borderOpacity: 0.65,
+                                            ),
+                                            child: Stack(
+                                              children: [
+                                                const Positioned.fill(
+                                                  child: GlossySheenOverlay(
+                                                    opacity: 0.42,
+                                                  ),
                                                 ),
-                                                blurRadius: 8,
-                                                offset: const Offset(0, 2),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                ctaLabel!,
-                                                style: TextStyle(
-                                                  color: ctaTextColor,
-                                                  fontSize: isVeryCompact
-                                                      ? 11.5
-                                                      : 12.5,
-                                                  fontWeight: FontWeight.w900,
+                                                Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal:
+                                                        isVeryCompact ? 13 : 18,
+                                                    vertical: 8.5,
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Text(
+                                                        ctaLabel!,
+                                                        style: TextStyle(
+                                                          color: ctaTextColor,
+                                                          fontSize: isVeryCompact
+                                                              ? 11.5
+                                                              : 12.5,
+                                                          fontWeight:
+                                                              FontWeight.w900,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 5),
+                                                      Icon(
+                                                        ctaIcon,
+                                                        color: ctaTextColor,
+                                                        size: 14.5,
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Icon(
-                                                ctaIcon,
-                                                color: ctaTextColor,
-                                                size: 14,
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),

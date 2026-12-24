@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import 'app_metric_card.dart';
 
-/// TestMetricCard matching the 4 statistics cards in the Tests screen.
-/// Powered by the unified [AppMetricCard] core engine.
+/// TestMetricCard matching the 4 statistics cards in the Home & Tests screens.
+/// Powered by the unified [AppMetricCard] engine with glossy porcelain styling.
 class TestMetricCard extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -30,34 +30,29 @@ class TestMetricCard extends StatelessWidget {
       icon: icon,
       iconColor: Colors.white,
       iconBgColor: accentColor,
+      iconGradient: AppGlossyGradients.glossyFromColor(accentColor),
       iconBorderRadius: BorderRadius.circular(12),
-      iconShadow: [
-        BoxShadow(
-          color: accentColor.withAlpha(70),
-          blurRadius: 6,
-          offset: const Offset(0, 2),
-        ),
-      ],
+      iconShadow: AppGlossyShadows.glow(accentColor, blur: 8, dy: 3),
       label: label,
       value: value,
       backgroundColor: backgroundColor,
-      borderColor: accentColor.withAlpha(45),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       onTap: onTap,
       showChevron: showChevron,
       watermarkIcon: icon,
       showDecorativeBackground: true,
+      useGlossyPorcelain: true,
       maxLabelLines: 2,
       labelStyle: const TextStyle(
         fontSize: 10.5,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textSecondary,
+        fontWeight: FontWeight.w700,
+        color: AppGlossyColors.navyBody,
         height: 1.15,
       ),
       valueStyle: const TextStyle(
-        fontSize: 15.5,
+        fontSize: 16,
         fontWeight: FontWeight.w900,
-        color: AppColors.textPrimary,
+        color: AppGlossyColors.navyHeading,
         letterSpacing: -0.3,
       ),
     );

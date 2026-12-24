@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// ContinueLearningCard matching the Rankearn reference dashboard
 class ContinueLearningCard extends StatelessWidget {
@@ -30,101 +31,27 @@ class ContinueLearningCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Header
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: AppColors.brandPurpleLight,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.play_arrow_rounded,
-                        color: AppColors.brandPurple,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Flexible(
-                    child: Text(
-                      'Continue Learning',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (onViewAll != null)
-              InkWell(
-                onTap: onViewAll,
-                child: Row(
-                  children: const [
-                    Text(
-                      'View All',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.brandPurple,
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 16,
-                      color: AppColors.brandPurple,
-                    ),
-                  ],
-                ),
-              ),
-          ],
+        // Glossy Section Header
+        GlossySectionHeader(
+          icon: Icons.play_arrow_rounded,
+          gradient: AppGlossyGradients.purple,
+          accentColor: AppColors.brandPurple,
+          title: 'Continue Learning',
+          actionLabel: onViewAll != null ? 'View All' : null,
+          onAction: onViewAll,
         ),
         const SizedBox(height: 10),
 
-        // Card Container with Themed Background Design
+        // Glossy Porcelain Card Container
         Container(
           width: double.infinity,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(const Color(0xFF10B981).withAlpha(18), Colors.white),
-                Colors.white,
-              ],
-            ),
-            borderRadius: AppRadii.borderLg,
-            border: Border.all(
-              color: const Color(0xFF10B981).withAlpha(45),
-              width: 1.1,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1410B981),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-              BoxShadow(
-                color: Color(0x06000000),
-                blurRadius: 4,
-                offset: Offset(0, 1),
-              ),
-            ],
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 22,
+            accent: const Color(0xFF10B981),
+            topAlpha: 22,
           ),
           child: ClipRRect(
-            borderRadius: AppRadii.borderLg,
+            borderRadius: BorderRadius.circular(20),
             child: Stack(
               children: [
                 // 1. Soft Halo Glow in Top Right
@@ -248,9 +175,9 @@ class ContinueLearningCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textPrimary,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w900,
+                                color: AppGlossyColors.navyHeading,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -260,8 +187,8 @@ class ContinueLearningCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 11,
-                                color: AppColors.textSecondary,
-                                fontWeight: FontWeight.w500,
+                                color: AppGlossyColors.navyBody,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -272,12 +199,12 @@ class ContinueLearningCard extends StatelessWidget {
                                     borderRadius: AppRadii.borderPill,
                                     child: LinearProgressIndicator(
                                       value: progress,
-                                      backgroundColor: const Color(0xFFE2E8F0),
+                                      backgroundColor: const Color(0xFFDFF4DB),
                                       valueColor:
                                           const AlwaysStoppedAnimation<Color>(
-                                        AppColors.brandGreen,
+                                        Color(0xFF32BF11),
                                       ),
-                                      minHeight: 6,
+                                      minHeight: 8,
                                     ),
                                   ),
                                 ),
@@ -285,9 +212,9 @@ class ContinueLearningCard extends StatelessWidget {
                                 Text(
                                   '$percent%',
                                   style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.textSecondary,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppGlossyColors.navyHeading,
                                   ),
                                 ),
                               ],
@@ -297,29 +224,43 @@ class ContinueLearningCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
 
-                      // Round Green Play Button
-                      InkWell(
-                        onTap: onContinue,
-                        borderRadius: AppRadii.borderPill,
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.brandGreen,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x3310B981),
-                                blurRadius: 10,
-                                offset: Offset(0, 4),
+                      // Glossy Gradient Play Button
+                      Material(
+                        color: Colors.transparent,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          onTap: onContinue,
+                          customBorder: const CircleBorder(),
+                          child: ClipOval(
+                            child: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: AppGlossyGradients.emerald,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.60),
+                                  width: 1.4,
+                                ),
+                                boxShadow: AppGlossyShadows.glow(
+                                  const Color(0xFF16870A),
+                                  blur: 10,
+                                  dy: 4,
+                                ),
                               ),
-                            ],
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              Icons.play_arrow_rounded,
-                              color: Colors.white,
-                              size: 28,
+                              child: const Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned.fill(
+                                    child: GlossySheenOverlay(opacity: 0.40),
+                                  ),
+                                  Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Colors.white,
+                                    size: 28,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

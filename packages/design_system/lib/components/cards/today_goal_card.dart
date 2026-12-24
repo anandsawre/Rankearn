@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// TodayGoalCard matching the Rankearn reference dashboard
 class TodayGoalCard extends StatelessWidget {
@@ -28,33 +29,13 @@ class TodayGoalCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(accentColor.withAlpha(20), Colors.white),
-            Colors.white,
-          ],
-        ),
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: accentColor.withAlpha(45), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withAlpha(16),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-          const BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: accentColor,
+        topAlpha: 24,
       ),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             // 1. Soft Halo Glow in Top Right
@@ -259,11 +240,11 @@ class TodayGoalCard extends StatelessWidget {
                       borderRadius: AppRadii.borderPill,
                       child: LinearProgressIndicator(
                         value: progress,
-                        backgroundColor: const Color(0xFFE2E8F0),
+                        backgroundColor: accentColor.withValues(alpha: 0.14),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           accentColor,
                         ),
-                        minHeight: 6,
+                        minHeight: 8,
                       ),
                     ),
                     const SizedBox(height: 6),

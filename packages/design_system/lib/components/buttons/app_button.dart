@@ -4,6 +4,7 @@ import '../../tokens/radii.dart';
 import '../../tokens/shadows.dart';
 import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
+import '../../tokens/glossy_theme.dart';
 
 enum AppButtonVariant { primary, secondary, outlined, destructive, ghost }
 
@@ -30,6 +31,7 @@ class AppButton extends StatelessWidget {
   final TextStyle? customTextStyle;
   final Gradient? gradient;
   final List<BoxShadow>? boxShadow;
+  final bool glossy;
 
   const AppButton({
     super.key,
@@ -51,7 +53,31 @@ class AppButton extends StatelessWidget {
     this.customTextStyle,
     this.gradient,
     this.boxShadow,
+    this.glossy = false,
   });
+
+  /// Opt-in glossy primary CTA button matching the Results Dashboard aesthetic.
+  const AppButton.glossy({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.size = AppButtonSize.medium,
+    this.isLoading = false,
+    this.disabled = false,
+    this.leadingIcon,
+    this.trailingIcon,
+    this.width,
+    this.height,
+    this.fullWidth = false,
+    this.foregroundColor = Colors.white,
+    this.borderRadius,
+    this.customTextStyle,
+    this.gradient = AppGlossyGradients.primaryCta,
+    this.boxShadow,
+  })  : variant = AppButtonVariant.primary,
+        backgroundColor = null,
+        borderColor = null,
+        glossy = true;
 
   /// Factory constructor for Admin Dashboard primary purple gradient action buttons
   const AppButton.adminPrimary({
@@ -73,7 +99,8 @@ class AppButton extends StatelessWidget {
         borderRadius = AppRadii.adminControl,
         customTextStyle = AppTypography.adminButtonPrimary,
         gradient = AppColors.adminPurpleGradient,
-        boxShadow = AppShadows.adminPrimaryButton;
+        boxShadow = AppShadows.adminPrimaryButton,
+        glossy = false;
 
   /// Factory constructor for Admin Dashboard secondary white/outlined buttons
   const AppButton.adminSecondary({
@@ -101,7 +128,8 @@ class AppButton extends StatelessWidget {
             blurRadius: 6,
             offset: Offset(0, 2),
           ),
-        ];
+        ],
+        glossy = false;
 
   /// Factory constructor for Admin Dashboard ghost/reset buttons
   const AppButton.adminGhost({
@@ -123,7 +151,8 @@ class AppButton extends StatelessWidget {
         borderRadius = AppRadii.adminControl,
         customTextStyle = AppTypography.adminButtonGhost,
         gradient = null,
-        boxShadow = null;
+        boxShadow = null,
+        glossy = false;
 
   /// Factory constructor for Admin Dashboard outline/reset buttons with crisp border
   const AppButton.adminOutline({
@@ -145,7 +174,8 @@ class AppButton extends StatelessWidget {
         borderRadius = AppRadii.adminControl,
         customTextStyle = AppTypography.adminButtonGhost,
         gradient = null,
-        boxShadow = null;
+        boxShadow = null,
+        glossy = false;
 
   @override
   Widget build(BuildContext context) {
@@ -248,72 +278,107 @@ class AppButton extends StatelessWidget {
     final effectiveWidth = fullWidth ? double.infinity : width;
     final effectiveHeight = height ?? defaultHeight;
 
+    final effectiveGradient = (glossy && effectiveEnabled)
+        ? (gradient ?? AppGlossyGradients.glossyFromColor(bg))
+        : gradient;
+    final effectiveBorder = (glossy && effectiveEnabled)
+        ? Border.all(color: Colors.white.withValues(alpha: 0.50), width: 1.2)
+        : (border != null ? Border.fromBorderSide(border) : null);
+    final effectiveShadow = effectiveEnabled
+        ? (boxShadow ??
+            (glossy
+                ? AppGlossyShadows.glow(
+                    bg == AppColors.brandPrimary
+                        ? const Color(0xFF4D26C4)
+                        : bg,
+                    blur: 12,
+                    dy: 4,
+                  )
+                : null))
+        : null;
+
     return Container(
       width: effectiveWidth,
       height: effectiveHeight,
       decoration: BoxDecoration(
-        color: gradient == null ? bg : null,
-        gradient: gradient,
+        color: effectiveGradient == null ? bg : null,
+        gradient: effectiveGradient,
         borderRadius: effectiveRadius,
-        border: border != null ? Border.fromBorderSide(border) : null,
-        boxShadow: effectiveEnabled ? boxShadow : null,
+        border: effectiveBorder,
+        boxShadow: effectiveShadow,
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: effectiveEnabled ? onPressed : null,
-          borderRadius: effectiveRadius,
-          child: Padding(
-            padding: padding,
-            child: Row(
-              mainAxisSize: effectiveWidth == null
-                  ? MainAxisSize.min
-                  : MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (isLoading) ...[
-                  SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.0,
-                      valueColor: AlwaysStoppedAnimation<Color>(fg),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                ] else if (leadingIcon != null) ...[
-                  IconTheme.merge(
-                    data: IconThemeData(
-                      color: fg,
-                      size: size == AppButtonSize.small ? 16 : 18,
-                    ),
-                    child: leadingIcon!,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      style: textStyle.copyWith(color: fg),
-                      maxLines: 1,
+      child: ClipRRect(
+        borderRadius: effectiveRadius,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (glossy && effectiveEnabled)
+              const Positioned.fill(
+                child: GlossySheenOverlay(opacity: 0.36),
+              ),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: effectiveEnabled ? onPressed : null,
+                borderRadius: effectiveRadius,
+                child: SizedBox(
+                  width: effectiveWidth,
+                  height: effectiveHeight,
+                  child: Padding(
+                    padding: padding,
+                    child: Row(
+                      mainAxisSize: effectiveWidth == null
+                          ? MainAxisSize.min
+                          : MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (isLoading) ...[
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.0,
+                              valueColor: AlwaysStoppedAnimation<Color>(fg),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ] else if (leadingIcon != null) ...[
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              color: fg,
+                              size: size == AppButtonSize.small ? 16 : 18,
+                            ),
+                            child: leadingIcon!,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              label,
+                              style: textStyle.copyWith(color: fg),
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
+                        if (!isLoading && trailingIcon != null) ...[
+                          const SizedBox(width: 8),
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              color: fg,
+                              size: size == AppButtonSize.small ? 16 : 18,
+                            ),
+                            child: trailingIcon!,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
-                if (!isLoading && trailingIcon != null) ...[
-                  const SizedBox(width: 8),
-                  IconTheme.merge(
-                    data: IconThemeData(
-                      color: fg,
-                      size: size == AppButtonSize.small ? 16 : 18,
-                    ),
-                    child: trailingIcon!,
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

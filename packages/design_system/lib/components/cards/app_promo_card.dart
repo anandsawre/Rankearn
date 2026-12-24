@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Standardized, reusable Compact Action / Promotional Card component across Rankearn.
 /// Used for dual-banner rows, feature highlights, and actionable promos (e.g., Test Series,
@@ -196,16 +197,27 @@ class AppPromoCard extends StatelessWidget {
       subtitle: subtitle,
       ctaLabel: 'Play Now',
       onCtaPressed: onPlay,
-      gradient: const LinearGradient(
-        colors: [Color(0xFF312E81), Color(0xFF4338CA), Color(0xFF6366F1)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
+      gradient: AppGlossyGradients.primaryCta,
+      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderRadius: 20,
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x474D26C4),
+          blurRadius: 18,
+          offset: Offset(0, 7),
+        ),
+        BoxShadow(
+          color: Color(0x14182258),
+          blurRadius: 6,
+          offset: Offset(0, 2),
+        ),
+      ],
       badge: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.20),
+          color: Colors.white.withValues(alpha: 0.22),
           borderRadius: AppRadii.borderPill,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -217,7 +229,7 @@ class AppPromoCard extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 10,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
@@ -228,7 +240,8 @@ class AppPromoCard extends StatelessWidget {
         height: 48,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.15),
+          color: Colors.white.withValues(alpha: 0.20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
         ),
         child: const Center(
           child: Icon(
@@ -254,22 +267,37 @@ class AppPromoCard extends StatelessWidget {
       ctaLabel: 'Spin Now',
       onCtaPressed: onSpin,
       gradient: const LinearGradient(
-        colors: [Color(0xFF831843), Color(0xFF9D174D), Color(0xFFDB2777)],
+        colors: [Color(0xFFFF2E7D), Color(0xFFE90F67), Color(0xFF9315B8)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
+      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderRadius: 20,
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x47C70453),
+          blurRadius: 18,
+          offset: Offset(0, 7),
+        ),
+        BoxShadow(
+          color: Color(0x14182258),
+          blurRadius: 6,
+          offset: Offset(0, 2),
+        ),
+      ],
       badge: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.20),
+          color: Colors.white.withValues(alpha: 0.22),
           borderRadius: AppRadii.borderPill,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
         ),
         child: Text(
           badgeText,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 10,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ),
@@ -278,7 +306,8 @@ class AppPromoCard extends StatelessWidget {
         height: 48,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.15),
+          color: Colors.white.withValues(alpha: 0.20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
         ),
         child: const Center(
           child: FortuneWheelVectorIcon(size: 36),
@@ -492,44 +521,57 @@ class AppPromoCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
 
-                  // 3. CTA Action Button
+                  // 3. Glossy CTA Action Button
                   Material(
                     color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
                     child: InkWell(
                       onTap: onCtaPressed,
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: ctaColor,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: ctaColor.withValues(alpha: 0.35),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              ctaLabel,
-                              style: TextStyle(
-                                color: ctaTextColor,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                      borderRadius: BorderRadius.circular(20),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          decoration: AppGlossyDecorations.glossyButton(
+                            color: ctaColor,
+                            radius: 20,
+                            blur: 10,
+                            dy: 3,
+                            borderOpacity: 0.65,
+                          ),
+                          child: Stack(
+                            children: [
+                              const Positioned.fill(
+                                child: GlossySheenOverlay(opacity: 0.44),
                               ),
-                            ),
-                            if (ctaIcon != null) ...[
-                              const SizedBox(width: 4),
-                              Icon(ctaIcon, color: ctaTextColor, size: 13),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 13,
+                                  vertical: 8,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      ctaLabel,
+                                      style: TextStyle(
+                                        color: ctaTextColor,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    if (ctaIcon != null) ...[
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        ctaIcon,
+                                        color: ctaTextColor,
+                                        size: 13,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
