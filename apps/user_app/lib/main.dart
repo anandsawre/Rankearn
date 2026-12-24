@@ -1849,255 +1849,487 @@ class _UserAppShellState extends State<UserAppShell> {
 );
 }
 
-  // --- Slide-out Navigation Drawer matching React App.tsx:1150-1258 ---
+  // --- Slide-out Navigation Drawer with centralized glossy porcelain styling ---
   Widget _buildDrawer() {
     return Drawer(
-      backgroundColor: Colors.white,
-      child: SafeArea(
-        child: Column(
-          children: [
-            // Drawer Header with Rankearn Brand
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF059669), Color(0xFF10B981)],
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(30),
-                          blurRadius: 8,
+      elevation: 18,
+      shadowColor: const Color(0x331E2A6E),
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(24),
+          bottomRight: Radius.circular(24),
+        ),
+      ),
+      child: Container(
+        decoration: const BoxDecoration(
+          borderRadius: BorderRadius.only(
+            topRight: Radius.circular(24),
+            bottomRight: Radius.circular(24),
+          ),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFF9FBFF),
+              Color(0xFFEEF3FF),
+            ],
+            stops: [0.0, 0.55, 1.0],
+          ),
+          border: Border(
+            right: BorderSide(color: Colors.white, width: 2.0),
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.only(
+            topRight: Radius.circular(24),
+            bottomRight: Radius.circular(24),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                // Glossy Emerald Drawer Header
+                Container(
+                  margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                  decoration: AppGlossyDecorations.glossyButton(
+                    color: const Color(0xFF059669),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF34D399),
+                        Color(0xFF10B981),
+                        Color(0xFF059669),
+                        Color(0xFF047857),
+                      ],
+                      stops: [0.0, 0.30, 0.72, 1.0],
+                    ),
+                    radius: 20,
+                    blur: 16,
+                    dy: 6,
+                    borderOpacity: 0.65,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(19),
+                    child: Stack(
+                      children: [
+                        // Ambient translucent glass orbs
+                        const Positioned(
+                          right: -20,
+                          top: -24,
+                          child: IgnorePointer(
+                            child: SizedBox(
+                              width: 96,
+                              height: 96,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0x28FFFFFF),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Positioned(
+                          right: 42,
+                          bottom: -26,
+                          child: IgnorePointer(
+                            child: SizedBox(
+                              width: 68,
+                              height: 68,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0x1EFFFFFF),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // Top softbox glass sheen
+                        const Positioned.fill(
+                          child: GlossySheenOverlay(
+                            heightFraction: 0.50,
+                            opacity: 0.34,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 46,
+                                height: 46,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xFFFFFFFF),
+                                      Color(0xFFF3F6FF),
+                                      Color(0xFFE5ECFF),
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2.0,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x38044E3B),
+                                      blurRadius: 10,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: ShaderMask(
+                                  blendMode: BlendMode.srcIn,
+                                  shaderCallback: (bounds) =>
+                                      AppGlossyGradients.primaryCta
+                                          .createShader(bounds),
+                                  child: const Text(
+                                    'R',
+                                    style: TextStyle(
+                                      fontSize: 25,
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.white,
+                                      height: 1.0,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Rankearn',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: -0.3,
+                                        shadows: [
+                                          Shadow(
+                                            color: Color(0x38022C22),
+                                            blurRadius: 6,
+                                            offset: Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0x30FFFFFF),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: const Color(0x4DFFFFFF),
+                                          width: 0.8,
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Learning with Earning',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                    child: const Center(
-                      child: Text(
-                        'R',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
                   ),
-                  const SizedBox(width: 14),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+
+                // Scrollable List of Navigation items
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     children: [
-                      const Text(
-                        'Rankearn',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
+                      _buildDrawerNavItem(
+                        icon: Icons.home_rounded,
+                        label: 'Home Dashboard',
+                        tab: UserNavTab.home,
+                        accent: const Color(0xFF10B981),
+                        podGradient: AppGlossyGradients.emerald,
+                      ),
+                      if (_featureFlags['mock_test_series'] ?? true)
+                        _buildDrawerNavItem(
+                          icon: Icons.feed_outlined,
+                          label: 'Test Series & Mocks',
+                          tab: UserNavTab.tests,
+                          accent: const Color(0xFF0677E8),
+                          podGradient: AppGlossyGradients.blue,
+                        ),
+                      if (_featureFlags['live_quiz'] ?? true)
+                        _buildDrawerNavItem(
+                          icon: Icons.sensors_rounded,
+                          label: 'Live Tests & Contests',
+                          tab: UserNavTab.live,
+                          accent: const Color(0xFFE11D48),
+                          podGradient: AppGlossyGradients.crimson,
+                        ),
+                      if ((_featureFlags['1v1_battle'] ?? true) ||
+                          (_featureFlags['multiplayer_battle'] ?? true))
+                        _buildDrawerNavItem(
+                          icon: Icons.sports_kabaddi_rounded,
+                          label: '1v1 Quiz Battle',
+                          tab: UserNavTab.battle,
+                          accent: const Color(0xFF7D22E8),
+                          podGradient: AppGlossyGradients.purple,
+                        ),
+                      if (_featureFlags['live_quiz'] ?? true)
+                        _buildDrawerNavItem(
+                          icon: Icons.emoji_events_rounded,
+                          label: 'Live Contests',
+                          tab: UserNavTab.tournament,
+                          accent: const Color(0xFFF57C08),
+                          podGradient: AppGlossyGradients.amber,
+                        ),
+                      _buildDrawerNavItem(
+                        icon: Icons.emoji_events_outlined,
+                        label: 'Leaderboard Rankings',
+                        tab: UserNavTab.leaderboard,
+                        accent: const Color(0xFFD97706),
+                        podGradient: AppGlossyGradients.amber,
+                      ),
+                      if ((_featureFlags['fortune_wheel'] ?? true) ||
+                          (_featureFlags['referral_earn'] ?? true))
+                        _buildDrawerNavItem(
+                          icon: Icons.card_giftcard_rounded,
+                          label: 'Fortune Wheel & Rewards',
+                          tab: UserNavTab.rewards,
+                          accent: const Color(0xFF9333EA),
+                          podGradient: AppGlossyGradients.primaryCta,
+                        ),
+                      _buildDrawerNavItem(
+                        icon: Icons.account_balance_wallet_rounded,
+                        label: 'Wallet & Coins',
+                        tab: UserNavTab.wallet,
+                        accent: const Color(0xFF059669),
+                        podGradient: AppGlossyGradients.emerald,
+                      ),
+                      _buildDrawerNavItem(
+                        icon: Icons.person_outline_rounded,
+                        label: 'Candidate Profile',
+                        tab: UserNavTab.profile,
+                        accent: const Color(0xFF0677E8),
+                        podGradient: AppGlossyGradients.blue,
+                      ),
+
+                      const SizedBox(height: 12),
+                      Container(
+                        height: 1.2,
+                        margin: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0x00DCE4F5),
+                              Color(0xFFD5DDF0),
+                              Color(0x00DCE4F5),
+                            ],
+                          ),
                         ),
                       ),
-                      Text(
-                        'Learning with Earning',
-                        style: TextStyle(
-                          color: Colors.white.withAlpha(210),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
+                      const SizedBox(height: 12),
+
+                      const Padding(
+                        padding: EdgeInsets.only(left: 8, bottom: 8),
+                        child: Text(
+                          'HELP & SUPPORT',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF64748B),
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                      ),
+
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 6,
+                        ),
+                        decoration: AppGlossyDecorations.porcelainCard(
+                          radius: 18,
+                          borderWidth: 1.6,
+                        ),
+                        child: Column(
+                          children: [
+                            _buildDrawerActionTile(
+                              icon: Icons.chat_bubble_outline,
+                              label: 'Support Chat',
+                              accent: const Color(0xFF0677E8),
+                              onTap: () {
+                                Navigator.pop(context);
+                                _openSupportDialog();
+                              },
+                            ),
+                            _buildDrawerActionTile(
+                              icon: Icons.star_outline,
+                              label: 'Give Feedback',
+                              accent: const Color(0xFFF59E0B),
+                              onTap: () {
+                                Navigator.pop(context);
+                                _openFeedbackDialog();
+                              },
+                            ),
+                            _buildDrawerActionTile(
+                              icon: Icons.mail_outline,
+                              label: 'Contact Us',
+                              accent: const Color(0xFF10B981),
+                              onTap: () {
+                                Navigator.pop(context);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const ContactUsScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            _buildDrawerActionTile(
+                              icon: Icons.shield_outlined,
+                              label: 'Privacy Policy',
+                              accent: const Color(0xFF7C3AED),
+                              onTap: () {
+                                Navigator.pop(context);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const PrivacyPolicyScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            _buildDrawerActionTile(
+                              icon: Icons.description_outlined,
+                              label: 'Terms of Use',
+                              accent: const Color(0xFF4F46E5),
+                              onTap: () {
+                                Navigator.pop(context);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const TermsOfUseScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            _buildDrawerActionTile(
+                              icon: Icons.info_outline_rounded,
+                              label: 'About Us',
+                              accent: const Color(0xFF0EA5E9),
+                              onTap: () {
+                                Navigator.pop(context);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const AboutUsScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                            _buildDrawerActionTile(
+                              icon: Icons.public_rounded,
+                              label: 'Social Handles',
+                              accent: const Color(0xFFEC4899),
+                              onTap: () {
+                                Navigator.pop(context);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const SocialHandlesScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-
-            // Scrollable List of Navigation items
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
                 ),
-                children: [
-                  _buildDrawerNavItem(
-                    icon: Icons.home_rounded,
-                    label: 'Home Dashboard',
-                    tab: UserNavTab.home,
-                  ),
-                  if (_featureFlags['mock_test_series'] ?? true)
-                    _buildDrawerNavItem(
-                      icon: Icons.feed_outlined,
-                      label: 'Test Series & Mocks',
-                      tab: UserNavTab.tests,
-                    ),
-                  if (_featureFlags['live_quiz'] ?? true)
-                    _buildDrawerNavItem(
-                      icon: Icons.sensors_rounded,
-                      label: 'Live Tests & Contests',
-                      tab: UserNavTab.live,
-                    ),
-                  if ((_featureFlags['1v1_battle'] ?? true) || (_featureFlags['multiplayer_battle'] ?? true))
-                    _buildDrawerNavItem(
-                      icon: Icons.sports_kabaddi_rounded,
-                      label: '1v1 Quiz Battle',
-                      tab: UserNavTab.battle,
-                    ),
-                  if (_featureFlags['live_quiz'] ?? true)
-                    _buildDrawerNavItem(
-                      icon: Icons.emoji_events_rounded,
-                      label: 'Live Contests',
-                      tab: UserNavTab.tournament,
-                    ),
-                  _buildDrawerNavItem(
-                    icon: Icons.emoji_events_outlined,
-                    label: 'Leaderboard Rankings',
-                    tab: UserNavTab.leaderboard,
-                  ),
-                  if ((_featureFlags['fortune_wheel'] ?? true) || (_featureFlags['referral_earn'] ?? true))
-                    _buildDrawerNavItem(
-                      icon: Icons.card_giftcard_rounded,
-                      label: 'Fortune Wheel & Rewards',
-                      tab: UserNavTab.rewards,
-                    ),
-                  _buildDrawerNavItem(
-                    icon: Icons.account_balance_wallet_rounded,
-                    label: 'Wallet & Coins',
-                    tab: UserNavTab.wallet,
-                  ),
-                  _buildDrawerNavItem(
-                    icon: Icons.person_outline_rounded,
-                    label: 'Candidate Profile',
-                    tab: UserNavTab.profile,
-                  ),
 
-                  const SizedBox(height: 12),
-                  const Divider(),
-
-                  const SizedBox(height: 8),
-                  const Text(
-                    'HELP & SUPPORT',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textMuted,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-
-                  _buildDrawerActionTile(
-                    icon: Icons.chat_bubble_outline,
-                    label: 'Support Chat',
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openSupportDialog();
-                    },
-                  ),
-                  _buildDrawerActionTile(
-                    icon: Icons.star_outline,
-                    label: 'Give Feedback',
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openFeedbackDialog();
-                    },
-                  ),
-                  _buildDrawerActionTile(
-                    icon: Icons.mail_outline,
-                    label: 'Contact Us',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const ContactUsScreen(),
+                // Glossy Logout pill at drawer bottom
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        Navigator.pop(context);
+                        _handleLogout();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
                         ),
-                      );
-                    },
-                  ),
-                  _buildDrawerActionTile(
-                    icon: Icons.shield_outlined,
-                    label: 'Privacy Policy',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const PrivacyPolicyScreen(),
+                        decoration: AppGlossyDecorations.porcelainCard(
+                          radius: 16,
+                          accent: const Color(0xFFE11D48),
+                          borderWidth: 1.6,
+                          topAlpha: 28,
                         ),
-                      );
-                    },
-                  ),
-                  _buildDrawerActionTile(
-                    icon: Icons.description_outlined,
-                    label: 'Terms of Use',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const TermsOfUseScreen(),
+                        child: const Row(
+                          children: [
+                            GlossyIconPod(
+                              icon: Icons.logout_rounded,
+                              gradient: AppGlossyGradients.crimson,
+                              color: Color(0xFFE11D48),
+                              size: 30,
+                              iconSize: 16,
+                              radius: 9,
+                              showShadow: false,
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              'Logout',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFFE11D48),
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            Spacer(),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: Color(0xFFE11D48),
+                            ),
+                          ],
                         ),
-                      );
-                    },
-                  ),
-                  _buildDrawerActionTile(
-                    icon: Icons.info_outline_rounded,
-                    label: 'About Us',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const AboutUsScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                  _buildDrawerActionTile(
-                    icon: Icons.public_rounded,
-                    label: 'Social Handles',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const SocialHandlesScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            // Auth actions row at drawer bottom
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Column(
-                children: [
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadii.borderMd,
-                    ),
-                    leading: const Icon(Icons.logout, color: Color(0xFFE11D48)),
-                    title: const Text(
-                      'Logout',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFFE11D48),
-                        fontSize: 14,
                       ),
                     ),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _handleLogout();
-                    },
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -2107,31 +2339,136 @@ class _UserAppShellState extends State<UserAppShell> {
     required IconData icon,
     required String label,
     required UserNavTab tab,
+    Color accent = const Color(0xFF0677E8),
+    Gradient? podGradient,
   }) {
     final isSelected = _activeTab == tab;
 
-    return ListTile(
-      dense: true,
-      selected: isSelected,
-      shape: RoundedRectangleBorder(borderRadius: AppRadii.borderMd),
-      selectedTileColor: AppColors.brandGreen.withValues(alpha: 0.12),
-      leading: Icon(
-        icon,
-        color: isSelected ? AppColors.brandGreen : AppColors.textSecondary,
-        size: 20,
-      ),
-      title: Text(
-        label,
-        style: TextStyle(
-          color: isSelected ? AppColors.brandGreen : AppColors.textPrimary,
-          fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-          fontSize: 13,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            Navigator.pop(context);
+            _navigateToTab(tab);
+          },
+          child: isSelected
+              ? Container(
+                  decoration: AppGlossyDecorations.glossyButton(
+                    color: const Color(0xFF10B981),
+                    gradient: AppGlossyGradients.emerald,
+                    radius: 14,
+                    blur: 12,
+                    dy: 4,
+                    borderOpacity: 0.65,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: Stack(
+                      children: [
+                        const Positioned.fill(
+                          child: GlossySheenOverlay(
+                            heightFraction: 0.48,
+                            opacity: 0.30,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 30,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  color: const Color(0x3DFFFFFF),
+                                  borderRadius: BorderRadius.circular(9),
+                                  border: Border.all(
+                                    color: const Color(0x66FFFFFF),
+                                    width: 1.0,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  icon,
+                                  color: Colors.white,
+                                  size: 17,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                    shadows: [
+                                      Shadow(
+                                        color: Color(0x33052E16),
+                                        blurRadius: 4,
+                                        offset: Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: Colors.transparent,
+                  ),
+                  child: Row(
+                    children: [
+                      GlossyIconPod(
+                        icon: icon,
+                        gradient: podGradient,
+                        color: accent,
+                        size: 30,
+                        iconSize: 16,
+                        radius: 9,
+                        showShadow: false,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppGlossyColors.navyHeading,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
         ),
       ),
-      onTap: () {
-        Navigator.pop(context);
-        _navigateToTab(tab);
-      },
     );
   }
 
@@ -2139,20 +2476,60 @@ class _UserAppShellState extends State<UserAppShell> {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
+    Color accent = const Color(0xFF64748B),
   }) {
-    return ListTile(
-      dense: true,
-      shape: RoundedRectangleBorder(borderRadius: AppRadii.borderMd),
-      leading: Icon(icon, color: AppColors.textSecondary, size: 18),
-      title: Text(
-        label,
-        style: const TextStyle(
-          color: AppColors.textSecondary,
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          child: Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      accent.withValues(alpha: 0.16),
+                      accent.withValues(alpha: 0.08),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: accent.withValues(alpha: 0.22),
+                    width: 0.9,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: accent, size: 15),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppGlossyColors.navyBody,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.2,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: accent.withValues(alpha: 0.55),
+              ),
+            ],
+          ),
         ),
       ),
-      onTap: onTap,
     );
   }
 }

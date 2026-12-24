@@ -270,6 +270,7 @@ class GlossyIconPod extends StatelessWidget {
   final double iconSize;
   final bool circle;
   final double radius;
+  final bool showShadow;
 
   const GlossyIconPod({
     super.key,
@@ -280,6 +281,7 @@ class GlossyIconPod extends StatelessWidget {
     this.iconSize = 18,
     this.circle = false,
     this.radius = 10,
+    this.showShadow = true,
   });
 
   @override
@@ -299,7 +301,9 @@ class GlossyIconPod extends StatelessWidget {
           color: Colors.white.withValues(alpha: 0.45),
           width: 1.0,
         ),
-        boxShadow: AppGlossyShadows.glow(effectiveColor, blur: 8, dy: 3),
+        boxShadow: showShadow
+            ? AppGlossyShadows.glow(effectiveColor, blur: 8, dy: 3)
+            : null,
       ),
       alignment: Alignment.center,
       child: Icon(icon, color: Colors.white, size: iconSize),
@@ -378,13 +382,6 @@ class GlossySectionHeader extends StatelessWidget {
                     color: accentColor.withValues(alpha: 0.28),
                     width: 1.1,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: accentColor.withValues(alpha: 0.14),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(

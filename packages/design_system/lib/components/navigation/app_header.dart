@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 import '../display/badge_pill.dart';
 import 'app_bottom_nav.dart';
 
@@ -70,14 +71,35 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
               return Container(
                 height: 60.0,
                 decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(
-                    bottom: BorderSide(color: AppColors.borderSubtle, width: 1),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFFFFFFF),
+                      Color(0xFFFBFCFF),
+                      Color(0xFFF1F5FF),
+                    ],
+                    stops: [0.0, 0.58, 1.0],
                   ),
+                  border: Border(
+                    bottom: BorderSide(color: Color(0xFFDCE5F7), width: 1.2),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x181E2A6E),
+                      blurRadius: 14,
+                      offset: Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: Color(0x0A182258),
+                      blurRadius: 4,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
                 ),
                 padding: EdgeInsets.symmetric(
                   horizontal: isDesktop
-                      ? 24.0
+                      ? 20.0
                       : (isVeryCompact ? 6.0 : (isCompact ? 10.0 : 12.0)),
                 ),
                 child: Row(
@@ -109,19 +131,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF9E6),
-                                borderRadius: AppRadii.borderMd,
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.emoji_events_rounded,
-                                color: Color(0xFFF59E0B),
-                                size: 22,
-                              ),
+                            const GlossyIconPod(
+                              icon: Icons.emoji_events_rounded,
+                              gradient: AppGlossyGradients.amber,
+                              color: Color(0xFFF59E0B),
+                              size: 34,
+                              iconSize: 20,
+                              radius: 10,
+                              showShadow: false,
                             ),
                             const SizedBox(width: 8),
                             Column(
@@ -179,74 +196,108 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _buildDesktopNavItem(
-                                icon: Icons.home_rounded,
-                                label: 'Home',
-                                tab: UserNavTab.home,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.feed_outlined,
-                                label: 'Test Series',
-                                tab: UserNavTab.tests,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.sensors_rounded,
-                                label: 'Live',
-                                tab: UserNavTab.live,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.sports_esports_rounded,
-                                label: '1v1 Battle',
-                                tab: UserNavTab.battle,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.emoji_events_rounded,
-                                label: 'Contest',
-                                tab: UserNavTab.tournament,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.leaderboard_rounded,
-                                label: 'Leaderboard',
-                                tab: UserNavTab.leaderboard,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.account_balance_wallet_rounded,
-                                label: 'Wallet',
-                                tab: UserNavTab.wallet,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.card_giftcard_rounded,
-                                label: 'Rewards',
-                                tab: UserNavTab.rewards,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.casino_rounded,
-                                label: 'Lucky Spin',
-                                tab: UserNavTab.spin,
-                              ),
-                              const SizedBox(width: 4),
-                              _buildDesktopNavItem(
-                                icon: Icons.person_outline_rounded,
-                                label: 'Profile',
-                                tab: UserNavTab.profile,
-                              ),
+                        child: ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: (bounds) => const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.white,
+                              Colors.white,
+                              Color(0x00FFFFFF),
                             ],
+                            stops: [0.0, 0.96, 1.0],
+                          ).createShader(bounds),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(10, 6, 16, 6),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _buildDesktopNavItem(
+                                  icon: Icons.home_rounded,
+                                  label: 'Home',
+                                  tab: UserNavTab.home,
+                                  accent: const Color(0xFF10B981),
+                                  podGradient: AppGlossyGradients.emerald,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.feed_outlined,
+                                  label: 'Test Series',
+                                  tab: UserNavTab.tests,
+                                  accent: const Color(0xFF0677E8),
+                                  podGradient: AppGlossyGradients.blue,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.sensors_rounded,
+                                  label: 'Live',
+                                  tab: UserNavTab.live,
+                                  accent: const Color(0xFFE11D48),
+                                  podGradient: AppGlossyGradients.crimson,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.sports_esports_rounded,
+                                  label: '1v1 Battle',
+                                  tab: UserNavTab.battle,
+                                  accent: const Color(0xFF7D22E8),
+                                  podGradient: AppGlossyGradients.purple,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.emoji_events_rounded,
+                                  label: 'Contest',
+                                  tab: UserNavTab.tournament,
+                                  accent: const Color(0xFFF57C08),
+                                  podGradient: AppGlossyGradients.amber,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.leaderboard_rounded,
+                                  label: 'Leaderboard',
+                                  tab: UserNavTab.leaderboard,
+                                  accent: const Color(0xFFD97706),
+                                  podGradient: AppGlossyGradients.amber,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.account_balance_wallet_rounded,
+                                  label: 'Wallet',
+                                  tab: UserNavTab.wallet,
+                                  accent: const Color(0xFF059669),
+                                  podGradient: AppGlossyGradients.emerald,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.card_giftcard_rounded,
+                                  label: 'Rewards',
+                                  tab: UserNavTab.rewards,
+                                  accent: const Color(0xFF9333EA),
+                                  podGradient: AppGlossyGradients.primaryCta,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.casino_rounded,
+                                  label: 'Lucky Spin',
+                                  tab: UserNavTab.spin,
+                                  accent: const Color(0xFF9333EA),
+                                  podGradient: AppGlossyGradients.purple,
+                                ),
+                                const SizedBox(width: 2),
+                                _buildDesktopNavItem(
+                                  icon: Icons.person_outline_rounded,
+                                  label: 'Profile',
+                                  tab: UserNavTab.profile,
+                                  accent: const Color(0xFF0677E8),
+                                  podGradient: AppGlossyGradients.blue,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -259,25 +310,18 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
-                                width: isVeryCompact
-                                    ? 22
-                                    : (isCompact ? 26 : 28),
-                                height: isVeryCompact
-                                    ? 22
-                                    : (isCompact ? 26 : 28),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFF9E6),
-                                  borderRadius: AppRadii.borderMd,
-                                ),
-                                alignment: Alignment.center,
-                                child: Icon(
-                                  Icons.emoji_events_rounded,
-                                  color: const Color(0xFFF59E0B),
-                                  size: isVeryCompact
-                                      ? 14
-                                      : (isCompact ? 16 : 18),
-                                ),
+                              GlossyIconPod(
+                                icon: Icons.emoji_events_rounded,
+                                gradient: AppGlossyGradients.amber,
+                                color: const Color(0xFFF59E0B),
+                                size: isVeryCompact
+                                    ? 24
+                                    : (isCompact ? 28 : 30),
+                                iconSize: isVeryCompact
+                                    ? 14
+                                    : (isCompact ? 16 : 18),
+                                radius: 8,
+                                showShadow: false,
                               ),
                               SizedBox(width: isVeryCompact ? 4 : 6),
                               Flexible(
@@ -377,146 +421,177 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
                     // Live Support Chat Button
                     if (isDesktop && onSupportTap != null) ...[
-                      IconButton(
-                        icon: Icon(
-                          Icons.headset_mic_outlined,
-                          color: AppColors.textPrimary,
-                          size: isVeryCompact ? 18 : (isCompact ? 20 : 22),
-                        ),
-                        onPressed: onSupportTap,
-                        padding: const EdgeInsets.all(4),
-                        constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
-                        ),
+                      _buildGlossyHeaderIconButton(
+                        icon: Icons.headset_mic_outlined,
                         tooltip: 'Support Chat',
+                        size: 36,
+                        iconSize: 19,
+                        onTap: onSupportTap,
                       ),
-                      SizedBox(width: isVeryCompact ? 3 : (isCompact ? 4 : 6)),
+                      const SizedBox(width: 8),
                     ],
 
-                    // Notification Bell with badge
+                    // Notification Bell with glossy crimson badge
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        IconButton(
-                          icon: Icon(
-                            Icons.notifications_none_rounded,
-                            color: AppColors.textPrimary,
-                            size: isVeryCompact ? 18 : (isCompact ? 20 : 22),
-                          ),
-                          onPressed: onNotificationTap,
-                          padding: const EdgeInsets.all(4),
-                          constraints: const BoxConstraints(
-                            minWidth: 44,
-                            minHeight: 44,
-                          ),
+                        _buildGlossyHeaderIconButton(
+                          icon: Icons.notifications_none_rounded,
+                          tooltip: 'Notifications',
+                          size: isVeryCompact ? 30 : (isCompact ? 34 : 36),
+                          iconSize: isVeryCompact ? 17 : (isCompact ? 19 : 20),
+                          onTap: onNotificationTap,
                         ),
                         if (unreadNotifications > 0)
                           Positioned(
-                            right: 2,
-                            top: 2,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.errorRose,
-                                borderRadius: AppRadii.borderPill,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 1.5,
+                            right: -2,
+                            top: -2,
+                            child: IgnorePointer(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4.5,
+                                  vertical: 1.5,
                                 ),
-                              ),
-                              constraints: const BoxConstraints(
-                                minWidth: 14,
-                                minHeight: 14,
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                unreadNotifications > 9
-                                    ? '9+'
-                                    : '$unreadNotifications',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w900,
+                                decoration: BoxDecoration(
+                                  gradient: AppGlossyGradients.crimson,
+                                  borderRadius: AppRadii.borderPill,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1.5,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x52E11D48),
+                                      blurRadius: 6,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                constraints: const BoxConstraints(
+                                  minWidth: 16,
+                                  minHeight: 16,
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  unreadNotifications > 9
+                                      ? '9+'
+                                      : '$unreadNotifications',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1.0,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                       ],
                     ),
-                    SizedBox(width: isVeryCompact ? 3 : (isCompact ? 4 : 6)),
+                    SizedBox(width: isVeryCompact ? 4 : (isCompact ? 6 : 8)),
 
-                    // User Profile Avatar with Name & Role (on desktop)
+                    // User Profile Capsule (Name & Role on desktop)
                     InkWell(
                       onTap: onProfileTap,
-                      borderRadius: BorderRadius.circular(20),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(1.5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.borderStrong,
-                                width: 1.5,
+                      borderRadius: BorderRadius.circular(24),
+                      child: Container(
+                        padding: isDesktop
+                            ? const EdgeInsets.fromLTRB(3, 3, 10, 3)
+                            : EdgeInsets.zero,
+                        decoration: isDesktop
+                            ? BoxDecoration(
+                                gradient: AppGlossyGradients.porcelainSurface,
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.5,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x1F2C3E78),
+                                    blurRadius: 10,
+                                    offset: Offset(0, 3),
+                                  ),
+                                ],
+                              )
+                            : null,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(1.8),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: AppGlossyGradients.primaryCta,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Color(0x332B4AE8),
+                                    blurRadius: 6,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.all(1.2),
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white,
+                                ),
+                                child: CircleAvatar(
+                                  radius: isVeryCompact
+                                      ? 12
+                                      : (isCompact ? 13 : 15),
+                                  backgroundColor: const Color(0xFFDCEBFE),
+                                  backgroundImage: userPhotoUrl != null &&
+                                          userPhotoUrl!.isNotEmpty
+                                      ? NetworkImage(userPhotoUrl!)
+                                      : null,
+                                  child: userPhotoUrl == null ||
+                                          userPhotoUrl!.isEmpty
+                                      ? Icon(
+                                          Icons.person,
+                                          color: AppColors.brandBlueDark,
+                                          size: isCompact ? 14 : 17,
+                                        )
+                                      : null,
+                                ),
                               ),
                             ),
-                            child: CircleAvatar(
-                              radius: isVeryCompact
-                                  ? 12
-                                  : (isCompact ? 14 : 16),
-                              backgroundColor: const Color(0xFFDCEBFE),
-                              backgroundImage:
-                                  userPhotoUrl != null &&
-                                      userPhotoUrl!.isNotEmpty
-                                  ? NetworkImage(userPhotoUrl!)
-                                  : null,
-                              child:
-                                  userPhotoUrl == null || userPhotoUrl!.isEmpty
-                                  ? Icon(
-                                      Icons.person,
-                                      color: AppColors.brandBlueDark,
-                                      size: isCompact ? 15 : 18,
-                                    )
-                                  : null,
-                            ),
-                          ),
-                          if (isDesktop) ...[
-                            const SizedBox(width: 8),
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  userName ?? 'Aman Kumar',
-                                  style: const TextStyle(
-                                    color: Color(0xFF101A3A),
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800,
+                            if (isDesktop) ...[
+                              const SizedBox(width: 8),
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    userName ?? 'Aman Kumar',
+                                    style: const TextStyle(
+                                      color: AppGlossyColors.navyHeading,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.1,
+                                    ),
                                   ),
-                                ),
-                                const Text(
-                                  'Student',
-                                  style: TextStyle(
-                                    color: Color(0xFF8290AA),
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
+                                  const Text(
+                                    'Student',
+                                    style: TextStyle(
+                                      color: Color(0xFF64748B),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.1,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: Color(0xFF8290AA),
-                              size: 18,
-                            ),
+                                ],
+                              ),
+                              const SizedBox(width: 3),
+                              const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: Color(0xFF64748B),
+                                size: 17,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ],
@@ -542,44 +617,147 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     return false;
   }
 
+  Widget _buildGlossyHeaderIconButton({
+    required IconData icon,
+    required String tooltip,
+    required double size,
+    required double iconSize,
+    required VoidCallback? onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: AppGlossyGradients.porcelainSurface,
+              border: Border.all(color: Colors.white, width: 1.5),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              color: AppGlossyColors.navyHeading,
+              size: iconSize,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildDesktopNavItem({
     required IconData icon,
     required String label,
     required UserNavTab tab,
+    Color accent = const Color(0xFF0677E8),
+    Gradient? podGradient,
   }) {
     final active = _isTabActive(tab);
-    const activeBg = Color(0xFFEEF2FF);
-    const activeColor = AppColors.brandPurple;
 
     return InkWell(
       onTap: () => onTabSelected?.call(tab),
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: active ? activeBg : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: active ? activeColor : AppColors.textSecondary,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                color: active ? activeColor : AppColors.textPrimary,
+      borderRadius: BorderRadius.circular(14),
+      child: active
+          ? Container(
+              decoration: BoxDecoration(
+                gradient: AppGlossyGradients.primaryCta,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.65),
+                  width: 1.2,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: GlossySheenOverlay(
+                        heightFraction: 0.48,
+                        opacity: 0.30,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: const Color(0x3DFFFFFF),
+                              borderRadius: BorderRadius.circular(7),
+                              border: Border.all(
+                                color: const Color(0x66FFFFFF),
+                                width: 1.0,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(icon, size: 14, color: Colors.white),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            label,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              shadows: [
+                                Shadow(
+                                  color: Color(0x331E1B4B),
+                                  blurRadius: 4,
+                                  offset: Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GlossyIconPod(
+                    icon: icon,
+                    gradient: podGradient,
+                    color: accent,
+                    size: 24,
+                    iconSize: 14,
+                    radius: 7,
+                    showShadow: false,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppGlossyColors.navyHeading,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }
