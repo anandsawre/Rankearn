@@ -321,14 +321,23 @@ class _TestResultScreenState extends State<TestResultScreen> {
   Widget _buildDesktopNextStepsCard() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2ECFA), width: 1.0),
-        boxShadow: [
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFFFF), Color(0xFFFBFCFF), Color(0xFFF1F5FF)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: const [
           BoxShadow(
-            color: const Color(0xFF10194F).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Color(0x212C3E78),
+            blurRadius: 18,
+            offset: Offset(0, 7),
+          ),
+          BoxShadow(
+            color: Color(0x0D182258),
+            blurRadius: 6,
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -337,19 +346,40 @@ class _TestResultScreenState extends State<TestResultScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(
-                Icons.track_changes_rounded,
-                color: Color(0xFFF52245),
-                size: 18,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFF4D6D), Color(0xFFC70453)],
+                  ),
+                  borderRadius: BorderRadius.circular(11),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x40C70453),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.track_changes_rounded,
+                  color: Colors.white,
+                  size: 19,
+                ),
               ),
-              SizedBox(width: 8),
-              Text(
+              const SizedBox(width: 11),
+              const Text(
                 'Next Steps',
                 style: TextStyle(
-                  color: Color(0xFF10194F),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0A1F44),
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
@@ -422,14 +452,23 @@ class _TestResultScreenState extends State<TestResultScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2ECFA), width: 1.0),
-        boxShadow: [
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFFFF), Color(0xFFFBFCFF), Color(0xFFF1F5FF)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: const [
           BoxShadow(
-            color: const Color(0xFF10194F).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Color(0x212C3E78),
+            blurRadius: 18,
+            offset: Offset(0, 7),
+          ),
+          BoxShadow(
+            color: Color(0x0D182258),
+            blurRadius: 6,
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -440,27 +479,39 @@ class _TestResultScreenState extends State<TestResultScreen> {
           Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(8),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1DB8FF), Color(0xFF0677E8)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x3D0677E8),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
                 ),
                 alignment: Alignment.center,
                 child: const Icon(
                   Icons.schedule_rounded,
-                  color: Color(0xFF2587F8),
-                  size: 18,
+                  color: Colors.white,
+                  size: 20,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               const Expanded(
                 child: Text(
                   'Time Management Analysis',
                   style: TextStyle(
-                    color: Color(0xFF10194F),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0A1F44),
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.2,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -487,14 +538,23 @@ class _TestResultScreenState extends State<TestResultScreen> {
   Widget _buildRankAndRewardsCard() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2ECFA), width: 1.0),
-        boxShadow: [
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFFFF), Color(0xFFFBFCFF), Color(0xFFF1F5FF)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: const [
           BoxShadow(
-            color: const Color(0xFF10194F).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: Color(0x212C3E78),
+            blurRadius: 18,
+            offset: Offset(0, 7),
+          ),
+          BoxShadow(
+            color: Color(0x0D182258),
+            blurRadius: 6,
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -505,27 +565,39 @@ class _TestResultScreenState extends State<TestResultScreen> {
           Row(
             children: [
               Container(
-                width: 32,
-                height: 32,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF9E6),
-                  borderRadius: BorderRadius.circular(8),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFD524), Color(0xFFF57C08)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x40D97706),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
                 ),
                 alignment: Alignment.center,
                 child: const Icon(
                   Icons.emoji_events_rounded,
-                  color: Color(0xFFFFC928),
-                  size: 18,
+                  color: Colors.white,
+                  size: 20,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               const Expanded(
                 child: Text(
                   'Rank & Reward Standing',
                   style: TextStyle(
-                    color: Color(0xFF10194F),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0A1F44),
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.2,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
