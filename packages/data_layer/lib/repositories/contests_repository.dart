@@ -408,17 +408,58 @@ class ContestsRepository {
         return const Failure('Authenticated session required to submit attempt');
       }
 
-      final response = await client.functions.invoke(
-        'submit-quiz',
-        body: {
-          'testId': testId,
-          'answers': answers,
-          'timeTakenSeconds': timeTakenSeconds,
-          'startTime': startTime.toUtc().toIso8601String(),
-          'endTime': endTime.toUtc().toIso8601String(),
-          'isTournament': isTournament,
-        },
-      );
+      // Ensure we always send a fresh, non-expired JWT access token
+      var session = client.auth.currentSession;
+      if (session == null || session.isExpired) {
+        try {
+          final refreshed = await client.auth
+              .refreshSession()
+              .timeout(const Duration(seconds: 8));
+          session = refreshed.session ?? client.auth.currentSession;
+        } catch (_) {
+          session = client.auth.currentSession;
+        }
+      }
+      if (session == null || session.accessToken.isEmpty) {
+        return const Failure('Session expired. Please sign in again.');
+      }
+
+      final payload = {
+        'testId': testId,
+        'answers': answers,
+        'timeTakenSeconds': timeTakenSeconds,
+        'startTime': startTime.toUtc().toIso8601String(),
+        'endTime': endTime.toUtc().toIso8601String(),
+        'isTournament': isTournament,
+      };
+
+      Future<FunctionResponse> invokeWithToken(String token) {
+        return client.functions.invoke(
+          'submit-quiz',
+          headers: {'Authorization': 'Bearer $token'},
+          body: payload,
+        );
+      }
+
+      FunctionResponse response;
+      try {
+        response = await invokeWithToken(session.accessToken);
+      } on FunctionException catch (fe) {
+        // Retry once after refreshing session if the edge gateway returned 401
+        if (fe.status == 401) {
+          final refreshed = await client.auth
+              .refreshSession()
+              .timeout(const Duration(seconds: 8));
+          final newToken = refreshed.session?.accessToken;
+          if (newToken != null && newToken.isNotEmpty) {
+            response = await invokeWithToken(newToken);
+          } else {
+            rethrow;
+          }
+        } else {
+          rethrow;
+        }
+      }
 
       final data = response.data;
       if (response.status >= 200 &&
@@ -433,6 +474,12 @@ class ContestsRepository {
       final errMsg = (data is Map ? data['error']?.toString() : null) ??
           'Server quiz submission failed (${response.status})';
       return Failure(errMsg);
+    } on FunctionException catch (fe) {
+      final details = fe.details is Map ? fe.details['error']?.toString() : null;
+      return Failure(
+        details ?? 'Quiz submission rejected (${fe.status}): ${fe.reasonPhrase ?? 'Unauthorized'}',
+        fe,
+      );
     } catch (e) {
       return Failure('Failed to record attempt: $e', e);
     }

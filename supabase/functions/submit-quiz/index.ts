@@ -27,8 +27,16 @@ serve(async (req: Request) => {
 
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Missing Authorization header" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    if (!token) {
+      return new Response(JSON.stringify({ error: "Empty Bearer token" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -40,16 +48,22 @@ serve(async (req: Request) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
+      global: { headers: { Authorization: `Bearer ${token}` } },
     });
 
-    // Verify user identity
-    const { data: { user }, error: userError } = await userClient.auth.getUser();
+    // Verify user identity explicitly using the extracted JWT
+    const { data: { user }, error: userError } = await userClient.auth.getUser(token);
     if (userError || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized user session" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          error: "Unauthorized user session",
+          details: userError?.message ?? "Invalid token",
+        }),
+        {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
     }
 
     const body: SubmitQuizPayload = await req.json();
@@ -63,20 +77,40 @@ serve(async (req: Request) => {
     }
 
     // Use Service Role client to retrieve true answer keys (RLS may hide correct answers during active test)
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
 
     // 1. Fetch Test configuration
     const { data: test, error: testError } = await adminClient
       .from("tests")
       .select("id, title, negative_marking, is_tournament")
       .eq("id", testId)
-      .single();
+      .maybeSingle();
 
-    if (testError || !test) {
-      return new Response(JSON.stringify({ error: "Test not found" }), {
-        status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    if (testError) {
+      return new Response(
+        JSON.stringify({
+          error: "Failed to query test record",
+          testId,
+          details: testError.message,
+          code: testError.code,
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
+    if (!test) {
+      return new Response(
+        JSON.stringify({ error: "Test not found", testId }),
+        {
+          status: 404,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
     }
 
     // 2. Fetch all true questions for this test

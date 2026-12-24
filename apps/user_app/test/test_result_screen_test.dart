@@ -140,8 +140,8 @@ void main() {
         expect(find.text('42 / 50'), findsWidgets);
         expect(find.text('84%'), findsWidgets);
         expect(find.text('28m 16s'), findsOneWidget);
-        expect(find.text('#12 / 1,240'), findsOneWidget);
-        expect(find.text('+28'), findsOneWidget);
+        expect(find.text('#12 / 1,240'), findsWidgets);
+        expect(find.textContaining('+28'), findsWidgets);
         expect(find.text('50 Questions'), findsOneWidget);
 
         // Verify Analysis Navigation Tabs exist

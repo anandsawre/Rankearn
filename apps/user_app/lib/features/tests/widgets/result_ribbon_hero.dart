@@ -113,11 +113,13 @@ class _RibbonGeo {
 class ResultRibbonHero extends StatefulWidget {
   final TestResultModel result;
   final VoidCallback? onBackToTests;
+  final bool embedded;
 
   const ResultRibbonHero({
     super.key,
     required this.result,
     this.onBackToTests,
+    this.embedded = false,
   });
 
   @override
@@ -202,6 +204,23 @@ class _ResultRibbonHeroState extends State<ResultRibbonHero>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded) {
+      return Center(
+        child: AspectRatio(
+          aspectRatio: _RibbonGeo.aspectRatio,
+          child: LayoutBuilder(
+            builder: (context, artConstraints) {
+              final w = artConstraints.maxWidth;
+              final h = artConstraints.maxHeight;
+              if (w <= 0 || h <= 0) return const SizedBox.shrink();
+              final s = w / _RibbonGeo.w;
+              return _buildArtboard(w, h, s);
+            },
+          ),
+        ),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 120) return const SizedBox.shrink();
@@ -285,7 +304,7 @@ class _ResultRibbonHeroState extends State<ResultRibbonHero>
         RepaintBoundary(
           child: CustomPaint(
             size: size,
-            painter: const _RibbonBackdropPainter(),
+            painter: _RibbonBackdropPainter(showStudioBg: !widget.embedded),
           ),
         ),
 
@@ -990,7 +1009,9 @@ class _MiniControlButton extends StatelessWidget {
 // ============================================================================
 
 class _RibbonBackdropPainter extends CustomPainter {
-  const _RibbonBackdropPainter();
+  final bool showStudioBg;
+
+  const _RibbonBackdropPainter({this.showStudioBg = true});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -998,49 +1019,51 @@ class _RibbonBackdropPainter extends CustomPainter {
     canvas.save();
     canvas.scale(s, s);
 
-    final fullRect = const Rect.fromLTWH(0, 0, _RibbonGeo.w, _RibbonGeo.h);
-    canvas.drawRect(
-      fullRect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFF8F2FF),
-            Color(0xFFFFFFFF),
-            Color(0xFFFFFFFF),
-            Color(0xFFF0F4FC),
-          ],
-          stops: [0.0, 0.32, 0.70, 1.0],
-        ).createShader(fullRect),
-    );
+    if (showStudioBg) {
+      final fullRect = const Rect.fromLTWH(0, 0, _RibbonGeo.w, _RibbonGeo.h);
+      canvas.drawRect(
+        fullRect,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFF8F2FF),
+              Color(0xFFFFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0xFFF0F4FC),
+            ],
+            stops: [0.0, 0.32, 0.70, 1.0],
+          ).createShader(fullRect),
+      );
 
-    canvas.drawRect(
-      fullRect,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.88, -0.88),
-          radius: 0.96,
-          colors: [Color(0xB8ECDFFF), Color(0x00FFFFFF)],
-        ).createShader(fullRect),
-    );
+      canvas.drawRect(
+        fullRect,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(-0.88, -0.88),
+            radius: 0.96,
+            colors: [Color(0xB8ECDFFF), Color(0x00FFFFFF)],
+          ).createShader(fullRect),
+      );
 
-    canvas.drawRect(
-      fullRect,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(0.90, -0.84),
-          radius: 0.90,
-          colors: [Color(0xADF0E4FF), Color(0x00FFFFFF)],
-        ).createShader(fullRect),
-    );
+      canvas.drawRect(
+        fullRect,
+        Paint()
+          ..shader = const RadialGradient(
+            center: Alignment(0.90, -0.84),
+            radius: 0.90,
+            colors: [Color(0xADF0E4FF), Color(0x00FFFFFF)],
+          ).createShader(fullRect),
+      );
+    }
 
-    // Wide soft grounded ambient shadow circle
+    // Soft grounded ambient shadow circle centered safely inside bounds
     canvas.drawCircle(
-      const Offset(500, 524),
-      452,
+      const Offset(500, 506),
+      446,
       Paint()
-        ..color = const Color(0x2E1D2C46)
+        ..color = const Color(0x1C1D2C46)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
     );
 
@@ -1048,7 +1071,8 @@ class _RibbonBackdropPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _RibbonBackdropPainter oldDelegate) =>
+      oldDelegate.showStudioBg != showStudioBg;
 }
 
 class _RibbonInnerWheelPainter extends CustomPainter {
@@ -1149,7 +1173,7 @@ class _RibbonInnerWheelPainter extends CustomPainter {
       canvas.drawPath(path, Paint()..shader = sec.sheen.createShader(circleRect));
     }
 
-    // Glossy radial bevel seams between sectors
+    // Soft radial bevel seams between sectors (subtle sheen, no dark black line)
     for (final deg in const [-90.0, 30.0, 150.0]) {
       final pIn = _RibbonGeo.polar(_RibbonGeo.rHole - 2, deg);
       final pOut = _RibbonGeo.polar(_RibbonGeo.rInOuter, deg);
@@ -1157,15 +1181,15 @@ class _RibbonInnerWheelPainter extends CustomPainter {
         pIn,
         pOut,
         Paint()
-          ..color = const Color(0x29000000)
-          ..strokeWidth = 4,
+          ..color = const Color(0x12000000)
+          ..strokeWidth = 1.8,
       );
       canvas.drawLine(
         pIn,
         pOut,
         Paint()
-          ..color = const Color(0x57FFFFFF)
-          ..strokeWidth = 1.6,
+          ..color = const Color(0x42FFFFFF)
+          ..strokeWidth = 1.2,
       );
     }
 

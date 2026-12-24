@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 import '../widgets/test_result_widgets.dart';
-import '../widgets/result_ribbon_hero.dart';
+import '../widgets/results_dashboard_hero.dart';
 import 'answer_review_screen.dart';
 
 /// Test Result Screen - Responsive Desktop & Mobile UI
@@ -90,18 +90,14 @@ class _TestResultScreenState extends State<TestResultScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. 3D Circular Ribbon Result Hero Infographic
-                    ResultRibbonHero(
+                    // 1. 3-Column Glossy Results Dashboard Hero
+                    ResultsDashboardHero(
                       result: widget.result,
-                      onBackToTests: _handleBack,
+                      onReviewAnswers: () => _openAnswerReview(0),
                     ),
                     const SizedBox(height: 16),
 
-                    // 2. Answer Statistics Cards (Correct, Incorrect, Unattempted, Total, Score Comparison)
-                    _buildAnswerStatisticsSection(isDesktop, isTablet),
-                    const SizedBox(height: 16),
-
-                    // 3. Interactive Analysis Navigation Tabs
+                    // 2. Interactive Analysis Navigation Tabs
                     ResultAnalysisTabs(
                       activeTab: _activeTab,
                       onTabChanged: (tab) => setState(() => _activeTab = tab),
