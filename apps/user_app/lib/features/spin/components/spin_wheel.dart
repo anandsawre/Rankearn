@@ -1,12 +1,12 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/spin_reward_model.dart';
 import 'wheel_painter.dart';
 
-/// Interactive Main Spin Wheel matching the Rankearn reference design.
-/// - Houses the animated Canvas wheel
-/// - Top golden fixed pointer arrow pointing down
-/// - Central Gold SPIN Button with "1 Free Spin" subtitle
-class SpinWheel extends StatelessWidget {
+/// Interactive Lucky Spin Wheel powered by GPU-cached CustomPainters matching
+/// the red pedestal, notched metallic silver bezel, 3D gold rivets, conic
+/// brushed-gold center hub, and faceted teardrop pointer design.
+class SpinWheel extends StatefulWidget {
   final List<SpinRewardItem> rewards;
   final AnimationController controller;
   final Animation<double>? animation;
@@ -29,183 +29,192 @@ class SpinWheel extends StatelessWidget {
   });
 
   @override
+  State<SpinWheel> createState() => _SpinWheelState();
+}
+
+class _SpinWheelState extends State<SpinWheel> {
+  bool _isHubPressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final wheelSize = size;
-    final hubSize = wheelSize * 0.28;
+    final wheelWidth = widget.size;
+    final wheelHeight = wheelWidth * LuckyWheelGeometry.aspectRatio;
+    final canvasSize = Size(wheelWidth, wheelHeight);
+    final s = LuckyWheelGeometry.scaleFor(canvasSize);
+    final center = LuckyWheelGeometry.center(s);
+    final hubRadius = LuckyWheelGeometry.rHubOuter * s;
+    final hubDiameter = hubRadius * 2;
+    final sectorCount = widget.rewards.isNotEmpty ? widget.rewards.length : 8;
+    final sectorAngle = (2 * math.pi) / sectorCount;
+
+    final canTap =
+        !widget.isSpinning && widget.spinsRemaining > 0 && widget.onSpin != null;
+
+    // Alignment of the wheel center inside the 800 x 880 canvas
+    final pivotAlignment = Alignment(
+      (center.dx / wheelWidth) * 2 - 1,
+      (center.dy / wheelHeight) * 2 - 1,
+    );
 
     return Center(
       child: SizedBox(
-        width: wheelSize,
-        height: wheelSize,
+        width: wheelWidth,
+        height: wheelHeight,
         child: Stack(
-          alignment: Alignment.center,
+          alignment: Alignment.topLeft,
           clipBehavior: Clip.none,
           children: [
-            // 1. Static Outer Rim Frame (Cached once via RepaintBoundary)
+            // 1. Ambient floor shadows & glossy red pedestal stand (cached once)
             RepaintBoundary(
               child: CustomPaint(
-                size: Size(wheelSize, wheelSize),
-                painter: const WheelRimPainter(),
+                size: canvasSize,
+                painter: const WheelStandPainter(),
               ),
             ),
 
-            // 2. GPU Hardware-Accelerated Rotational Slices (Rotated directly by GPU matrix)
+            // 2. GPU-accelerated rotating prize disc
             AnimatedBuilder(
-              animation: controller,
+              animation: widget.controller,
               builder: (context, child) {
-                final double angle;
-                if (controller.isAnimating) {
-                  if (animation != null) {
-                    angle = animation!.value;
-                  } else {
-                    angle = currentAngle + (controller.value * 2 * 3.141592653589793);
-                  }
-                } else {
-                  angle = currentAngle;
-                }
+                final angle = _resolveAngle();
                 return Transform.rotate(
                   angle: angle,
+                  alignment: pivotAlignment,
                   child: child,
                 );
               },
               child: RepaintBoundary(
                 child: CustomPaint(
-                  size: Size(wheelSize, wheelSize),
-                  painter: WheelSlicesPainter(rewards: rewards),
+                  size: canvasSize,
+                  painter: WheelSlicesPainter(rewards: widget.rewards),
                 ),
               ),
             ),
 
-            // 2. Center Gold Interactive Hub ("SPIN / 1 Free Spin")
-            _buildCenterHub(hubSize),
+            // 3 & 4. Stationary inner shadow, red rim, silver bezel & gold rivets
+            // cached together in one RepaintBoundary to minimize layer compositing
+            IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: canvasSize,
+                  painter: const WheelInnerShadowPainter(),
+                  foregroundPainter: WheelRimPainter(sectorCount: sectorCount),
+                ),
+              ),
+            ),
 
-            // 3. Fixed Top Golden Pointer
-            _buildTopPointer(wheelSize),
+            // 5. Integrated wobbling teardrop pointer + conic brushed-gold hub
+            AnimatedBuilder(
+              animation: widget.controller,
+              builder: (context, child) {
+                final angle = _resolveAngle();
+                final recoil = _computePointerRecoil(angle, sectorAngle);
+                return Transform.rotate(
+                  angle: recoil,
+                  alignment: pivotAlignment,
+                  child: child,
+                );
+              },
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    size: canvasSize,
+                    painter: const WheelPointerPainter(),
+                  ),
+                ),
+              ),
+            ),
+
+            // Center gold bezel & brushed-brass sunburst knob (stationary)
+            IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: canvasSize,
+                  painter: const WheelHubKnobPainter(),
+                ),
+              ),
+            ),
+
+            // Interactive hit target + crisp embossed SPIN label on gold knob
+            Positioned(
+              left: center.dx - hubRadius,
+              top: center.dy - hubRadius,
+              width: hubDiameter,
+              height: hubDiameter,
+              child: AnimatedScale(
+                scale: _isHubPressed && canTap ? 0.94 : 1.0,
+                duration: const Duration(milliseconds: 120),
+                curve: Curves.easeOutCubic,
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: canTap ? widget.onSpin : null,
+                    onHighlightChanged: (pressed) {
+                      if (_isHubPressed != pressed) {
+                        setState(() => _isHubPressed = pressed);
+                      }
+                    },
+                    child: Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(10 * s),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.isSpinning ? '...' : 'SPIN',
+                            style: TextStyle(
+                              color: const Color(0xFF4B2502),
+                              fontWeight: FontWeight.w900,
+                              fontSize: 28 * s,
+                              letterSpacing: 1.0,
+                              fontFamily: 'Inter',
+                              shadows: const [
+                                Shadow(
+                                  color: Color(0x99FFF4B8),
+                                  offset: Offset(0, 1),
+                                  blurRadius: 1.5,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Central Gold Hub / Button
-  // ---------------------------------------------------------------------------
-  Widget _buildCenterHub(double hubSize) {
-    final canTap = !isSpinning && spinsRemaining > 0 && onSpin != null;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: canTap ? onSpin : null,
-        borderRadius: BorderRadius.circular(hubSize / 2),
-        child: Container(
-          width: hubSize,
-          height: hubSize,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const RadialGradient(
-              colors: [Color(0xFFFFFBEB), Color(0xFFFFD32A), Color(0xFFF59E0B)],
-              stops: [0.0, 0.65, 1.0],
-            ),
-            border: Border.all(color: Colors.white, width: 3.5),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x35000000),
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Container(
-            margin: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFD97706), width: 1.2),
-            ),
-            alignment: Alignment.center,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  isSpinning ? '...' : 'SPIN',
-                  style: const TextStyle(
-                    color: Color(0xFF006B3D),
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16.5,
-                    letterSpacing: 0.5,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-                Text(
-                  spinsRemaining > 0 ? '$spinsRemaining Free Spin' : 'Cooldown',
-                  style: const TextStyle(
-                    color: Color(0xFF10194F),
-                    fontWeight: FontWeight.w700,
-                    fontSize: 9.5,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+  double _resolveAngle() {
+    if (widget.animation != null) {
+      return widget.animation!.value;
+    }
+    if (widget.controller.isAnimating) {
+      return widget.currentAngle + (widget.controller.value * 2 * math.pi);
+    }
+    return widget.currentAngle;
   }
 
-  // ---------------------------------------------------------------------------
-  // Top Inverted Golden Pointer Arrow (12 o'clock)
-  // ---------------------------------------------------------------------------
-  Widget _buildTopPointer(double wheelSize) {
-    const pointerWidth = 34.0;
-    const pointerHeight = 36.0;
-
-    return Positioned(
-      top: 6,
-      child: CustomPaint(
-        size: const Size(pointerWidth, pointerHeight),
-        painter: _PointerPainter(),
-      ),
-    );
+  /// Subtle damped recoil as a slice seam crosses the 12 o'clock pointer.
+  /// Kept gentle so it feels crisp rather than flickery at high speed.
+  double _computePointerRecoil(double angle, double sectorAngle) {
+    if (!widget.controller.isAnimating || sectorAngle <= 0) return 0.0;
+    final shifted = angle + sectorAngle / 2;
+    final mod = ((shifted % sectorAngle) + sectorAngle) % sectorAngle;
+    final phase = mod / sectorAngle;
+    if (phase < 0.24) {
+      final t = phase / 0.24;
+      final strength = widget.animation != null
+          ? (0.04 + 0.06 * widget.controller.value)
+          : 0.04;
+      return -strength * math.sin(t * math.pi) * (1.0 - t);
+    }
+    return 0.0;
   }
-}
-
-/// Custom painter for the top golden triangle pointer with drop shadow & trim
-class _PointerPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final path = Path()
-      ..moveTo(w * 0.1, 0)
-      ..lineTo(w * 0.9, 0)
-      ..lineTo(w * 0.5, h)
-      ..close();
-
-    // Drop shadow
-    final shadowPaint = Paint()
-      ..color = const Color(0x35000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawPath(path.shift(const Offset(0, 3)), shadowPaint);
-
-    // Golden gradient body
-    final pointerPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFFFEA79), Color(0xFFFFD32A), Color(0xFFF59E0B)],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawPath(path, pointerPaint);
-
-    // Green/gold accent border
-    final borderPaint = Paint()
-      ..color = const Color(0xFF007542)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-    canvas.drawPath(path, borderPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

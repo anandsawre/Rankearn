@@ -195,6 +195,20 @@ void main() {
     });
 
     testWidgets(
+      'Handles collapsed 1.6x1.6 viewport without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(1.6, 1.6);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(_buildTestApp(width: 1.6, height: 1.6));
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       'Spin tab hides main AppHeader and only shows green SpinHeader',
       (tester) async {
         await tester.pumpWidget(_buildTestApp(width: 390, height: 844));

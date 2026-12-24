@@ -104,18 +104,21 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // AUTHORITATIVE SINGLE-STAGE BUTTER-SMOOTH SPIN CONTROLLER
+  // AUTHORITATIVE SEAMLESS VELOCITY-MATCHED SPIN CONTROLLER
   // ---------------------------------------------------------------------------
   Future<void> _handleSpin() async {
     if (_isSpinning || !_spinState.hasSpinsLeft) return;
+
+    const int preSpinMs = 380; // ~2.63 rev/s smooth cruising speed
+    const double decelPower = 3.0; // smooth casino-wheel bearing deceleration
 
     setState(() {
       _isSpinning = true;
       _spinAnimation = null;
     });
 
-    // 1. Instant smooth continuous rotation on button tap (zero latency, zero freeze)
-    _spinController.duration = const Duration(milliseconds: 550);
+    // 1. Instant smooth continuous rotation on button tap (zero latency)
+    _spinController.duration = const Duration(milliseconds: preSpinMs);
     _spinController.repeat();
 
     // 2. Authoritative request (RPC execution)
@@ -164,25 +167,44 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
       delta += 2 * math.pi;
     }
 
-    // 5 full dramatic turns + precise target alignment
-    final targetAngle = currentVisualAngle + (5 * 2 * math.pi) + delta;
+    // 3 full dramatic turns + exact target alignment
+    final totalDelta = (3 * 2 * math.pi) + delta;
+    final targetAngle = currentVisualAngle + totalDelta;
 
-    // 5. Silky smooth physical ease-out deceleration curve
-    _spinController.duration = const Duration(milliseconds: 3600);
-    _spinAnimation = Tween<double>(
+    // Match initial angular velocity of Stage 2 to Stage 1 for zero jerk
+    final omega0 = (2 * math.pi) / (preSpinMs / 1000.0);
+    final matchedDurationMs =
+        ((decelPower * totalDelta) / omega0 * 1000).round().clamp(3000, 4200);
+
+    // 5. Push the new animation to SpinWheel via setState so it never stays null
+    final newAnimation = Tween<double>(
       begin: currentVisualAngle,
       end: targetAngle,
     ).animate(
       CurvedAnimation(
         parent: _spinController,
-        curve: Curves.easeOutCubic,
+        curve: const _PowerEaseOutCurve(decelPower),
       ),
     );
 
+    _spinController.duration = Duration(milliseconds: matchedDurationMs);
     _spinController.reset();
+
+    setState(() {
+      _currentAngle = currentVisualAngle;
+      _spinAnimation = newAnimation;
+    });
+
     await _spinController.forward();
 
     if (!mounted) return;
+
+    // Commit resting angle immediately so wheel never snaps back during fetch
+    final landedAngle = targetAngle % (2 * math.pi);
+    setState(() {
+      _currentAngle = landedAngle;
+      _spinAnimation = null;
+    });
 
     final authUserId = widget.userId ?? 'current_user';
     final refreshedState = await SpinService.fetchSpinState(userId: authUserId);
@@ -190,8 +212,6 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
     if (!mounted) return;
 
     setState(() {
-      _currentAngle = targetAngle % (2 * math.pi);
-      _spinAnimation = null;
       _isSpinning = false;
       _spinState = refreshedState;
     });
@@ -215,18 +235,25 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F8FF), // Light blue-white canvas
-      body: Column(
-        children: [
-          // 1. Green Top Header (Back, Spin & Win, Coin Balance)
-          SpinHeader(
-            coinBalance: widget.currentCoins,
-            onBack: widget.onBack,
-            onOpenWallet: widget.onOpenWallet,
-          ),
+      body: LayoutBuilder(
+        builder: (context, bodyConstraints) {
+          if (bodyConstraints.maxWidth < 120 ||
+              bodyConstraints.maxHeight < 80) {
+            return const SizedBox.shrink();
+          }
 
-          // 2. Main Scrollable Content Area with Fluid Wave Background
-          Expanded(
-            child: WaveBackground(
+          return Column(
+            children: [
+              // 1. Green Top Header (Back, Spin & Win, Coin Balance)
+              SpinHeader(
+                coinBalance: widget.currentCoins,
+                onBack: widget.onBack,
+                onOpenWallet: widget.onOpenWallet,
+              ),
+
+              // 2. Main Scrollable Content Area with Fluid Wave Background
+              Expanded(
+                child: WaveBackground(
               primaryColor: const Color(0xFF00B96B),
               secondaryColor: const Color(0xFF38BDF8),
               accentColor: const Color(0xFFFFD32A),
@@ -367,7 +394,22 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
             ),
           ),
         ],
+      );
+        },
       ),
     );
+  }
+}
+
+/// Smooth physical bearing deceleration curve: `1 - (1 - t)^power`.
+/// Initial slope equals `power`, enabling exact velocity matching from pre-spin.
+class _PowerEaseOutCurve extends Curve {
+  final double power;
+
+  const _PowerEaseOutCurve(this.power);
+
+  @override
+  double transformInternal(double t) {
+    return 1.0 - math.pow(1.0 - t, power).toDouble();
   }
 }
