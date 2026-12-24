@@ -31,7 +31,7 @@ class TestResultHeader extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(60.0);
+  Size get preferredSize => const Size.fromHeight(56.0);
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class TestResultHeader extends StatelessWidget implements PreferredSizeWidget {
         child: SafeArea(
           bottom: false,
           child: Container(
-            height: 60.0,
+            height: 56.0,
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
@@ -61,10 +61,34 @@ class TestResultHeader extends StatelessWidget implements PreferredSizeWidget {
             padding: EdgeInsets.symmetric(
               horizontal: isDesktop ? 24.0 : 12.0,
             ),
-            alignment: Alignment.center,
-            child: isDesktop
-                ? _buildDesktopHeader(context)
-                : _buildMobileHeader(context),
+            alignment: Alignment.centerLeft,
+            child: InkWell(
+              onTap: onBack ?? () => Navigator.maybePop(context),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(
+                      Icons.arrow_back_rounded,
+                      color: Color(0xFF10194F),
+                      size: 20,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Back to Tests',
+                      style: TextStyle(
+                        color: Color(0xFF10194F),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),

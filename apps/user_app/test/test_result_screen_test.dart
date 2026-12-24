@@ -132,14 +132,17 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 1200));
 
-        // Verify Hero Banner elements
+        // Verify 3D Ribbon Hero Infographic elements
         expect(find.text('General Science'), findsWidgets);
-        expect(find.textContaining('Great Job'), findsOneWidget);
+        expect(find.text('Result'), findsWidgets);
         expect(find.text('42 / 50'), findsWidgets);
         expect(find.text('84%'), findsWidgets);
         expect(find.text('28m 16s'), findsOneWidget);
+        expect(find.text('#12 / 1,240'), findsOneWidget);
+        expect(find.text('+28'), findsOneWidget);
+        expect(find.text('50 Questions'), findsOneWidget);
 
         // Verify Analysis Navigation Tabs exist
         expect(find.text('Question Analysis'), findsOneWidget);
@@ -149,6 +152,7 @@ void main() {
 
         // Verify Primary Action Button
         expect(find.text('Review Answers'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
     }
 
@@ -164,21 +168,27 @@ void main() {
           home: TestResultScreen(result: sampleResult, userCoins: 1250),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 1200));
 
       // Switch to Time Analysis Tab
-      await tester.tap(find.text('Time Analysis'));
-      await tester.pumpAndSettle();
+      final timeTab = find.text('Time Analysis');
+      await tester.ensureVisible(timeTab);
+      await tester.tap(timeTab);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Time Management Analysis'), findsOneWidget);
 
       // Switch to Rank & Rewards Tab
-      await tester.tap(find.text('Rank & Rewards'));
-      await tester.pumpAndSettle();
+      final rankTab = find.text('Rank & Rewards');
+      await tester.ensureVisible(rankTab);
+      await tester.tap(rankTab);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Rank & Reward Standing'), findsOneWidget);
 
       // Switch back to Question Analysis
-      await tester.tap(find.text('Question Analysis'));
-      await tester.pumpAndSettle();
+      final qTab = find.text('Question Analysis');
+      await tester.ensureVisible(qTab);
+      await tester.tap(qTab);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Question-wise Analysis'), findsOneWidget);
     });
 
@@ -194,12 +204,13 @@ void main() {
           home: TestResultScreen(result: sampleResult, userCoins: 1250),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 1200));
 
       final reviewBtn = find.text('Review Answers').first;
       await tester.ensureVisible(reviewBtn);
       await tester.tap(reviewBtn);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       // Verify Answer Review Screen is active
       expect(find.byType(AnswerReviewScreen), findsOneWidget);

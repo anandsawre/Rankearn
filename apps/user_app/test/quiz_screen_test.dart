@@ -333,7 +333,8 @@ void main() {
 
         // Tap Yes, Submit -> Should navigate to TestResultScreen
         await tester.tap(find.text('Yes, Submit'));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
 
         expect(find.byType(TestResultScreen), findsOneWidget);
       },

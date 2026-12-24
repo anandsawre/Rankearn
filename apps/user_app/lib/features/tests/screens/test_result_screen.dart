@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
-import '../../wallet/components/wallet_modals.dart';
 import '../widgets/test_result_widgets.dart';
+import '../widgets/result_ribbon_hero.dart';
 import 'answer_review_screen.dart';
 
 /// Test Result Screen - Responsive Desktop & Mobile UI
@@ -74,25 +74,8 @@ class _TestResultScreenState extends State<TestResultScreen> {
             studentPhotoUrl:
                 widget.userProfile?.profilePhotoUrl ??
                 widget.result.studentPhotoUrl,
-            unreadNotifications: 3,
             onBack: _handleBack,
             onNavTabSelected: widget.onNavTabSelected,
-            onAddCoins: () {
-              final profile = widget.userProfile ??
-                  UserProfile(
-                    id: 'current_user',
-                    name: widget.result.studentName,
-                    email: 'user@rankearn.com',
-                    coins: widget.userCoins,
-                    createdAt: DateTime.now(),
-                  );
-              WalletModals.showBuyCoinsModal(
-                context,
-                profile: profile,
-              );
-            },
-            onProfileTap: () =>
-                widget.onNavTabSelected?.call(UserNavTab.profile),
           ),
           body: SafeArea(
             child: SizedBox(
@@ -107,14 +90,8 @@ class _TestResultScreenState extends State<TestResultScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Desktop "Back to Tests" breadcrumb button
-                    if (isDesktop) ...[
-                      _buildDesktopBackBreadcrumb(),
-                      const SizedBox(height: 12),
-                    ],
-
-                    // 1. Result Hero Banner
-                    ResultHeroBanner(
+                    // 1. 3D Circular Ribbon Result Hero Infographic
+                    ResultRibbonHero(
                       result: widget.result,
                       onBackToTests: _handleBack,
                     ),
@@ -145,31 +122,6 @@ class _TestResultScreenState extends State<TestResultScreen> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildDesktopBackBreadcrumb() {
-    return InkWell(
-      onTap: _handleBack,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.arrow_back_rounded, size: 18, color: Color(0xFF10194F)),
-            SizedBox(width: 6),
-            Text(
-              'Back to Tests',
-              style: TextStyle(
-                color: Color(0xFF10194F),
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
