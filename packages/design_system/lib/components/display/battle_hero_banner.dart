@@ -11,7 +11,7 @@ class BattleHeroBanner extends StatelessWidget {
 
   const BattleHeroBanner({
     super.key,
-    this.imageAssetPath = 'assets/images/battle_hero_mascot.jpg',
+    this.imageAssetPath = 'assets/images/battle_hero_mascot.png',
     this.onStartBattle,
     this.onBannerTap,
     this.borderRadius,

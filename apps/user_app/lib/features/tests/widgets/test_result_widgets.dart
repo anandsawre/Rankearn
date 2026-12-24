@@ -920,6 +920,7 @@ class ResultHeroBanner extends StatelessWidget {
   Widget _buildMetricsGrid() {
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (constraints.maxWidth <= 12) return const SizedBox.shrink();
         final halfWidth = (constraints.maxWidth - 12) / 2;
 
         return Wrap(
@@ -1559,10 +1560,15 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
           // Numbered Questions Grid (10 Columns responsive)
           LayoutBuilder(
             builder: (context, constraints) {
+              if (constraints.maxWidth <= 0) return const SizedBox.shrink();
               final int columns = constraints.maxWidth >= 320 ? 10 : 8;
               final double spacing = 6.0;
+              final double totalSpacing = spacing * (columns - 1);
+              if (constraints.maxWidth <= totalSpacing) {
+                return const SizedBox.shrink();
+              }
               final double itemWidth =
-                  (constraints.maxWidth - (spacing * (columns - 1))) / columns;
+                  (constraints.maxWidth - totalSpacing) / columns;
 
               return Wrap(
                 spacing: spacing,

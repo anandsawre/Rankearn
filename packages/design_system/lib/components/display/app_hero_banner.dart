@@ -386,7 +386,7 @@ class AppHeroBanner extends StatelessWidget {
 
   /// Factory preset for the 1v1 Quiz Battle Tab Hero Banner
   factory AppHeroBanner.battle({
-    String? imageAssetPath = 'assets/images/battle_hero_mascot.jpg',
+    String? imageAssetPath = 'assets/images/battle_hero_mascot.png',
     VoidCallback? onStartBattle,
     VoidCallback? onBannerTap,
     BorderRadius? borderRadius,

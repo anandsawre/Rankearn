@@ -253,6 +253,7 @@ class _TestResultScreenState extends State<TestResultScreen> {
     // Mobile / Tablet Grid (4 cards in row or 2x2)
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (constraints.maxWidth <= 30) return const SizedBox.shrink();
         final use2x2 = constraints.maxWidth < 480;
         final cardWidth = use2x2
             ? (constraints.maxWidth - 10) / 2
