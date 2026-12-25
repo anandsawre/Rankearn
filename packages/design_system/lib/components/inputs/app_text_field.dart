@@ -183,6 +183,29 @@ class _AppTextFieldState extends State<AppTextField> {
   }
 
   @override
+  void didUpdateWidget(covariant AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isPassword != widget.isPassword) {
+      _obscured = widget.isPassword;
+    }
+    if (oldWidget.focusNode != widget.focusNode) {
+      _focusNode.removeListener(_handleFocusChange);
+      if (_internalFocusNode) {
+        _focusNode.dispose();
+      }
+      if (widget.focusNode != null) {
+        _focusNode = widget.focusNode!;
+        _internalFocusNode = false;
+      } else {
+        _focusNode = FocusNode();
+        _internalFocusNode = true;
+      }
+      _isFocused = _focusNode.hasFocus;
+      _focusNode.addListener(_handleFocusChange);
+    }
+  }
+
+  @override
   void dispose() {
     _focusNode.removeListener(_handleFocusChange);
     if (_internalFocusNode) {
@@ -210,7 +233,7 @@ class _AppTextFieldState extends State<AppTextField> {
     return TextFormField(
       controller: widget.controller,
       focusNode: _focusNode,
-      obscureText: _obscured,
+      obscureText: widget.isPassword ? _obscured : false,
       keyboardType: widget.keyboardType,
       textCapitalization: widget.textCapitalization,
       inputFormatters: widget.inputFormatters,
@@ -402,7 +425,7 @@ class _AppTextFieldState extends State<AppTextField> {
         child: TextFormField(
           controller: widget.controller,
           focusNode: _focusNode,
-          obscureText: _obscured,
+          obscureText: widget.isPassword ? _obscured : false,
           keyboardType: widget.keyboardType,
           textCapitalization: widget.textCapitalization,
           inputFormatters: widget.inputFormatters,

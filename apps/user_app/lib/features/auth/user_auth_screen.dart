@@ -1902,6 +1902,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
     final isPhoneInput = text.isNotEmpty && RegExp(r'^[+0-9\s\-]+$').hasMatch(text);
 
     return AppTextField.floating(
+      key: const ValueKey('auth_login_identifier'),
       controller: _emailController,
       label: 'Email Address or Mobile Number',
       keyboardType: TextInputType.emailAddress,
@@ -1937,6 +1938,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
 
   Widget _buildEmailFieldSection({required bool isLogin}) {
     return AppTextField.floating(
+      key: const ValueKey('auth_signup_email'),
       controller: _emailController,
       label: 'Email Address',
       keyboardType: TextInputType.emailAddress,
@@ -1954,6 +1956,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
 
   Widget _buildPasswordFieldSection({required bool isLogin}) {
     return AppTextField.floating(
+      key: ValueKey(isLogin ? 'auth_login_password' : 'auth_signup_password'),
       controller: _passwordController,
       label: 'Password',
       isPassword: true,
@@ -1972,6 +1975,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
 
   Widget _buildNameFieldSection() {
     return AppTextField.floating(
+      key: const ValueKey('auth_signup_name'),
       controller: _nameController,
       label: 'Full Name',
       autofillHints: const [AutofillHints.name],
@@ -1988,6 +1992,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
   Widget _buildPhoneFieldSection({required bool isLogin}) {
     final showPrefix = _phoneFocusNode.hasFocus || _phoneController.text.isNotEmpty;
     return AppTextField.floating(
+      key: const ValueKey('auth_signup_phone'),
       controller: _phoneController,
       focusNode: _phoneFocusNode,
       label: 'Mobile Number',
@@ -2008,6 +2013,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
 
   Widget _buildReferralFieldSection() {
     return AppTextField.floating(
+      key: const ValueKey('auth_signup_referral'),
       controller: _referralController,
       label: 'Referral Code (Optional)',
       focusedBorderColor: const Color(0xFF00B96B),
