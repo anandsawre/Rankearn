@@ -464,110 +464,156 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
     final resetEmailController = TextEditingController(text: _emailController.text);
     bool isSending = false;
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setSheetState) {
-          return Container(
-            padding: EdgeInsets.only(
-              left: 24,
-              right: 24,
-              top: 24,
-              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-            ),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Reset Your Password',
-                      style: AppTypography.titleMedium.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
+          return Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+            child: AppBottomSheet(
+              glossy: true,
+              accentColor: const Color(0xFF00B96B),
+              title: 'Reset Your Password',
+              subtitle:
+                  'Enter your registered email address. We will send you a password recovery link.',
+              leadingIcon: const GlossyIconPod(
+                icon: Icons.lock_reset_rounded,
+                gradient: AppGlossyGradients.emerald,
+                color: Color(0xFF059669),
+                size: 40,
+                iconSize: 22,
+                radius: 12,
+              ),
+              showCloseButton: true,
+              onClose: () => Navigator.pop(ctx),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppTextField.floating(
+                    controller: resetEmailController,
+                    label: 'Registered Email Address',
+                    keyboardType: TextInputType.emailAddress,
+                    focusedBorderColor: const Color(0xFF00B96B),
+                    cursorColor: const Color(0xFF00B96B),
+                    prefixIcon: const Icon(
+                      Icons.mail_outline_rounded,
+                      color: Color(0xFF00B96B),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: AppSpacing.adminControlHeight,
+                    child: Container(
+                      decoration: AppGlossyDecorations.glossyButton(
+                        color: const Color(0xFF059669),
+                        gradient: AppGlossyGradients.emerald,
+                        radius: 14,
+                        blur: 12,
+                        dy: 4,
+                        borderOpacity: 0.62,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            const GlossySheenOverlay(
+                              heightFraction: 0.48,
+                              opacity: 0.34,
+                            ),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                foregroundColor: Colors.white,
+                                padding: EdgeInsets.zero,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                              ),
+                              onPressed: isSending
+                                  ? null
+                                  : () async {
+                                      final email = resetEmailController.text.trim();
+                                      if (email.isEmpty ||
+                                          !email.contains('@') ||
+                                          !email.contains('.')) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Please enter a valid registered email address',
+                                            ),
+                                            backgroundColor: Color(0xFFDC2626),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      final messenger = ScaffoldMessenger.of(context);
+                                      setSheetState(() => isSending = true);
+                                      final res = await _authRepository
+                                          .sendPasswordResetEmail(email);
+                                      if (ctx.mounted) {
+                                        Navigator.pop(ctx);
+                                        if (res is Success) {
+                                          messenger.showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Password recovery instructions sent to your email!',
+                                              ),
+                                              backgroundColor: Color(0xFF00B96B),
+                                            ),
+                                          );
+                                        } else {
+                                          final err = (res as Failure).message;
+                                          messenger.showSnackBar(
+                                            SnackBar(
+                                              content: Text(err),
+                                              backgroundColor:
+                                                  const Color(0xFFDC2626),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                    },
+                              child: isSending
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Icon(Icons.send_rounded, size: 17),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'Send Reset Link',
+                                          style: AppTypography.buttonText.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                            shadows: const [
+                                              Shadow(
+                                                color: Color(0x330F172A),
+                                                blurRadius: 4,
+                                                offset: Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Enter your registered email address. We will send you a password recovery link.',
-                  style: AppTypography.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                AppTextField.floating(
-                  controller: resetEmailController,
-                  label: 'Registered Email Address',
-                  keyboardType: TextInputType.emailAddress,
-                  focusedBorderColor: const Color(0xFF00B96B),
-                  cursorColor: const Color(0xFF00B96B),
-                  prefixIcon: const Icon(Icons.mail_outline_rounded, color: Color(0xFF00B96B)),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  height: AppSpacing.adminControlHeight,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF00B96B),
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    onPressed: isSending
-                        ? null
-                        : () async {
-                            final email = resetEmailController.text.trim();
-                            if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Please enter a valid registered email address'),
-                                  backgroundColor: Color(0xFFDC2626),
-                                ),
-                              );
-                              return;
-                            }
-                            final messenger = ScaffoldMessenger.of(context);
-                            setSheetState(() => isSending = true);
-                            final res = await _authRepository.sendPasswordResetEmail(email);
-                            if (ctx.mounted) {
-                              Navigator.pop(ctx);
-                              if (res is Success) {
-                                messenger.showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Password recovery instructions sent to your email!'),
-                                    backgroundColor: Color(0xFF00B96B),
-                                  ),
-                                );
-                              } else {
-                                final err = (res as Failure).message;
-                                messenger.showSnackBar(
-                                  SnackBar(
-                                    content: Text(err),
-                                    backgroundColor: const Color(0xFFDC2626),
-                                  ),
-                                );
-                              }
-                            }
-                          },
-                    child: isSending
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : Text('Send Reset Link', style: AppTypography.buttonText),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -579,26 +625,84 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
   void _openLegalModal(String title, String content) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(title, style: AppTypography.authModalTitle),
-        content: SizedBox(
-          width: 360,
-          child: SingleChildScrollView(
-            child: Text(content, style: AppTypography.authModalBody),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(maxWidth: 400),
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 22,
+            accent: const Color(0xFF00B96B),
+            borderWidth: 2.0,
+            topAlpha: 16,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(heightFraction: 0.28, opacity: 0.32),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const GlossyIconPod(
+                            icon: Icons.policy_rounded,
+                            gradient: AppGlossyGradients.emerald,
+                            color: Color(0xFF059669),
+                            size: 36,
+                            iconSize: 19,
+                            radius: 11,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: AppTypography.authModalTitle.copyWith(
+                                color: AppGlossyColors.navyHeading,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: Text(
+                            content,
+                            style: AppTypography.authModalBody.copyWith(
+                              color: AppGlossyColors.navyBody,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      AppButton(
+                        label: 'Close',
+                        variant: AppButtonVariant.primary,
+                        fullWidth: true,
+                        glossy: true,
+                        height: 44,
+                        backgroundColor: const Color(0xFF059669),
+                        foregroundColor: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF00B96B),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Close', style: AppTypography.buttonText),
-          ),
-        ],
       ),
     );
   }
@@ -811,22 +915,15 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF9E6),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFFDE68A), width: 1),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.emoji_events_rounded,
-            color: Color(0xFFF59E0B),
-            size: 22,
-          ),
+        const GlossyIconPod(
+          icon: Icons.emoji_events_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 38,
+          iconSize: 21,
+          radius: 11,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 9),
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1006,28 +1103,59 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
         // 0. Clean Brand Logo (Desktop)
         if (isDesktop) ...[
           _buildBrandLogo(),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
         ],
 
-        // 2. Main Large Heading
-        RichText(
-          text: TextSpan(
-            style: AppTypography.authHeroHeading,
-            children: isLogin
-                ? const [
-                    TextSpan(text: 'Login to\nContinue Your\n'),
-                    TextSpan(
-                      text: 'Learning Journey',
-                      style: AppTypography.authHeroAccent,
-                    ),
-                  ]
-              : const [
-                  TextSpan(text: 'Learn\nPractice\n'),
-                  TextSpan(
-                    text: 'Earn Rewards',
-                    style: AppTypography.authHeroAccent,
+        // 2. Main Large Heading with Glossy Accent Ribbon
+        Text(
+          isLogin ? 'Login to\nContinue Your' : 'Learn\nPractice',
+          style: AppTypography.authHeroHeading.copyWith(
+            color: AppGlossyColors.navyHeading,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Container(
+          decoration: AppGlossyDecorations.glossyButton(
+            color: const Color(0xFF059669),
+            gradient: AppGlossyGradients.emerald,
+            radius: 14,
+            blur: 12,
+            dy: 4,
+            borderOpacity: 0.65,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.36,
                   ),
-                ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    isLogin ? 'Learning Journey' : 'Earn Rewards',
+                    style: AppTypography.authHeroAccent.copyWith(
+                      color: Colors.white,
+                      fontSize: 24,
+                      height: 1.12,
+                      shadows: const [
+                        Shadow(
+                          color: Color(0x330F172A),
+                          blurRadius: 4,
+                          offset: Offset(0, 1.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -1039,52 +1167,31 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             style: AppTypography.titleSmall.copyWith(
               fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: AppGlossyColors.navyHeading,
               letterSpacing: -0.2,
             ),
           ),
-          Text.rich(
-            TextSpan(
-              style: AppTypography.bodySmall.copyWith(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
+          const SizedBox(height: 5),
+          Wrap(
+            spacing: 6,
+            runSpacing: 5,
+            children: [
+              _buildGlossyTagChip(
+                label: 'Same account',
+                color: const Color(0xFF0677E8),
+                bgTint: const Color(0xFFDBEAFE),
               ),
-              children: const [
-                TextSpan(
-                  text: 'Same account',
-                  style: TextStyle(
-                    color: Color(0xFF2563EB),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                TextSpan(
-                  text: '. ',
-                  style: TextStyle(color: Color(0xFF94A3B8)),
-                ),
-                TextSpan(
-                  text: 'More learning',
-                  style: TextStyle(
-                    color: Color(0xFF00B96B),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                TextSpan(
-                  text: '. ',
-                  style: TextStyle(color: Color(0xFF94A3B8)),
-                ),
-                TextSpan(
-                  text: 'Bigger rewards',
-                  style: TextStyle(
-                    color: Color(0xFFD97706),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                TextSpan(
-                  text: '.',
-                  style: TextStyle(color: Color(0xFF94A3B8)),
-                ),
-              ],
-            ),
+              _buildGlossyTagChip(
+                label: 'More learning',
+                color: const Color(0xFF059669),
+                bgTint: const Color(0xFFDCFCE7),
+              ),
+              _buildGlossyTagChip(
+                label: 'Bigger rewards',
+                color: const Color(0xFFD97706),
+                bgTint: const Color(0xFFFEF3C7),
+              ),
+            ],
           ),
         ] else ...[
           Text(
@@ -1092,10 +1199,11 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             style: AppTypography.authSubtitle.copyWith(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
+              color: AppGlossyColors.navyBody,
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // 4. Feature List & Mascot Layout
         LayoutBuilder(
@@ -1117,9 +1225,9 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                   Expanded(
                     flex: 14,
                     child: _buildMascotArtwork(
-                      maxHeight: isDesktop ? 350 : 250,
+                      maxHeight: isDesktop ? 320 : 250,
                       scale: isDesktop ? 1.38 : 1.15,
-                      offsetY: isDesktop ? -38.0 : -6.0,
+                      offsetY: isDesktop ? -34.0 : -6.0,
                     ),
                   ),
                 ],
@@ -1147,6 +1255,48 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
         ],
         const AuthStatsCard(),
       ],
+    );
+  }
+
+  Widget _buildGlossyTagChip({
+    required String label,
+    required Color color,
+    required Color bgTint,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white.withValues(alpha: 0.94), bgTint],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: color.withValues(alpha: 0.28),
+          width: 1.0,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: color,
+              letterSpacing: -0.1,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1247,38 +1397,14 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
     final isLogin = _mode == AuthScreenMode.login;
     final isDesktop = !isMobile && MediaQuery.of(context).size.width >= 990;
 
-    return Container(
-      height: fillHeight ? double.infinity : null,
-      decoration: isDesktop
-          ? BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: const Color(0xFFF1F5F9),
-                width: 1.2,
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x0C304070),
-                  blurRadius: 36,
-                  offset: Offset(0, 16),
-                ),
-                BoxShadow(
-                  color: Color(0x04000000),
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
-                ),
-              ],
-            )
-          : null, // Full-screen on mobile: zero card borders, zero radius, zero shadow!
-      padding: isDesktop
-          ? EdgeInsets.symmetric(horizontal: 24, vertical: isLogin ? 18 : 14)
-          : EdgeInsets.zero,
-      child: AutofillGroup(
-        child: Form(
-          key: _formKey,
+    final cardContent = AutofillGroup(
+      child: Form(
+        key: _formKey,
         child: SingleChildScrollView(
           physics: isDesktop ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
+          padding: isDesktop
+              ? EdgeInsets.symmetric(horizontal: 24, vertical: isLogin ? 18 : 14)
+              : EdgeInsets.zero,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
@@ -1290,18 +1416,13 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFFFFBEB),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.emoji_events_rounded,
-                      color: Color(0xFFF59E0B),
-                      size: 21,
-                    ),
+                  const GlossyIconPod(
+                    icon: Icons.emoji_events_rounded,
+                    gradient: AppGlossyGradients.amber,
+                    color: Color(0xFFF59E0B),
+                    size: 34,
+                    iconSize: 19,
+                    circle: true,
                   ),
                   const SizedBox(width: 8),
                   Text.rich(
@@ -1312,7 +1433,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                           style: AppTypography.displaySmall.copyWith(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
-                            color: AppColors.textPrimary,
+                            color: AppGlossyColors.navyHeading,
                             letterSpacing: -0.4,
                           ),
                         ),
@@ -1332,14 +1453,21 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
               ),
               const SizedBox(height: 6),
 
-              // Centered Pill Badge (Shown on Login only; removed from Sign Up per user request)
+              // Centered Glossy Pill Badge (Shown on Login only; removed from Sign Up per user request)
               if (isLogin) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE4FFF0),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFFFF), Color(0xFFDCFCE7)],
+                    ),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFF86EFAC), width: 0.8),
+                    border: Border.all(
+                      color: const Color(0xFF16A34A).withValues(alpha: 0.32),
+                      width: 1.0,
+                    ),
                   ),
                   child: const Text(
                     'Good To See You Again!',
@@ -1609,47 +1737,76 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
               const SizedBox(height: 12),
             ],
 
-            // Primary Action Button (Login / Register) with Brand Green Gradient (No Shadow)
+            // Glossy Primary Action Button (Login / Register)
             SizedBox(
               width: double.infinity,
               height: AppSpacing.adminControlHeight,
               child: Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF00B96B),
-                      Color(0xFF059669),
+                decoration: AppGlossyDecorations.glossyButton(
+                  color: const Color(0xFF059669),
+                  gradient: AppGlossyGradients.emerald,
+                  radius: 14,
+                  blur: 12,
+                  dy: 4,
+                  borderOpacity: 0.62,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const GlossySheenOverlay(
+                        heightFraction: 0.48,
+                        opacity: 0.34,
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                        ),
+                        onPressed: _isLoading ? null : _handleSubmit,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    isLogin
+                                        ? Icons.login_rounded
+                                        : Icons.person_add_alt_1_rounded,
+                                    size: 19,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    isLogin ? 'Login' : 'Register',
+                                    style: AppTypography.authButton.copyWith(
+                                      shadows: const [
+                                        Shadow(
+                                          color: Color(0x330F172A),
+                                          blurRadius: 4,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
                     ],
                   ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: _isLoading ? null : _handleSubmit,
-                  child: _isLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(isLogin ? Icons.login_rounded : Icons.person_add_alt_1_rounded, size: 19),
-                            const SizedBox(width: 8),
-                            Text(
-                              isLogin ? 'Login' : 'Register',
-                              style: AppTypography.authButton,
-                            ),
-                          ],
-                        ),
                 ),
               ),
             ),
@@ -1743,8 +1900,32 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
         ),
       ),
     ),
-  ),
-);
+  );
+
+    if (!isDesktop) {
+      return cardContent;
+    }
+
+    return Container(
+      height: fillHeight ? double.infinity : null,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 24,
+        accent: const Color(0xFF00B96B),
+        borderWidth: 2.0,
+        topAlpha: 14,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.16, opacity: 0.30),
+            ),
+            cardContent,
+          ],
+        ),
+      ),
+    );
 }
 
   Widget _buildUnifiedLoginField() {

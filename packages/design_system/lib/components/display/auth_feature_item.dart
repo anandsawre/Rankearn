@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/typography.dart';
 
 /// Reusable educational feature bullet for the Authentication Hero section
@@ -26,22 +27,13 @@ class AuthFeatureItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Squircle Icon
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: iconBgColor,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: [
-              BoxShadow(
-                color: iconBgColor.withValues(alpha: 0.3),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Center(child: Icon(icon, color: Colors.white, size: 20)),
+        // Glossy 3D Squircle Icon Pod
+        GlossyIconPod(
+          icon: icon,
+          color: iconBgColor,
+          size: 40,
+          iconSize: 20,
+          radius: 12,
         ),
         const SizedBox(width: 12),
 
@@ -66,8 +58,8 @@ class AuthFeatureItem extends StatelessWidget {
               Text(
                 description,
                 style: AppTypography.authSubtitle.copyWith(
-                  color: descriptionColor ?? Colors.black,
-                  fontWeight: FontWeight.w500,
+                  color: descriptionColor ?? AppGlossyColors.navyBody,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.1,
                 ),
                 maxLines: 1,
