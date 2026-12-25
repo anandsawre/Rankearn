@@ -37,13 +37,13 @@ void main() {
 
         expect(tester.takeException(), isNull);
         final bannerSize = tester.getSize(find.byType(HeroPromoBanner));
-        if (width >= 600) {
+        if (bannerSize.width < 420) {
+          expect(bannerSize.height, closeTo(174.0, 0.5));
+        } else {
           expect(
             bannerSize.width / bannerSize.height,
             closeTo(1520 / 556, 0.05),
           );
-        } else {
-          expect(bannerSize.height, greaterThanOrEqualTo(188));
         }
         expect(find.text('Learn & Practice'), findsOneWidget);
         expect(find.text('Earn '), findsOneWidget);

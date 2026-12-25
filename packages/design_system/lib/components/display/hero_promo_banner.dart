@@ -37,15 +37,12 @@ class HeroPromoBanner extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final isCompact = constraints.maxWidth < 600;
+        final isCompact = constraints.maxWidth < 420;
         final aspectHeight = constraints.maxWidth * (556 / 1520);
-        final minMobileHeight = constraints.maxWidth < 420
-            ? 188.0
-            : isCompact
-                ? 198.0
-                : 0.0;
+        // Mobile (< 420px) matches TestsHeroBanner height (174px).
+        // Tablet/Desktop (>= 420px) keeps original exact 1520 x 556 ratio.
         final bannerHeight =
-            aspectHeight < minMobileHeight ? minMobileHeight : aspectHeight;
+            isCompact && aspectHeight < 174.0 ? 174.0 : aspectHeight;
         final virtualHeight =
             (1520.0 * bannerHeight / constraints.maxWidth).clamp(556.0, 1100.0);
 
@@ -199,13 +196,13 @@ class _WideHeroBanner extends StatelessWidget {
     final bottomShift = extra * 0.78;
     final sceneShift = extra * 0.36;
 
-    // Scale student portrait proportionally to banner height so she stays
-    // prominent on both desktop (~94% tall) and taller mobile banners (~84%).
-    final girlHeight = virtualHeight * (0.94 - 0.10 * t);
+    // Scale student portrait proportionally to banner height; slightly larger
+    // on mobile (102% tall with gentle bottom bleed) for bold editorial framing.
+    final girlHeight = virtualHeight * (0.94 + 0.08 * t);
     final girlWidth = girlHeight * (665.0 / 720.0);
-    final faceCenterX = 204.0 - 4.0 * t;
+    final faceCenterX = 204.0 + 18.0 * t;
     final girlLeft = faceCenterX - girlWidth * 0.52;
-    final girlClipWidth = 414.0 - 14.0 * t;
+    final girlClipWidth = 414.0 + 28.0 * t;
 
     return Stack(
       fit: StackFit.expand,
@@ -247,17 +244,19 @@ class _WideHeroBanner extends StatelessWidget {
                           Colors.white,
                           Color(0x00FFFFFF),
                         ],
-                        stops: [0.0, 0.90, 1.0],
+                        stops: [0.0, 0.88, 1.0],
                       ).createShader(bounds),
                       child: Stack(
                         clipBehavior: Clip.hardEdge,
                         children: [
                           Positioned(
                             left: girlLeft,
-                            bottom: 0,
+                            bottom: -18.0 * t,
                             width: girlWidth,
                             height: girlHeight,
-                            child: _StudentPortraitSlot(assetPath: studentAsset),
+                            child: _StudentPortraitSlot(
+                              assetPath: studentAsset,
+                            ),
                           ),
                         ],
                       ),
@@ -309,19 +308,19 @@ class _WideHeroBanner extends StatelessWidget {
 
                           // Bold italic headline: "Learn & Practice"
                           Positioned(
-                            left: 56,
-                            top: 84 + topShift,
-                            width: 624,
-                            height: 72,
-                            child: const Center(
+                            left: 56 - 6 * t,
+                            top: 84 + topShift - 6 * t,
+                            width: 624 + 16 * t,
+                            height: 72 + 20 * t,
+                            child: Center(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   'Learn & Practice',
                                   maxLines: 1,
                                   style: TextStyle(
-                                    color: Color(0xFF100C3B),
-                                    fontSize: 60,
+                                    color: const Color(0xFF100C3B),
+                                    fontSize: 60 + 18 * t,
                                     fontWeight: FontWeight.w900,
                                     fontStyle: FontStyle.italic,
                                     letterSpacing: -1.4,
@@ -335,48 +334,50 @@ class _WideHeroBanner extends StatelessWidget {
                           // Glossy "Earn Rewards" capsule pill + flanking golden laurels
                           Positioned(
                             left: 32,
-                            top: 148 + topShift,
+                            top: 148 + topShift + 12 * t,
                             width: 668,
-                            height: 116,
-                            child: const _EarnRewardsPill(
+                            height: 116 + 24 * t,
+                            child: _EarnRewardsPill(
                               pillWidth: 562,
-                              pillHeight: 88,
-                              fontSize: 62,
-                              laurelSize: Size(64, 112),
+                              pillHeight: 88 + 24 * t,
+                              fontSize: 62 + 12 * t,
+                              laurelSize: Size(64, 112 + 18 * t),
                             ),
                           ),
 
                           // 2-line description + lavender pill behind "Rankearn."
                           Positioned(
                             left: 68,
-                            top: 266 + midShift,
-                            width: 600,
-                            child: const _HeroDescription(
-                              fontSize: 28.5,
+                            top: 266 + midShift - 4 * t,
+                            width: 600 + 36 * t,
+                            child: _HeroDescription(
+                              fontSize: 28.5 + 10.0 * t,
+                              fontWeight:
+                                  t > 0.3 ? FontWeight.w700 : FontWeight.w600,
                               textAlign: TextAlign.left,
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              dividerWidth: 108,
-                              dividerHeight: 6.2,
+                              dividerWidth: 108 + 28 * t,
+                              dividerHeight: 6.2 + 1.8 * t,
                             ),
                           ),
 
                           // Interactive glossy 3D golden "Start Learning" CTA button
                           Positioned(
                             left: 66,
-                            top: 394 + bottomShift,
+                            top: 394 + bottomShift - 18 * t,
                             width: 444,
-                            height: 101,
+                            height: 101 + 21 * t,
                             child: _GlossyGoldenCtaButton(
                               onPressed: onStartLearning,
-                              fontSize: 38,
-                              arrowDiscSize: 67,
+                              fontSize: 38 + 9 * t,
+                              arrowDiscSize: 67 + 11 * t,
                             ),
                           ),
 
                           // Warm lens flare kissing bottom-left of CTA
                           Positioned(
                             left: 124,
-                            top: 465 + bottomShift,
+                            top: 465 + bottomShift - 18 * t,
                             width: 44,
                             height: 44,
                             child: const IgnorePointer(
@@ -390,41 +391,44 @@ class _WideHeroBanner extends StatelessWidget {
                           // 3 decorative frosted white feature pills
                           Positioned(
                             left: 536,
-                            top: 408 + bottomShift,
-                            child: const _DecorativeFeaturePill(
+                            top: 408 + bottomShift - 10 * t,
+                            child: _DecorativeFeaturePill(
                               width: 204,
-                              height: 86,
+                              height: 86 + 22 * t,
+                              horizontalPadding: 16 - 5 * t,
                               iconType: HeroBannerMiniIconType.clipboardPencil,
                               line1: 'Practice',
                               line2: 'Tests',
-                              fontSize: 21,
-                              iconSize: 54,
+                              fontSize: 21 + 7 * t,
+                              iconSize: 54 - 8 * t,
                             ),
                           ),
                           Positioned(
                             left: 754,
-                            top: 408 + bottomShift,
-                            child: const _DecorativeFeaturePill(
+                            top: 408 + bottomShift - 10 * t,
+                            child: _DecorativeFeaturePill(
                               width: 192,
-                              height: 86,
+                              height: 86 + 22 * t,
+                              horizontalPadding: 16 - 5 * t,
                               iconType: HeroBannerMiniIconType.coinsMini,
                               line1: 'Win',
                               line2: 'Coins',
-                              fontSize: 21,
-                              iconSize: 54,
+                              fontSize: 21 + 7 * t,
+                              iconSize: 54 - 8 * t,
                             ),
                           ),
                           Positioned(
                             left: 960,
-                            top: 408 + bottomShift,
-                            child: const _DecorativeFeaturePill(
+                            top: 408 + bottomShift - 10 * t,
+                            child: _DecorativeFeaturePill(
                               width: 204,
-                              height: 86,
+                              height: 86 + 22 * t,
+                              horizontalPadding: 16 - 5 * t,
                               iconType: HeroBannerMiniIconType.barChart,
                               line1: 'Track',
                               line2: 'Progress',
-                              fontSize: 21,
-                              iconSize: 54,
+                              fontSize: 21 + 7 * t,
+                              iconSize: 54 - 8 * t,
                             ),
                           ),
                         ],
@@ -662,6 +666,7 @@ class _EarnRewardsPill extends StatelessWidget {
 
 class _HeroDescription extends StatelessWidget {
   final double fontSize;
+  final FontWeight fontWeight;
   final TextAlign textAlign;
   final CrossAxisAlignment crossAxisAlignment;
   final double dividerWidth;
@@ -669,6 +674,7 @@ class _HeroDescription extends StatelessWidget {
 
   const _HeroDescription({
     required this.fontSize,
+    this.fontWeight = FontWeight.w600,
     required this.textAlign,
     required this.crossAxisAlignment,
     required this.dividerWidth,
@@ -680,51 +686,61 @@ class _HeroDescription extends StatelessWidget {
     final textStyle = TextStyle(
       color: const Color(0xFF120F3C),
       fontSize: fontSize,
-      fontWeight: FontWeight.w600,
+      fontWeight: fontWeight,
       letterSpacing: -0.35,
-      height: 1.25,
+      height: 1.22,
     );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: crossAxisAlignment,
       children: [
-        Text(
-          'Take tests, improve your skills and',
-          textAlign: textAlign,
-          style: textStyle,
-        ),
-        const SizedBox(height: 2),
-        Wrap(
+        FittedBox(
+          fit: BoxFit.scaleDown,
           alignment: textAlign == TextAlign.center
-              ? WrapAlignment.center
-              : WrapAlignment.start,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 6,
-          runSpacing: 2,
-          children: [
-            Text('earn coins with', style: textStyle),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: fontSize * 0.28,
-                vertical: fontSize * 0.06,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xC7E5D7FF),
-                borderRadius: BorderRadius.circular(fontSize * 0.34),
-              ),
-              child: Text(
-                'Rankearn.',
-                style: TextStyle(
-                  color: const Color(0xFF0F0D3B),
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.45,
-                  height: 1.15,
+              ? Alignment.center
+              : Alignment.centerLeft,
+          child: Text(
+            'Take tests, improve your skills and',
+            maxLines: 1,
+            textAlign: textAlign,
+            style: textStyle,
+          ),
+        ),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: textAlign == TextAlign.center
+              ? Alignment.center
+              : Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text('earn coins with', style: textStyle),
+              const SizedBox(width: 6),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: fontSize * 0.28,
+                  vertical: fontSize * 0.06,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xC7E5D7FF),
+                  borderRadius: BorderRadius.circular(fontSize * 0.34),
+                ),
+                child: Text(
+                  'Rankearn.',
+                  style: TextStyle(
+                    color: const Color(0xFF0F0D3B),
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.45,
+                    height: 1.12,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         SizedBox(height: fontSize * 0.38),
         Container(
@@ -983,6 +999,7 @@ class _PurpleArrowDisc extends StatelessWidget {
 class _DecorativeFeaturePill extends StatelessWidget {
   final double width;
   final double height;
+  final double horizontalPadding;
   final HeroBannerMiniIconType iconType;
   final String line1;
   final String line2;
@@ -992,6 +1009,7 @@ class _DecorativeFeaturePill extends StatelessWidget {
   const _DecorativeFeaturePill({
     required this.width,
     required this.height,
+    this.horizontalPadding = 16,
     required this.iconType,
     required this.line1,
     required this.line2,
@@ -1004,7 +1022,7 @@ class _DecorativeFeaturePill extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
         gradient: const LinearGradient(
