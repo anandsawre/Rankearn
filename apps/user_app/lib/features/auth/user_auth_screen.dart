@@ -482,7 +482,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
             child: AppBottomSheet(
               glossy: true,
-              accentColor: const Color(0xFF00B96B),
+              accentColor: const Color(0xFF8B5CF6),
               title: 'Reset Your Password',
               subtitle:
                   'Enter your registered email address. We will send you a password recovery link.',
@@ -646,7 +646,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           constraints: const BoxConstraints(maxWidth: 400),
           decoration: AppGlossyDecorations.porcelainCard(
             radius: 22,
-            accent: const Color(0xFF00B96B),
+            accent: const Color(0xFF8B5CF6),
             borderWidth: 2.0,
             topAlpha: 16,
           ),
@@ -725,14 +725,15 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 990;
         final isTablet = constraints.maxWidth >= 640 && constraints.maxWidth < 990;
-        final statusBarBgColor = isDesktop ? const Color(0xFFF4F8FF) : Colors.white;
+        final statusBarBgColor =
+            isDesktop ? const Color(0xFFF7F4FF) : const Color(0xFFFAF8FF);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.dark,
             statusBarBrightness: Brightness.light,
-            systemNavigationBarColor: Colors.white,
+            systemNavigationBarColor: Color(0xFFFAF8FF),
             systemNavigationBarIconBrightness: Brightness.dark,
           ),
           child: Scaffold(
@@ -743,7 +744,12 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                 if (isDesktop)
                   const Positioned.fill(
                     child: IgnorePointer(
-                      child: WaveBackground(glossy: true),
+                      child: WaveBackground(
+                        glossy: true,
+                        primaryColor: Color(0xFF8B5CF6),
+                        secondaryColor: Color(0xFF6366F1),
+                        accentColor: Color(0xFFE879F9),
+                      ),
                     ),
                   )
                 else
@@ -1742,8 +1748,8 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
               height: AppSpacing.adminControlHeight,
               child: Container(
                 decoration: AppGlossyDecorations.glossyButton(
-                  color: const Color(0xFF059669),
-                  gradient: AppGlossyGradients.emerald,
+                  color: const Color(0xFF7C3AED),
+                  gradient: AppGlossyGradients.purple,
                   radius: 14,
                   blur: 12,
                   dy: 4,
@@ -1909,9 +1915,9 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       height: fillHeight ? double.infinity : null,
       decoration: AppGlossyDecorations.porcelainCard(
         radius: 24,
-        accent: const Color(0xFF00B96B),
+        accent: const Color(0xFF8B5CF6),
         borderWidth: 2.0,
-        topAlpha: 14,
+        topAlpha: 16,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
@@ -2180,25 +2186,25 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
 const String _cornerSvgData = r'''<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
   <defs>
     <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#D7FF35"/>
-      <stop offset=".38" stop-color="#7BE900"/>
-      <stop offset=".75" stop-color="#16C83C"/>
-      <stop offset="1" stop-color="#009B54"/>
+      <stop offset="0" stop-color="#F5A3FF"/>
+      <stop offset=".38" stop-color="#C084FC"/>
+      <stop offset=".75" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#6D28D9"/>
     </linearGradient>
     <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00D77A"/>
-      <stop offset=".5" stop-color="#00A95E"/>
-      <stop offset="1" stop-color="#006B45"/>
+      <stop offset="0" stop-color="#A855F7"/>
+      <stop offset=".5" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#4C1D95"/>
     </linearGradient>
     <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#D8FFE7" stop-opacity=".78"/>
-      <stop offset=".55" stop-color="#8EF5BE" stop-opacity=".58"/>
-      <stop offset="1" stop-color="#B5FFD0" stop-opacity=".18"/>
+      <stop offset="0" stop-color="#F3E8FF" stop-opacity=".82"/>
+      <stop offset=".55" stop-color="#DDD6FE" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#EDE9FE" stop-opacity=".18"/>
     </linearGradient>
     <linearGradient id="highlight" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#D8FF45"/>
-      <stop offset=".55" stop-color="#A8FF39"/>
-      <stop offset="1" stop-color="#56E95B"/>
+      <stop offset="0" stop-color="#FDE6FF"/>
+      <stop offset=".55" stop-color="#E879F9"/>
+      <stop offset="1" stop-color="#C084FC"/>
     </linearGradient>
     <linearGradient id="glassSheen" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/>
@@ -2211,16 +2217,16 @@ const String _cornerSvgData = r'''<svg xmlns="http://www.w3.org/2000/svg" width=
       <stop offset="1" stop-color="#FFFFFF" stop-opacity=".28"/>
     </linearGradient>
     <radialGradient id="glow" cx=".78" cy=".3" r=".75">
-      <stop offset="0" stop-color="#52F500" stop-opacity=".34"/>
-      <stop offset="1" stop-color="#00A85B" stop-opacity="0"/>
+      <stop offset="0" stop-color="#C084FC" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="dot" cx=".3" cy=".25" r=".8">
-      <stop offset="0" stop-color="#A8FF36"/>
-      <stop offset="1" stop-color="#00A94F"/>
+      <stop offset="0" stop-color="#F0ABFC"/>
+      <stop offset="1" stop-color="#7C3AED"/>
     </radialGradient>
   </defs>
 
-  <!-- Soft ambient green glow, kept transparent outside the artwork -->
+  <!-- Soft ambient lavender-violet glow, kept transparent outside the artwork -->
   <path d="M760 0H1536V540C1440 510 1385 463 1320 398C1245 323 1185 282 1090 275C975 267 900 305 820 275C740 245 700 172 760 0Z"
         fill="url(#glow)"/>
 
@@ -2264,7 +2270,7 @@ const String _cornerSvgData = r'''<svg xmlns="http://www.w3.org/2000/svg" width=
 
   <!-- Soft translucent lower edge -->
   <path d="M735 0C820 60 860 130 920 190C990 260 1060 282 1145 270C1235 258 1300 225 1365 270C1430 315 1420 390 1475 450C1495 472 1515 485 1536 495"
-        fill="none" stroke="#B9FFD0" stroke-width="34" stroke-linecap="round" opacity=".24"/>
+        fill="none" stroke="#E9D5FF" stroke-width="34" stroke-linecap="round" opacity=".28"/>
 
   <!-- Glossy 3D dew droplets with white specular glints -->
   <circle cx="940" cy="132" r="13" fill="url(#dot)" opacity=".92"/>
@@ -2283,24 +2289,24 @@ const String _cornerSvgData = r'''<svg xmlns="http://www.w3.org/2000/svg" width=
 class _MobileCornerBlendedWavesPainter extends CustomPainter {
   const _MobileCornerBlendedWavesPainter();
 
-  // Color tokens extracted identically from corner.svg
-  static const Color _lime = Color(0xFFD7FF35);
-  static const Color _limeBright = Color(0xFF7BE900);
-  static const Color _emerald = Color(0xFF16C83C);
-  static const Color _mintBright = Color(0xFF00D77A);
-  static const Color _mintSoft = Color(0xFFD8FFE7);
-  static const Color _mintPastel = Color(0xFF8EF5BE);
-  static const Color _highlight = Color(0xFFD8FF45);
+  // Light lavender-purple color tokens matching corner ribbons & HeroPromoBanner
+  static const Color _lime = Color(0xFFF0ABFC);
+  static const Color _limeBright = Color(0xFFC084FC);
+  static const Color _emerald = Color(0xFF8B5CF6);
+  static const Color _mintBright = Color(0xFFA78BFA);
+  static const Color _mintSoft = Color(0xFFF3E8FF);
+  static const Color _mintPastel = Color(0xFFDDD6FE);
+  static const Color _highlight = Color(0xFFE879F9);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    // 1. Pure White Clean Base Canvas
+    // 1. Soft Light Lavender Porcelain Base Canvas
     canvas.drawRect(
       Rect.fromLTWH(0, 0, w, h),
-      Paint()..color = Colors.white,
+      Paint()..color = const Color(0xFFFAF8FF),
     );
 
     // 2. Top-Right Soft Ambient Mint Glow (Blends seamlessly with top corner SVG)
