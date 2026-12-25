@@ -42,7 +42,7 @@ class TestMetricCard extends StatelessWidget {
       watermarkIcon: icon,
       showDecorativeBackground: true,
       useGlossyPorcelain: true,
-      maxLabelLines: 2,
+      maxLabelLines: 1,
       labelStyle: const TextStyle(
         fontSize: 10.5,
         fontWeight: FontWeight.w700,

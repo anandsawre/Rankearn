@@ -120,46 +120,60 @@ class ContinueLearningCard extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      // Thumbnail Box
+                      // Glossy Emerald Thumbnail Box (matching play button)
                       Container(
                         width: 72,
                         height: 64,
                         decoration: BoxDecoration(
                           borderRadius: AppRadii.borderMd,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF38BDF8), Color(0xFF1E3A8A)],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                          gradient: AppGlossyGradients.emerald,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.60),
+                            width: 1.3,
                           ),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              icon ?? Icons.assignment_rounded,
-                              color: Colors.white,
-                              size: 26,
-                            ),
-                            const SizedBox(height: 2),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withAlpha(120),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                tag,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w700,
+                        child: ClipRRect(
+                          borderRadius: AppRadii.borderMd,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              const Positioned.fill(
+                                child: GlossySheenOverlay(
+                                  heightFraction: 0.48,
+                                  opacity: 0.34,
                                 ),
                               ),
-                            ),
-                          ],
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    icon ?? Icons.assignment_rounded,
+                                    color: Colors.white,
+                                    size: 26,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0x52052E16),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      tag,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 8,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),

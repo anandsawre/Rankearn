@@ -248,18 +248,36 @@ class AppMetricCard extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              label,
-                              style:
-                                  labelStyle ??
-                                  const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textSecondary,
-                                  ),
-                              maxLines: maxLabelLines,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            if (useGlossyPorcelain && maxLabelLines == 1)
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  label,
+                                  style:
+                                      labelStyle ??
+                                      const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                  maxLines: 1,
+                                  softWrap: false,
+                                ),
+                              )
+                            else
+                              Text(
+                                label,
+                                style:
+                                    labelStyle ??
+                                    const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                maxLines: maxLabelLines,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             const SizedBox(height: 2),
                             Text(
                               value,
