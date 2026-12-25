@@ -41,7 +41,7 @@ class SocialHandlesScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Connect with ',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'Segoe UI',
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
@@ -50,7 +50,7 @@ class SocialHandlesScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Rankearn',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'Segoe UI',
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           color: RankearnPosterScaffold.gold,
@@ -96,7 +96,7 @@ class SocialHandlesScreen extends StatelessWidget {
               const Text(
                 'Stay Connected & Updated!',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 15.5,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF0F172A),
@@ -234,7 +234,7 @@ class SocialHandlesScreen extends StatelessWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                   color: RankearnPosterScaffold.forestText,
@@ -373,7 +373,7 @@ class SocialHandlesScreen extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
+                              fontFamily: 'Segoe UI',
                               fontSize: isWide ? 14 : 11.2,
                               fontWeight: FontWeight.w800,
                               color: const Color(0xFF0F172A),
@@ -504,7 +504,7 @@ class SocialHandlesScreen extends StatelessWidget {
                     Text(
                       'Why Follow Us?',
                       style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
+                        fontFamily: 'Segoe UI',
                         fontSize: isWide ? 17 : 15,
                         fontWeight: FontWeight.w800,
                         color: RankearnPosterScaffold.forestText,
@@ -645,7 +645,7 @@ class _SocialBrandIcon extends StatelessWidget {
           child: Text(
             'f',
             style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
+              fontFamily: 'Segoe UI',
               fontSize: size * 0.72,
               fontWeight: FontWeight.w900,
               color: Colors.white,

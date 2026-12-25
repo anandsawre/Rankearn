@@ -187,7 +187,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     child: const Text(
                                       'Rank',
                                       style: TextStyle(
-                                        fontFamily: 'Plus Jakarta Sans',
+                                        fontFamily: 'Segoe UI',
                                         fontSize: 32,
                                         fontWeight: FontWeight.w800,
                                         letterSpacing: -0.8,
@@ -209,7 +209,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     child: const Text(
                                       'earn',
                                       style: TextStyle(
-                                        fontFamily: 'Plus Jakarta Sans',
+                                        fontFamily: 'Segoe UI',
                                         fontSize: 32,
                                         fontWeight: FontWeight.w800,
                                         letterSpacing: -0.8,

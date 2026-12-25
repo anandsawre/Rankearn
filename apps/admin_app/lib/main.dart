@@ -213,7 +213,7 @@ class RankearnAdminApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-        fontFamily: 'Plus Jakarta Sans',
+        fontFamily: 'Segoe UI',
         fontFamilyFallback: const ['Inter', 'Noto Sans Devanagari', 'Roboto', 'sans-serif'],
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF5636F5),
@@ -1043,7 +1043,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                             Text(
                               _adminDisplayName,
                               style: const TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: 'Segoe UI',
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: Color(0xFF1E293B),
@@ -1054,7 +1054,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                             Text(
                               _adminRoleLabel,
                               style: const TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: 'Segoe UI',
                                 fontSize: 11,
                                 color: Color(0xFF94A3B8),
                                 fontWeight: FontWeight.w500,
@@ -1124,7 +1124,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                   TextSpan(
                     text: 'Rank',
                     style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
+                      fontFamily: 'Segoe UI',
                       fontSize: isNarrow ? 16 : 18,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF101A3A),
@@ -1135,7 +1135,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                   TextSpan(
                     text: 'earn',
                     style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
+                      fontFamily: 'Segoe UI',
                       fontSize: isNarrow ? 16 : 18,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF5636F5),
@@ -1160,7 +1160,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
@@ -1215,7 +1215,7 @@ class _AdminAppShellState extends State<AdminAppShell> {
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 13,
                   fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
                   color: isActive ? const Color(0xFF5636F5) : const Color(0xFF334155),

@@ -134,7 +134,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Your ',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'Segoe UI',
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
@@ -143,7 +143,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Privacy Matters',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'Segoe UI',
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: RankearnPosterScaffold.gold,
@@ -269,7 +269,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: isWide ? 15 : 11,
                   fontWeight: FontWeight.w800,
                   color: RankearnPosterScaffold.forestText,
@@ -413,7 +413,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Segoe UI',
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: RankearnPosterScaffold.forestText,
@@ -474,7 +474,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 const Text(
                   '6. Your Rights',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Segoe UI',
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: RankearnPosterScaffold.forestText,
@@ -560,7 +560,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 const Text(
                   '9. Contact Us',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Segoe UI',
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: RankearnPosterScaffold.forestText,

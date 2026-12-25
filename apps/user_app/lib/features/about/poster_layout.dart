@@ -128,7 +128,7 @@ class RankearnPosterScaffold extends StatelessWidget {
                                                   text: 'Rank',
                                                   style: TextStyle(
                                                     fontFamily:
-                                                        'Plus Jakarta Sans',
+                                                        'Segoe UI',
                                                     fontSize: 22,
                                                     fontWeight: FontWeight.w900,
                                                     color: Colors.white,
@@ -139,7 +139,7 @@ class RankearnPosterScaffold extends StatelessWidget {
                                                   text: 'earn',
                                                   style: TextStyle(
                                                     fontFamily:
-                                                        'Plus Jakarta Sans',
+                                                        'Segoe UI',
                                                     fontSize: 22,
                                                     fontWeight: FontWeight.w900,
                                                     color: gold,
@@ -245,7 +245,7 @@ class PosterHighlightedTitle extends StatelessWidget {
         Text(
           prefix,
           style: const TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: 'Segoe UI',
             fontSize: 28,
             fontWeight: FontWeight.w900,
             color: RankearnPosterScaffold.forestText,
@@ -265,7 +265,7 @@ class PosterHighlightedTitle extends StatelessWidget {
               child: Text(
                 highlighted,
                 style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 26,
                   fontWeight: FontWeight.w900,
                   color: RankearnPosterScaffold.forestText,

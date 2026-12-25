@@ -6,7 +6,7 @@ import 'colors.dart';
 class AppTypography {
   AppTypography._();
 
-  static const String fontHeading = 'Plus Jakarta Sans';
+  static const String fontHeading = 'Segoe UI';
   static const String fontBody = 'Inter';
   static const String fontHindi = 'Noto Sans Devanagari';
 
@@ -18,14 +18,14 @@ class AppTypography {
   ];
 
   static const List<String> headingFallbacks = [
-    'Plus Jakarta Sans',
+    'Segoe UI',
     'Inter',
     'Noto Sans Devanagari',
     'Roboto',
     'sans-serif',
   ];
 
-  // --- Display & Hero (Plus Jakarta Sans) ---
+  // --- Display & Hero (Segoe UI) ---
   static const TextStyle displayHero = TextStyle(
     fontFamily: fontHeading,
     fontSize: 34,
@@ -62,7 +62,7 @@ class AppTypography {
     fontFamilyFallback: headingFallbacks,
   );
 
-  // --- Headings (Plus Jakarta Sans) ---
+  // --- Headings (Segoe UI) ---
   static const TextStyle pageHeading = TextStyle(
     fontFamily: fontHeading,
     fontSize: 24,

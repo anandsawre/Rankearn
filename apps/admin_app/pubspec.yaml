@@ -37,9 +37,16 @@ flutter:
     - assets/images/
     - assets/fonts/
   fonts:
-    - family: Plus Jakarta Sans
+    - family: Segoe UI
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
+        - asset: assets/fonts/SegoeUI-Regular.ttf
+        - asset: assets/fonts/SegoeUI-Italic.ttf
+          style: italic
+        - asset: assets/fonts/SegoeUI-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/SegoeUI-BoldItalic.ttf
+          weight: 700
+          style: italic
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Variable.ttf

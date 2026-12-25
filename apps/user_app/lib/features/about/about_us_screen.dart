@@ -160,7 +160,7 @@ class AboutUsScreen extends StatelessWidget {
                               TextSpan(
                                 text: 'Rank',
                                 style: TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontFamily: 'Segoe UI',
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                   color: Colors.white,
@@ -170,7 +170,7 @@ class AboutUsScreen extends StatelessWidget {
                               TextSpan(
                                 text: 'earn',
                                 style: TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontFamily: 'Segoe UI',
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                   color: _gold,
@@ -215,7 +215,7 @@ class AboutUsScreen extends StatelessWidget {
                           const Text(
                             'About Us',
                             style: TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
+                              fontFamily: 'Segoe UI',
                               fontSize: 32,
                               fontWeight: FontWeight.w900,
                               color: _forestText,
@@ -393,7 +393,7 @@ class AboutUsScreen extends StatelessWidget {
               child: Text(
                 'What We Do?',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: isWide ? 17 : 14.5,
                   fontWeight: FontWeight.w800,
                   color: _forestText,
@@ -628,7 +628,7 @@ class AboutUsScreen extends StatelessWidget {
               child: const Text(
                 'Our Key Features',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: _forestText,
@@ -688,7 +688,7 @@ class AboutUsScreen extends StatelessWidget {
                 child: Text(
                   'Our Mission',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Segoe UI',
                     fontSize: isWide ? 18 : 15.5,
                     fontWeight: FontWeight.w800,
                     color: _forestText,
@@ -749,7 +749,7 @@ class AboutUsScreen extends StatelessWidget {
                 child: Text(
                   'Our Vision',
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Segoe UI',
                     fontSize: isWide ? 18 : 15.5,
                     fontWeight: FontWeight.w800,
                     color: _forestText,
@@ -844,7 +844,7 @@ class AboutUsScreen extends StatelessWidget {
                   Text(
                     'Our Commitment',
                     style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
+                      fontFamily: 'Segoe UI',
                       fontSize: isWide ? 18 : 16,
                       fontWeight: FontWeight.w800,
                       color: _forestText,
@@ -902,7 +902,7 @@ class AboutUsScreen extends StatelessWidget {
                             TextSpan(
                               text: 'Join ',
                               style: TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: 'Segoe UI',
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
@@ -911,7 +911,7 @@ class AboutUsScreen extends StatelessWidget {
                             TextSpan(
                               text: 'Rankearn',
                               style: TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
+                                fontFamily: 'Segoe UI',
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,
                                 color: _gold,

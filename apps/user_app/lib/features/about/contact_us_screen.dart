@@ -41,7 +41,7 @@ class ContactUsScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Rank',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'Segoe UI',
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
@@ -50,7 +50,7 @@ class ContactUsScreen extends StatelessWidget {
                       TextSpan(
                         text: 'earn ',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'Segoe UI',
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           color: RankearnPosterScaffold.gold,
@@ -59,7 +59,7 @@ class ContactUsScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Support',
                         style: TextStyle(
-                          fontFamily: 'Plus Jakarta Sans',
+                          fontFamily: 'Segoe UI',
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
@@ -105,7 +105,7 @@ class ContactUsScreen extends StatelessWidget {
                 const Text(
                   "We're here to help you!",
                   style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Segoe UI',
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF0F172A),
@@ -205,7 +205,7 @@ class ContactUsScreen extends StatelessWidget {
               child: const Text(
                 'Reach Us Anytime',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: RankearnPosterScaffold.forestText,
@@ -331,7 +331,7 @@ class ContactUsScreen extends StatelessWidget {
               child: const Text(
                 'Our Contact Details',
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Segoe UI',
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
@@ -373,7 +373,7 @@ class ContactUsScreen extends StatelessWidget {
                     Text(
                       'Our Office',
                       style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
+                        fontFamily: 'Segoe UI',
                         fontSize: isWide ? 16 : 12.5,
                         fontWeight: FontWeight.w800,
                         color: RankearnPosterScaffold.forestText,
@@ -425,7 +425,7 @@ class ContactUsScreen extends StatelessWidget {
                     Text(
                       'Support Hours',
                       style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
+                        fontFamily: 'Segoe UI',
                         fontSize: isWide ? 16 : 12.5,
                         fontWeight: FontWeight.w800,
                         color: RankearnPosterScaffold.forestText,
@@ -502,7 +502,7 @@ class ContactUsScreen extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
+                    fontFamily: 'Segoe UI',
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF0F172A),
@@ -571,7 +571,7 @@ class ContactUsScreen extends StatelessWidget {
                   const Text(
                     'Still need help?',
                     style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
+                      fontFamily: 'Segoe UI',
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: RankearnPosterScaffold.forestText,

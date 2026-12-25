@@ -322,7 +322,7 @@ class TermsOfUseScreen extends StatelessWidget {
                   Text(
                     item.title,
                     style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
+                      fontFamily: 'Segoe UI',
                       fontSize: isWide ? 14.5 : 10.5,
                       fontWeight: FontWeight.w800,
                       color: RankearnPosterScaffold.forestText,
