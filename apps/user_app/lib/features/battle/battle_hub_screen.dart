@@ -1859,19 +1859,16 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: AppBottomSheet(
+        glossy: true,
+        accentColor: const Color(0xFFF97316),
         title: 'Custom Battle Room',
         subtitle: 'Create a private 1v1 room or join with code',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFEDD5),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(
-            Icons.meeting_room_rounded,
-            color: Color(0xFFF97316),
-            size: 20,
-          ),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.meeting_room_rounded,
+          color: Color(0xFFF97316),
+          size: 38,
+          iconSize: 20,
+          radius: 12,
         ),
         showCloseButton: false,
         child: Column(
@@ -1883,42 +1880,18 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
             Row(
               children: [
                 Expanded(
-                  child: AppButton(
+                  child: _buildModalTabButton(
                     label: 'Create Room',
-                    size: AppButtonSize.small,
-                    variant: _isCreateTab
-                        ? AppButtonVariant.primary
-                        : AppButtonVariant.secondary,
-                    glossy: _isCreateTab,
-                    backgroundColor: _isCreateTab
-                        ? const Color(0xFFF97316)
-                        : const Color(0xFFF1F5F9),
-                    foregroundColor: _isCreateTab
-                        ? Colors.white
-                        : AppGlossyColors.navyBody,
-                    borderRadius: BorderRadius.circular(12),
-                    fullWidth: true,
-                    onPressed: () => setState(() => _isCreateTab = true),
+                    isSelected: _isCreateTab,
+                    onTap: () => setState(() => _isCreateTab = true),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: AppButton(
+                  child: _buildModalTabButton(
                     label: 'Join Room',
-                    size: AppButtonSize.small,
-                    variant: !_isCreateTab
-                        ? AppButtonVariant.primary
-                        : AppButtonVariant.secondary,
-                    glossy: !_isCreateTab,
-                    backgroundColor: !_isCreateTab
-                        ? const Color(0xFFF97316)
-                        : const Color(0xFFF1F5F9),
-                    foregroundColor: !_isCreateTab
-                        ? Colors.white
-                        : AppGlossyColors.navyBody,
-                    borderRadius: BorderRadius.circular(12),
-                    fullWidth: true,
-                    onPressed: () => setState(() => _isCreateTab = false),
+                    isSelected: !_isCreateTab,
+                    onTap: () => setState(() => _isCreateTab = false),
                   ),
                 ),
               ],
@@ -1931,27 +1904,40 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                 text: 'Subject',
               ),
               const SizedBox(height: 8),
-              AppDropdown<String>.simple(
-                value: _subjects.contains(_selectedSubject)
-                    ? _selectedSubject
-                    : 'All Subjects',
-                items: _subjects,
-                prefixIcon: const Icon(
-                  Icons.menu_book_rounded,
-                  size: 18,
-                  color: Color(0xFFF97316),
+              Container(
+                decoration: AppGlossyDecorations.porcelainCard(
+                  radius: 12,
+                  borderWidth: 1.4,
                 ),
-                focusedBorderColor: const Color(0xFFF97316),
-                borderRadius: BorderRadius.circular(10),
-                onChanged: (val) {
-                  if (val != null) {
-                    setState(() {
-                      _selectedSubject = val;
-                      _selectedChapter = 'All Chapters';
-                    });
-                    _loadChapters(val);
-                  }
-                },
+                child: AppDropdown<String>.simple(
+                  value: _subjects.contains(_selectedSubject)
+                      ? _selectedSubject
+                      : 'All Subjects',
+                  items: _subjects,
+                  prefixIcon: const Icon(
+                    Icons.menu_book_rounded,
+                    size: 18,
+                    color: Color(0xFFF97316),
+                  ),
+                  fillColor: Colors.transparent,
+                  borderColor: Colors.transparent,
+                  focusedBorderColor: const Color(0xFFF97316),
+                  borderRadius: BorderRadius.circular(12),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppGlossyColors.navyHeading,
+                  ),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() {
+                        _selectedSubject = val;
+                        _selectedChapter = 'All Chapters';
+                      });
+                      _loadChapters(val);
+                    }
+                  },
+                ),
               ),
               if (_selectedSubject != 'All Subjects') ...[
                 const SizedBox(height: 12),
@@ -1960,21 +1946,34 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                   text: 'Chapter / Topic',
                 ),
                 const SizedBox(height: 8),
-                AppDropdown<String>.simple(
-                  value: _chapters.contains(_selectedChapter)
-                      ? _selectedChapter
-                      : 'All Chapters',
-                  items: _chapters,
-                  prefixIcon: const Icon(
-                    Icons.topic_rounded,
-                    size: 18,
-                    color: Color(0xFFF97316),
+                Container(
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 12,
+                    borderWidth: 1.4,
                   ),
-                  focusedBorderColor: const Color(0xFFF97316),
-                  borderRadius: BorderRadius.circular(10),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedChapter = val);
-                  },
+                  child: AppDropdown<String>.simple(
+                    value: _chapters.contains(_selectedChapter)
+                        ? _selectedChapter
+                        : 'All Chapters',
+                    items: _chapters,
+                    prefixIcon: const Icon(
+                      Icons.topic_rounded,
+                      size: 18,
+                      color: Color(0xFFF97316),
+                    ),
+                    fillColor: Colors.transparent,
+                    borderColor: Colors.transparent,
+                    focusedBorderColor: const Color(0xFFF97316),
+                    borderRadius: BorderRadius.circular(12),
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppGlossyColors.navyHeading,
+                    ),
+                    onChanged: (val) {
+                      if (val != null) setState(() => _selectedChapter = val);
+                    },
+                  ),
                 ),
               ],
               const SizedBox(height: 12),
@@ -2084,15 +2083,53 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                 onPressed: _isSubmitting ? null : _handleCreateRoom,
               ),
             ] else ...[
-              const Text('Enter 6-Digit Room Code:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              const Text(
+                'Enter 6-Digit Room Code:',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppGlossyColors.navyHeading,
+                ),
+              ),
               const SizedBox(height: 8),
-              TextField(
-                controller: _codeController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: 'e.g. RK-7821',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              Container(
+                decoration: AppGlossyDecorations.porcelainCard(
+                  radius: 12,
+                  borderWidth: 1.4,
+                ),
+                child: TextField(
+                  controller: _codeController,
+                  textCapitalization: TextCapitalization.characters,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppGlossyColors.navyHeading,
+                    letterSpacing: 1.1,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'e.g. RK-7821',
+                    hintStyle: const TextStyle(
+                      color: AppGlossyColors.navyBody,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0,
+                    ),
+                    filled: true,
+                    fillColor: Colors.transparent,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(color: Colors.transparent),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: const BorderSide(
+                        color: Color(0xFFF97316),
+                        width: 1.6,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -2126,17 +2163,92 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
     );
   }
 
+  Widget _buildModalTabButton({
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 38,
+          alignment: Alignment.center,
+          decoration: isSelected
+              ? AppGlossyDecorations.glossyButton(
+                  color: const Color(0xFFF97316),
+                  radius: 12,
+                  blur: 10,
+                  dy: 3,
+                  borderOpacity: 0.62,
+                )
+              : BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppGlossyColors.divider,
+                    width: 1.2,
+                  ),
+                ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (isSelected)
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.48,
+                      opacity: 0.34,
+                    ),
+                  ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color:
+                        isSelected ? Colors.white : AppGlossyColors.navyBody,
+                    shadows: isSelected
+                        ? const [
+                            Shadow(
+                              color: Color(0x330F172A),
+                              blurRadius: 4,
+                              offset: Offset(0, 1),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSectionLabel({required IconData icon, required String text}) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: const Color(0xFF64748B)),
-        const SizedBox(width: 5),
+        Icon(icon, size: 14.5, color: const Color(0xFFF97316)),
+        const SizedBox(width: 6),
         Text(
           text,
           style: const TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF334155),
+            fontWeight: FontWeight.w800,
+            color: AppGlossyColors.navyHeading,
           ),
         ),
       ],
@@ -2148,29 +2260,63 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFFF7ED) : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? const Color(0xFFF97316) : const Color(0xFFE2E8F0),
-            width: isSelected ? 1.5 : 1.0,
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(11),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(11),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 38,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: isSelected
+                ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFFFEDD5)],
+                  )
+                : const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                  ),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: isSelected
+                  ? const Color(0xFFF97316)
+                  : AppGlossyColors.divider,
+              width: isSelected ? 1.5 : 1.1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFFF97316).withValues(alpha: 0.20),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : const [
+                    BoxShadow(
+                      color: Color(0x0D182258),
+                      blurRadius: 4,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
           ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: isSelected ? const Color(0xFFEA580C) : const Color(0xFF475569),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: isSelected
+                  ? const Color(0xFFEA580C)
+                  : AppGlossyColors.navyBody,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
       ),
     );

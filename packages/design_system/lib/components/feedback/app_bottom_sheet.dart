@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/shadows.dart';
 import '../../tokens/spacing.dart';
@@ -58,6 +59,12 @@ class AppBottomSheet extends StatelessWidget {
   /// Optional sticky bottom action widget (e.g. CTA button, primary submit).
   final Widget? bottomAction;
 
+  /// Opt-in glossy porcelain surface styling matching the user_app visual language.
+  final bool glossy;
+
+  /// Optional accent color for tinting the glossy porcelain surface.
+  final Color? accentColor;
+
   const AppBottomSheet({
     super.key,
     this.header,
@@ -74,6 +81,8 @@ class AppBottomSheet extends StatelessWidget {
     this.scrollable = true,
     required this.child,
     this.bottomAction,
+    this.glossy = false,
+    this.accentColor,
   });
 
   /// Opens the bottom sheet with standard modal configuration and dismiss gestures.
@@ -103,6 +112,81 @@ class AppBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
 
+    final sheetBody = Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: contentPadding ?? AppSpacing.bottomSheetPadding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Top Drag Handle Pill
+              if (showDragHandle) ...[
+                Center(
+                  child: Container(
+                    width: AppSpacing.bottomSheetDragHandleWidth,
+                    height: AppSpacing.bottomSheetDragHandleHeight,
+                    margin: const EdgeInsets.only(top: 4, bottom: 14),
+                    decoration: BoxDecoration(
+                      color: glossy
+                          ? AppGlossyColors.navyBody.withValues(alpha: 0.25)
+                          : AppColors.bottomSheetDragHandle,
+                      borderRadius: AppRadii.bottomSheetDragHandle,
+                    ),
+                  ),
+                ),
+              ],
+
+              // 2. Header Section
+              if (header != null) ...[
+                header!,
+                const SizedBox(height: 14),
+                Divider(
+                  color: glossy
+                      ? AppGlossyColors.divider
+                      : AppColors.bottomSheetBorder,
+                  height: 1,
+                ),
+                const SizedBox(height: 14),
+              ] else if (title != null) ...[
+                _buildStandardHeader(context),
+                const SizedBox(height: 14),
+                Divider(
+                  color: glossy
+                      ? AppGlossyColors.divider
+                      : AppColors.bottomSheetBorder,
+                  height: 1,
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // 3. Scrollable or Flexible Body
+              if (scrollable)
+                Flexible(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: child,
+                  ),
+                )
+              else
+                Flexible(child: child),
+
+              // 4. Sticky Bottom Action CTA
+              if (bottomAction != null) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: bottomAction!,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+
     return Align(
       alignment: Alignment.bottomCenter,
       child: Container(
@@ -110,73 +194,43 @@ class AppBottomSheet extends StatelessWidget {
           maxHeight: screenHeight * maxHeightRatio,
           maxWidth: maxWidth,
         ),
-        decoration: const BoxDecoration(
-          color: AppColors.bottomSheetBg,
-          borderRadius: AppRadii.bottomSheet,
-          boxShadow: AppShadows.bottomSheet,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: contentPadding ?? AppSpacing.bottomSheetPadding,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Top Drag Handle Pill
-                  if (showDragHandle) ...[
-                    Center(
-                      child: Container(
-                        width: AppSpacing.bottomSheetDragHandleWidth,
-                        height: AppSpacing.bottomSheetDragHandleHeight,
-                        margin: const EdgeInsets.only(top: 4, bottom: 14),
-                        decoration: const BoxDecoration(
-                          color: AppColors.bottomSheetDragHandle,
-                          borderRadius: AppRadii.bottomSheetDragHandle,
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  // 2. Header Section
-                  if (header != null) ...[
-                    header!,
-                    const SizedBox(height: 14),
-                    const Divider(color: AppColors.bottomSheetBorder, height: 1),
-                    const SizedBox(height: 14),
-                  ] else if (title != null) ...[
-                    _buildStandardHeader(context),
-                    const SizedBox(height: 14),
-                    const Divider(color: AppColors.bottomSheetBorder, height: 1),
-                    const SizedBox(height: 14),
-                  ],
-
-                  // 3. Scrollable or Flexible Body
-                  if (scrollable)
-                    Flexible(
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        child: child,
-                      ),
-                    )
-                  else
-                    Flexible(child: child),
-
-                  // 4. Sticky Bottom Action CTA
-                  if (bottomAction != null) ...[
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: bottomAction!,
-                    ),
-                  ],
-                ],
+        decoration: glossy
+            ? BoxDecoration(
+                gradient: accentColor != null
+                    ? AppGlossyGradients.tintedPorcelain(
+                        accentColor!,
+                        topAlpha: 16,
+                      )
+                    : AppGlossyGradients.porcelainSurface,
+                borderRadius: AppRadii.bottomSheet,
+                border: const Border(
+                  top: BorderSide(color: Colors.white, width: 2.0),
+                  left: BorderSide(color: Colors.white, width: 1.5),
+                  right: BorderSide(color: Colors.white, width: 1.5),
+                ),
+                boxShadow: AppShadows.bottomSheet,
+              )
+            : const BoxDecoration(
+                color: AppColors.bottomSheetBg,
+                borderRadius: AppRadii.bottomSheet,
+                boxShadow: AppShadows.bottomSheet,
               ),
-            ),
-          ),
-        ),
+        child: glossy
+            ? ClipRRect(
+                borderRadius: AppRadii.bottomSheet,
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: GlossySheenOverlay(
+                        heightFraction: 0.24,
+                        opacity: 0.34,
+                      ),
+                    ),
+                    sheetBody,
+                  ],
+                ),
+              )
+            : sheetBody,
       ),
     );
   }
@@ -199,7 +253,11 @@ class AppBottomSheet extends StatelessWidget {
                   title!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bottomSheetTitle,
+                  style: glossy
+                      ? AppTypography.bottomSheetTitle.copyWith(
+                          color: AppGlossyColors.navyHeading,
+                        )
+                      : AppTypography.bottomSheetTitle,
                 ),
               if (subtitle != null) ...[
                 const SizedBox(height: 3),
@@ -207,7 +265,11 @@ class AppBottomSheet extends StatelessWidget {
                   subtitle!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bottomSheetSubtitle,
+                  style: glossy
+                      ? AppTypography.bottomSheetSubtitle.copyWith(
+                          color: AppGlossyColors.navyBody,
+                        )
+                      : AppTypography.bottomSheetSubtitle,
                 ),
               ],
             ],
