@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 
-/// Victory Celebratory Banner with Sunburst Rays, Golden Trophy,
-/// Laurel Wreath, 3D Green Victory Ribbon, and Confetti particles.
+/// Victory / Draw / Defeat Celebratory Banner with Sunburst Rays,
+/// glossy vector status emblem, 3D glossy ribbon pill, and confetti particles.
 class VictoryBanner extends StatefulWidget {
   final bool isVictory;
   final bool isDraw;
@@ -38,185 +39,152 @@ class _VictoryBannerState extends State<VictoryBanner>
         ? 'VICTORY!'
         : (widget.isDraw ? 'MATCH DRAW!' : 'DEFEAT!');
 
+    final accentColor = widget.isVictory
+        ? const Color(0xFF16A34A)
+        : (widget.isDraw ? const Color(0xFF0677E8) : const Color(0xFFE11D48));
+    final bannerGradient = widget.isVictory
+        ? AppGlossyGradients.emerald
+        : (widget.isDraw
+            ? AppGlossyGradients.blue
+            : AppGlossyGradients.crimson);
+    final emblemIcon = widget.isVictory
+        ? Icons.emoji_events_rounded
+        : (widget.isDraw
+            ? Icons.handshake_rounded
+            : Icons.heart_broken_rounded);
+    final emblemGradient = widget.isVictory
+        ? AppGlossyGradients.amber
+        : (widget.isDraw
+            ? AppGlossyGradients.blue
+            : AppGlossyGradients.crimson);
+    final emblemGlowColor = widget.isVictory
+        ? const Color(0xFFF59E0B)
+        : (widget.isDraw ? const Color(0xFF0677E8) : const Color(0xFFE11D48));
+
     return SizedBox(
-      height: 230,
+      height: 224,
       width: double.infinity,
-      child: AnimatedBuilder(
-        animation: _animController,
-        builder: (context, child) {
-          final t = _animController.value;
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _animController,
+          builder: (context, child) {
+            final t = _animController.value;
+            final bobY = math.sin(t * 2 * math.pi) * -4.0;
 
-          return Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              // 1. Radiant Green Sunburst / Background Glow
-              CustomPaint(
-                size: const Size(double.infinity, 230),
-                painter: _SunburstPainter(
-                  rotation: t * 2 * math.pi * 0.1,
-                  isVictory: widget.isVictory,
-                ),
-              ),
-
-              // 2. Floating Confetti Particles
-              if (widget.isVictory)
+            return Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                // 1. Soft Sunburst Rays / Background Glow
                 CustomPaint(
-                  size: const Size(double.infinity, 230),
-                  painter: _ConfettiPainter(progress: t),
+                  size: const Size(double.infinity, 224),
+                  painter: _SunburstPainter(
+                    rotation: t * 2 * math.pi * 0.08,
+                    color: accentColor,
+                  ),
                 ),
 
-              // 3. Central Trophy Artwork
-              // 3. Central Trophy Artwork & Ribbon
-              Positioned(
-                top: 14,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Trophy Cup with Crown & Laurels
-                    if (widget.isVictory)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // Left Laurel
-                          Transform.rotate(
-                            angle: -0.2,
-                            child: const Text(
-                              '🌿',
-                              style: TextStyle(fontSize: 36),
+                // 2. Floating Confetti Particles (Victory)
+                if (widget.isVictory)
+                  CustomPaint(
+                    size: const Size(double.infinity, 224),
+                    painter: _ConfettiPainter(progress: t),
+                  ),
+
+                // 3. Central Glossy Vector Emblem & Ribbon Pill
+                Positioned(
+                  top: 18,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Soft radial halo + Glossy circular emblem pod
+                      Transform.translate(
+                        offset: Offset(0, bobY),
+                        child: Container(
+                          width: 98,
+                          height: 98,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                emblemGlowColor.withValues(alpha: 0.28),
+                                emblemGlowColor.withValues(alpha: 0.0),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          alignment: Alignment.center,
+                          child: GlossyIconPod(
+                            icon: emblemIcon,
+                            gradient: emblemGradient,
+                            color: emblemGlowColor,
+                            size: 80,
+                            iconSize: 44,
+                            circle: true,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
 
-                          // Central Trophy with Crown & Sparkle
-                          Stack(
-                            alignment: Alignment.topCenter,
-                            clipBehavior: Clip.none,
+                      // 4. Glossy 3D Status Ribbon Pill
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: bannerGradient,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.65),
+                            width: 1.8,
+                          ),
+                          boxShadow: AppGlossyShadows.glow(
+                            accentColor,
+                            blur: 16,
+                            dy: 6,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: Stack(
+                            alignment: Alignment.center,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 2,
+                              const Positioned.fill(
+                                child: GlossySheenOverlay(
+                                  heightFraction: 0.48,
+                                  opacity: 0.42,
                                 ),
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      Color(0x60FFF9E6),
-                                      Color(0x00FFF9E6),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 34,
+                                  vertical: 10,
+                                ),
+                                child: Text(
+                                  title,
+                                  style: const TextStyle(
+                                    fontSize: 23,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                    letterSpacing: 1.6,
+                                    fontFamily: 'Inter',
+                                    shadows: [
+                                      Shadow(
+                                        color: Color(0x55000000),
+                                        blurRadius: 4,
+                                        offset: Offset(0, 2),
+                                      ),
                                     ],
                                   ),
-                                ),
-                                child: const Text(
-                                  '🏆',
-                                  style: TextStyle(fontSize: 66),
-                                ),
-                              ),
-                              const Positioned(
-                                top: -10,
-                                child: Text(
-                                  '👑',
-                                  style: TextStyle(fontSize: 26),
-                                ),
-                              ),
-                              const Positioned(
-                                top: -2,
-                                right: 0,
-                                child: Text(
-                                  '✨',
-                                  style: TextStyle(fontSize: 18),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(width: 6),
-
-                          // Right Laurel (mirrored)
-                          Transform(
-                            alignment: Alignment.center,
-                            transform: Matrix4.rotationY(math.pi)
-                              ..rotateZ(-0.2),
-                            child: const Text(
-                              '🌿',
-                              style: TextStyle(fontSize: 36),
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          widget.isDraw ? '🤝' : '💔',
-                          style: const TextStyle(fontSize: 58),
                         ),
                       ),
-                    const SizedBox(height: 6),
-
-                    // 4. Curved Green 3D Ribbon with VICTORY!
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 30,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: widget.isVictory
-                              ? const [Color(0xFF00C975), Color(0xFF007A43)]
-                              : (widget.isDraw
-                                    ? const [
-                                        Color(0xFF3B82F6),
-                                        Color(0xFF1D4ED8),
-                                      ]
-                                    : const [
-                                        Color(0xFFEF4444),
-                                        Color(0xFF991B1B),
-                                      ]),
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                (widget.isVictory
-                                        ? const Color(0xFF007A43)
-                                        : const Color(0xFF991B1B))
-                                    .withAlpha(120),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
-                        border: Border.all(
-                          color: Colors.white.withAlpha(80),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFFFFEB3B),
-                          letterSpacing: 1.5,
-                          fontFamily: 'Inter',
-                          shadows: [
-                            Shadow(
-                              color: Color(0x99000000),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -224,21 +192,20 @@ class _VictoryBannerState extends State<VictoryBanner>
 
 class _SunburstPainter extends CustomPainter {
   final double rotation;
-  final bool isVictory;
+  final Color color;
 
-  _SunburstPainter({required this.rotation, required this.isVictory});
+  const _SunburstPainter({required this.rotation, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, 70);
+    final center = Offset(size.width / 2, 74);
     final paint = Paint()
-      ..color = (isVictory ? const Color(0xFF00C975) : const Color(0xFFEF4444))
-          .withAlpha(20)
+      ..color = color.withValues(alpha: 0.08)
       ..style = PaintingStyle.fill;
 
     const numRays = 16;
     final angleStep = (2 * math.pi) / numRays;
-    final radius = size.width * 0.7;
+    final radius = size.width * 0.72;
 
     for (int i = 0; i < numRays; i += 2) {
       final startAngle = rotation + (i * angleStep);
@@ -256,22 +223,23 @@ class _SunburstPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SunburstPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _SunburstPainter oldDelegate) =>
+      oldDelegate.rotation != rotation || oldDelegate.color != color;
 }
 
 class _ConfettiPainter extends CustomPainter {
   final double progress;
 
-  _ConfettiPainter({required this.progress});
+  const _ConfettiPainter({required this.progress});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final colors = [
-      const Color(0xFFFFD54F),
-      const Color(0xFF00E676),
-      const Color(0xFFFFFFFF),
-      const Color(0xFFFF80AB),
-      const Color(0xFF40C4FF),
+    const colors = [
+      Color(0xFFFFD54F),
+      Color(0xFF00E676),
+      Color(0xFFFFFFFF),
+      Color(0xFFFF80AB),
+      Color(0xFF40C4FF),
     ];
 
     final random = math.Random(42);
@@ -280,10 +248,10 @@ class _ConfettiPainter extends CustomPainter {
       final baseX = random.nextDouble() * size.width;
       final startY = random.nextDouble() * 200;
       final speed = 1.0 + (random.nextDouble() * 1.5);
-      final currentY = (startY + (progress * 180 * speed)) % 220;
+      final currentY = (startY + (progress * 180 * speed)) % 214;
       final color = colors[i % colors.length];
 
-      final paint = Paint()..color = color.withAlpha(200);
+      final paint = Paint()..color = color.withValues(alpha: 0.8);
 
       canvas.save();
       canvas.translate(baseX, currentY);
@@ -299,5 +267,6 @@ class _ConfettiPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }

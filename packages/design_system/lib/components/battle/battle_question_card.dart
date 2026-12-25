@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
+import '../../tokens/glossy_theme.dart';
 
-/// 1v1 Arena Question Card & Round Stake Header Bar
+/// 1v1 Arena Glossy Porcelain Question Card & Round Stake Header Bar
 class BattleQuestionCard extends StatelessWidget {
   final int currentRound;
   final int totalRounds;
@@ -40,24 +38,28 @@ class BattleQuestionCard extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Left: Bar chart icon + Round 4 of 5
+            // Left: Glossy bar chart pod + Round X of Y
             Flexible(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.bar_chart_rounded,
-                    color: AppColors.battleSecondaryText,
-                    size: 20,
+                  const GlossyIconPod(
+                    icon: Icons.bar_chart_rounded,
+                    gradient: AppGlossyGradients.blue,
+                    color: Color(0xFF0677E8),
+                    size: 24,
+                    iconSize: 14,
+                    radius: 7,
+                    showShadow: false,
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 7),
                   Flexible(
                     child: Text(
                       'Round $currentRound of $totalRounds',
                       style: const TextStyle(
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.battleNavy,
+                        fontWeight: FontWeight.w900,
+                        color: AppGlossyColors.navyHeading,
                         fontFamily: 'Inter',
                       ),
                       maxLines: 1,
@@ -69,28 +71,43 @@ class BattleQuestionCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
 
-            // Right: Stake Badge + Language Toggle (EN / HI)
+            // Right: Glossy Stake Pill + Language Toggle (EN / HI)
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding: const EdgeInsets.fromLTRB(5, 3.5, 9, 3.5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF9E6),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFFFE082), width: 1),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFFFF), Color(0xFFFEF3C7)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.42),
+                      width: 1.1,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('🪙', style: TextStyle(fontSize: 13)),
-                      const SizedBox(width: 4),
+                      const GlossyIconPod(
+                        icon: Icons.attach_money_rounded,
+                        gradient: AppGlossyGradients.amber,
+                        color: Color(0xFFF59E0B),
+                        size: 18,
+                        iconSize: 12,
+                        circle: true,
+                        showShadow: false,
+                      ),
+                      const SizedBox(width: 5),
                       Text(
                         'Stake: $stakeCoins Coins',
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFFB45309),
+                          color: Color(0xFF92400E),
                           fontFamily: 'Inter',
                         ),
                         maxLines: 1,
@@ -104,9 +121,16 @@ class BattleQuestionCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFCBD5E1)),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFEDF2FA)],
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppGlossyColors.divider,
+                        width: 1.1,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -129,23 +153,32 @@ class BattleQuestionCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 9),
 
-        // Animated Round Progress Bar
+        // Glossy Round Progress Bar
         ClipRRect(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(6),
           child: Container(
-            height: 8,
-            color: const Color(0xFFE5E7EB),
+            height: 9,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE5ECF7),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.7),
+                width: 0.8,
+              ),
+            ),
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: progress,
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF00C975), Color(0xFF00A35E)],
-                  ),
-                  borderRadius: BorderRadius.circular(5),
+                  gradient: AppGlossyGradients.emerald,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const GlossySheenOverlay(
+                  heightFraction: 0.50,
+                  opacity: 0.42,
                 ),
               ),
             ),
@@ -153,62 +186,63 @@ class BattleQuestionCard extends StatelessWidget {
         ),
         const SizedBox(height: 18),
 
-        // 2. Question Card Surface
+        // 2. Glossy Porcelain Question Card Surface
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: AppRadii.borderLg,
-            boxShadow: AppShadows.subtle,
-            border: Border.all(color: AppColors.battleBorder),
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 20,
+            borderWidth: 1.8,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Yellow Bulb Hint Icon (Left of Question)
-              GestureDetector(
-                onTap: onHintTap,
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFFFDE68A),
-                      width: 1.2,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14F59E0B),
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.36,
+                    opacity: 0.32,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 20,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Glossy Amber Bulb Hint Icon Pod (Left of Question)
+                      GestureDetector(
+                        onTap: onHintTap,
+                        child: const GlossyIconPod(
+                          icon: Icons.lightbulb_rounded,
+                          gradient: AppGlossyGradients.amber,
+                          color: Color(0xFFF59E0B),
+                          size: 40,
+                          iconSize: 21,
+                          circle: true,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+
+                      // Question Text
+                      Expanded(
+                        child: Text(
+                          questionText,
+                          style: const TextStyle(
+                            fontSize: 17.5,
+                            fontWeight: FontWeight.w900,
+                            color: AppGlossyColors.navyHeading,
+                            height: 1.35,
+                            letterSpacing: -0.2,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  child: const Icon(
-                    Icons.lightbulb_rounded,
-                    color: Color(0xFFF59E0B),
-                    size: 20,
-                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-
-              // Question Text
-              Expanded(
-                child: Text(
-                  questionText,
-                  style: const TextStyle(
-                    fontSize: 17.5,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.battleNavy,
-                    height: 1.35,
-                    letterSpacing: -0.2,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
@@ -218,17 +252,23 @@ class BattleQuestionCard extends StatelessWidget {
   Widget _buildLangButton(String label, bool isSelected, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.battleNavy : Colors.transparent,
-          borderRadius: BorderRadius.circular(4),
+          gradient: isSelected
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF1E3A8A), Color(0xFF0E1B44)],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF64748B),
+            color: isSelected ? Colors.white : AppGlossyColors.navyBody,
             fontSize: 10,
             fontWeight: FontWeight.w800,
             fontFamily: 'Inter',

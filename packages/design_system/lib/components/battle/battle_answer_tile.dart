@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 enum AnswerTileState {
   defaultState,
@@ -11,8 +10,8 @@ enum AnswerTileState {
   disabled,
 }
 
-/// 1v1 Battle Answer Option Tile
-/// Features letter badge (A/B/C/D), option text, and circular radio indicator.
+/// 1v1 Battle Glossy Porcelain Answer Option Tile
+/// Features glossy letter badge (A/B/C/D), option text, and circular status indicator.
 class AnswerOptionTile extends StatelessWidget {
   final String letter;
   final String text;
@@ -35,104 +34,138 @@ class AnswerOptionTile extends StatelessWidget {
     final isIncorrect = state == AnswerTileState.incorrect;
     final isDisabled = state == AnswerTileState.disabled;
 
-    Color bgColor = Colors.white;
-    Color borderColor = AppColors.battleBorder;
-    Color letterBg = const Color(0xFFEFF6FF);
-    Color letterColor = AppColors.battleNavy;
-    double borderWidth = 1.2;
+    final bool isPositive = isSelected || isCorrect;
+    final Color? accent = isPositive
+        ? const Color(0xFF16A34A)
+        : (isIncorrect ? const Color(0xFFE11D48) : null);
 
-    if (isSelected) {
-      bgColor = const Color(0xFFE8FBF2);
-      borderColor = const Color(0xFF00B96B);
-      borderWidth = 2.0;
-      letterBg = const Color(0xFF00B96B);
-      letterColor = Colors.white;
-    } else if (isCorrect) {
-      bgColor = const Color(0xFFD1FAE5);
-      borderColor = const Color(0xFF10B981);
-      borderWidth = 2.0;
-      letterBg = const Color(0xFF10B981);
-      letterColor = Colors.white;
-    } else if (isIncorrect) {
-      bgColor = const Color(0xFFFFE4E6);
-      borderColor = const Color(0xFFEF4444);
-      borderWidth = 2.0;
-      letterBg = const Color(0xFFEF4444);
-      letterColor = Colors.white;
-    }
+    final BoxDecoration tileDecoration = accent != null
+        ? BoxDecoration(
+            gradient: AppGlossyGradients.tintedPorcelain(
+              accent,
+              topAlpha: isCorrect ? 38 : 28,
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: accent, width: 2.0),
+            boxShadow: AppGlossyShadows.accentedCard(accent),
+          )
+        : AppGlossyDecorations.porcelainCard(
+            radius: 18,
+            borderWidth: 1.6,
+          );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: isDisabled ? null : onTap,
-          borderRadius: AppRadii.borderLg,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            height: 60.0,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: AppRadii.borderLg,
-              border: Border.all(color: borderColor, width: borderWidth),
-              boxShadow: [
-                BoxShadow(
-                  color: isSelected
-                      ? const Color(0xFF00B96B).withAlpha(30)
-                      : const Color(0x0A000000),
-                  blurRadius: isSelected ? 8 : 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                // 1. Left Circular Letter Badge (A, B, C, D)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: letterBg,
-                    shape: BoxShape.circle,
-                  ),
+      child: Opacity(
+        opacity: isDisabled ? 0.62 : 1.0,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            onTap: isDisabled ? null : onTap,
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 62.0),
+              decoration: tileDecoration,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
                   alignment: Alignment.center,
-                  child: Text(
-                    letter,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: letterColor,
-                      fontFamily: 'Inter',
+                  children: [
+                    const Positioned.fill(
+                      child: GlossySheenOverlay(
+                        heightFraction: 0.42,
+                        opacity: 0.34,
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          // 1. Left Glossy Circular Letter Badge (A, B, C, D)
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: isPositive
+                                  ? AppGlossyGradients.emerald
+                                  : (isIncorrect
+                                      ? AppGlossyGradients.crimson
+                                      : const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0xFFFFFFFF),
+                                            Color(0xFFEAF0FA),
+                                          ],
+                                        )),
+                              border: Border.all(
+                                color: (isPositive || isIncorrect)
+                                    ? Colors.white.withValues(alpha: 0.72)
+                                    : AppGlossyColors.divider,
+                                width: 1.3,
+                              ),
+                              boxShadow: (isPositive || isIncorrect)
+                                  ? AppGlossyShadows.glow(
+                                      accent!,
+                                      blur: 7,
+                                      dy: 2,
+                                    )
+                                  : null,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              letter,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w900,
+                                color: (isPositive || isIncorrect)
+                                    ? Colors.white
+                                    : AppGlossyColors.navyHeading,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
 
-                // 2. Answer Text
-                Expanded(
-                  child: Text(
-                    text,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: isSelected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                      color: isSelected
-                          ? const Color(0xFF008C52)
-                          : AppColors.battleNavy,
-                      fontFamily: 'Inter',
+                          // 2. Answer Text
+                          Expanded(
+                            child: Text(
+                              text,
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: (isPositive || isIncorrect)
+                                    ? FontWeight.w800
+                                    : FontWeight.w700,
+                                color: isPositive
+                                    ? const Color(0xFF047857)
+                                    : (isIncorrect
+                                        ? const Color(0xFFBE123C)
+                                        : AppGlossyColors.navyHeading),
+                                fontFamily: 'Inter',
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+
+                          // 3. Right Glossy Radio / Status Indicator
+                          _buildRadioIndicator(
+                            isSelected,
+                            isCorrect,
+                            isIncorrect,
+                          ),
+                        ],
+                      ),
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  ],
                 ),
-
-                // 3. Right Circular Radio Indicator
-                _buildRadioIndicator(isSelected, isCorrect, isIncorrect),
-              ],
+              ),
             ),
           ),
         ),
@@ -146,28 +179,47 @@ class AnswerOptionTile extends StatelessWidget {
     bool isIncorrect,
   ) {
     if (isCorrect) {
-      return const Icon(
-        Icons.check_circle_rounded,
-        color: Color(0xFF10B981),
-        size: 24,
+      return const GlossyIconPod(
+        icon: Icons.check_rounded,
+        gradient: AppGlossyGradients.emerald,
+        color: Color(0xFF16A34A),
+        size: 26,
+        iconSize: 16,
+        circle: true,
+        showShadow: false,
       );
     }
     if (isIncorrect) {
-      return const Icon(
-        Icons.cancel_rounded,
-        color: Color(0xFFEF4444),
-        size: 24,
+      return const GlossyIconPod(
+        icon: Icons.close_rounded,
+        gradient: AppGlossyGradients.crimson,
+        color: Color(0xFFE11D48),
+        size: 26,
+        iconSize: 16,
+        circle: true,
+        showShadow: false,
       );
     }
 
     return Container(
-      width: 22,
-      height: 22,
+      width: 24,
+      height: 24,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
+        gradient: isSelected
+            ? const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFFFFF), Color(0xFFDCFCE7)],
+              )
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFFFFF), Color(0xFFEEF2FA)],
+              ),
         border: Border.all(
-          color: isSelected ? const Color(0xFF00B96B) : const Color(0xFFCBD5E1),
-          width: isSelected ? 2.5 : 2.0,
+          color: isSelected ? const Color(0xFF16A34A) : AppGlossyColors.divider,
+          width: isSelected ? 2.2 : 1.6,
         ),
       ),
       alignment: Alignment.center,
@@ -176,8 +228,8 @@ class AnswerOptionTile extends StatelessWidget {
               width: 11,
               height: 11,
               decoration: const BoxDecoration(
-                color: Color(0xFF00B96B),
                 shape: BoxShape.circle,
+                gradient: AppGlossyGradients.emerald,
               ),
             )
           : null,

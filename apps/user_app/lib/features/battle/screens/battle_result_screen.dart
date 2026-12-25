@@ -35,7 +35,7 @@ class BattleResultScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF2F8FF),
+        backgroundColor: const Color(0xFFF3F7FF),
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -100,7 +100,9 @@ class BattleResultScreen extends StatelessWidget {
                                 onPressed: () => _playAgain(context),
                                 variant: AppButtonVariant.primary,
                                 size: AppButtonSize.large,
-                                backgroundColor: const Color(0xFFF97316),
+                                glossy: true,
+                                gradient: AppGlossyGradients.amber,
+                                backgroundColor: const Color(0xFFF57C08),
                                 foregroundColor: Colors.white,
                                 fullWidth: true,
                                 height: 48.0,
@@ -132,121 +134,196 @@ class BattleResultScreen extends StatelessWidget {
   Widget _buildStreakBanner() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEA580C), Color(0xFFF97316), Color(0xFFFBBF24)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        gradient: AppGlossyGradients.amber,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.65),
+          width: 1.5,
         ),
-        borderRadius: AppRadii.borderLg,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33EA580C),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow: AppGlossyShadows.glow(
+          const Color(0xFFEA580C),
+          blur: 14,
+          dy: 5,
+        ),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.local_fire_department_rounded, color: Color(0xFFEA580C), size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                Text(
-                  '🔥 3x WIN STREAK ACTIVE!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                Text(
-                  '+25 Bonus Coins Multiplier Unlocked',
-                  style: TextStyle(
-                    color: Color(0xFFFEF3C7),
-                    fontWeight: FontWeight.w700,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Text(
-              '3 WINS',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: 11,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.45,
+                opacity: 0.36,
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFFFEDD5)],
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        width: 1.2,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.local_fire_department_rounded,
+                      color: Color(0xFFEA580C),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '3x WIN STREAK ACTIVE!',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        Text(
+                          '+25 Bonus Coins Multiplier Unlocked',
+                          style: TextStyle(
+                            color: Color(0xFFFFFBEB),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: const Text(
+                      '3 WINS',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildWhatsAppChallengeButton(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        final shareText =
-            'I just won a Quiz Battle on Rankearn with ${result.playerScore} points! 🏆\n'
-            'Think you can beat me? Challenge me now on Rankearn: https://rankearn.in/battle\n'
-            'Let\'s see who knows more! ⚔️';
-        Clipboard.setData(ClipboardData(text: shareText));
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Challenge text copied! Paste & share on WhatsApp/Telegram!'),
-            backgroundColor: Color(0xFF25D366),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 11),
-        decoration: BoxDecoration(
-          color: const Color(0xFF25D366).withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF25D366).withValues(alpha: 0.4)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.share_rounded, size: 16, color: Color(0xFF15803D)),
-            SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'Challenge Friends on WhatsApp',
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF15803D),
-                ),
+    final radius = BorderRadius.circular(14);
+    return Material(
+      color: Colors.transparent,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: () {
+          final shareText =
+              'I just won a Quiz Battle on Rankearn with ${result.playerScore} points! 🏆\n'
+              'Think you can beat me? Challenge me now on Rankearn: https://rankearn.in/battle\n'
+              'Let\'s see who knows more! ⚔️';
+          Clipboard.setData(ClipboardData(text: shareText));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Challenge text copied! Paste & share on WhatsApp/Telegram!',
               ),
+              backgroundColor: Color(0xFF25D366),
+              duration: Duration(seconds: 2),
             ),
-          ],
+          );
+        },
+        borderRadius: radius,
+        child: Container(
+          width: double.infinity,
+          height: 46,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFFFFFFF), Color(0xFFDCFCE7)],
+            ),
+            borderRadius: radius,
+            border: Border.all(
+              color: const Color(0xFF16A34A).withValues(alpha: 0.38),
+              width: 1.4,
+            ),
+            boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF16A34A)),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.42,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      GlossyIconPod(
+                        icon: Icons.share_rounded,
+                        gradient: AppGlossyGradients.emerald,
+                        color: Color(0xFF16A34A),
+                        size: 24,
+                        iconSize: 14,
+                        circle: true,
+                        showShadow: false,
+                      ),
+                      SizedBox(width: 9),
+                      Flexible(
+                        child: Text(
+                          'Challenge Friends on WhatsApp',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF047857),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
