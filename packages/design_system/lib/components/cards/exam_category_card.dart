@@ -36,7 +36,7 @@ class ExamCategoryPalette {
       pillFg: Color(0xFF713F12),
       ctaStart: Color(0xFFFDE047),
       ctaEnd: Color(0xFFF59E0B),
-      ctaFg: Color(0xFF0F172A),
+      ctaFg: Color(0xFF4E2305),
     ),
     // 1: Emerald Green (Railway / Target)
     ExamCategoryPalette(
@@ -608,7 +608,13 @@ class ExamCategoryCard extends StatelessWidget {
                                               offset: Offset(0, 1),
                                             ),
                                           ]
-                                        : null,
+                                        : const [
+                                            Shadow(
+                                              color: Color(0x66FFFBEB),
+                                              blurRadius: 1.5,
+                                              offset: Offset(0, 0.8),
+                                            ),
+                                          ],
                                   ),
                                 ),
                               ),

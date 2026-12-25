@@ -52,16 +52,17 @@ class TestPaperCard extends StatelessWidget {
             width: isMobile ? 120 : 150,
             height: 92,
             child: IgnorePointer(
-              child: Opacity(
-                opacity: 0.78,
-                child: CustomPaint(
-                  painter: isFree
-                      ? FreeTestCardDecorationPainter(isMobile: true)
-                      : const CoinsTestCardDecorationPainter(
-                          isMobile: true,
-                          customStackY: 18,
-                        ),
-                ),
+              child: CustomPaint(
+                painter: isFree
+                    ? const FreeTestCardDecorationPainter(
+                        isMobile: true,
+                        drawBackground: false,
+                      )
+                    : const CoinsTestCardDecorationPainter(
+                        isMobile: true,
+                        customStackY: 24,
+                        drawBackground: false,
+                      ),
               ),
             ),
           ),
