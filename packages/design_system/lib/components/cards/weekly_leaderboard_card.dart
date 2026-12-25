@@ -26,27 +26,50 @@ class LeaderboardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color rankBg;
-    Color rankTextColor;
+    final List<Color> rankColors;
+    final Color rankTextColor;
+    final Color rankBorderColor;
+    final Color? rankGlowColor;
 
     switch (rank) {
       case 1:
-        rankBg = const Color(0xFFFEF3C7); // Soft Gold
-        rankTextColor = const Color(0xFFB45309);
+        rankColors = const [
+          Color(0xFFFFFBEB),
+          Color(0xFFFDE68A),
+          Color(0xFFF6C453),
+        ];
+        rankTextColor = const Color(0xFF92400E);
+        rankBorderColor = Colors.white;
+        rankGlowColor = const Color(0xFFF59E0B);
         break;
       case 2:
-        rankBg = const Color(0xFFF1F5F9); // Soft Silver
-        rankTextColor = const Color(0xFF64748B);
+        rankColors = const [
+          Color(0xFFFFFFFF),
+          Color(0xFFE2E8F0),
+          Color(0xFFCBD5E1),
+        ];
+        rankTextColor = const Color(0xFF475569);
+        rankBorderColor = Colors.white;
+        rankGlowColor = const Color(0xFF64748B);
         break;
       case 3:
-        rankBg = const Color(0xFFFFEDD5); // Soft Bronze
-        rankTextColor = const Color(0xFFC2410C);
+        rankColors = const [
+          Color(0xFFFFF7ED),
+          Color(0xFFFED7AA),
+          Color(0xFFFB923C),
+        ];
+        rankTextColor = const Color(0xFF9A3412);
+        rankBorderColor = Colors.white;
+        rankGlowColor = const Color(0xFFEA580C);
         break;
       default:
-        rankBg = const Color(0xFFF1F5F9); // Soft Grey
-        rankTextColor = const Color(0xFF64748B);
+        rankColors = const [Color(0xFFFFFFFF), Color(0xFFEEF2FA)];
+        rankTextColor = AppGlossyColors.navyBody;
+        rankBorderColor = AppGlossyColors.divider;
+        rankGlowColor = null;
     }
 
+    final effectiveAvatarColor = avatarColor ?? _getAvatarColor(rank);
     final letter =
         initial ?? (name.isNotEmpty ? name.trim()[0].toUpperCase() : '?');
 
@@ -55,23 +78,37 @@ class LeaderboardRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5.5, horizontal: 14),
+          padding: const EdgeInsets.symmetric(vertical: 6.5, horizontal: 14),
           child: Row(
             children: [
-              // 1. Rank Circle Badge
+              // 1. Glossy Rank Circle Badge
               Container(
-                width: 28,
-                height: 28,
+                width: 29,
+                height: 29,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: rankBg,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: rankColors,
+                  ),
+                  border: Border.all(color: rankBorderColor, width: 1.3),
+                  boxShadow: rankGlowColor != null
+                      ? [
+                          BoxShadow(
+                            color: rankGlowColor.withValues(alpha: 0.28),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Center(
                   child: Text(
                     '$rank',
                     style: TextStyle(
                       fontSize: rank >= 10 ? 11 : 12.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       color: rankTextColor,
                     ),
                   ),
@@ -79,13 +116,24 @@ class LeaderboardRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // 2. Initial Avatar Circle
+              // 2. Glossy Initial Avatar Circle
               Container(
-                width: 32,
-                height: 32,
+                width: 33,
+                height: 33,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: avatarColor ?? _getAvatarColor(rank),
+                  gradient: AppGlossyGradients.glossyFromColor(
+                    effectiveAvatarColor,
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    width: 1.2,
+                  ),
+                  boxShadow: AppGlossyShadows.glow(
+                    effectiveAvatarColor,
+                    blur: 6,
+                    dy: 2,
+                  ),
                 ),
                 child: Center(
                   child: Text(
@@ -94,6 +142,13 @@ class LeaderboardRow extends StatelessWidget {
                       color: Colors.white,
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
+                      shadows: [
+                        Shadow(
+                          color: Color(0x330F172A),
+                          blurRadius: 3,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -107,7 +162,7 @@ class LeaderboardRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
+                    color: AppGlossyColors.navyHeading,
                     letterSpacing: -0.1,
                   ),
                   maxLines: 1,
@@ -115,22 +170,26 @@ class LeaderboardRow extends StatelessWidget {
                 ),
               ),
 
-              // 4. Coin Icon + Coin Amount
+              // 4. Glossy Coin Disc + Coin Amount
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.monetization_on_rounded,
+                  const GlossyIconPod(
+                    icon: Icons.attach_money_rounded,
+                    gradient: AppGlossyGradients.amber,
                     color: Color(0xFFF59E0B),
-                    size: 18,
+                    size: 20,
+                    iconSize: 13,
+                    circle: true,
+                    showShadow: false,
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: 5.5),
                   Text(
                     _formatCoins(coins),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
+                      color: AppGlossyColors.navyHeading,
                     ),
                   ),
                 ],
@@ -189,20 +248,10 @@ class WeeklyLeaderboardCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(accentColor.withAlpha(18), Colors.white),
-            Colors.white,
-            Colors.white,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white, width: 2.0),
-        boxShadow: AppGlossyShadows.accentedCard(accentColor),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: accentColor,
+        topAlpha: 22,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -254,7 +303,12 @@ class WeeklyLeaderboardCard extends StatelessWidget {
             ),
           ),
 
-          // 4. Foreground Content
+          // 4. Top glass sheen overlay
+          const Positioned.fill(
+            child: GlossySheenOverlay(heightFraction: 0.32, opacity: 0.36),
+          ),
+
+          // 5. Foreground Content
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -263,108 +317,134 @@ class WeeklyLeaderboardCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                 child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.emoji_events_rounded,
-                        color: Color(0xFFF59E0B),
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF0F172A),
-                            letterSpacing: -0.2,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const GlossyIconPod(
+                            icon: Icons.emoji_events_rounded,
+                            gradient: AppGlossyGradients.amber,
+                            color: accentColor,
+                            size: 32,
+                            iconSize: 17,
+                            radius: 10,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          const SizedBox(width: 9),
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w900,
+                                color: AppGlossyColors.navyHeading,
+                                letterSpacing: -0.2,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (onViewAll != null) ...[
+                      const SizedBox(width: 8),
+                      Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          onTap: onViewAll,
+                          borderRadius: BorderRadius.circular(14),
+                          child: Ink(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(
+                                  0xFF2587F8,
+                                ).withValues(alpha: 0.28),
+                                width: 1.1,
+                              ),
+                            ),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4.5,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'View All',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF2587F8),
+                                    ),
+                                  ),
+                                  SizedBox(width: 3),
+                                  Icon(
+                                    Icons.arrow_forward_rounded,
+                                    size: 13.5,
+                                    color: Color(0xFF2587F8),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
-                  ),
+                  ],
                 ),
-                if (onViewAll != null)
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: onViewAll,
-                      borderRadius: BorderRadius.circular(6),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Text(
-                              'View All',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF2587F8),
-                              ),
-                            ),
-                            SizedBox(width: 3),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 14,
-                              color: Color(0xFF2587F8),
-                            ),
-                          ],
-                        ),
+              ),
+              const Divider(
+                height: 1,
+                thickness: 0.9,
+                color: AppGlossyColors.divider,
+              ),
+
+              // User list rows & dividers
+              if (topUsers.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  child: Center(
+                    child: Text(
+                      'No rankings recorded yet.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppGlossyColors.navyBody,
                       ),
                     ),
                   ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, thickness: 0.8, color: Color(0xFFF1F5F9)),
-
-          // User list rows & dividers
-          if (topUsers.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-              child: Center(
-                child: Text(
-                  'No rankings recorded yet.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+                )
+              else
+                for (int i = 0; i < topUsers.length; i++) ...[
+                  LeaderboardRow(
+                    rank: topUsers[i]['rank'] as int,
+                    name: topUsers[i]['name'] as String,
+                    coins: topUsers[i]['coins'] as int,
+                    avatarUrl: topUsers[i]['avatarUrl'] as String?,
+                    avatarColor: topUsers[i]['avatarColor'] as Color?,
+                    initial: topUsers[i]['initial'] as String?,
+                    isCurrentUser: topUsers[i]['isCurrentUser'] as bool? ?? false,
+                    onTap: () => onUserTap?.call(topUsers[i]),
                   ),
-                ),
-              ),
-            )
-          else
-            for (int i = 0; i < topUsers.length; i++) ...[
-              LeaderboardRow(
-                rank: topUsers[i]['rank'] as int,
-                name: topUsers[i]['name'] as String,
-                coins: topUsers[i]['coins'] as int,
-                avatarUrl: topUsers[i]['avatarUrl'] as String?,
-                avatarColor: topUsers[i]['avatarColor'] as Color?,
-                initial: topUsers[i]['initial'] as String?,
-                isCurrentUser: topUsers[i]['isCurrentUser'] as bool? ?? false,
-                onTap: () => onUserTap?.call(topUsers[i]),
-              ),
-              if (i < topUsers.length - 1)
-                const Divider(
-                  height: 1,
-                  thickness: 0.8,
-                  color: Color(0xFFF1F5F9),
-                ),
+                  if (i < topUsers.length - 1)
+                    const Divider(
+                      height: 1,
+                      thickness: 0.9,
+                      color: AppGlossyColors.divider,
+                    ),
+                ],
             ],
-        ],
-      ),
+          ),
         ],
       ),
     );

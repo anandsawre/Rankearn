@@ -138,20 +138,39 @@ class BattleMissionCard extends StatelessWidget {
                 GestureDetector(
                   onTap: onClaim,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
+                    decoration: AppGlossyDecorations.glossyButton(
                       color: const Color(0xFF10B981),
-                      borderRadius: BorderRadius.circular(8),
+                      gradient: AppGlossyGradients.emerald,
+                      radius: 10,
+                      blur: 6,
+                      dy: 2,
+                      borderOpacity: 0.62,
                     ),
-                    child: const Text(
-                      'Claim',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                    child: const ClipRRect(
+                      borderRadius: BorderRadius.all(Radius.circular(9)),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: GlossySheenOverlay(
+                              heightFraction: 0.48,
+                              opacity: 0.34,
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            child: Text(
+                              'Claim',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

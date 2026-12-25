@@ -200,38 +200,30 @@ class _BattleRewardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: 1),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: iconColor,
+        borderWidth: 1.5,
+        topAlpha: 26,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 3D-styled Icon Container
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: iconColor.withValues(alpha: 0.15),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Center(child: Icon(icon, color: iconColor, size: 18)),
+                GlossyIconPod(
+                  icon: icon,
+                  color: iconColor,
+                  size: 34,
+                  iconSize: 18,
+                  circle: true,
+                  showShadow: false,
                 ),
                 const SizedBox(height: 6),
                 FittedBox(
@@ -241,7 +233,7 @@ class _BattleRewardTile extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF111A4B),
+                      color: AppGlossyColors.navyHeading,
                       letterSpacing: -0.2,
                     ),
                     maxLines: 1,
@@ -252,10 +244,10 @@ class _BattleRewardTile extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     subtitle,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF566797).withValues(alpha: 0.85),
+                      color: AppGlossyColors.navyBody,
                     ),
                     maxLines: 1,
                   ),

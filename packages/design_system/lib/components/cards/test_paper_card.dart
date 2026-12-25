@@ -37,6 +37,7 @@ class TestPaperCard extends StatelessWidget {
     return ThemedCardBackground(
       accentColor: accent,
       showWatermark: false,
+      showSheen: true,
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: Colors.white, width: 2.0),
       boxShadow: AppGlossyShadows.accentedCard(accent),
@@ -83,7 +84,6 @@ class TestPaperCard extends StatelessWidget {
                     size: isMobile ? 48 : 54,
                     iconSize: isMobile ? 25 : 28,
                     radius: 15,
-                    showShadow: false,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -98,7 +98,7 @@ class TestPaperCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: isMobile ? 17 : 19,
                             fontWeight: FontWeight.w900,
-                            color: const Color(0xFF0F172A),
+                            color: AppGlossyColors.navyHeading,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -153,17 +153,11 @@ class TestPaperCard extends StatelessWidget {
                   horizontal: isMobile ? 10 : 12,
                   vertical: 9,
                 ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFF1F5F9)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x0A0F172A),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+                decoration: AppGlossyDecorations.porcelainCard(
+                  radius: 14,
+                  accent: accent,
+                  borderWidth: 1.3,
+                  topAlpha: 14,
                 ),
                 child: Row(
                   children: [
@@ -235,6 +229,13 @@ class TestPaperCard extends StatelessWidget {
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                       color: Colors.white,
+                                      shadows: [
+                                        Shadow(
+                                          color: Color(0x330F172A),
+                                          blurRadius: 4,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -264,8 +265,19 @@ class TestPaperCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: bgColor,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.90),
+            bgColor,
+          ],
+        ),
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: fgColor.withValues(alpha: 0.22),
+          width: 1.0,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -309,7 +321,7 @@ class TestPaperCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF0F172A),
+                    color: AppGlossyColors.navyHeading,
                   ),
                 ),
                 Text(
@@ -319,7 +331,7 @@ class TestPaperCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+                    color: AppGlossyColors.navyBody,
                   ),
                 ),
               ],

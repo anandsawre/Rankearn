@@ -214,6 +214,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                       label: 'Enter Lobby ($fee Coins)',
                       variant: AppButtonVariant.primary,
                       fullWidth: true,
+                      glossy: true,
                       borderRadius: AppRadii.borderMd,
                       onPressed: () {
                         Navigator.pop(ctx);
@@ -241,6 +242,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                       label: 'Add Coins',
                       variant: AppButtonVariant.primary,
                       fullWidth: true,
+                      glossy: true,
                       backgroundColor: const Color(0xFF10B981),
                       foregroundColor: Colors.white,
                       borderRadius: AppRadii.borderMd,
@@ -446,16 +448,17 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
             onPressed: () => Navigator.pop(context),
             child: const Text('Cancel'),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
-            ),
+          AppButton(
+            label: 'Add Coins',
+            size: AppButtonSize.small,
+            variant: AppButtonVariant.primary,
+            glossy: true,
+            backgroundColor: const Color(0xFF10B981),
+            foregroundColor: Colors.white,
             onPressed: () {
               Navigator.pop(context);
               widget.onOpenWallet?.call();
             },
-            child: const Text('Add Coins'),
           ),
         ],
       ),
@@ -570,6 +573,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                 label: 'Enter Arena',
                 variant: AppButtonVariant.primary,
                 fullWidth: true,
+                glossy: true,
                 backgroundColor: const Color(0xFFF97316),
                 foregroundColor: Colors.white,
                 borderRadius: AppRadii.borderMd,
@@ -654,6 +658,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
               label: 'Share on WhatsApp',
               variant: AppButtonVariant.primary,
               fullWidth: true,
+              glossy: true,
               backgroundColor: const Color(0xFF25D366),
               foregroundColor: Colors.white,
               borderRadius: AppRadii.borderMd,
@@ -745,7 +750,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.70,
         decoration: const BoxDecoration(
-          color: Colors.white,
+          gradient: AppGlossyGradients.porcelainSurface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -1162,33 +1167,22 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0A0F172A),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 18,
+            accent: const Color(0xFF7C3AED),
+            borderWidth: 1.6,
+            topAlpha: 20,
           ),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF3E8FF),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.bolt_rounded,
-                  color: Color(0xFF7C3AED),
-                  size: 20,
-                ),
+              const GlossyIconPod(
+                icon: Icons.bolt_rounded,
+                gradient: AppGlossyGradients.purple,
+                color: Color(0xFF7C3AED),
+                size: 40,
+                iconSize: 20,
+                circle: true,
+                showShadow: false,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1249,24 +1243,15 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              ElevatedButton(
+              AppButton(
+                label: 'Join',
+                size: AppButtonSize.small,
+                variant: AppButtonVariant.primary,
+                glossy: true,
+                backgroundColor: const Color(0xFF7C3AED),
+                foregroundColor: Colors.white,
+                borderRadius: BorderRadius.circular(10),
                 onPressed: _isJoiningBattle ? null : () => _joinOpenBattle(battle),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF7C3AED),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'Join',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                ),
               ),
             ],
           ),
@@ -1898,28 +1883,42 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton(
+                  child: AppButton(
+                    label: 'Create Room',
+                    size: AppButtonSize.small,
+                    variant: _isCreateTab
+                        ? AppButtonVariant.primary
+                        : AppButtonVariant.secondary,
+                    glossy: _isCreateTab,
+                    backgroundColor: _isCreateTab
+                        ? const Color(0xFFF97316)
+                        : const Color(0xFFF1F5F9),
+                    foregroundColor: _isCreateTab
+                        ? Colors.white
+                        : AppGlossyColors.navyBody,
+                    borderRadius: BorderRadius.circular(12),
+                    fullWidth: true,
                     onPressed: () => setState(() => _isCreateTab = true),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _isCreateTab ? const Color(0xFFF97316) : const Color(0xFFF1F5F9),
-                      foregroundColor: _isCreateTab ? Colors.white : const Color(0xFF566797),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    child: const Text('Create Room', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: ElevatedButton(
+                  child: AppButton(
+                    label: 'Join Room',
+                    size: AppButtonSize.small,
+                    variant: !_isCreateTab
+                        ? AppButtonVariant.primary
+                        : AppButtonVariant.secondary,
+                    glossy: !_isCreateTab,
+                    backgroundColor: !_isCreateTab
+                        ? const Color(0xFFF97316)
+                        : const Color(0xFFF1F5F9),
+                    foregroundColor: !_isCreateTab
+                        ? Colors.white
+                        : AppGlossyColors.navyBody,
+                    borderRadius: BorderRadius.circular(12),
+                    fullWidth: true,
                     onPressed: () => setState(() => _isCreateTab = false),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: !_isCreateTab ? const Color(0xFFF97316) : const Color(0xFFF1F5F9),
-                      foregroundColor: !_isCreateTab ? Colors.white : const Color(0xFF566797),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    child: const Text('Join Room', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
                   ),
                 ),
               ],
@@ -2072,27 +2071,17 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                 ),
                 const SizedBox(height: 10),
               ],
-              SizedBox(
-                width: double.infinity,
-                height: 42,
-                child: ElevatedButton(
-                  onPressed: _isSubmitting ? null : _handleCreateRoom,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF97316),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Generate Room Code', style: TextStyle(fontWeight: FontWeight.w900)),
-                ),
+              AppButton(
+                label: 'Generate Room Code',
+                size: AppButtonSize.medium,
+                variant: AppButtonVariant.primary,
+                glossy: true,
+                fullWidth: true,
+                isLoading: _isSubmitting,
+                backgroundColor: const Color(0xFFF97316),
+                foregroundColor: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                onPressed: _isSubmitting ? null : _handleCreateRoom,
               ),
             ] else ...[
               const Text('Enter 6-Digit Room Code:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
@@ -2118,27 +2107,17 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                 ),
                 const SizedBox(height: 10),
               ],
-              SizedBox(
-                width: double.infinity,
-                height: 42,
-                child: ElevatedButton(
-                  onPressed: _isSubmitting ? null : _handleJoinRoom,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Join Arena', style: TextStyle(fontWeight: FontWeight.w900)),
-                ),
+              AppButton(
+                label: 'Join Arena',
+                size: AppButtonSize.medium,
+                variant: AppButtonVariant.primary,
+                glossy: true,
+                fullWidth: true,
+                isLoading: _isSubmitting,
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                onPressed: _isSubmitting ? null : _handleJoinRoom,
               ),
             ],
           ],

@@ -770,211 +770,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildDesktopLeaderboardCard() {
-    const accentColor = Color(0xFFF59E0B);
-
-    return Container(
-      width: double.infinity,
-      decoration: AppGlossyDecorations.warmAmberCard(radius: 22),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            // 1. Soft Halo Glow in Top Right
-            Positioned(
-              top: -30,
-              right: -30,
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: accentColor.withAlpha(18),
-                ),
-              ),
-            ),
-
-            // 2. Concentric Arc Ring
-            Positioned(
-              top: -45,
-              right: -45,
-              child: Container(
-                width: 150,
-                height: 150,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: accentColor.withAlpha(16),
-                    width: 1.0,
-                  ),
-                ),
-              ),
-            ),
-
-            // 3. Faint Trophy / Medal Watermark Icon in lower-right
-            Positioned(
-              right: 14,
-              bottom: 12,
-              child: IgnorePointer(
-                child: Transform.rotate(
-                  angle: -0.12,
-                  child: Icon(
-                    Icons.military_tech_rounded,
-                    size: 92,
-                    color: accentColor.withAlpha(18),
-                  ),
-                ),
-              ),
-            ),
-
-            // 4. Foreground Content
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-          GlossySectionHeader(
-            icon: Icons.military_tech_rounded,
-            gradient: AppGlossyGradients.amber,
-            accentColor: const Color(0xFFD97706),
-            title: 'Top Performers',
-            actionLabel: 'View All',
-            onAction: widget.onLeaderboardTap ?? () => _showRankInfo(context),
-          ),
-          const SizedBox(height: 14),
-          if (_leaderboardUsers.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(
-                child: Text(
-                  'No learners on leaderboard yet.',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
-                ),
-              ),
-            )
-          else
-            ..._leaderboardUsers.take(8).map((u) {
-              final rank = _leaderboardUsers.indexOf(u) + 1;
-              final isUser = u['id'] == widget.profile.id;
-              final name = isUser
-                  ? '${widget.profile.name} (You)'
-                  : (u['name']?.toString() ?? (u['email'] != null ? u['email'].toString().split('@').first : 'Learner'));
-              final coins = (u['coins'] as num?)?.toInt() ?? 0;
-
-              final badgeBg = rank == 1
-                  ? const Color(0xFFFEF3C7)
-                  : (rank == 2
-                      ? const Color(0xFFF1F5F9)
-                      : (rank == 3 ? const Color(0xFFFFEDD5) : const Color(0xFFF8FAFC)));
-              final badgeColor = rank == 1
-                  ? const Color(0xFFD97706)
-                  : (rank == 2
-                      ? const Color(0xFF64748B)
-                      : (rank == 3 ? const Color(0xFFC2410C) : const Color(0xFF64748B)));
-              final avatarBg = rank == 1
-                  ? const Color(0xFFDBEAFE)
-                  : (rank == 2
-                      ? const Color(0xFFFCE7F3)
-                      : (rank == 3 ? const Color(0xFFDCFCE7) : const Color(0xFFEDE9FE)));
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 11),
-                child: _buildLeaderboardRow(
-                  rank: rank,
-                  name: name,
-                  coins: coins,
-                  badgeBg: badgeBg,
-                  badgeColor: badgeColor,
-                  avatarBg: avatarBg,
-                  isUser: isUser,
-                ),
-              );
-            }),
-        ],
-      ),
-    ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLeaderboardRow({
-    required int rank,
-    required String name,
-    required int coins,
-    required Color badgeBg,
-    required Color badgeColor,
-    required Color avatarBg,
-    bool isUser = false,
-  }) {
-    return Row(
-      children: [
-        Container(
-          width: 22,
-          height: 22,
-          decoration: BoxDecoration(
-            color: badgeBg,
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Text(
-              '$rank',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                color: badgeColor,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: avatarBg,
-          child: Icon(
-            Icons.person,
-            size: 16,
-            color: badgeColor,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            name,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: isUser ? FontWeight.w800 : FontWeight.w600,
-              color: isUser ? AppColors.brandPurple : AppColors.textPrimary,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 16,
-              height: 16,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFFEF3C7),
-              ),
-              child: const Center(
-                child: Icon(Icons.monetization_on, size: 12, color: Color(0xFFF59E0B)),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              _formatNumber(coins),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-      ],
+    final topUsers = _leaderboardUsers.take(8).toList();
+    return WeeklyLeaderboardCard(
+      title: 'Top Performers',
+      topUsers: List.generate(topUsers.length, (i) {
+        final u = topUsers[i];
+        final isUser = u['id'] == widget.profile.id;
+        final name = isUser
+            ? '${widget.profile.name} (You)'
+            : (u['name']?.toString() ??
+                (u['email'] != null
+                    ? u['email'].toString().split('@').first
+                    : 'Learner'));
+        return {
+          'rank': i + 1,
+          'name': name,
+          'coins': (u['coins'] as num?)?.toInt() ?? 0,
+          'isCurrentUser': isUser,
+        };
+      }),
+      onViewAll: widget.onLeaderboardTap ?? () => _showRankInfo(context),
     );
   }
 

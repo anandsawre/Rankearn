@@ -334,6 +334,9 @@ class ExamCategoryCard extends StatelessWidget {
                     intensity: 1.35,
                   ),
                 ),
+                const Positioned.fill(
+                  child: GlossySheenOverlay(heightFraction: 0.40, opacity: 0.34),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -385,9 +388,23 @@ class ExamCategoryCard extends StatelessWidget {
                                               vertical: 2.5,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: palette.pillBg,
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                                colors: [
+                                                  Colors.white.withValues(
+                                                    alpha: 0.90,
+                                                  ),
+                                                  palette.pillBg,
+                                                ],
+                                              ),
                                               borderRadius:
                                                   BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: palette.accent
+                                                    .withValues(alpha: 0.24),
+                                                width: 1.0,
+                                              ),
                                             ),
                                             child: Text(
                                               badgeText,
@@ -413,7 +430,7 @@ class ExamCategoryCard extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w500,
-                                    color: Color(0xFF475569),
+                                    color: AppGlossyColors.navyBody,
                                     height: 1.35,
                                   ),
                                 ),
@@ -432,17 +449,9 @@ class ExamCategoryCard extends StatelessWidget {
                           horizontal: 8,
                           vertical: 9,
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.90),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.white, width: 1.5),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x12182258),
-                              blurRadius: 8,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
+                        decoration: AppGlossyDecorations.porcelainCard(
+                          radius: 14,
+                          borderWidth: 1.5,
                         ),
                         child: Row(
                           children: effectiveStats.take(3).map((s) {
@@ -450,17 +459,13 @@ class ExamCategoryCard extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      color: s.iconColor.withAlpha(28),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      s.icon,
-                                      size: 15,
-                                      color: s.iconColor,
-                                    ),
+                                  GlossyIconPod(
+                                    icon: s.icon,
+                                    color: s.iconColor,
+                                    size: 27,
+                                    iconSize: 14,
+                                    circle: true,
+                                    showShadow: false,
                                   ),
                                   const SizedBox(width: 6),
                                   Flexible(
@@ -476,7 +481,7 @@ class ExamCategoryCard extends StatelessWidget {
                                           style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w900,
-                                            color: Color(0xFF0F172A),
+                                            color: AppGlossyColors.navyHeading,
                                           ),
                                         ),
                                         Text(
@@ -486,7 +491,7 @@ class ExamCategoryCard extends StatelessWidget {
                                           style: const TextStyle(
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF64748B),
+                                            color: AppGlossyColors.navyBody,
                                           ),
                                         ),
                                       ],
@@ -548,7 +553,7 @@ class ExamCategoryCard extends StatelessWidget {
                                       style: const TextStyle(
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF1E293B),
+                                        color: AppGlossyColors.navyHeading,
                                         height: 1.15,
                                       ),
                                     ),
@@ -595,6 +600,15 @@ class ExamCategoryCard extends StatelessWidget {
                                     fontSize: 13,
                                     fontWeight: FontWeight.w900,
                                     color: palette.ctaFg,
+                                    shadows: palette.ctaFg == Colors.white
+                                        ? const [
+                                            Shadow(
+                                              color: Color(0x330F172A),
+                                              blurRadius: 4,
+                                              offset: Offset(0, 1),
+                                            ),
+                                          ]
+                                        : null,
                                   ),
                                 ),
                               ),
@@ -747,18 +761,14 @@ class ExamCategoryCarousel extends StatelessWidget {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
+        decoration: AppGlossyDecorations.porcelainCard(radius: 16),
         child: Center(
           child: Text(
             emptyMessage,
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF64748B),
+              color: AppGlossyColors.navyBody,
             ),
           ),
         ),

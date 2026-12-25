@@ -60,8 +60,7 @@ class BattleTypeCard extends StatelessWidget {
       borderColor: const Color(0xFFA7F3D0),
       onAction: onPlay,
       iconWidget: _buildBadgeIcon(
-        bgColors: const [Color(0xFF10B981), Color(0xFF059669)],
-        shadowColor: const Color(0xFF10B981),
+        color: const Color(0xFF059669),
         icon: Icons.rocket_launch_rounded,
       ),
     );
@@ -84,8 +83,7 @@ class BattleTypeCard extends StatelessWidget {
       borderColor: const Color(0xFFDDD6FE),
       onAction: onPlay,
       iconWidget: _buildBadgeIcon(
-        bgColors: const [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-        shadowColor: const Color(0xFF7C3AED),
+        color: const Color(0xFF7C3AED),
         icon: Icons.workspace_premium_rounded,
       ),
     );
@@ -114,39 +112,22 @@ class BattleTypeCard extends StatelessWidget {
       onAction: onCreateRoom,
       onSecondaryAction: onJoinRoom,
       iconWidget: _buildBadgeIcon(
-        bgColors: const [Color(0xFFF97316), Color(0xFFEA580C)],
-        shadowColor: const Color(0xFFF97316),
+        color: const Color(0xFFEA580C),
         icon: Icons.group_add_rounded,
       ),
     );
   }
 
   static Widget _buildBadgeIcon({
-    required List<Color> bgColors,
-    required Color shadowColor,
+    required Color color,
     required IconData icon,
   }) {
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: bgColors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: shadowColor.withValues(alpha: 0.25),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Center(
-        child: Icon(icon, size: 26, color: Colors.white),
-      ),
+    return GlossyIconPod(
+      icon: icon,
+      color: color,
+      size: 50,
+      iconSize: 26,
+      radius: 14,
     );
   }
 
@@ -163,13 +144,13 @@ class BattleTypeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
-            const Positioned.fill(
-              child: GlossySheenOverlay(heightFraction: 0.42, opacity: 0.28),
-            ),
             Positioned.fill(
               child: CustomPaint(
                 painter: _BattleTypeCardBgPainter(accentColor: accentColor),
               ),
+            ),
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.42),
             ),
             Padding(
               padding: const EdgeInsets.all(15),
@@ -197,18 +178,29 @@ class BattleTypeCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFF0F172A),
+                            color: AppGlossyColors.navyHeading,
                             letterSpacing: -0.3,
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2.5,
+                            horizontal: 8,
+                            vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: accentColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(6),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white.withValues(alpha: 0.92),
+                                accentColor.withValues(alpha: 0.14),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: accentColor.withValues(alpha: 0.26),
+                              width: 1.0,
+                            ),
                           ),
                           child: Text(
                             modeTag,
@@ -228,7 +220,7 @@ class BattleTypeCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF64748B),
+                        color: AppGlossyColors.navyBody,
                         height: 1.35,
                       ),
                     ),
@@ -242,10 +234,11 @@ class BattleTypeCard extends StatelessWidget {
           // 2. Detailed Specs Strip (Entry | Win Prize | Format)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 14,
+              accent: accentColor,
+              borderWidth: 1.3,
+              topAlpha: 14,
             ),
             child: Row(
               children: [
@@ -257,7 +250,7 @@ class BattleTypeCard extends StatelessWidget {
                     value: entryLabel,
                   ),
                 ),
-                Container(width: 1, height: 26, color: const Color(0xFFE2E8F0)),
+                Container(width: 1, height: 26, color: AppGlossyColors.divider),
                 Expanded(
                   child: _buildSpecItem(
                     icon: Icons.emoji_events_rounded,
@@ -266,7 +259,7 @@ class BattleTypeCard extends StatelessWidget {
                     value: rewardLabel,
                   ),
                 ),
-                Container(width: 1, height: 26, color: const Color(0xFFE2E8F0)),
+                Container(width: 1, height: 26, color: AppGlossyColors.divider),
                 Expanded(
                   child: _buildSpecItem(
                     icon: Icons.timer_outlined,
@@ -280,99 +273,102 @@ class BattleTypeCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // 3. CTA Button(s)
+          // 3. Glossy CTA Button(s)
           if (secondaryCtaLabel != null && onSecondaryAction != null)
             Row(
               children: [
                 Expanded(
-                  child: SizedBox(
-                    height: 42,
-                    child: ElevatedButton(
-                      onPressed: onAction,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: accentColor,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      child: Text(
-                        ctaLabel,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.1,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                  child: _buildGlossyCta(
+                    label: ctaLabel,
+                    color: accentColor,
+                    onPressed: onAction,
+                    fontSize: 13,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: SizedBox(
-                    height: 42,
-                    child: ElevatedButton(
-                      onPressed: onSecondaryAction,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            secondaryCtaColor ?? const Color(0xFF059669),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      child: Text(
-                        secondaryCtaLabel!,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.1,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                  child: _buildGlossyCta(
+                    label: secondaryCtaLabel!,
+                    color: secondaryCtaColor ?? const Color(0xFF059669),
+                    onPressed: onSecondaryAction!,
+                    fontSize: 13,
                   ),
                 ),
               ],
             )
           else
-            SizedBox(
-              width: double.infinity,
-              height: 42,
-              child: ElevatedButton(
-                onPressed: onAction,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: accentColor,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
-                child: Text(
-                  ctaLabel,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.1,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+            _buildGlossyCta(
+              label: ctaLabel,
+              color: accentColor,
+              onPressed: onAction,
+              fontSize: 13.5,
             ),
         ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlossyCta({
+    required String label,
+    required Color color,
+    required VoidCallback onPressed,
+    required double fontSize,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 44,
+          width: double.infinity,
+          decoration: AppGlossyDecorations.glossyButton(
+            color: color,
+            radius: 14,
+            blur: 10,
+            dy: 3,
+            borderOpacity: 0.62,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.32,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: -0.1,
+                      shadows: const [
+                        Shadow(
+                          color: Color(0x330F172A),
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -399,7 +395,7 @@ class BattleTypeCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF64748B),
+                  color: AppGlossyColors.navyBody,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -415,7 +411,7 @@ class BattleTypeCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A),
+              color: AppGlossyColors.navyHeading,
             ),
           ),
         ),
@@ -435,20 +431,8 @@ class _BattleTypeCardBgPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Clean subtle corner gradient
-    final basePaint = Paint()
-      ..isAntiAlias = true
-      ..shader = LinearGradient(
-        colors: [
-          Colors.white,
-          accentColor.withValues(alpha: 0.04),
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), basePaint);
-
-    // 2. Abstract concentric circle & ring in top-right
+    // Outer container already paints the tinted porcelain gradient.
+    // 1. Abstract concentric circle & ring in top-right
     final topRightCenter = Offset(w * 0.92, h * 0.14);
     canvas.drawCircle(
       topRightCenter,

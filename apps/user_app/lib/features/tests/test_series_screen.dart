@@ -1573,176 +1573,24 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     }
 
     final currentUid = widget.userId;
-    const avatarPalette = [
-      Color(0xFF3B82F6),
-      Color(0xFFEC4899),
-      Color(0xFF10B981),
-      Color(0xFF8B5CF6),
-      Color(0xFFF59E0B),
-      Color(0xFF06B6D4),
-      Color(0xFF6366F1),
-      Color(0xFFF43F5E),
-      Color(0xFF14B8A6),
-      Color(0xFF84CC16),
-    ];
-
     final performers = _topPerformers.take(10).toList();
 
-    return Container(
-      decoration: AppGlossyDecorations.warmAmberCard(radius: 22),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-            child: GlossySectionHeader(
-              icon: Icons.emoji_events_rounded,
-              gradient: AppGlossyGradients.amber,
-              accentColor: const Color(0xFFD97706),
-              title: 'Top Performers',
-              actionLabel: 'View All',
-              onAction: () {
-                if (widget.onOpenLeaderboard != null) {
-                  widget.onOpenLeaderboard!();
-                }
-              },
-            ),
-          ),
-          const Divider(height: 1, thickness: 0.8, color: Color(0xFFF1F5F9)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Column(
-              children: List.generate(performers.length, (i) {
-                final p = performers[i];
-                final isMe = currentUid != null && p.id == currentUid;
-                final rank = p.rank;
-                final rankBg = rank == 1
-                    ? const Color(0xFFFEF3C7)
-                    : rank == 2
-                        ? const Color(0xFFF1F5F9)
-                        : rank == 3
-                            ? const Color(0xFFFFEDD5)
-                            : const Color(0xFFF8FAFC);
-                final rankFg = rank == 1
-                    ? const Color(0xFFD97706)
-                    : rank == 2
-                        ? const Color(0xFF475569)
-                        : rank == 3
-                            ? const Color(0xFFB45309)
-                            : const Color(0xFF64748B);
-
-                return Column(
-                  children: [
-                    if (i > 0)
-                      const Divider(height: 14, color: Color(0xFFF1F5F9)),
-                    _buildLeaderboardRow(
-                      rank: rank,
-                      name: isMe ? '${p.name} (You)' : p.name,
-                      coins: _formatNumber(p.score),
-                      rankBgColor: rankBg,
-                      rankTextColor: rankFg,
-                      avatarColor: avatarPalette[i % avatarPalette.length],
-                      isUser: isMe,
-                    ),
-                  ],
-                );
-              }),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLeaderboardRow({
-    required int rank,
-    required String name,
-    required String coins,
-    required Color rankBgColor,
-    required Color rankTextColor,
-    required Color avatarColor,
-    required bool isUser,
-  }) {
-    return Row(
-      children: [
-        // Rank circle
-        Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: rankBgColor),
-          child: Center(
-            child: Text(
-              '$rank',
-              style: TextStyle(
-                fontSize: rank >= 10 ? 10 : 11,
-                fontWeight: FontWeight.w900,
-                color: rankTextColor,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        // Avatar
-        CircleAvatar(
-          radius: 14,
-          backgroundColor: avatarColor,
-          child: Text(
-            name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : 'P',
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        // Name
-        Expanded(
-          child: Text(
-            name,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: isUser ? FontWeight.w900 : FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const SizedBox(width: 6),
-        // Coins
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 16,
-              height: 16,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFF59E0B),
-              ),
-              child: const Center(
-                child: Text(
-                  'C',
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              coins,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-      ],
+    return WeeklyLeaderboardCard(
+      title: 'Top Performers',
+      topUsers: performers.map((p) {
+        final isMe = currentUid != null && p.id == currentUid;
+        return {
+          'rank': p.rank,
+          'name': isMe ? '${p.name} (You)' : p.name,
+          'coins': p.score,
+          'isCurrentUser': isMe,
+        };
+      }).toList(),
+      onViewAll: () {
+        if (widget.onOpenLeaderboard != null) {
+          widget.onOpenLeaderboard!();
+        }
+      },
     );
   }
 

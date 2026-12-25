@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
 
 /// Clean, modern Card Background featuring a sleek Tech Dot-Matrix pattern,
@@ -51,6 +52,9 @@ class ThemedCardBackground extends StatelessWidget {
   /// Whether to render the background watermark icon if [watermarkIcon] is provided.
   final bool showWatermark;
 
+  /// Whether to render a top glossy softbox sheen overlay across the card.
+  final bool showSheen;
+
   /// Main card content widget.
   final Widget child;
 
@@ -71,6 +75,7 @@ class ThemedCardBackground extends StatelessWidget {
     this.onTap,
     this.showDecorations = true,
     this.showWatermark = true,
+    this.showSheen = false,
     required this.child,
   });
 
@@ -161,6 +166,12 @@ class ThemedCardBackground extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+
+            // --- 2b. Optional Glossy Top Sheen ---
+            if (showSheen)
+              const Positioned.fill(
+                child: GlossySheenOverlay(heightFraction: 0.42, opacity: 0.36),
               ),
 
             // --- 3. Foreground Interactive Content ---
