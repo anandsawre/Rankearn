@@ -32,14 +32,13 @@ class LeaderboardTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1.2),
-        boxShadow: AppShadows.leaderboardCard,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: AppColors.leaderboardGreen,
+        topAlpha: 14,
       ),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

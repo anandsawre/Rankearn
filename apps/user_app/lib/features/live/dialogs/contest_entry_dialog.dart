@@ -572,26 +572,12 @@ Future<bool?> showContestEntryDialog({
                         // Cancel Button
                         Expanded(
                           flex: 4,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 13),
-                              side: const BorderSide(
-                                color: Color(0xFFCBD5E1),
-                                width: 1.2,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
+                          child: AppButton(
+                            label: 'Cancel',
+                            size: AppButtonSize.medium,
+                            variant: AppButtonVariant.outlined,
+                            borderRadius: BorderRadius.circular(12),
                             onPressed: () => Navigator.of(ctx).pop(false),
-                            child: const Text(
-                              'Cancel',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13.5,
-                                color: Color(0xFF64748B),
-                              ),
-                            ),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -600,68 +586,48 @@ Future<bool?> showContestEntryDialog({
                         Expanded(
                           flex: 6,
                           child: isInsufficient
-                              ? ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF00B96B),
-                                    foregroundColor: Colors.white,
-                                    elevation: 0,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 13,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
+                              ? AppButton(
+                                  label: 'Top-up Coins',
+                                  size: AppButtonSize.medium,
+                                  variant: AppButtonVariant.primary,
+                                  backgroundColor: const Color(0xFF00B96B),
+                                  foregroundColor: Colors.white,
+                                  leadingIcon: const Icon(
+                                    Icons.add_circle_outline_rounded,
+                                    size: 17,
+                                    color: Colors.white,
                                   ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  glossy: true,
                                   onPressed: () {
                                     Navigator.of(ctx).pop(false);
                                     onOpenWallet?.call();
                                   },
-                                  icon: const Icon(
-                                    Icons.add_circle_outline_rounded,
-                                    size: 17,
-                                  ),
-                                  label: const Text(
-                                    'Top-up Coins',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13.5,
-                                    ),
-                                  ),
                                 )
-                              : ElevatedButton.icon(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: isPreRegister
-                                        ? const Color(0xFFEA580C)
-                                        : const Color(0xFF4F46E5),
-                                    foregroundColor: Colors.white,
-                                    elevation: 1,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 13,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  onPressed: () => Navigator.of(ctx).pop(true),
-                                  icon: Icon(
+                              : AppButton(
+                                  label: isPreRegister
+                                      ? (entryFee > 0
+                                          ? 'Pay & Register'
+                                          : 'Register Free')
+                                      : (entryFee > 0
+                                          ? 'Pay & Join Test'
+                                          : 'Join Test'),
+                                  size: AppButtonSize.medium,
+                                  variant: AppButtonVariant.primary,
+                                  backgroundColor: isPreRegister
+                                      ? const Color(0xFFEA580C)
+                                      : const Color(0xFF4F46E5),
+                                  foregroundColor: Colors.white,
+                                  leadingIcon: Icon(
                                     isPreRegister
                                         ? Icons.how_to_reg_rounded
                                         : Icons.play_arrow_rounded,
                                     size: 18,
+                                    color: Colors.white,
                                   ),
-                                  label: Text(
-                                    isPreRegister
-                                        ? (entryFee > 0
-                                            ? 'Pay & Register'
-                                            : 'Register Free')
-                                        : (entryFee > 0
-                                            ? 'Pay & Join Test'
-                                            : 'Join Test'),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13.5,
-                                    ),
-                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  glossy: true,
+                                  onPressed: () => Navigator.of(ctx).pop(true),
                                 ),
                         ),
                       ],

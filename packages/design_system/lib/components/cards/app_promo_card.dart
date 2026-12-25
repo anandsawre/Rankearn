@@ -118,25 +118,32 @@ class AppPromoCard extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x256B21A8),
-          blurRadius: 14,
-          offset: Offset(0, 4),
-        ),
-      ],
+      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderRadius: 22,
+      boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF7C3AED)),
       leading: Container(
         width: 50,
         height: 50,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.15),
+          gradient: LinearGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.28),
+              Colors.white.withValues(alpha: 0.10),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.45),
+            width: 1.2,
+          ),
         ),
         child: const Center(
           child: Icon(
             Icons.emoji_events_rounded,
             color: Color(0xFFFFD633),
-            size: 30,
+            size: 28,
           ),
         ),
       ),
@@ -160,25 +167,32 @@ class AppPromoCard extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x254F46E5),
-          blurRadius: 14,
-          offset: Offset(0, 4),
-        ),
-      ],
+      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderRadius: 22,
+      boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF4F46E5)),
       leading: Container(
         width: 50,
         height: 50,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.15),
+          gradient: LinearGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.28),
+              Colors.white.withValues(alpha: 0.10),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.45),
+            width: 1.2,
+          ),
         ),
         child: const Center(
           child: Icon(
             Icons.add_circle_outline_rounded,
             color: Color(0xFF38BDF8),
-            size: 30,
+            size: 28,
           ),
         ),
       ),

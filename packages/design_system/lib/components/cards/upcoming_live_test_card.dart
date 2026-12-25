@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../display/wave_background.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// UpcomingLiveTestCard:
 /// Calendar Date Tile | Title, Badges & Metadata | Starts in Countdown | Notify Me CTA
@@ -48,16 +48,10 @@ class UpcomingLiveTestCard extends StatelessWidget {
 
   BoxDecoration _cardDecoration({bool isCompact = false}) {
     return BoxDecoration(
-      color: Colors.white,
-      borderRadius: AppRadii.borderLg,
-      border: Border.all(color: _accent.withValues(alpha: 0.24), width: 1.1),
-      boxShadow: [
-        BoxShadow(
-          color: _accent.withValues(alpha: isCompact ? 0.08 : 0.1),
-          blurRadius: isCompact ? 12 : 16,
-          offset: const Offset(0, 4),
-        ),
-      ],
+      gradient: AppGlossyGradients.tintedPorcelain(_accent, topAlpha: 20),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: Colors.white, width: 2.0),
+      boxShadow: AppGlossyShadows.accentedCard(_accent),
     );
   }
 
@@ -76,7 +70,7 @@ class UpcomingLiveTestCard extends StatelessWidget {
     return Container(
       decoration: _cardDecoration(),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             _buildWaveBackground(),
@@ -129,7 +123,7 @@ class UpcomingLiveTestCard extends StatelessWidget {
     return Container(
       decoration: _cardDecoration(isCompact: true),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             _buildWaveBackground(),
@@ -211,42 +205,39 @@ class UpcomingLiveTestCard extends StatelessWidget {
 
     return Container(
       width: width,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.withValues(alpha: 0.22), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 14,
+        accent: accent,
+        borderWidth: 1.4,
+        topAlpha: 18,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: isCompact ? 3 : 4),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [accent, accent.withValues(alpha: 0.82)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: isCompact ? 3 : 4),
+                decoration: BoxDecoration(
+                  gradient: AppGlossyGradients.glossyFromColor(accent),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  month.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: isCompact ? 9.5 : 10,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 0.8,
+                  ),
+                ),
               ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              month.toUpperCase(),
-              style: TextStyle(
-                fontSize: isCompact ? 9.5 : 10,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-                letterSpacing: 0.8,
+              const Positioned.fill(
+                child: GlossySheenOverlay(heightFraction: 0.50, opacity: 0.30),
               ),
-            ),
+            ],
           ),
           Padding(
             padding: EdgeInsets.symmetric(vertical: isCompact ? 6 : 7),
@@ -525,62 +516,69 @@ class UpcomingLiveTestCard extends StatelessWidget {
   }
 
   Widget _buildNotifyButton({bool isCompact = false}) {
-    final bgColor = isNotified ? const Color(0xFFECFDF5) : _accent;
-    final fgColor = isNotified ? const Color(0xFF059669) : Colors.white;
-    final borderColor = isNotified ? const Color(0xFFA7F3D0) : _accent;
+    final fgColor = isNotified ? const Color(0xFF047857) : Colors.white;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onToggleNotification,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(
-            horizontal: isCompact ? 14 : 18,
-            vertical: isCompact ? 8 : 11,
-          ),
-          decoration: BoxDecoration(
-            color: isNotified ? bgColor : null,
-            gradient: isNotified
-                ? null
-                : LinearGradient(
-                    colors: [_accent, _accent.withValues(alpha: 0.84)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: borderColor, width: 1),
-            boxShadow: isNotified
-                ? null
-                : [
-                    BoxShadow(
-                      color: _accent.withValues(alpha: 0.24),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isNotified
-                    ? Icons.notifications_active_rounded
-                    : Icons.notifications_none_rounded,
-                size: isCompact ? 16 : 18,
-                color: fgColor,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                isNotified ? 'Notified' : 'Notify Me',
-                style: TextStyle(
-                  fontSize: isCompact ? 12 : 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: fgColor,
+          decoration: isNotified
+              ? AppGlossyDecorations.porcelainCard(
+                  radius: 12,
+                  accent: const Color(0xFF10B981),
+                  borderWidth: 1.4,
+                  topAlpha: 34,
+                )
+              : AppGlossyDecorations.glossyButton(
+                  color: _accent,
+                  radius: 12,
+                  blur: 8,
+                  dy: 3,
+                  borderOpacity: 0.62,
                 ),
-              ),
-            ],
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Stack(
+              children: [
+                if (!isNotified)
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.48,
+                      opacity: 0.34,
+                    ),
+                  ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isCompact ? 14 : 18,
+                    vertical: isCompact ? 8 : 11,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isNotified
+                            ? Icons.notifications_active_rounded
+                            : Icons.notifications_none_rounded,
+                        size: isCompact ? 16 : 18,
+                        color: fgColor,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        isNotified ? 'Notified' : 'Notify Me',
+                        style: TextStyle(
+                          fontSize: isCompact ? 12 : 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: fgColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

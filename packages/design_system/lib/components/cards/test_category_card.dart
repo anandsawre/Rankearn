@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// TestCategoryCard matching the 6 cards under "Test Categories" in the Tests tab
 class TestCategoryCard extends StatelessWidget {
@@ -31,23 +32,17 @@ class TestCategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: cardBackgroundColor ?? Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 20,
+        accent: accentColor,
+        borderWidth: 1.8,
+        topAlpha: 22,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -58,24 +53,14 @@ class TestCategoryCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Squircle Icon
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: accentColor,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: accentColor.withAlpha(70),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Icon(icon, color: Colors.white, size: 22),
-                      ),
+                    // Glossy Squircle Icon
+                    GlossyIconPod(
+                      icon: icon,
+                      color: accentColor,
+                      size: 44,
+                      iconSize: 22,
+                      radius: 14,
+                      showShadow: false,
                     ),
                     const SizedBox(width: 10),
 

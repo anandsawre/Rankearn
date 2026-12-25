@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 import 'themed_card_background.dart';
 import 'test_card_decoration_painters.dart';
 
@@ -36,6 +37,9 @@ class TestPaperCard extends StatelessWidget {
     return ThemedCardBackground(
       accentColor: accent,
       showWatermark: false,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: Colors.white, width: 2.0),
+      boxShadow: AppGlossyShadows.accentedCard(accent),
       padding: EdgeInsets.all(isMobile ? 12 : 16),
       onTap: onTap,
       child: Stack(
@@ -68,26 +72,18 @@ class TestPaperCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    width: isMobile ? 48 : 54,
-                    height: isMobile ? 48 : 54,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(15),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.14),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      isFree ? Icons.calculate_rounded : Icons.science_rounded,
-                      color: accent,
-                      size: isMobile ? 25 : 28,
-                    ),
+                  GlossyIconPod(
+                    icon: isFree
+                        ? Icons.calculate_rounded
+                        : Icons.science_rounded,
+                    gradient: isFree
+                        ? AppGlossyGradients.emerald
+                        : AppGlossyGradients.amber,
+                    color: accent,
+                    size: isMobile ? 48 : 54,
+                    iconSize: isMobile ? 25 : 28,
+                    radius: 15,
+                    showShadow: false,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -197,45 +193,55 @@ class TestPaperCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isMobile ? 12 : 16,
-                        vertical: 9,
+                      decoration: AppGlossyDecorations.glossyButton(
+                        color: accent,
+                        gradient: isFree
+                            ? AppGlossyGradients.emerald
+                            : AppGlossyGradients.amber,
+                        radius: 12,
+                        blur: 8,
+                        dy: 3,
+                        borderOpacity: 0.62,
                       ),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: isFree
-                              ? const [Color(0xFF22C55E), Color(0xFF15803D)]
-                              : const [Color(0xFFFBBF24), Color(0xFFD97706)],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: accent.withValues(alpha: 0.28),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isFree
-                                ? Icons.play_arrow_rounded
-                                : Icons.lock_open_rounded,
-                            size: 15,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 4),
-                          const Text(
-                            'Attempt',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: Stack(
+                          children: [
+                            const Positioned.fill(
+                              child: GlossySheenOverlay(
+                                heightFraction: 0.48,
+                                opacity: 0.34,
+                              ),
                             ),
-                          ),
-                        ],
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isMobile ? 12 : 16,
+                                vertical: 9,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isFree
+                                        ? Icons.play_arrow_rounded
+                                        : Icons.lock_open_rounded,
+                                    size: 15,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Text(
+                                    'Attempt',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

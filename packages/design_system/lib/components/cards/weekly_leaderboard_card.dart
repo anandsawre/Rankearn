@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Individual leaderboard entry row matching the Top Performers reference design
 class LeaderboardRow extends StatelessWidget {
@@ -199,20 +200,9 @@ class WeeklyLeaderboardCard extends StatelessWidget {
             Colors.white,
           ],
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accentColor.withAlpha(45), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withAlpha(14),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-          const BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: AppGlossyShadows.accentedCard(accentColor),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(

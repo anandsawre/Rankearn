@@ -38,18 +38,29 @@ class ProfileStreakBanner extends StatelessWidget {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFF334155), width: 1.2),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.28),
+              width: 1.6,
+            ),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x250F172A),
-                blurRadius: 14,
-                offset: Offset(0, 5),
+                color: Color(0x2E0F172A),
+                blurRadius: 18,
+                offset: Offset(0, 7),
               ),
             ],
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: LayoutBuilder(
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.14),
+              ),
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: LayoutBuilder(
             builder: (context, constraints) {
               final isNarrow = constraints.maxWidth < 800;
 
@@ -141,6 +152,9 @@ class ProfileStreakBanner extends StatelessWidget {
                 ],
               );
             },
+          ),
+              ),
+            ],
           ),
         ),
       ),

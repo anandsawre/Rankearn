@@ -968,52 +968,13 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
-                children: const [
-                  Icon(Icons.explore_rounded, color: Color(0xFF10B981), size: 19),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Target Exam Category',
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: _openAllExamsScreen,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Text(
-                    'View All Exams',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF10B981),
-                    ),
-                  ),
-                  SizedBox(width: 3),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 11,
-                    color: Color(0xFF10B981),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        GlossySectionHeader(
+          icon: Icons.explore_rounded,
+          gradient: AppGlossyGradients.emerald,
+          accentColor: const Color(0xFF10B981),
+          title: 'Target Exam Category',
+          actionLabel: 'View All Exams',
+          onAction: _openAllExamsScreen,
         ),
         const SizedBox(height: 12),
         ExamCategoryCarousel(
@@ -1044,17 +1005,10 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE3EAF7), width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06101A3A),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFF10B981),
+        topAlpha: 22,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1208,22 +1162,11 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: const [
-            Icon(Icons.bolt_rounded, color: Color(0xFFF59E0B), size: 22),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Quick Actions & Rewards',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.textPrimary,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        const GlossySectionHeader(
+          icon: Icons.bolt_rounded,
+          gradient: AppGlossyGradients.amber,
+          accentColor: Color(0xFFF59E0B),
+          title: 'Quick Actions & Rewards',
         ),
         const SizedBox(height: 12),
         // Action 1: Spin Lucky Wheel
@@ -1237,15 +1180,11 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
               );
             }
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
-            ),
+            decoration: AppGlossyDecorations.warmAmberCard(radius: 18),
             child: Row(
               children: [
                 Container(
@@ -1324,31 +1263,25 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
               );
             }
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF5F3FF),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFDDD6FE), width: 1.2),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 18,
+              accent: const Color(0xFF7C3AED),
+              topAlpha: 26,
             ),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF7C3AED).withAlpha(40),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.sports_esports_rounded,
-                      color: Color(0xFF7C3AED),
-                      size: 22,
-                    ),
-                  ),
+                const GlossyIconPod(
+                  icon: Icons.sports_esports_rounded,
+                  gradient: AppGlossyGradients.purple,
+                  color: Color(0xFF7C3AED),
+                  size: 40,
+                  iconSize: 21,
+                  circle: true,
+                  showShadow: false,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1396,31 +1329,25 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
               );
             }
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8FAF2),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFB9F0DA), width: 1.2),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 18,
+              accent: const Color(0xFF10B981),
+              topAlpha: 26,
             ),
             child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF00B96B).withAlpha(35),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.emoji_events_rounded,
-                      color: Color(0xFF008C52),
-                      size: 22,
-                    ),
-                  ),
+                const GlossyIconPod(
+                  icon: Icons.emoji_events_rounded,
+                  gradient: AppGlossyGradients.emerald,
+                  color: Color(0xFF00B96B),
+                  size: 40,
+                  iconSize: 21,
+                  circle: true,
+                  showShadow: false,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1465,62 +1392,19 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
-                children: const [
-                  Icon(
-                    Icons.calendar_month_rounded,
-                    color: Color(0xFF2587F8),
-                    size: 20,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Upcoming Tests',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: () {
-                if (widget.onOpenLive != null) {
-                  widget.onOpenLive!();
-                } else {
-                  setState(() => _selectedTypeIndex = 1);
-                }
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Text(
-                    'View All',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF2587F8),
-                    ),
-                  ),
-                  SizedBox(width: 2),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 14,
-                    color: Color(0xFF2587F8),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        GlossySectionHeader(
+          icon: Icons.calendar_month_rounded,
+          gradient: AppGlossyGradients.blue,
+          accentColor: const Color(0xFF2587F8),
+          title: 'Upcoming Tests',
+          actionLabel: 'View All',
+          onAction: () {
+            if (widget.onOpenLive != null) {
+              widget.onOpenLive!();
+            } else {
+              setState(() => _selectedTypeIndex = 1);
+            }
+          },
         ),
         const SizedBox(height: 12),
 
@@ -1705,65 +1589,22 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     final performers = _topPerformers.take(10).toList();
 
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE3EAF7), width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06101A3A),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppGlossyDecorations.warmAmberCard(radius: 22),
       child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Expanded(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.emoji_events_rounded,
-                        color: Color(0xFFF59E0B),
-                        size: 20,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Top Performers',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.textPrimary,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                InkWell(
-                  onTap: () {
-                    if (widget.onOpenLeaderboard != null) {
-                      widget.onOpenLeaderboard!();
-                    }
-                  },
-                  child: const Text(
-                    'View All',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF2587F8),
-                    ),
-                  ),
-                ),
-              ],
+            child: GlossySectionHeader(
+              icon: Icons.emoji_events_rounded,
+              gradient: AppGlossyGradients.amber,
+              accentColor: const Color(0xFFD97706),
+              title: 'Top Performers',
+              actionLabel: 'View All',
+              onAction: () {
+                if (widget.onOpenLeaderboard != null) {
+                  widget.onOpenLeaderboard!();
+                }
+              },
             ),
           ),
           const Divider(height: 1, thickness: 0.8, color: Color(0xFFF1F5F9)),
@@ -1925,26 +1766,11 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.auto_awesome_rounded,
-                    color: Color(0xFF10B981),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Recommended Tests (${_filteredTests.length})',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+              child: GlossySectionHeader(
+                icon: Icons.auto_awesome_rounded,
+                gradient: AppGlossyGradients.emerald,
+                accentColor: const Color(0xFF10B981),
+                title: 'Recommended Tests (${_filteredTests.length})',
               ),
             ),
             if ((_selectedExamId != null && _selectedExamId != 'all') ||

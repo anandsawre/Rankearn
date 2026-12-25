@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Top Battle Rewards Card matching the 1v1 Quiz Battle desktop reference design
 class BattleTopRewardsCard extends StatelessWidget {
@@ -21,20 +21,10 @@ class BattleTopRewardsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(
-          color: const Color(0xFFFCE7F3), // Soft pink border
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08F43F5E),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFFF43F5E),
+        topAlpha: 24,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,27 +33,14 @@ class BattleTopRewardsCard extends StatelessWidget {
           // Header Row: Pink Gift Icon + Title & Crown + View All
           Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF43F5E),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFF43F5E).withValues(alpha: 0.28),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.card_giftcard_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
+              const GlossyIconPod(
+                icon: Icons.card_giftcard_rounded,
+                gradient: AppGlossyGradients.crimson,
+                color: Color(0xFFF43F5E),
+                size: 36,
+                iconSize: 19,
+                radius: 10,
+                showShadow: false,
               ),
               const SizedBox(width: 10),
               Expanded(

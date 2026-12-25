@@ -111,21 +111,16 @@ class AppHeroBanner extends StatelessWidget {
       borderRadius: borderRadius,
       gradient: const LinearGradient(
         colors: [
-          Color(0xFFE8F4FD), // Soft sky blue
-          Color(0xFFF0FDF8), // Soft mint green
-          Color(0xFFF7FAFE), // Soft neutral
+          Color(0xFFDCEEFF), // Glossy sky blue
+          Color(0xFFDCFCEB), // Glossy mint emerald
+          Color(0xFFF5F8FF), // Crisp porcelain highlight
         ],
+        stops: [0.0, 0.54, 1.0],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      borderColor: const Color(0xFFD6E4F0),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x06000000),
-          blurRadius: 16,
-          offset: Offset(0, 4),
-        ),
-      ],
+      borderColor: Colors.white,
+      boxShadow: AppGlossyShadows.porcelainCard,
       ambientGlows: [
         Positioned(
           top: -30,
@@ -904,15 +899,22 @@ class AppHeroBanner extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             gradient: gradient,
-            borderRadius: borderRadius ?? BorderRadius.circular(12),
-            border: borderColor != null
-                ? Border.all(color: borderColor!, width: 1)
-                : null,
-            boxShadow: boxShadow,
+            borderRadius: borderRadius ?? BorderRadius.circular(20),
+            border: Border.all(
+              color: borderColor ?? Colors.white.withValues(alpha: 0.65),
+              width: 1.6,
+            ),
+            boxShadow: boxShadow ?? AppGlossyShadows.porcelainCard,
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
+              const Positioned.fill(
+                child: GlossySheenOverlay(
+                  heightFraction: 0.36,
+                  opacity: 0.16,
+                ),
+              ),
               // Ambient Glowing Circles
               ...?ambientGlows,
 

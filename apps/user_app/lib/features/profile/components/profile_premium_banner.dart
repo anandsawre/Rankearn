@@ -19,30 +19,14 @@ class ProfilePremiumBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFFFEF3C7), // Warm golden cream
-            Color(0xFFFFFBEB), // Soft ivory
-            Color(0xFFFEF08A), // Light sunny yellow
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFDE68A), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x10B45309),
-            blurRadius: 14,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppGlossyDecorations.warmAmberCard(radius: 22),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.36),
+            ),
             // Soft background decorative sunburst glow
             Positioned(
               top: -30,

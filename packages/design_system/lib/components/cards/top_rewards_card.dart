@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// TopRewardsCard matching the Rankearn Live Tests reference dashboard sidebar
+/// powered by the centralized [glossy_theme.dart] tokens.
 class TopRewardsCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Function(String rewardType)? onRewardTap;
@@ -14,61 +14,38 @@ class TopRewardsCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(
-          color: const Color(0xFFFCE7F3), // Subtle soft pink border
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08F43F5E),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFFF43F5E),
+        topAlpha: 22,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header Row: Pink Gift Icon + Title & Subtitle
+          // Header Row: Glossy Pink Gift Icon + Title & Subtitle
           Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF43F5E), // Solid rose color
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFF43F5E).withValues(alpha: 0.28),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.card_giftcard_rounded,
-                    color: Colors.white, // White icon
-                    size: 20,
-                  ),
-                ),
+              const GlossyIconPod(
+                icon: Icons.card_giftcard_rounded,
+                gradient: AppGlossyGradients.crimson,
+                color: Color(0xFFF43F5E),
+                size: 38,
+                iconSize: 20,
+                radius: 12,
+                showShadow: false,
               ),
               const SizedBox(width: 10),
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       'Top Rewards',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
+                        color: AppGlossyColors.navyHeading,
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -77,8 +54,8 @@ class TopRewardsCard extends StatelessWidget {
                       'Win exciting rewards in live tests!',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                        color: AppGlossyColors.navyBody,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -90,15 +67,14 @@ class TopRewardsCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // 4 Reward Tiles: Fade outer card, solid icon container, white icon
+          // 4 Glossy Porcelain Reward Tiles
           Row(
             children: [
               Expanded(
                 child: _RewardTile(
                   icon: Icons.monetization_on_rounded,
-                  solidColor: const Color(0xFFF59E0B),
-                  fadeColor: const Color(0xFFFFFBEB),
-                  borderColor: const Color(0xFFFDE68A),
+                  accentColor: const Color(0xFFF59E0B),
+                  gradient: AppGlossyGradients.amber,
                   label: 'Coins',
                   onTap: () => onRewardTap?.call('Coins'),
                 ),
@@ -107,9 +83,8 @@ class TopRewardsCard extends StatelessWidget {
               Expanded(
                 child: _RewardTile(
                   icon: Icons.emoji_events_rounded,
-                  solidColor: const Color(0xFFEAB308),
-                  fadeColor: const Color(0xFFFEFCE8),
-                  borderColor: const Color(0xFFFEF08A),
+                  accentColor: const Color(0xFFEAB308),
+                  gradient: AppGlossyGradients.amber,
                   label: 'Rank Badges',
                   onTap: () => onRewardTap?.call('Rank Badges'),
                 ),
@@ -118,9 +93,8 @@ class TopRewardsCard extends StatelessWidget {
               Expanded(
                 child: _RewardTile(
                   icon: Icons.description_rounded,
-                  solidColor: const Color(0xFF2587F8),
-                  fadeColor: const Color(0xFFEFF6FF),
-                  borderColor: const Color(0xFFBFDBFE),
+                  accentColor: const Color(0xFF2587F8),
+                  gradient: AppGlossyGradients.blue,
                   label: 'Certificates',
                   onTap: () => onRewardTap?.call('Certificates'),
                 ),
@@ -129,9 +103,8 @@ class TopRewardsCard extends StatelessWidget {
               Expanded(
                 child: _RewardTile(
                   icon: Icons.card_giftcard_rounded,
-                  solidColor: const Color(0xFFF43F5E),
-                  fadeColor: const Color(0xFFFFF1F2),
-                  borderColor: const Color(0xFFFECDD3),
+                  accentColor: const Color(0xFFF43F5E),
+                  gradient: AppGlossyGradients.crimson,
                   label: 'Exciting Prizes',
                   onTap: () => onRewardTap?.call('Exciting Prizes'),
                 ),
@@ -146,17 +119,15 @@ class TopRewardsCard extends StatelessWidget {
 
 class _RewardTile extends StatefulWidget {
   final IconData icon;
-  final Color solidColor;
-  final Color fadeColor;
-  final Color borderColor;
+  final Color accentColor;
+  final Gradient gradient;
   final String label;
   final VoidCallback onTap;
 
   const _RewardTile({
     required this.icon,
-    required this.solidColor,
-    required this.fadeColor,
-    required this.borderColor,
+    required this.accentColor,
+    required this.gradient,
     required this.label,
     required this.onTap,
   });
@@ -179,61 +150,38 @@ class _RewardTileState extends State<_RewardTile> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          decoration: BoxDecoration(
-            color: widget.fadeColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: _hovering
-                  ? widget.solidColor.withValues(alpha: 0.5)
-                  : widget.borderColor,
-              width: 1.1,
-            ),
-            boxShadow: _hovering
-                ? [
-                    BoxShadow(
-                      color: widget.solidColor.withValues(alpha: 0.15),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                : const [],
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 16,
+            accent: widget.accentColor,
+            borderWidth: 1.6,
+            topAlpha: _hovering ? 40 : 28,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Solid icon square with white icon
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: widget.solidColor,
-                  borderRadius: BorderRadius.circular(9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: widget.solidColor.withValues(
-                        alpha: _hovering ? 0.40 : 0.25,
-                      ),
-                      blurRadius: _hovering ? 7 : 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Icon(widget.icon, color: Colors.white, size: 19),
-                ),
+              GlossyIconPod(
+                icon: widget.icon,
+                gradient: widget.gradient,
+                color: widget.accentColor,
+                size: 36,
+                iconSize: 19,
+                radius: 11,
+                showShadow: false,
               ),
               const SizedBox(height: 7),
-              Text(
-                widget.label,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.label,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppGlossyColors.navyHeading,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

@@ -15,15 +15,9 @@ class DesktopWalletHeroBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
       decoration: BoxDecoration(
         gradient: AppColors.walletHeroGradient,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.walletMintBorder, width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF00B96B)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -58,34 +52,51 @@ class DesktopWalletHeroBanner extends StatelessWidget {
                     onTap: onBuyCoinsTap,
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF00B96B), Color(0xFF009355)],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x2800B96B),
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                      decoration: AppGlossyDecorations.glossyButton(
+                        color: const Color(0xFF00B96B),
+                        gradient: AppGlossyGradients.emerald,
+                        radius: 12,
+                        blur: 10,
+                        dy: 3,
+                        borderOpacity: 0.62,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.add_circle_rounded, color: Colors.white, size: 18),
-                          SizedBox(width: 6),
-                          Text(
-                            'Buy / Top-up Coins',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: const Stack(
+                          children: [
+                            Positioned.fill(
+                              child: GlossySheenOverlay(
+                                heightFraction: 0.48,
+                                opacity: 0.34,
+                              ),
                             ),
-                          ),
-                        ],
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 9,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.add_circle_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'Buy / Top-up Coins',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

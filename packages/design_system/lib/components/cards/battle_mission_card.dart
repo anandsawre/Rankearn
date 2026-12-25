@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 import 'themed_card_background.dart';
 
 /// Individual mission card for the "Daily Battle Mission" section.
@@ -33,10 +34,15 @@ class BattleMissionCard extends StatelessWidget {
         : 0.0;
     final isCompleted = currentProgress >= targetProgress;
 
+    final effectiveAccent = isCompleted ? const Color(0xFF10B981) : iconColor;
+
     return ThemedCardBackground(
-      accentColor: isCompleted ? const Color(0xFF10B981) : iconColor,
+      accentColor: effectiveAccent,
       watermarkIcon: icon,
       watermarkSize: 40,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: Colors.white, width: 1.8),
+      boxShadow: AppGlossyShadows.accentedCard(effectiveAccent),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,14 +52,13 @@ class BattleMissionCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: iconBgColor,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Center(child: Icon(icon, size: 17, color: iconColor)),
+              GlossyIconPod(
+                icon: icon,
+                color: effectiveAccent,
+                size: 32,
+                iconSize: 16,
+                radius: 10,
+                showShadow: false,
               ),
               const SizedBox(width: 6),
               Expanded(

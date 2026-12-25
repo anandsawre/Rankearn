@@ -82,11 +82,9 @@ class ProfileSettingsList extends StatelessWidget {
   // ---------------------------------------------------------------------------
   Widget _buildAccountSettingsSection() {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 1.2),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        borderWidth: 1.8,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -171,11 +169,9 @@ class ProfileSettingsList extends StatelessWidget {
   // ---------------------------------------------------------------------------
   Widget _buildLegalAboutSection() {
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 1.2),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        borderWidth: 1.8,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),

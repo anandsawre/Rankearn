@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Refer & Earn Banner Card matching the reference design in Rewards tab
 class ReferEarnCard extends StatelessWidget {
@@ -41,19 +42,13 @@ class ReferEarnCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFE8FDF3), Color(0xFFDCFCE7), Color(0xFFE2FBE9)],
+          colors: [Color(0xFFF0FDF8), Color(0xFFD1FAE5), Color(0xFFE6FFFA)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFBBF7D0), width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A00B96B),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF00B96B)),
       ),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(

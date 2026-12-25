@@ -73,11 +73,9 @@ class LeaderboardSidebar extends StatelessWidget {
   Widget _buildYourRankCard() {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1.2),
-        boxShadow: AppShadows.leaderboardCard,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        borderWidth: 1.8,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,11 +345,9 @@ class LeaderboardSidebar extends StatelessWidget {
   Widget _buildTopWeeklyCard() {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1.2),
-        boxShadow: AppShadows.leaderboardCard,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        borderWidth: 1.8,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,11 +524,9 @@ class LeaderboardSidebar extends StatelessWidget {
   Widget _buildFilterCard() {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1.2),
-        boxShadow: AppShadows.leaderboardCard,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        borderWidth: 1.8,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,11 +689,9 @@ class LeaderboardSidebar extends StatelessWidget {
   Widget _buildClimbTipsCard() {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1.2),
-        boxShadow: AppShadows.leaderboardCard,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        borderWidth: 1.8,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -29,18 +29,10 @@ class PersonalRankSummary extends StatelessWidget {
       borderRadius: AppRadii.borderLg,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              AppColors.leaderboardMintBg,
-              AppColors.leaderboardGreen100,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: AppRadii.borderLg,
-          border: Border.all(color: AppColors.brandGreenMuted, width: 1.2),
-          boxShadow: AppShadows.leaderboardCard,
+        decoration: AppGlossyDecorations.porcelainCard(
+          radius: 20,
+          accent: AppColors.leaderboardGreen,
+          topAlpha: 34,
         ),
         child: Row(
           children: [

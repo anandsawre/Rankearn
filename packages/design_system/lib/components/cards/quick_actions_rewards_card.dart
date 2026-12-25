@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Quick Actions & Rewards sidebar card for the Rewards tab matching reference design
 class QuickActionsRewardsCard extends StatelessWidget {
@@ -17,25 +18,12 @@ class QuickActionsRewardsCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Section Header Row: Lightning Icon + Title
-        Row(
-          children: const [
-            Icon(Icons.bolt_rounded, color: Color(0xFFF59E0B), size: 22),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Quick Actions & Rewards',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF111A4B),
-                  letterSpacing: -0.2,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        // Glossy Section Header
+        const GlossySectionHeader(
+          icon: Icons.bolt_rounded,
+          gradient: AppGlossyGradients.amber,
+          accentColor: Color(0xFFF59E0B),
+          title: 'Quick Actions & Rewards',
         ),
         const SizedBox(height: 12),
 
@@ -57,31 +45,14 @@ class QuickActionsRewardsCard extends StatelessWidget {
           subtitle: 'Challenge live aspirants now',
           bgColor: const Color(0xFFF5F3FF),
           borderColor: const Color(0xFFEDE9FE),
-          iconWidget: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.sports_esports_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
-            ),
+          iconWidget: const GlossyIconPod(
+            icon: Icons.sports_esports_rounded,
+            gradient: AppGlossyGradients.purple,
+            color: Color(0xFF8B5CF6),
+            size: 40,
+            iconSize: 21,
+            radius: 12,
+            showShadow: false,
           ),
           chevronColor: const Color(0xFF8B5CF6),
           onTap: onQuizBattle,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// TestPromoCard for the two bottom promotional cards ("Test Series" & "Create Your Own Test")
 class TestPromoCard extends StatelessWidget {
@@ -29,28 +29,31 @@ class TestPromoCard extends StatelessWidget {
           gradient: const LinearGradient(
             colors: [
               Color(0xFF26105F), // Deep cosmic purple
-              Color(0xFF3F1995),
-              Color(0xFF5B21B6),
+              Color(0xFF4C1D95),
+              Color(0xFF7C3AED),
             ],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          borderRadius: AppRadii.borderLg,
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: const Color(0xFF7C3AED).withAlpha(100),
-            width: 1,
+            color: Colors.white.withValues(alpha: 0.45),
+            width: 1.6,
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x203B0764),
-              blurRadius: 14,
-              offset: Offset(0, 4),
+              color: Color(0x303B0764),
+              blurRadius: 18,
+              offset: Offset(0, 7),
             ),
           ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.46, opacity: 0.22),
+            ),
             // Decorative star sparkles
             Positioned(
               top: 10,
@@ -179,23 +182,20 @@ class TestPromoCard extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFE8FDF3), Color(0xFFD1FBE5), Color(0xFFE0FAF0)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
+          colors: [Color(0xFFF0FDF8), Color(0xFFD1FAE5), Color(0xFFE6FFFA)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: const Color(0xFFA7F3D0), width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C10B981),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF10B981)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          const Positioned.fill(
+            child: GlossySheenOverlay(heightFraction: 0.48, opacity: 0.34),
+          ),
           // Plus decorations
           Positioned(
             top: 6,
@@ -220,28 +220,15 @@ class TestPromoCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             child: Row(
               children: [
-                // Green Document Squircle
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981),
-                    borderRadius: BorderRadius.circular(13),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF10B981).withAlpha(80),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.note_alt_outlined,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
+                // Glossy Emerald Document Squircle
+                const GlossyIconPod(
+                  icon: Icons.note_alt_outlined,
+                  gradient: AppGlossyGradients.emerald,
+                  color: Color(0xFF10B981),
+                  size: 42,
+                  iconSize: 22,
+                  radius: 13,
+                  showShadow: false,
                 ),
                 const SizedBox(width: 10),
 
@@ -258,7 +245,7 @@ class TestPromoCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w900,
-                          color: AppColors.textPrimary,
+                          color: AppGlossyColors.navyHeading,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -268,8 +255,8 @@ class TestPromoCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 10.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                          color: AppGlossyColors.navyBody,
                         ),
                       ),
                     ],
@@ -286,27 +273,20 @@ class TestPromoCard extends StatelessWidget {
                       horizontal: 14,
                       vertical: 8,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: AppRadii.borderPill,
-                      border: Border.all(
-                        color: const Color(0xFF10B981).withAlpha(80),
-                        width: 1,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x10000000),
-                          blurRadius: 6,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
+                    decoration: AppGlossyDecorations.glossyButton(
+                      color: const Color(0xFF10B981),
+                      gradient: AppGlossyGradients.emerald,
+                      radius: 20,
+                      blur: 10,
+                      dy: 3,
+                      borderOpacity: 0.60,
                     ),
                     child: Text(
                       ctaText,
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF047857),
+                        color: Colors.white,
                       ),
                     ),
                   ),

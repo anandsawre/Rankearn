@@ -145,32 +145,24 @@ class ProfileShortcutsGrid extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.border, width: 1.2),
-            boxShadow: AppShadows.subtle,
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 20,
+            accent: item.gradient.colors.last,
+            borderWidth: 1.8,
+            topAlpha: 22,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Vibrant Squircle Icon
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  gradient: item.gradient,
-                  borderRadius: BorderRadius.circular(15),
-                  boxShadow: [
-                    BoxShadow(
-                      color: item.gradient.colors.last.withAlpha(50),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Icon(item.icon, color: Colors.white, size: 26),
+              // Glossy Squircle Icon
+              GlossyIconPod(
+                icon: item.icon,
+                gradient: item.gradient,
+                color: item.gradient.colors.last,
+                size: 48,
+                iconSize: 25,
+                radius: 15,
+                showShadow: false,
               ),
               const SizedBox(height: 10),
 

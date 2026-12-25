@@ -263,35 +263,20 @@ class DesktopQuickActionsCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.walletBorder, width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFF2587F8),
+        topAlpha: 18,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: const [
-              Icon(Icons.near_me_rounded, size: 20, color: Color(0xFF2587F8)),
-              SizedBox(width: 8),
-              Text(
-                'Quick Actions',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.walletNavy,
-                ),
-              ),
-            ],
+          const GlossySectionHeader(
+            icon: Icons.near_me_rounded,
+            gradient: AppGlossyGradients.blue,
+            accentColor: Color(0xFF2587F8),
+            title: 'Quick Actions',
           ),
           const SizedBox(height: 16),
 
@@ -302,25 +287,30 @@ class DesktopQuickActionsCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: InkWell(
                     onTap: item.onTap,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         vertical: 14,
                         horizontal: 6,
                       ),
-                      decoration: BoxDecoration(
-                        color: item.bgColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: item.arrowColor.withAlpha(50),
-                          width: 1,
-                        ),
+                      decoration: AppGlossyDecorations.porcelainCard(
+                        radius: 16,
+                        accent: item.iconColor,
+                        borderWidth: 1.6,
+                        topAlpha: 26,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(item.icon, color: item.iconColor, size: 28),
-                          const SizedBox(height: 6),
+                          GlossyIconPod(
+                            icon: item.icon,
+                            color: item.iconColor,
+                            size: 38,
+                            iconSize: 20,
+                            radius: 12,
+                            showShadow: false,
+                          ),
+                          const SizedBox(height: 8),
                           Text(
                             item.title,
                             maxLines: 1,

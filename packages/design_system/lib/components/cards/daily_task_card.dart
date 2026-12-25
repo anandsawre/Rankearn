@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 enum DailyTaskActionType { goNow, progressPill, claim, completed }
 
@@ -32,17 +32,11 @@ class DailyTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 20,
+        accent: iconColor,
+        borderWidth: 1.8,
+        topAlpha: 20,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {

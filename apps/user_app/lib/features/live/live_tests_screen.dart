@@ -342,9 +342,12 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
                   ),
                 ),
           actions: [
-            TextButton(
+            AppButton(
+              label: 'Close',
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.primary,
+              glossy: true,
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close', style: TextStyle(fontWeight: FontWeight.w800)),
             ),
           ],
         );
@@ -659,10 +662,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+        decoration: AppGlossyDecorations.porcelainCard(
+          radius: 22,
+          borderWidth: 1.8,
         ),
         child: Center(
           child: Column(
@@ -685,6 +687,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
                 label: 'Explore Test Series',
                 size: AppButtonSize.small,
                 variant: AppButtonVariant.primary,
+                glossy: true,
                 onPressed: () => widget.onExploreSeries?.call(),
               ),
             ],
@@ -760,10 +763,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+        decoration: AppGlossyDecorations.porcelainCard(
+          radius: 22,
+          borderWidth: 1.8,
         ),
         child: const Center(
           child: Text(
@@ -883,10 +885,10 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+        decoration: AppGlossyDecorations.porcelainCard(
+          radius: 22,
+          accent: AppColors.brandGreen,
+          topAlpha: 18,
         ),
         child: Column(
           children: [
@@ -923,6 +925,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
               label: 'Join Live Now',
               size: AppButtonSize.medium,
               variant: AppButtonVariant.primary,
+              glossy: true,
               onPressed: () =>
                   setState(() => _selectedTab = LiveTestFilterTab.liveNow),
             ),
@@ -934,17 +937,10 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFF059669),
+        topAlpha: 14,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -952,17 +948,14 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
           // Header Row
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.assignment_turned_in_rounded,
-                  color: Color(0xFF059669),
-                  size: 20,
-                ),
+              const GlossyIconPod(
+                icon: Icons.assignment_turned_in_rounded,
+                gradient: AppGlossyGradients.emerald,
+                color: Color(0xFF059669),
+                size: 38,
+                iconSize: 20,
+                radius: 12,
+                showShadow: false,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1023,32 +1016,31 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                decoration: AppGlossyDecorations.porcelainCard(
+                  radius: 16,
+                  accent: isTournament
+                      ? const Color(0xFFD97706)
+                      : const Color(0xFF2563EB),
+                  borderWidth: 1.5,
+                  topAlpha: 18,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: isTournament
-                            ? const Color(0xFFFEF3C7)
-                            : const Color(0xFFEFF6FF),
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(
-                        isTournament
-                            ? Icons.emoji_events_rounded
-                            : Icons.assignment_outlined,
-                        color: isTournament
-                            ? const Color(0xFFD97706)
-                            : const Color(0xFF2563EB),
-                        size: 20,
-                      ),
+                    GlossyIconPod(
+                      icon: isTournament
+                          ? Icons.emoji_events_rounded
+                          : Icons.assignment_outlined,
+                      gradient: isTournament
+                          ? AppGlossyGradients.amber
+                          : AppGlossyGradients.blue,
+                      color: isTournament
+                          ? const Color(0xFFD97706)
+                          : const Color(0xFF2563EB),
+                      size: 42,
+                      iconSize: 20,
+                      radius: 12,
+                      showShadow: false,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1169,46 +1161,62 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
                               : null,
                           borderRadius: BorderRadius.circular(8),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 5,
+                            decoration: AppGlossyDecorations.glossyButton(
+                              color: const Color(0xFF0677E8),
+                              gradient: AppGlossyGradients.blue,
+                              radius: 10,
+                              blur: 6,
+                              dy: 2,
+                              borderOpacity: 0.60,
                             ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: const Color(0xFFBFDBFE),
-                                width: 0.8,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(9),
+                              child: Stack(
+                                children: [
+                                  const Positioned.fill(
+                                    child: GlossySheenOverlay(
+                                      heightFraction: 0.48,
+                                      opacity: 0.30,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    child: _loadingAttemptId ==
+                                            (p['id']?.toString() ?? '')
+                                        ? const SizedBox(
+                                            width: 14,
+                                            height: 14,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                'View Detail',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 10.5,
+                                                ),
+                                              ),
+                                              SizedBox(width: 3),
+                                              Icon(
+                                                Icons.arrow_forward_rounded,
+                                                size: 12,
+                                                color: Colors.white,
+                                              ),
+                                            ],
+                                          ),
+                                  ),
+                                ],
                               ),
                             ),
-                            child: _loadingAttemptId == (p['id']?.toString() ?? '')
-                                ? const SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Color(0xFF2563EB),
-                                    ),
-                                  )
-                                : Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: const [
-                                      Text(
-                                        'View Detail',
-                                        style: TextStyle(
-                                          color: Color(0xFF2563EB),
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 10.5,
-                                        ),
-                                      ),
-                                      SizedBox(width: 3),
-                                      Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 12,
-                                        color: Color(0xFF2563EB),
-                                      ),
-                                    ],
-                                  ),
                           ),
                         ),
                       ],
@@ -1278,13 +1286,16 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
       borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: enabled ? Colors.white : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: enabled ? const Color(0xFFCBD5E1) : const Color(0xFFE2E8F0),
-          ),
-        ),
+        decoration: enabled
+            ? AppGlossyDecorations.porcelainCard(
+                radius: 10,
+                borderWidth: 1.4,
+              )
+            : BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -42,19 +42,16 @@ class ProfileHeroCard extends StatelessWidget {
           stops: [0.0, 0.25, 0.55, 0.85, 1.0],
         ),
         borderRadius: BorderRadius.circular(24.0),
-        border: Border.all(color: Colors.white.withAlpha(200), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x120F172A),
-            blurRadius: 20,
-            offset: Offset(0, 8),
-          ),
-        ],
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: AppGlossyShadows.porcelainCard,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24.0),
+        borderRadius: BorderRadius.circular(22.0),
         child: Stack(
           children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.40, opacity: 0.24),
+            ),
             // Ambient soft light beam overlay
             Positioned(
               top: -60,

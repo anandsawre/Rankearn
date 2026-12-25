@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 import 'themed_card_background.dart';
 
 /// Individual player ranking card for the "Top Players" leaderboard section.
@@ -82,6 +83,9 @@ class BattlePlayerCard extends StatelessWidget {
           ? Icons.emoji_events_rounded
           : Icons.workspace_premium_rounded,
       watermarkSize: 38,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: Colors.white, width: 1.8),
+      boxShadow: AppGlossyShadows.accentedCard(theme.accent),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       onTap: onTap,
       child: Row(

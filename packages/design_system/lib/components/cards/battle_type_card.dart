@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 
 enum BattleType { quick, ranked, friends }
 
@@ -153,22 +154,18 @@ class BattleTypeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: borderColor, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withValues(alpha: 0.07),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: accentColor,
+        topAlpha: 24,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.42, opacity: 0.28),
+            ),
             Positioned.fill(
               child: CustomPaint(
                 painter: _BattleTypeCardBgPainter(accentColor: accentColor),

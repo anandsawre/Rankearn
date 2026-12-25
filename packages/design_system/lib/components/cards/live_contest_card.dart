@@ -7,6 +7,7 @@ import '../../tokens/radii.dart';
 import '../../tokens/shadows.dart';
 import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// LiveContestCard strictly adhering to the centralized Rankearn Design System.
 /// Supports both LIVE contests (Red theme) and UPCOMING / MEGA contests (Blue theme).
@@ -89,14 +90,10 @@ class LiveContestCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderXl,
-        border: Border.all(
-          color: const Color(0xFFE2E8F0),
-          width: 1.2,
-        ),
-        boxShadow: AppShadows.card,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: effectiveAccent,
+        topAlpha: 22,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -523,7 +520,8 @@ class LiveContestCard extends StatelessWidget {
                         leadingIcon: effectivePrimaryIcon,
                         backgroundColor: effectiveAccent,
                         foregroundColor: AppColors.textOnPrimary,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
+                        glossy: true,
                         onPressed: onJoin,
                       ),
                     ),
@@ -538,10 +536,11 @@ class LiveContestCard extends StatelessWidget {
                         variant: AppButtonVariant.secondary,
                         leadingIcon: const Icon(
                           AppIcons.share,
-                          color: AppColors.textSecondary,
+                          color: AppGlossyColors.navyBody,
                           size: 15,
                         ),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
+                        glossy: true,
                         onPressed: onShare,
                       ),
                     ),

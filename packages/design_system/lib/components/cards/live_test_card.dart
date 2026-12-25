@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 import '../display/wave_background.dart';
 
 /// LiveTestCard for the "Live Now" section in the Live Tests Tab,
@@ -46,19 +46,13 @@ class LiveTestCard extends StatelessWidget {
     return Container(
       width: width ?? double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: _accent.withValues(alpha: 0.24), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: _accent.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        gradient: AppGlossyGradients.tintedPorcelain(_accent, topAlpha: 20),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: AppGlossyShadows.accentedCard(_accent),
       ),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
             Positioned.fill(
@@ -181,48 +175,45 @@ class LiveTestCard extends StatelessWidget {
     return Container(
       width: 54,
       height: 54,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _accent.withValues(alpha: 0.22), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: _accent.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 14,
+        accent: _accent,
+        borderWidth: 1.4,
+        topAlpha: 18,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [_accent, _accent.withValues(alpha: 0.82)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _LivePulseDot(),
-                SizedBox(width: 4),
-                Text(
-                  'LIVE',
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.8,
-                  ),
+          Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                decoration: BoxDecoration(
+                  gradient: AppGlossyGradients.glossyFromColor(_accent),
                 ),
-              ],
-            ),
+                alignment: Alignment.center,
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _LivePulseDot(),
+                    SizedBox(width: 4),
+                    Text(
+                      'LIVE',
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Positioned.fill(
+                child: GlossySheenOverlay(heightFraction: 0.50, opacity: 0.30),
+              ),
+            ],
           ),
           Expanded(
             child: Center(
@@ -423,39 +414,46 @@ class LiveTestCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onJoin,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [_accent, _accent.withValues(alpha: 0.84)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: _accent, width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: _accent.withValues(alpha: 0.24),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+          decoration: AppGlossyDecorations.glossyButton(
+            color: _accent,
+            radius: 12,
+            blur: 8,
+            dy: 3,
+            borderOpacity: 0.62,
           ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.play_arrow_rounded, size: 16, color: Colors.white),
-              SizedBox(width: 5),
-              Text(
-                'Join Now',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: const Stack(
+              children: [
+                Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.34,
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.play_arrow_rounded,
+                          size: 16, color: Colors.white),
+                      SizedBox(width: 5),
+                      Text(
+                        'Join Now',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

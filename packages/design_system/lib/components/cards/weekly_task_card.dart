@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../tokens/radii.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Single Weekly Goal Card matching the reference design in the Rewards tab
 class WeeklyTaskCard extends StatelessWidget {
@@ -28,17 +28,11 @@ class WeeklyTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 20,
+        accent: iconColor,
+        borderWidth: 1.8,
+        topAlpha: 22,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,19 +41,14 @@ class WeeklyTaskCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Icon Container
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBgColor,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: iconColor.withValues(alpha: 0.15),
-                    width: 1,
-                  ),
-                ),
-                child: Center(child: Icon(icon, color: iconColor, size: 24)),
+              // Glossy Icon Pod
+              GlossyIconPod(
+                icon: icon,
+                color: iconColor,
+                size: 44,
+                iconSize: 22,
+                radius: 13,
+                showShadow: false,
               ),
               const SizedBox(width: 10),
 

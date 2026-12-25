@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Presentation style of the filter navigation bar.
 enum AppFilterNavStyle {
@@ -86,22 +87,15 @@ class AppSegmentedFilterNav<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     if (style == AppFilterNavStyle.segmentedTrack) {
       return Container(
-        padding: contentPadding ?? const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE3EAF7), width: 1),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x06000000),
-              blurRadius: 10,
-              offset: Offset(0, 2),
-            ),
-          ],
+        padding: contentPadding ?? const EdgeInsets.all(5),
+        decoration: AppGlossyDecorations.porcelainCard(
+          radius: 18,
+          borderWidth: 1.8,
         ),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -135,6 +129,7 @@ class AppSegmentedFilterNav<T> extends StatelessWidget {
   Widget _buildTrackItem(AppFilterNavItem<T> item) {
     final isSelected = selectedValue == item.value;
     final radius = pillBorderRadius ?? BorderRadius.circular(12);
+    final activeGradient = AppGlossyGradients.glossyFromColor(activeColor);
 
     return Material(
       color: Colors.transparent,
@@ -143,21 +138,38 @@ class AppSegmentedFilterNav<T> extends StatelessWidget {
         borderRadius: radius,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? activeColor : Colors.transparent,
+            gradient: isSelected ? activeGradient : null,
+            color: isSelected ? null : Colors.transparent,
             borderRadius: radius,
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.32),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
+            border: isSelected
+                ? Border.all(
+                    color: Colors.white.withValues(alpha: 0.60),
+                    width: 1.1,
+                  )
                 : null,
           ),
-          child: _buildItemContent(item, isSelected),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              children: [
+                if (isSelected)
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.48,
+                      opacity: 0.30,
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  child: _buildItemContent(item, isSelected),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -166,6 +178,7 @@ class AppSegmentedFilterNav<T> extends StatelessWidget {
   Widget _buildChipPillItem(AppFilterNavItem<T> item) {
     final isSelected = selectedValue == item.value;
     final radius = pillBorderRadius ?? BorderRadius.circular(20);
+    final activeGradient = AppGlossyGradients.glossyFromColor(activeColor);
 
     return Material(
       color: Colors.transparent,
@@ -174,33 +187,42 @@ class AppSegmentedFilterNav<T> extends StatelessWidget {
         borderRadius: radius,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
-            color: isSelected
-                ? activeColor
-                : (inactiveBackgroundColor ?? Colors.white),
+            gradient: isSelected
+                ? activeGradient
+                : (inactiveBackgroundColor == null
+                    ? AppGlossyGradients.porcelainSurface
+                    : null),
+            color: isSelected ? null : inactiveBackgroundColor,
             borderRadius: radius,
             border: Border.all(
-              color: isSelected ? activeColor : inactiveBorderColor,
-              width: 1.2,
+              color: isSelected
+                  ? Colors.white.withValues(alpha: 0.60)
+                  : Colors.white,
+              width: 1.3,
             ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                : const [
-                    BoxShadow(
-                      color: Color(0x06000000),
-                      blurRadius: 6,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
           ),
-          child: _buildItemContent(item, isSelected),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              children: [
+                if (isSelected)
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.48,
+                      opacity: 0.30,
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
+                  child: _buildItemContent(item, isSelected),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
