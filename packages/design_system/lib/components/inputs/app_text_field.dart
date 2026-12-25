@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
@@ -42,6 +43,7 @@ class AppTextField extends StatefulWidget {
   final double? height;
   final Color? focusedBorderColor;
   final Color? cursorColor;
+  final bool glossy;
 
   const AppTextField({
     super.key,
@@ -77,6 +79,7 @@ class AppTextField extends StatefulWidget {
     this.height,
     this.focusedBorderColor,
     this.cursorColor,
+    this.glossy = false,
   });
 
   /// Factory constructor for modern floating-label form inputs (e.g. Auth Screen).
@@ -113,6 +116,7 @@ class AppTextField extends StatefulWidget {
     this.height = AppSpacing.adminControlHeight,
     this.focusedBorderColor,
     this.cursorColor,
+    this.glossy = false,
   })  : isFloatingLabel = true,
         floatingLabelBehavior = FloatingLabelBehavior.auto;
 
@@ -150,7 +154,8 @@ class AppTextField extends StatefulWidget {
         maxLength = null,
         autofillHints = null,
         focusedBorderColor = null,
-        cursorColor = null;
+        cursorColor = null,
+        glossy = false;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -224,11 +229,46 @@ class _AppTextFieldState extends State<AppTextField> {
 
   /// Modern floating-label variant with smooth border animation
   Widget _buildFloatingField(BuildContext context) {
-    final effectiveRadius = widget.borderRadius ?? AppRadii.adminControl;
-    final effectiveStyle = widget.style ?? AppTypography.formInput;
-    final effectiveLabelStyle = widget.labelStyle ?? AppTypography.formLabel;
-    final effectiveFloatingStyle = widget.floatingLabelStyle ?? AppTypography.formFloatingLabel;
-    final effectivePrefixStyle = widget.prefixStyle ?? AppTypography.formFloatingLabel.copyWith(color: AppColors.textPrimary);
+    final isGlossy = widget.glossy;
+    final focusAccent = widget.focusedBorderColor ?? AppColors.adminPurple;
+    final effectiveRadius = widget.borderRadius ??
+        (isGlossy ? BorderRadius.circular(13) : AppRadii.adminControl);
+    final effectiveStyle = widget.style ??
+        (isGlossy
+            ? AppTypography.formInput.copyWith(
+                color: AppGlossyColors.navyHeading,
+                fontWeight: FontWeight.w600,
+              )
+            : AppTypography.formInput);
+    final effectiveLabelStyle = widget.labelStyle ??
+        (isGlossy
+            ? AppTypography.formLabel.copyWith(
+                color: AppGlossyColors.navyBody.withValues(alpha: 0.78),
+                fontWeight: FontWeight.w600,
+              )
+            : AppTypography.formLabel);
+    final effectiveFloatingStyle = widget.floatingLabelStyle ??
+        (isGlossy
+            ? AppTypography.formFloatingLabel.copyWith(
+                color: focusAccent,
+                fontWeight: FontWeight.w700,
+              )
+            : AppTypography.formFloatingLabel);
+    final effectivePrefixStyle = widget.prefixStyle ??
+        AppTypography.formFloatingLabel.copyWith(
+          color: isGlossy ? AppGlossyColors.navyHeading : AppColors.textPrimary,
+        );
+    final effectiveFillColor = isGlossy
+        ? (widget.enabled
+            ? (_isFocused ? Colors.white : const Color(0xFFF5F8FF))
+            : const Color(0xFFF1F5F9))
+        : (widget.enabled
+            ? (widget.fillColor ?? AppColors.adminCardBackground)
+            : (widget.fillColor ?? AppColors.adminCardBackground)
+                .withValues(alpha: 0.6));
+    final restingBorderColor =
+        isGlossy ? AppGlossyColors.divider : AppColors.adminBorder;
+    final restingBorderWidth = isGlossy ? 1.3 : 1.0;
 
     return TextFormField(
       controller: widget.controller,
@@ -264,8 +304,10 @@ class _AppTextFieldState extends State<AppTextField> {
         suffixIcon: widget.isPassword
             ? IconButton(
                 icon: Icon(
-                  _obscured ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                  color: AppColors.textMuted,
+                  _obscured
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: isGlossy ? AppGlossyColors.navyBody : AppColors.textMuted,
                   size: 20,
                 ),
                 onPressed: () => setState(() => _obscured = !_obscured),
@@ -275,23 +317,28 @@ class _AppTextFieldState extends State<AppTextField> {
         isDense: widget.isDense,
         focusColor: Colors.transparent,
         hoverColor: Colors.transparent,
-        fillColor: widget.enabled
-            ? (widget.fillColor ?? AppColors.adminCardBackground)
-            : (widget.fillColor ?? AppColors.adminCardBackground).withValues(alpha: 0.6),
-        contentPadding: widget.contentPadding ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        fillColor: effectiveFillColor,
+        contentPadding: widget.contentPadding ??
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: effectiveRadius,
-          borderSide: const BorderSide(color: AppColors.adminBorder),
+          borderSide: BorderSide(
+            color: restingBorderColor,
+            width: restingBorderWidth,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: effectiveRadius,
-          borderSide: const BorderSide(color: AppColors.adminBorder),
+          borderSide: BorderSide(
+            color: restingBorderColor,
+            width: restingBorderWidth,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: effectiveRadius,
           borderSide: BorderSide(
-            color: widget.focusedBorderColor ?? AppColors.adminPurple,
-            width: 1.5,
+            color: focusAccent,
+            width: isGlossy ? 1.7 : 1.5,
           ),
         ),
         errorBorder: OutlineInputBorder(

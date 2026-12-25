@@ -376,20 +376,30 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                     AppTextField.floating(
                       controller: phoneController,
                       label: 'Mobile Number',
+                      glossy: true,
                       keyboardType: TextInputType.phone,
-                      focusedBorderColor: const Color(0xFF00B96B),
-                      cursorColor: const Color(0xFF00B96B),
-                      prefixIcon: const Icon(Icons.phone_rounded, color: Color(0xFF00B96B)),
+                      focusedBorderColor: const Color(0xFF059669),
+                      cursorColor: const Color(0xFF059669),
+                      prefixIcon: _buildGlossyFieldIcon(
+                        Icons.phone_rounded,
+                        color: const Color(0xFF059669),
+                        gradient: AppGlossyGradients.emerald,
+                      ),
                     )
                   else
                     AppTextField.floating(
                       controller: otpController,
                       label: '6-Digit OTP',
+                      glossy: true,
                       keyboardType: TextInputType.number,
                       maxLength: 6,
-                      focusedBorderColor: const Color(0xFF00B96B),
-                      cursorColor: const Color(0xFF00B96B),
-                      prefixIcon: const Icon(Icons.security_rounded, color: Color(0xFF00B96B)),
+                      focusedBorderColor: const Color(0xFF7C3AED),
+                      cursorColor: const Color(0xFF7C3AED),
+                      prefixIcon: _buildGlossyFieldIcon(
+                        Icons.security_rounded,
+                        color: const Color(0xFF7C3AED),
+                        gradient: AppGlossyGradients.purple,
+                      ),
                     ),
                 ],
               ),
@@ -493,12 +503,14 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                   AppTextField.floating(
                     controller: resetEmailController,
                     label: 'Registered Email Address',
+                    glossy: true,
                     keyboardType: TextInputType.emailAddress,
-                    focusedBorderColor: const Color(0xFF00B96B),
-                    cursorColor: const Color(0xFF00B96B),
-                    prefixIcon: const Icon(
+                    focusedBorderColor: const Color(0xFF7C3AED),
+                    cursorColor: const Color(0xFF7C3AED),
+                    prefixIcon: _buildGlossyFieldIcon(
                       Icons.mail_outline_rounded,
-                      color: Color(0xFF00B96B),
+                      color: const Color(0xFF7C3AED),
+                      gradient: AppGlossyGradients.purple,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -1458,7 +1470,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
               // Subtitle
               Text(
                 isLogin
-                    ? 'Login to your Rankearn account and continue learning, practicing and earning.'
+                    ? 'Login to your Rankearn account and continue\nlearning, practicing & earning.'
                     : 'Join Rankearn and start your learning journey today!',
                 textAlign: TextAlign.center,
                 style: AppTypography.authSubtitle,
@@ -1585,16 +1597,27 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
               AppDropdown<String>.simple(
                 value: _selectedExamGoal,
                 hint: 'Class / Exam Goal (Optional)',
-                prefixIcon: const Icon(Icons.school_outlined, size: 18, color: Color(0xFF00B96B)),
+                prefixIcon: _buildGlossyFieldIcon(
+                  Icons.school_outlined,
+                  withPadding: false,
+                  color: const Color(0xFFF59E0B),
+                  gradient: AppGlossyGradients.amber,
+                ),
                 items: _examGoals,
                 isDense: true,
-                borderRadius: BorderRadius.circular(10),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                style: AppTypography.authDropdownValue,
-                hintStyle: AppTypography.authDropdownHint,
-                fillColor: Colors.white,
-                borderColor: const Color(0xFFE2E8F0),
-                focusedBorderColor: const Color(0xFF00B96B),
+                borderRadius: BorderRadius.circular(13),
+                contentPadding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+                style: AppTypography.authDropdownValue.copyWith(
+                  color: AppGlossyColors.navyHeading,
+                  fontWeight: FontWeight.w600,
+                ),
+                hintStyle: AppTypography.authDropdownHint.copyWith(
+                  color: AppGlossyColors.navyBody.withValues(alpha: 0.78),
+                  fontWeight: FontWeight.w600,
+                ),
+                fillColor: const Color(0xFFF5F8FF),
+                borderColor: AppGlossyColors.divider,
+                focusedBorderColor: const Color(0xFFF59E0B),
                 onChanged: (val) => setState(() => _selectedExamGoal = val),
               ),
               SizedBox(height: isDesktop ? 10 : 18),
@@ -1603,21 +1626,17 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
               _buildReferralFieldSection(),
               SizedBox(height: isDesktop ? 10 : 14),
 
-              // Sign Up Terms Checkbox
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: Checkbox(
+              // Sign Up Terms Checkbox (aligned with input icon pods & labels)
+              Padding(
+                padding: const EdgeInsets.only(left: 11.5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildGlossyCheckbox(
                       value: _agreeToTerms,
-                      activeColor: const Color(0xFF00B96B),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                      onChanged: (val) => setState(() => _agreeToTerms = val ?? false),
+                      onTap: () => setState(() => _agreeToTerms = !_agreeToTerms),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 13),
                   Expanded(
                     child: Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
@@ -1647,7 +1666,8 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                       ],
                     ),
                   ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
             ],
@@ -1669,34 +1689,44 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   runSpacing: 4,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: Checkbox(
-                            value: _rememberMe,
-                            activeColor: const Color(0xFF00B96B),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                            onChanged: (val) => setState(() => _rememberMe = val ?? true),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 11.5),
+                      child: InkWell(
+                        onTap: () => setState(() => _rememberMe = !_rememberMe),
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildGlossyCheckbox(
+                                value: _rememberMe,
+                                onTap: () =>
+                                    setState(() => _rememberMe = !_rememberMe),
+                              ),
+                              const SizedBox(width: 13),
+                              Text(
+                                'Keep me logged in',
+                                style: AppTypography.authRememberMe.copyWith(
+                                  color: AppGlossyColors.navyBody,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Keep me logged in',
-                          style: AppTypography.authRememberMe,
-                        ),
-                      ],
+                      ),
                     ),
-                    InkWell(
-                      onTap: _openForgotPasswordModal,
-                      borderRadius: BorderRadius.circular(6),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                        child: Text(
-                          'Forgot Password?',
-                          style: AppTypography.authForgotPassword,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 11.5),
+                      child: InkWell(
+                        onTap: _openForgotPasswordModal,
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                          child: Text(
+                            'Forgot Password?',
+                            style: AppTypography.authForgotPassword,
+                          ),
                         ),
                       ),
                     ),
@@ -1897,23 +1927,116 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
     );
 }
 
+  Widget _buildGlossyCheckbox({
+    required bool value,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        width: 21,
+        height: 21,
+        decoration: BoxDecoration(
+          gradient: value
+              ? AppGlossyGradients.emerald
+              : const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                ),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: value
+                ? Colors.white.withValues(alpha: 0.72)
+                : AppGlossyColors.divider,
+            width: 1.2,
+          ),
+          boxShadow: value
+              ? AppGlossyShadows.glow(
+                  const Color(0xFF059669),
+                  blur: 6,
+                  dy: 2,
+                )
+              : null,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(5),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (value)
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.36,
+                  ),
+                ),
+              if (value)
+                const Icon(
+                  Icons.check_rounded,
+                  size: 14.5,
+                  color: Colors.white,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlossyFieldIcon(
+    IconData icon, {
+    bool withPadding = true,
+    Color color = const Color(0xFF059669),
+    Gradient? gradient,
+  }) {
+    final pod = Center(
+      widthFactor: 1.0,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: GlossyIconPod(
+          icon: icon,
+          gradient: gradient,
+          color: color,
+          size: 26,
+          iconSize: 14,
+          radius: 8,
+          showShadow: false,
+        ),
+      ),
+    );
+    if (!withPadding) return pod;
+    return Padding(
+      padding: const EdgeInsets.only(left: 10, right: 8),
+      child: pod,
+    );
+  }
+
   Widget _buildUnifiedLoginField() {
     final text = _emailController.text.trim();
     final isPhoneInput = text.isNotEmpty && RegExp(r'^[+0-9\s\-]+$').hasMatch(text);
+
+    final accentColor =
+        isPhoneInput ? const Color(0xFF059669) : const Color(0xFF7C3AED);
 
     return AppTextField.floating(
       key: const ValueKey('auth_login_identifier'),
       controller: _emailController,
       label: 'Email Address or Mobile Number',
+      glossy: true,
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.username, AutofillHints.email, AutofillHints.telephoneNumber],
-      focusedBorderColor: const Color(0xFF00B96B),
-      cursorColor: const Color(0xFF00B96B),
+      focusedBorderColor: accentColor,
+      cursorColor: accentColor,
       onChanged: (_) => setState(() {}),
-      prefixIcon: Icon(
+      prefixIcon: _buildGlossyFieldIcon(
         isPhoneInput ? Icons.phone_android_rounded : Icons.mail_outline_rounded,
-        size: 18,
-        color: const Color(0xFF00B96B),
+        color: accentColor,
+        gradient: isPhoneInput
+            ? AppGlossyGradients.emerald
+            : AppGlossyGradients.purple,
       ),
       validator: (val) {
         if (val == null || val.trim().isEmpty) {
@@ -1941,11 +2064,16 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       key: const ValueKey('auth_signup_email'),
       controller: _emailController,
       label: 'Email Address',
+      glossy: true,
       keyboardType: TextInputType.emailAddress,
       autofillHints: const [AutofillHints.email],
-      focusedBorderColor: const Color(0xFF00B96B),
-      cursorColor: const Color(0xFF00B96B),
-      prefixIcon: const Icon(Icons.mail_outline_rounded, size: 18, color: Color(0xFF00B96B)),
+      focusedBorderColor: const Color(0xFF7C3AED),
+      cursorColor: const Color(0xFF7C3AED),
+      prefixIcon: _buildGlossyFieldIcon(
+                      Icons.mail_outline_rounded,
+                      color: const Color(0xFF7C3AED),
+                      gradient: AppGlossyGradients.purple,
+                    ),
       validator: (val) {
         if (val == null || val.trim().isEmpty) return 'Please enter your email address';
         if (!val.contains('@') || !val.contains('.')) return 'Please enter a valid email address';
@@ -1959,12 +2087,17 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       key: ValueKey(isLogin ? 'auth_login_password' : 'auth_signup_password'),
       controller: _passwordController,
       label: 'Password',
+      glossy: true,
       isPassword: true,
       autofillHints: [isLogin ? AutofillHints.password : AutofillHints.newPassword],
       fillColor: Colors.white,
-      focusedBorderColor: const Color(0xFF00B96B),
-      cursorColor: const Color(0xFF00B96B),
-      prefixIcon: const Icon(Icons.lock_outline_rounded, size: 18, color: Color(0xFF00B96B)),
+      focusedBorderColor: const Color(0xFFE11D48),
+      cursorColor: const Color(0xFFE11D48),
+      prefixIcon: _buildGlossyFieldIcon(
+        Icons.lock_outline_rounded,
+        color: const Color(0xFFE11D48),
+        gradient: AppGlossyGradients.crimson,
+      ),
       validator: (val) {
         if (val == null || val.trim().isEmpty) return 'Please enter your password';
         if (val.length < 6) return 'Password must be at least 6 characters';
@@ -1978,10 +2111,15 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       key: const ValueKey('auth_signup_name'),
       controller: _nameController,
       label: 'Full Name',
+      glossy: true,
       autofillHints: const [AutofillHints.name],
-      focusedBorderColor: const Color(0xFF00B96B),
-      cursorColor: const Color(0xFF00B96B),
-      prefixIcon: const Icon(Icons.person_outline_rounded, size: 18, color: Color(0xFF00B96B)),
+      focusedBorderColor: const Color(0xFF0677E8),
+      cursorColor: const Color(0xFF0677E8),
+      prefixIcon: _buildGlossyFieldIcon(
+        Icons.person_outline_rounded,
+        color: const Color(0xFF0677E8),
+        gradient: AppGlossyGradients.blue,
+      ),
       validator: (val) {
         if (val == null || val.trim().isEmpty) return 'Please enter your full name';
         return null;
@@ -1996,11 +2134,16 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       controller: _phoneController,
       focusNode: _phoneFocusNode,
       label: 'Mobile Number',
+      glossy: true,
       keyboardType: TextInputType.phone,
       autofillHints: const [AutofillHints.telephoneNumber],
-      focusedBorderColor: const Color(0xFF00B96B),
-      cursorColor: const Color(0xFF00B96B),
-      prefixIcon: const Icon(Icons.phone_android_rounded, size: 18, color: Color(0xFF00B96B)),
+      focusedBorderColor: const Color(0xFF059669),
+      cursorColor: const Color(0xFF059669),
+      prefixIcon: _buildGlossyFieldIcon(
+        Icons.phone_android_rounded,
+        color: const Color(0xFF059669),
+        gradient: AppGlossyGradients.emerald,
+      ),
       prefixText: showPrefix ? '+91 ' : null,
       validator: (val) {
         if (val == null || val.trim().isEmpty) return 'Please enter your mobile number';
@@ -2016,9 +2159,13 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       key: const ValueKey('auth_signup_referral'),
       controller: _referralController,
       label: 'Referral Code (Optional)',
-      focusedBorderColor: const Color(0xFF00B96B),
-      cursorColor: const Color(0xFF00B96B),
-      prefixIcon: const Icon(Icons.card_giftcard_rounded, size: 18, color: Color(0xFF00B96B)),
+      glossy: true,
+      focusedBorderColor: const Color(0xFFEC4899),
+      cursorColor: const Color(0xFFEC4899),
+      prefixIcon: _buildGlossyFieldIcon(
+        Icons.card_giftcard_rounded,
+        color: const Color(0xFFEC4899),
+      ),
       fillColor: Colors.white,
       textCapitalization: TextCapitalization.characters,
       inputFormatters: [
