@@ -475,246 +475,327 @@ class _QuizScreenState extends State<QuizScreen> {
       builder: (ctx) {
         final isMobile = MediaQuery.of(ctx).size.width < 480;
         return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           child: Container(
             width: double.infinity,
             constraints: BoxConstraints(
               maxWidth: 440,
               maxHeight: MediaQuery.of(ctx).size.height * 0.85,
             ),
-            padding: EdgeInsets.all(isMobile ? 18 : 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 1. Centered Circular Icon Badge
-              Container(
-                width: 64,
-                height: 64,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFEFF6FF),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.info_outline_rounded,
-                  color: Color(0xFF007BFF),
-                  size: 32,
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // 2. Centered Title
-              const Text(
-                'Exam Instructions',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 22,
-                  color: Color(0xFF0F172A),
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // 3. Centered Subtitle
-              const Text(
-                'Please read all examination guidelines and scoring rules carefully before proceeding.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 13,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 18),
-
-              // 4. Scrollable Content Body
-              Flexible(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Overview Table Card
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildSummaryRow(
-                              'Duration',
-                              '${widget.test.durationMinutes} Minutes',
-                              const Color(0xFF0F172A),
-                            ),
-                            const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                            _buildSummaryRow(
-                              'Total Questions',
-                              '${widget.questions.length}',
-                              const Color(0xFF0F172A),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // Marking Scheme Section
-                      Row(
-                        children: [
-                          Container(
-                            width: 3.5,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF28A745),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 24,
+              accent: const Color(0xFF0677E8),
+              borderWidth: 2.0,
+              topAlpha: 18,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.22,
+                      opacity: 0.34,
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: isMobile ? 18 : 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isMobile ? 18 : 24,
                           ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Marking Scheme',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildSummaryRow(
-                              'Correct Answer',
-                              '+1.0 Mark',
-                              const Color(0xFF28A745),
-                            ),
-                            const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                            _buildSummaryRow(
-                              'Wrong Answer',
-                              '-${widget.test.negativeMarking} Mark',
-                              const Color(0xFFDC3545),
-                            ),
-                            const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                            _buildSummaryRow(
-                              'Unattempted',
-                              '0.0 Mark',
-                              const Color(0xFF64748B),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // General Instructions Section
-                      Row(
-                        children: [
-                          Container(
-                            width: 3.5,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF007BFF),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'General Instructions',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      ...[
-                        'The countdown timer at the top right displays remaining test time.',
-                        'When the timer reaches zero, the examination ends and submits automatically.',
-                        'The Question Palette on the right displays the status of each question.',
-                        'You can tap any question number in the palette to navigate directly.',
-                        'Review all answered and marked questions before final submission.',
-                      ].asMap().entries.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: const Column(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
-                                width: 20,
-                                height: 20,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Color(0xFFF1F5F9),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${entry.key + 1}',
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF64748B),
-                                  ),
+                              // 1. Centered Glossy Circular Icon Badge
+                              GlossyIconPod(
+                                icon: Icons.info_outline_rounded,
+                                gradient: AppGlossyGradients.blue,
+                                color: Color(0xFF0677E8),
+                                size: 62,
+                                iconSize: 30,
+                                circle: true,
+                              ),
+                              SizedBox(height: 16),
+
+                              // 2. Centered Title
+                              Text(
+                                'Exam Instructions',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 22,
+                                  color: AppGlossyColors.navyHeading,
+                                  letterSpacing: -0.3,
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  entry.value,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    height: 1.45,
-                                    color: Color(0xFF334155),
-                                  ),
+                              SizedBox(height: 8),
+
+                              // 3. Centered Subtitle
+                              Text(
+                                'Please read all examination guidelines and scoring rules carefully before proceeding.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: AppGlossyColors.navyBody,
+                                  fontSize: 13,
+                                  height: 1.45,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
+                        const SizedBox(height: 10),
 
-              // 5. Bottom Action Button (Centralized Full-Width Blue Button)
-              AppButton(
-                label: 'I Have Read All Instructions',
-                variant: AppButtonVariant.primary,
-                size: AppButtonSize.large,
-                fullWidth: true,
-                height: 48,
-                backgroundColor: const Color(0xFF007BFF),
-                foregroundColor: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                customTextStyle: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                ),
-                onPressed: () => Navigator.of(ctx).pop(),
+                        // 4. Scrollable Content Body (horizontal padding inside scroll view prevents shadow clipping)
+                        Flexible(
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            padding: EdgeInsets.fromLTRB(
+                              isMobile ? 18 : 24,
+                              8,
+                              isMobile ? 18 : 24,
+                              12,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Overview Table Card
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                  decoration:
+                                      AppGlossyDecorations.porcelainCard(
+                                    radius: 16,
+                                    borderWidth: 1.4,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      _buildSummaryRow(
+                                        'Duration',
+                                        '${widget.test.durationMinutes} Minutes',
+                                        AppGlossyColors.navyHeading,
+                                        icon: Icons.timer_rounded,
+                                        iconColor: const Color(0xFF0677E8),
+                                        iconGradient: AppGlossyGradients.blue,
+                                      ),
+                                      const Divider(
+                                        height: 18,
+                                        color: AppGlossyColors.divider,
+                                      ),
+                                      _buildSummaryRow(
+                                        'Total Questions',
+                                        '${widget.questions.length}',
+                                        AppGlossyColors.navyHeading,
+                                        icon: Icons.quiz_rounded,
+                                        iconColor: const Color(0xFF7C3AED),
+                                        iconGradient: AppGlossyGradients.purple,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+
+                                // Marking Scheme Section
+                                Row(
+                                  children: [
+                                    const GlossyIconPod(
+                                      icon: Icons.rule_rounded,
+                                      gradient: AppGlossyGradients.emerald,
+                                      color: Color(0xFF16A34A),
+                                      size: 24,
+                                      iconSize: 13.5,
+                                      radius: 7,
+                                      showShadow: false,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Text(
+                                      'Marking Scheme',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppGlossyColors.navyHeading,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                  decoration:
+                                      AppGlossyDecorations.porcelainCard(
+                                    radius: 16,
+                                    accent: const Color(0xFF16A34A),
+                                    borderWidth: 1.4,
+                                    topAlpha: 12,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      _buildSummaryRow(
+                                        'Correct Answer',
+                                        '+1.0 Mark',
+                                        const Color(0xFF15803D),
+                                        icon: Icons.check_circle_rounded,
+                                        iconColor: const Color(0xFF16A34A),
+                                        iconGradient:
+                                            AppGlossyGradients.emerald,
+                                      ),
+                                      const Divider(
+                                        height: 18,
+                                        color: AppGlossyColors.divider,
+                                      ),
+                                      _buildSummaryRow(
+                                        'Wrong Answer',
+                                        '-${widget.test.negativeMarking} Mark',
+                                        const Color(0xFFDC2626),
+                                        icon: Icons.cancel_rounded,
+                                        iconColor: const Color(0xFFE11D48),
+                                        iconGradient:
+                                            AppGlossyGradients.crimson,
+                                      ),
+                                      const Divider(
+                                        height: 18,
+                                        color: AppGlossyColors.divider,
+                                      ),
+                                      _buildSummaryRow(
+                                        'Unattempted',
+                                        '0.0 Mark',
+                                        AppGlossyColors.navyBody,
+                                        icon: Icons
+                                            .remove_circle_outline_rounded,
+                                        iconColor: const Color(0xFF64748B),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+
+                                // General Instructions Section
+                                Row(
+                                  children: [
+                                    const GlossyIconPod(
+                                      icon: Icons.menu_book_rounded,
+                                      gradient: AppGlossyGradients.blue,
+                                      color: Color(0xFF0677E8),
+                                      size: 24,
+                                      iconSize: 13.5,
+                                      radius: 7,
+                                      showShadow: false,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Text(
+                                      'General Instructions',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppGlossyColors.navyHeading,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                ...[
+                                  'The countdown timer at the top right displays remaining test time.',
+                                  'When the timer reaches zero, the examination ends and submits automatically.',
+                                  'The Question Palette on the right displays the status of each question.',
+                                  'You can tap any question number in the palette to navigate directly.',
+                                  'Review all answered and marked questions before final submission.',
+                                ].asMap().entries.map(
+                                  (entry) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          width: 22,
+                                          height: 22,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: const LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [
+                                                Color(0xFFFFFFFF),
+                                                Color(0xFFE0ECFF),
+                                              ],
+                                            ),
+                                            border: Border.all(
+                                              color: const Color(0xFF2563EB)
+                                                  .withValues(alpha: 0.28),
+                                              width: 1.0,
+                                            ),
+                                          ),
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            '${entry.key + 1}',
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                              color: Color(0xFF1D4ED8),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            entry.value,
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              height: 1.45,
+                                              color: AppGlossyColors.navyBody,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+
+                        // 5. Bottom Glossy Blue Action Button
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isMobile ? 18 : 24,
+                          ),
+                          child: AppButton(
+                            label: 'I Have Read All Instructions',
+                            variant: AppButtonVariant.primary,
+                            size: AppButtonSize.large,
+                            fullWidth: true,
+                            glossy: true,
+                            height: 48,
+                            backgroundColor: const Color(0xFF0677E8),
+                            foregroundColor: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            customTextStyle: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                            ),
+                            onPressed: () => Navigator.of(ctx).pop(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      );
+        );
     },
   );
 }
@@ -730,121 +811,185 @@ class _QuizScreenState extends State<QuizScreen> {
       builder: (ctx) {
         final isMobile = MediaQuery.of(ctx).size.width < 480;
         return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           child: Container(
             width: double.infinity,
             constraints: const BoxConstraints(maxWidth: 440),
-            padding: EdgeInsets.all(isMobile ? 18 : 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFEFF6FF),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.pause_circle_outline_rounded,
-                  color: Color(0xFF007BFF),
-                  size: 32,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'EXAM PAUSED',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 22,
-                  color: Color(0xFF0F172A),
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Your exam timer is currently paused. Resume when you are ready to continue.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 13,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
-                  children: [
-                    _buildSummaryRow(
-                      'Time Remaining',
-                      _formatTimer(_secondsRemaining),
-                      const Color(0xFF007BFF),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 24,
+              accent: const Color(0xFF0677E8),
+              borderWidth: 2.0,
+              topAlpha: 18,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.28,
+                      opacity: 0.34,
                     ),
-                    const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                    _buildSummaryRow(
-                      'Total Questions',
-                      '${widget.questions.length}',
-                      const Color(0xFF0F172A),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.all(isMobile ? 18 : 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const GlossyIconPod(
+                          icon: Icons.pause_rounded,
+                          gradient: AppGlossyGradients.blue,
+                          color: Color(0xFF0677E8),
+                          size: 62,
+                          iconSize: 32,
+                          circle: true,
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'EXAM PAUSED',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 22,
+                            color: AppGlossyColors.navyHeading,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Your exam timer is currently paused. Resume when you are ready to continue.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppGlossyColors.navyBody,
+                            fontSize: 13,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          decoration: AppGlossyDecorations.porcelainCard(
+                            radius: 16,
+                            borderWidth: 1.4,
+                          ),
+                          child: Column(
+                            children: [
+                              _buildSummaryRow(
+                                'Time Remaining',
+                                _formatTimer(_secondsRemaining),
+                                const Color(0xFF0677E8),
+                                icon: Icons.timer_rounded,
+                                iconColor: const Color(0xFF0677E8),
+                                iconGradient: AppGlossyGradients.blue,
+                              ),
+                              const Divider(
+                                height: 18,
+                                color: AppGlossyColors.divider,
+                              ),
+                              _buildSummaryRow(
+                                'Total Questions',
+                                '${widget.questions.length}',
+                                AppGlossyColors.navyHeading,
+                                icon: Icons.quiz_rounded,
+                                iconColor: const Color(0xFF7C3AED),
+                                iconGradient: AppGlossyGradients.purple,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        AppButton(
+                          label: 'RESUME EXAM',
+                          variant: AppButtonVariant.primary,
+                          size: AppButtonSize.large,
+                          fullWidth: true,
+                          glossy: true,
+                          height: 48,
+                          backgroundColor: const Color(0xFF0677E8),
+                          foregroundColor: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          customTextStyle: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 14,
+                            letterSpacing: 0.5,
+                          ),
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            setState(() => _isPaused = false);
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () async {
+                              await _saveCurrentProgress();
+                              if (ctx.mounted) Navigator.of(ctx).pop();
+                              widget.onExit();
+                            },
+                            child: Container(
+                              height: 48,
+                              width: double.infinity,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFFFFFFFF),
+                                    Color(0xFFF1F5FF),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: AppGlossyColors.divider,
+                                  width: 1.4,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x10182258),
+                                    blurRadius: 6,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.logout_rounded,
+                                    size: 16,
+                                    color: AppGlossyColors.navyBody,
+                                  ),
+                                  SizedBox(width: 7),
+                                  Text(
+                                    'SAVE & EXIT EXAM',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                      color: AppGlossyColors.navyHeading,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
-              AppButton(
-                label: 'RESUME EXAM',
-                variant: AppButtonVariant.primary,
-                size: AppButtonSize.large,
-                fullWidth: true,
-                height: 48,
-                backgroundColor: const Color(0xFF007BFF),
-                foregroundColor: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                customTextStyle: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 14,
-                  letterSpacing: 0.5,
-                ),
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  setState(() => _isPaused = false);
-                },
-              ),
-              const SizedBox(height: 10),
-              AppButton(
-                label: 'SAVE & EXIT EXAM',
-                variant: AppButtonVariant.secondary,
-                size: AppButtonSize.large,
-                fullWidth: true,
-                height: 48,
-                backgroundColor: const Color(0xFFF1F5F9),
-                foregroundColor: const Color(0xFF475569),
-                borderRadius: BorderRadius.circular(14),
-                customTextStyle: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
-                onPressed: () async {
-                  await _saveCurrentProgress();
-                  if (ctx.mounted) Navigator.of(ctx).pop();
-                  widget.onExit();
-                },
-              ),
-            ],
+            ),
           ),
-        ),
-      );
+        );
     },
   );
 }
@@ -866,35 +1011,53 @@ class _QuizScreenState extends State<QuizScreen> {
     final shouldSubmit = await AppBottomSheet.show<bool>(
       context: context,
       builder: (ctx) => AppBottomSheet(
+        glossy: true,
+        accentColor: const Color(0xFF0677E8),
         title: 'Submit Test?',
         subtitle: 'You will not be able to change your answers after submission.',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: const Color(0xFFEFF6FF),
-            borderRadius: AppRadii.borderMd,
-            border: Border.all(
-              color: const Color(0xFF007BFF).withValues(alpha: 0.25),
-            ),
-          ),
-          child: const Icon(
-            Icons.help_outline_rounded,
-            color: Color(0xFF007BFF),
-            size: 20,
-          ),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.help_outline_rounded,
+          gradient: AppGlossyGradients.blue,
+          color: Color(0xFF0677E8),
+          size: 40,
+          iconSize: 21,
+          radius: 12,
         ),
         showCloseButton: false,
         bottomAction: Row(
           children: [
             Expanded(
-              child: AppButton(
-                label: 'Cancel',
-                variant: AppButtonVariant.outlined,
-                fullWidth: true,
-                foregroundColor: const Color(0xFF475569),
-                borderColor: const Color(0xFFCBD5E1),
+              child: Material(
+                color: Colors.transparent,
                 borderRadius: AppRadii.borderMd,
-                onPressed: () => Navigator.of(ctx).pop(false),
+                child: InkWell(
+                  borderRadius: AppRadii.borderMd,
+                  onTap: () => Navigator.of(ctx).pop(false),
+                  child: Container(
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                      ),
+                      borderRadius: AppRadii.borderMd,
+                      border: Border.all(
+                        color: AppGlossyColors.divider,
+                        width: 1.3,
+                      ),
+                    ),
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                        color: AppGlossyColors.navyHeading,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -904,7 +1067,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 label: 'Yes, Submit',
                 variant: AppButtonVariant.primary,
                 fullWidth: true,
-                backgroundColor: const Color(0xFF007BFF),
+                glossy: true,
+                backgroundColor: const Color(0xFF0677E8),
                 foregroundColor: Colors.white,
                 borderRadius: AppRadii.borderMd,
                 onPressed: () => Navigator.of(ctx).pop(true),
@@ -915,45 +1079,54 @@ class _QuizScreenState extends State<QuizScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.adminNeutralLight,
-            borderRadius: AppRadii.borderLg,
-            border: Border.all(color: AppColors.bottomSheetBorder),
+            gradient: AppGlossyGradients.porcelainSurface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white, width: 1.5),
           ),
           child: Column(
             children: [
               _buildSummaryRow(
                 'Total Questions',
                 '$total',
-                const Color(0xFF0F172A),
+                AppGlossyColors.navyHeading,
                 icon: Icons.quiz_rounded,
+                iconColor: const Color(0xFF7C3AED),
+                iconGradient: AppGlossyGradients.purple,
               ),
-              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _buildSummaryRow(
                 'Answered',
                 '$answered',
-                const Color(0xFF28A745),
+                const Color(0xFF15803D),
                 icon: Icons.check_circle_rounded,
+                iconColor: const Color(0xFF16A34A),
+                iconGradient: AppGlossyGradients.emerald,
               ),
-              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _buildSummaryRow(
                 'Not Answered',
                 '$notAnswered',
-                const Color(0xFFDC3545),
+                const Color(0xFFDC2626),
                 icon: Icons.cancel_rounded,
+                iconColor: const Color(0xFFE11D48),
+                iconGradient: AppGlossyGradients.crimson,
               ),
-              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _buildSummaryRow(
                 'Marked for Review',
                 '$marked',
-                const Color(0xFF6F42C1),
+                const Color(0xFF6D28D9),
                 icon: Icons.bookmark_rounded,
+                iconColor: const Color(0xFF7C3AED),
+                iconGradient: AppGlossyGradients.purple,
               ),
-              const Divider(height: 16, color: Color(0xFFE2E8F0)),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _buildSummaryRow(
                 'Not Visited',
                 '$notVisited',
-                const Color(0xFF64748B),
+                AppGlossyColors.navyBody,
                 icon: Icons.visibility_off_rounded,
+                iconColor: const Color(0xFF64748B),
               ),
             ],
           ),
@@ -971,17 +1144,20 @@ class _QuizScreenState extends State<QuizScreen> {
     String value,
     Color color, {
     IconData? icon,
+    Color? iconColor,
+    Gradient? iconGradient,
   }) {
     return Row(
       children: [
         if (icon != null) ...[
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 15, color: color),
+          GlossyIconPod(
+            icon: icon,
+            color: iconColor ?? color,
+            gradient: iconGradient,
+            size: 26,
+            iconSize: 13.5,
+            circle: true,
+            showShadow: false,
           ),
           const SizedBox(width: 10),
         ],
@@ -989,7 +1165,7 @@ class _QuizScreenState extends State<QuizScreen> {
           child: Text(
             label,
             style: AppTypography.bodyMedium.copyWith(
-              color: const Color(0xFF475569),
+              color: AppGlossyColors.navyBody,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1053,7 +1229,7 @@ class _QuizScreenState extends State<QuizScreen> {
         // Protect against transient zero / miniature layout frames during devtools toggle or browser resizing
         if (constraints.maxHeight < 200 || constraints.maxWidth < 200) {
           return const Scaffold(
-            backgroundColor: Color(0xFFF0F2F5),
+            backgroundColor: Color(0xFFF3F6FC),
           );
         }
 
@@ -1067,25 +1243,35 @@ class _QuizScreenState extends State<QuizScreen> {
           },
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: const SystemUiOverlayStyle(
-              statusBarColor: Color(0xFF2C3E50),
+              statusBarColor: Color(0xFF172554),
               statusBarIconBrightness: Brightness.light,
               statusBarBrightness: Brightness.dark,
             ),
             child: Scaffold(
           key: _scaffoldKey,
           resizeToAvoidBottomInset: false,
-          backgroundColor: const Color(0xFFF0F2F5),
+          backgroundColor: const Color(0xFFF3F6FC),
           endDrawer: isDesktop
               ? null
               : Drawer(
                   width: 300,
-                  backgroundColor: const Color(0xFFE1E4E8),
+                  backgroundColor: const Color(0xFFEEF3FB),
                   child: SafeArea(
                     child: Column(
                       children: [
                         Container(
-                          height: 48,
-                          color: const Color(0xFF2C3E50),
+                          height: 50,
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFF172554),
+                                Color(0xFF1E3A5F),
+                                Color(0xFF0F172A),
+                              ],
+                            ),
+                          ),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1120,9 +1306,19 @@ class _QuizScreenState extends State<QuizScreen> {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 1. Top Bar with matching status bar background (TCS iON Dark Slate)
+              // 1. Glossy Navy Header Bar with matching status bar background
               Container(
-                color: const Color(0xFF2C3E50),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF172554),
+                      Color(0xFF1E3A5F),
+                      Color(0xFF0F172A),
+                    ],
+                  ),
+                ),
                 child: SafeArea(
                   bottom: false,
                   child: _buildTopBar(isDesktop),
@@ -1182,13 +1378,20 @@ class _QuizScreenState extends State<QuizScreen> {
                         Container(
                           width: 300,
                           decoration: const BoxDecoration(
-                            color: Color(0xFFE1E4E8),
+                            gradient: AppGlossyGradients.porcelainSurface,
                             border: Border(
                               left: BorderSide(
-                                color: Color(0xFFCBD5E1),
-                                width: 1.0,
+                                color: AppGlossyColors.divider,
+                                width: 1.2,
                               ),
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x0D182258),
+                                blurRadius: 12,
+                                offset: Offset(-4, 0),
+                              ),
+                            ],
                           ),
                           child: _buildQuestionPaletteContent(),
                         ),
@@ -1209,37 +1412,61 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   // ==========================================================================
-  // Section 1: Top Bar (TCS iON Dark Slate #2C3E50)
+  // Section 1: Glossy Navy Top Bar
   // ==========================================================================
   Widget _buildTopBar(bool isDesktop) {
     return Container(
-      height: 48,
-      color: const Color(0xFF2C3E50),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      height: 50,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ),
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.white.withValues(alpha: 0.14),
+            width: 1.0,
+          ),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         children: [
-          // Left: "R" Logo & Test Title (properly ellipsizes instead of clipping)
+          // Left: Glossy Amber "R" Emblem & Test Title
           Expanded(
             child: Row(
               children: [
                 Container(
-                  width: 24,
-                  height: 24,
+                  width: 27,
+                  height: 27,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(6),
+                    gradient: AppGlossyGradients.amber,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      width: 1.0,
+                    ),
+                    boxShadow: AppGlossyShadows.glow(
+                      const Color(0xFFF59E0B),
+                      blur: 8,
+                      dy: 2,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: const Text(
                     'R',
                     style: TextStyle(
-                      color: Color(0xFF2C3E50),
+                      color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     widget.test.title.toUpperCase(),
@@ -1428,17 +1655,23 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget _buildLangButton(String label, bool isSelected, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(5),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(4),
+          gradient: isSelected
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFEAF0FA)],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(5),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? const Color(0xFF2C3E50) : Colors.white70,
+            color: isSelected ? AppGlossyColors.navyHeading : Colors.white70,
             fontSize: 10,
             fontWeight: FontWeight.w800,
           ),
@@ -1448,7 +1681,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   // ==========================================================================
-  // Section 2: Section Tabs Bar (#E1E4E8)
+  // Section 2: Glossy Porcelain Section Tabs Bar
   // ==========================================================================
   Widget _buildSectionTabsBar() {
     return Container(
@@ -1456,9 +1689,13 @@ class _QuizScreenState extends State<QuizScreen> {
       height: 44,
       alignment: Alignment.centerLeft,
       decoration: const BoxDecoration(
-        color: Color(0xFFE1E4E8),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFEAF0FA), Color(0xFFE2EAF6)],
+        ),
         border: Border(
-          bottom: BorderSide(color: Color(0xFFCBD5E1), width: 1.0),
+          bottom: BorderSide(color: AppGlossyColors.divider, width: 1.2),
         ),
       ),
       child: SingleChildScrollView(
@@ -1476,16 +1713,22 @@ class _QuizScreenState extends State<QuizScreen> {
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
-                  color: isActive ? Colors.white : Colors.transparent,
+                  gradient: isActive
+                      ? const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFFFFFF), Color(0xFFF5F8FF)],
+                        )
+                      : null,
                   border: Border(
                     top: BorderSide(
                       color: isActive
-                          ? const Color(0xFF2563EB)
+                          ? const Color(0xFF006CF2)
                           : Colors.transparent,
-                      width: 2.5,
+                      width: 3.0,
                     ),
                     right: const BorderSide(
-                      color: Color(0xFFCBD5E1),
+                      color: AppGlossyColors.divider,
                       width: 1.0,
                     ),
                   ),
@@ -1495,8 +1738,8 @@ class _QuizScreenState extends State<QuizScreen> {
                   sec.toUpperCase(),
                   style: TextStyle(
                     color: isActive
-                        ? const Color(0xFF1D4ED8)
-                        : const Color(0xFF475569),
+                        ? const Color(0xFF006CF2)
+                        : AppGlossyColors.navyBody,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
                     letterSpacing: 0.3,
@@ -1511,16 +1754,16 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   // ==========================================================================
-  // Section 3: Question Subheader Bar (#F8F9FA)
+  // Section 3: Glossy Porcelain Question Subheader Bar
   // ==========================================================================
   Widget _buildQuestionSubheader(bool isDesktop) {
     return Container(
-      height: 44,
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: const BoxDecoration(
-        color: Color(0xFFF8F9FA),
+        gradient: AppGlossyGradients.porcelainSurface,
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1.0),
+          bottom: BorderSide(color: AppGlossyColors.divider, width: 1.1),
         ),
       ),
       child: Row(
@@ -1538,7 +1781,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     style: const TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 15,
-                      color: Color(0xFF1E293B),
+                      color: AppGlossyColors.navyHeading,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1548,20 +1791,26 @@ class _QuizScreenState extends State<QuizScreen> {
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
-                      color: Color(0xFF64748B),
+                      color: AppGlossyColors.navyBody,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  // +1.0 Mark Badge
+                  // +1.0 Glossy Mark Badge
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
+                      horizontal: 7,
+                      vertical: 2.5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0xFFBBF7D0)),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFDCFCE7)],
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: const Color(0xFF16A34A).withValues(alpha: 0.30),
+                      ),
                     ),
                     child: const Text(
                       '+1.0',
@@ -1573,16 +1822,22 @@ class _QuizScreenState extends State<QuizScreen> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  // Negative Mark Badge
+                  // Negative Glossy Mark Badge
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
+                      horizontal: 7,
+                      vertical: 2.5,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF2F2),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: const Color(0xFFFECACA)),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFFEE2E2)],
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: const Color(0xFFDC2626).withValues(alpha: 0.28),
+                      ),
                     ),
                     child: Text(
                       '-${widget.test.negativeMarking}',
@@ -1599,34 +1854,55 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
           const SizedBox(width: 8),
 
-          // View Instructions Link (Icon only on mobile, Icon + Text on desktop)
+          // View Instructions Glossy Pill (Icon only on mobile, Icon + Text on desktop)
           Tooltip(
             message: 'View Instructions',
-            child: InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: _showInstructionsDialog,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.info_outline_rounded,
-                      color: Color(0xFF2563EB),
-                      size: 18,
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: _showInstructionsDialog,
+                child: Ink(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFFFF), Color(0xFFEFF6FF)],
                     ),
-                    if (isDesktop) ...[
-                      const SizedBox(width: 4),
-                      const Text(
-                        'View Instructions',
-                        style: TextStyle(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFF2563EB).withValues(alpha: 0.28),
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isDesktop ? 10 : 6,
+                      vertical: 4.5,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.info_outline_rounded,
                           color: Color(0xFF2563EB),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
+                          size: 16,
                         ),
-                      ),
-                    ],
-                  ],
+                        if (isDesktop) ...[
+                          const SizedBox(width: 4),
+                          const Text(
+                            'View Instructions',
+                            style: TextStyle(
+                              color: Color(0xFF2563EB),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1637,7 +1913,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   // ==========================================================================
-  // Section 4: Question Text & Options Card
+  // Section 4: Glossy Porcelain Question Text & Options Cards
   // ==========================================================================
   Widget _buildQuestionAndOptions() {
     final currentQ = widget.questions[_currentIndex];
@@ -1646,41 +1922,55 @@ class _QuizScreenState extends State<QuizScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Question Text Box
+        // Question Text Porcelain Card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 18,
+            borderWidth: 1.8,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                currentQ.getDisplayText(_isHindi),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  height: 1.5,
-                  color: Color(0xFF0F172A),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.34,
+                    opacity: 0.30,
+                  ),
                 ),
-              ),
-              if (currentQ.imageUrl != null &&
-                  currentQ.imageUrl!.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
-                    currentQ.imageUrl!,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const SizedBox.shrink(),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        currentQ.getDisplayText(_isHindi),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          height: 1.5,
+                          color: AppGlossyColors.navyHeading,
+                        ),
+                      ),
+                      if (currentQ.imageUrl != null &&
+                          currentQ.imageUrl!.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            currentQ.imageUrl!,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const SizedBox.shrink(),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -1694,7 +1984,7 @@ class _QuizScreenState extends State<QuizScreen> {
             isSelected: selectedOption == i,
             onTap: () => _selectOption(i),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 11),
         ],
       ],
     );
@@ -1707,79 +1997,119 @@ class _QuizScreenState extends State<QuizScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFEFF6FF) : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF3B82F6)
-                : const Color(0xFFE2E8F0),
-            width: isSelected ? 2.0 : 1.2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(
-                0xFF0F172A,
-              ).withValues(alpha: isSelected ? 0.05 : 0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Circular Letter Badge
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected
-                    ? const Color(0xFF2563EB)
-                    : const Color(0xFFF1F5F9),
-                border: Border.all(
-                  color: isSelected
-                      ? const Color(0xFF2563EB)
-                      : const Color(0xFFE2E8F0),
+    const selectedAccent = Color(0xFF0677E8);
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          decoration: isSelected
+              ? BoxDecoration(
+                  gradient: AppGlossyGradients.tintedPorcelain(
+                    selectedAccent,
+                    topAlpha: 28,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: selectedAccent,
+                    width: 1.9,
+                  ),
+                  boxShadow: AppGlossyShadows.accentedCard(selectedAccent),
+                )
+              : AppGlossyDecorations.porcelainCard(
+                  radius: 16,
+                  borderWidth: 1.5,
                 ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                letter,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF64748B),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.42,
+                    opacity: 0.30,
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 14),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      // Circular Glossy Letter Badge
+                      Container(
+                        width: 31,
+                        height: 31,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: isSelected
+                              ? AppGlossyGradients.blue
+                              : const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFFFFFFFF),
+                                    Color(0xFFEDF2FA),
+                                  ],
+                                ),
+                          border: Border.all(
+                            color: isSelected
+                                ? Colors.white.withValues(alpha: 0.7)
+                                : AppGlossyColors.divider,
+                            width: 1.2,
+                          ),
+                          boxShadow: isSelected
+                              ? AppGlossyShadows.glow(
+                                  selectedAccent,
+                                  blur: 7,
+                                  dy: 2,
+                                )
+                              : null,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          letter,
+                          style: TextStyle(
+                            color: isSelected
+                                ? Colors.white
+                                : AppGlossyColors.navyBody,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
 
-            // Option Text
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: const Color(0xFF1E293B),
-                  fontSize: 14,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  height: 1.4,
+                      // Option Text
+                      Expanded(
+                        child: Text(
+                          text,
+                          style: TextStyle(
+                            color: AppGlossyColors.navyHeading,
+                            fontSize: 14,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w600,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   // ==========================================================================
-  // Section 5: Bottom Controls Bar (#F8F9FA)
+  // Section 5: Glossy Porcelain Bottom Controls Bar
   // ==========================================================================
   Widget _buildBottomControlsBar() {
     final isLastQuestion = _currentIndex == widget.questions.length - 1;
@@ -1806,7 +2136,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 variant: AppButtonVariant.primary,
                 size: AppButtonSize.medium,
                 height: 42,
-                backgroundColor: const Color(0xFF007BFF),
+                glossy: true,
+                backgroundColor: const Color(0xFF0677E8),
                 foregroundColor: Colors.white,
                 borderRadius: AppRadii.borderMd,
                 customTextStyle: const TextStyle(
@@ -1829,7 +2160,8 @@ class _QuizScreenState extends State<QuizScreen> {
                 variant: AppButtonVariant.primary,
                 size: AppButtonSize.medium,
                 height: 42,
-                backgroundColor: const Color(0xFF28A745),
+                glossy: true,
+                backgroundColor: const Color(0xFF16A34A),
                 foregroundColor: Colors.white,
                 borderRadius: AppRadii.borderMd,
                 customTextStyle: const TextStyle(
@@ -1839,15 +2171,24 @@ class _QuizScreenState extends State<QuizScreen> {
                 onPressed: _saveAndNext,
               );
 
+        const barDecoration = BoxDecoration(
+          gradient: AppGlossyGradients.porcelainSurface,
+          border: Border(
+            top: BorderSide(color: AppGlossyColors.divider, width: 1.2),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x0D182258),
+              blurRadius: 10,
+              offset: Offset(0, -3),
+            ),
+          ],
+        );
+
         if (isMobile) {
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF8F9FA),
-              border: Border(
-                top: BorderSide(color: Color(0xFFCBD5E1), width: 1.0),
-              ),
-            ),
+            decoration: barDecoration,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1873,12 +2214,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: const BoxDecoration(
-            color: Color(0xFFF8F9FA),
-            border: Border(
-              top: BorderSide(color: Color(0xFFCBD5E1), width: 1.0),
-            ),
-          ),
+          decoration: barDecoration,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1902,21 +2238,53 @@ class _QuizScreenState extends State<QuizScreen> {
     required String label,
     required VoidCallback? onPressed,
   }) {
-    return AppButton(
-      label: label,
-      variant: AppButtonVariant.secondary,
-      size: AppButtonSize.medium,
-      height: 42,
-      backgroundColor: Colors.white,
-      foregroundColor: const Color(0xFF334155),
-      borderColor: const Color(0xFFCBD5E1),
-      borderRadius: AppRadii.borderMd,
-      customTextStyle: const TextStyle(
-        fontWeight: FontWeight.w700,
-        fontSize: 13,
+    final isDisabled = onPressed == null;
+    return Opacity(
+      opacity: isDisabled ? 0.55 : 1.0,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: AppRadii.borderMd,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: AppRadii.borderMd,
+          child: Container(
+            height: 42,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+              ),
+              borderRadius: AppRadii.borderMd,
+              border: Border.all(
+                color: AppGlossyColors.divider,
+                width: 1.3,
+              ),
+              boxShadow: isDisabled
+                  ? null
+                  : const [
+                      BoxShadow(
+                        color: Color(0x12182258),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                color: AppGlossyColors.navyHeading,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
       ),
-      onPressed: onPressed,
-      disabled: onPressed == null,
     );
   }
 
@@ -1934,16 +2302,23 @@ class _QuizScreenState extends State<QuizScreen> {
         // 1. Candidate Info Box
         Container(
           padding: const EdgeInsets.all(14),
-          color: Colors.white,
+          decoration: const BoxDecoration(
+            gradient: AppGlossyGradients.porcelainSurface,
+          ),
           child: Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFF1F5F9),
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFEAF0FA)],
+                  ),
+                  border: Border.all(color: Colors.white, width: 2.0),
+                  boxShadow: AppGlossyShadows.porcelainCard,
                 ),
                 alignment: Alignment.center,
                 child: widget.userProfile?.profilePhotoUrl != null
@@ -1956,14 +2331,14 @@ class _QuizScreenState extends State<QuizScreen> {
                           errorBuilder: (context, error, stackTrace) =>
                               const Icon(
                                 Icons.person,
-                                color: Color(0xFF64748B),
+                                color: AppGlossyColors.navyBody,
                                 size: 22,
                               ),
                         ),
                       )
                     : const Icon(
                         Icons.person,
-                        color: Color(0xFF64748B),
+                        color: AppGlossyColors.navyBody,
                         size: 22,
                       ),
               ),
@@ -1977,7 +2352,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       style: const TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 12,
-                        color: Color(0xFF0F172A),
+                        color: AppGlossyColors.navyHeading,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1987,7 +2362,7 @@ class _QuizScreenState extends State<QuizScreen> {
                       style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF64748B),
+                        color: AppGlossyColors.navyBody,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1997,12 +2372,12 @@ class _QuizScreenState extends State<QuizScreen> {
             ],
           ),
         ),
-        const Divider(height: 1, color: Color(0xFFCBD5E1)),
+        const Divider(height: 1, color: AppGlossyColors.divider),
 
         // 2. 5-State Status Summary Grid
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          color: Colors.white,
+          color: Colors.white.withValues(alpha: 0.72),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2010,7 +2385,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 children: [
                   Expanded(
                     child: _buildStatusBadge(
-                      const Color(0xFF28A745),
+                      const Color(0xFF16A34A),
                       '${_getStatusCount(QuestionStatus.answered)}',
                       'Answered',
                       false,
@@ -2019,7 +2394,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _buildStatusBadge(
-                      const Color(0xFFDC3545),
+                      const Color(0xFFE11D48),
                       '${_getStatusCount(QuestionStatus.notAnswered)}',
                       'Not Answered',
                       false,
@@ -2036,14 +2411,14 @@ class _QuizScreenState extends State<QuizScreen> {
                       '${_getStatusCount(QuestionStatus.notVisited)}',
                       'Not Visited',
                       false,
-                      borderColor: const Color(0xFF94A3B8),
-                      textColor: const Color(0xFF475569),
+                      borderColor: AppGlossyColors.divider,
+                      textColor: AppGlossyColors.navyBody,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: _buildStatusBadge(
-                      const Color(0xFF6F42C1),
+                      const Color(0xFF7C3AED),
                       '${_getStatusCount(QuestionStatus.markedForReview)}',
                       'Marked Review',
                       false,
@@ -2055,7 +2430,7 @@ class _QuizScreenState extends State<QuizScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: _buildStatusBadge(
-                  const Color(0xFF6F42C1),
+                  const Color(0xFF7C3AED),
                   '${_getStatusCount(QuestionStatus.answeredAndMarked)}',
                   'Ans & Marked Review',
                   true,
@@ -2064,12 +2439,12 @@ class _QuizScreenState extends State<QuizScreen> {
             ],
           ),
         ),
-        const Divider(height: 1, color: Color(0xFFCBD5E1)),
+        const Divider(height: 1, color: AppGlossyColors.divider),
 
         // 3. Question Numbers Grid
         Expanded(
           child: Container(
-            color: const Color(0xFFE1E4E8),
+            color: const Color(0xFFEEF3FB),
             padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2079,7 +2454,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF475569),
+                    color: AppGlossyColors.navyBody,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -2141,10 +2516,17 @@ class _QuizScreenState extends State<QuizScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: const BoxDecoration(
-            color: Color(0xFFF8F9FA),
+            gradient: AppGlossyGradients.porcelainSurface,
             border: Border(
-              top: BorderSide(color: Color(0xFFCBD5E1), width: 1.0),
+              top: BorderSide(color: AppGlossyColors.divider, width: 1.2),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x0D182258),
+                blurRadius: 10,
+                offset: Offset(0, -3),
+              ),
+            ],
           ),
           child: AppButton(
             label: 'SUBMIT TEST',
@@ -2152,7 +2534,8 @@ class _QuizScreenState extends State<QuizScreen> {
             size: AppButtonSize.medium,
             height: 42,
             fullWidth: true,
-            backgroundColor: const Color(0xFF007BFF),
+            glossy: true,
+            backgroundColor: const Color(0xFF0677E8),
             foregroundColor: Colors.white,
             borderRadius: AppRadii.borderMd,
             customTextStyle: const TextStyle(
@@ -2175,6 +2558,7 @@ class _QuizScreenState extends State<QuizScreen> {
     Color? borderColor,
     Color textColor = Colors.white,
   }) {
+    final isPlainWhite = boxColor == Colors.white;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -2182,13 +2566,27 @@ class _QuizScreenState extends State<QuizScreen> {
           clipBehavior: Clip.none,
           children: [
             Container(
-              width: 22,
-              height: 22,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
-                color: boxColor,
+                gradient: isPlainWhite
+                    ? const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                      )
+                    : AppGlossyGradients.glossyFromColor(boxColor),
                 shape: isCircleWithDot ? BoxShape.circle : BoxShape.rectangle,
-                borderRadius: isCircleWithDot ? null : BorderRadius.circular(4),
-                border: Border.all(color: borderColor ?? boxColor, width: 1.0),
+                borderRadius: isCircleWithDot ? null : BorderRadius.circular(6),
+                border: Border.all(
+                  color: isPlainWhite
+                      ? (borderColor ?? AppGlossyColors.divider)
+                      : Colors.white.withValues(alpha: 0.55),
+                  width: 1.1,
+                ),
+                boxShadow: isPlainWhite
+                    ? null
+                    : AppGlossyShadows.glow(boxColor, blur: 5, dy: 2),
               ),
               alignment: Alignment.center,
               child: Text(
@@ -2205,11 +2603,12 @@ class _QuizScreenState extends State<QuizScreen> {
                 bottom: -1,
                 right: -1,
                 child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF28A745),
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    gradient: AppGlossyGradients.emerald,
                     shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1.0),
                   ),
                 ),
               ),
@@ -2222,7 +2621,7 @@ class _QuizScreenState extends State<QuizScreen> {
             style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF475569),
+              color: AppGlossyColors.navyBody,
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -2238,83 +2637,108 @@ class _QuizScreenState extends State<QuizScreen> {
     required VoidCallback onTap,
   }) {
     Color bgColor = Colors.white;
-    Color borderColor = const Color(0xFF94A3B8);
-    Color textColor = const Color(0xFF334155);
+    Color textColor = AppGlossyColors.navyHeading;
     bool isCircle = false;
     bool hasGreenDot = false;
 
     switch (status) {
       case QuestionStatus.answered:
-        bgColor = const Color(0xFF28A745);
-        borderColor = const Color(0xFF28A745);
+        bgColor = const Color(0xFF16A34A);
         textColor = Colors.white;
         break;
       case QuestionStatus.notAnswered:
-        bgColor = const Color(0xFFDC3545);
-        borderColor = const Color(0xFFDC3545);
+        bgColor = const Color(0xFFE11D48);
         textColor = Colors.white;
         break;
       case QuestionStatus.markedForReview:
-        bgColor = const Color(0xFF6F42C1);
-        borderColor = const Color(0xFF6F42C1);
+        bgColor = const Color(0xFF7C3AED);
         textColor = Colors.white;
         break;
       case QuestionStatus.answeredAndMarked:
-        bgColor = const Color(0xFF6F42C1);
-        borderColor = const Color(0xFF6F42C1);
+        bgColor = const Color(0xFF7C3AED);
         textColor = Colors.white;
         isCircle = true;
         hasGreenDot = true;
         break;
       case QuestionStatus.notVisited:
         bgColor = Colors.white;
-        borderColor = const Color(0xFF94A3B8);
-        textColor = const Color(0xFF334155);
+        textColor = AppGlossyColors.navyHeading;
         break;
     }
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(isCircle ? 20 : 6),
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: bgColor,
-              shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
-              borderRadius: isCircle ? null : BorderRadius.circular(6),
-              border: Border.all(
-                color: isCurrent ? const Color(0xFF2563EB) : borderColor,
-                width: isCurrent ? 2.5 : 1.0,
+    final isPlainWhite = bgColor == Colors.white;
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(isCircle ? 22 : 10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(isCircle ? 22 : 10),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                gradient: isPlainWhite
+                    ? const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                      )
+                    : AppGlossyGradients.glossyFromColor(bgColor),
+                shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+                borderRadius: isCircle ? null : BorderRadius.circular(10),
+                border: Border.all(
+                  color: isCurrent
+                      ? const Color(0xFF006CF2)
+                      : (isPlainWhite
+                            ? AppGlossyColors.divider
+                            : Colors.white.withValues(alpha: 0.65)),
+                  width: isCurrent ? 2.4 : 1.2,
+                ),
+                boxShadow: isCurrent
+                    ? AppGlossyShadows.glow(
+                        const Color(0xFF006CF2),
+                        blur: 8,
+                        dy: 2,
+                      )
+                    : (isPlainWhite
+                          ? const [
+                              BoxShadow(
+                                color: Color(0x0D182258),
+                                blurRadius: 4,
+                                offset: Offset(0, 1),
+                              ),
+                            ]
+                          : AppGlossyShadows.glow(bgColor, blur: 6, dy: 2)),
               ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '${questionIndex + 1}',
-              style: TextStyle(
-                color: textColor,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          if (hasGreenDot)
-            Positioned(
-              bottom: 1,
-              right: 1,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF28A745),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.2),
+              alignment: Alignment.center,
+              child: Text(
+                '${questionIndex + 1}',
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
-        ],
+            if (hasGreenDot)
+              Positioned(
+                bottom: 1,
+                right: 1,
+                child: Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    gradient: AppGlossyGradients.emerald,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1.2),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
