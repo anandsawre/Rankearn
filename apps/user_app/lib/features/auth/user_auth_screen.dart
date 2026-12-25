@@ -731,7 +731,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                 if (isDesktop)
                   const Positioned.fill(
                     child: IgnorePointer(
-                      child: WaveBackground(),
+                      child: WaveBackground(glossy: true),
                     ),
                   )
                 else
@@ -1106,55 +1106,24 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           const SizedBox(height: 16),
         ],
 
-        // 2. Main Large Heading with Glossy Accent Ribbon
+        // 2. Main Large Heading with Raspberry Pink Accent
         Text(
           isLogin ? 'Login to\nContinue Your' : 'Learn\nPractice',
           style: AppTypography.authHeroHeading.copyWith(
             color: AppGlossyColors.navyHeading,
+            fontSize: isDesktop ? 36 : 31,
+            height: 1.08,
           ),
         ),
-        const SizedBox(height: 4),
-        Container(
-          decoration: AppGlossyDecorations.glossyButton(
-            color: const Color(0xFF059669),
-            gradient: AppGlossyGradients.emerald,
-            radius: 14,
-            blur: 12,
-            dy: 4,
-            borderOpacity: 0.65,
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(13),
-            child: Stack(
-              children: [
-                const Positioned.fill(
-                  child: GlossySheenOverlay(
-                    heightFraction: 0.48,
-                    opacity: 0.36,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 4,
-                  ),
-                  child: Text(
-                    isLogin ? 'Learning Journey' : 'Earn Rewards',
-                    style: AppTypography.authHeroAccent.copyWith(
-                      color: Colors.white,
-                      fontSize: 24,
-                      height: 1.12,
-                      shadows: const [
-                        Shadow(
-                          color: Color(0x330F172A),
-                          blurRadius: 4,
-                          offset: Offset(0, 1.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            isLogin ? 'Learning Journey' : 'Earn Rewards',
+            style: AppTypography.authHeroAccent.copyWith(
+              color: const Color(0xFFD81B60), // Raspberry Pink
+              fontSize: isDesktop ? 36 : 31,
+              height: 1.10,
             ),
           ),
         ),
@@ -1225,9 +1194,9 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                   Expanded(
                     flex: 14,
                     child: _buildMascotArtwork(
-                      maxHeight: isDesktop ? 320 : 250,
+                      maxHeight: isDesktop ? 295 : 240,
                       scale: isDesktop ? 1.38 : 1.15,
-                      offsetY: isDesktop ? -34.0 : -6.0,
+                      offsetY: isDesktop ? -30.0 : -6.0,
                     ),
                   ),
                 ],
@@ -2078,6 +2047,16 @@ const String _cornerSvgData = r'''<svg xmlns="http://www.w3.org/2000/svg" width=
       <stop offset=".55" stop-color="#A8FF39"/>
       <stop offset="1" stop-color="#56E95B"/>
     </linearGradient>
+    <linearGradient id="glassSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/>
+      <stop offset=".45" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="specRim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".15"/>
+      <stop offset=".45" stop-color="#FFFFFF" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".28"/>
+    </linearGradient>
     <radialGradient id="glow" cx=".78" cy=".3" r=".75">
       <stop offset="0" stop-color="#52F500" stop-opacity=".34"/>
       <stop offset="1" stop-color="#00A85B" stop-opacity="0"/>
@@ -2120,15 +2099,29 @@ const String _cornerSvgData = r'''<svg xmlns="http://www.w3.org/2000/svg" width=
   <path d="M770 0C850 38 905 105 970 165C1035 225 1095 260 1180 250C1260 241 1325 195 1385 235"
         fill="none" stroke="url(#highlight)" stroke-width="4" stroke-linecap="round" opacity=".95"/>
 
+  <!-- Glossy top glass sheen ribbon overlay -->
+  <path d="M840 0H1536V195C1480 155 1438 142 1388 158C1322 178 1280 220 1205 228C1118 238 1052 198 996 142C940 86 900 32 840 0Z"
+        fill="url(#glassSheen)"/>
+
+  <!-- Crisp white specular rim highlight strokes -->
+  <path d="M620 0C700 90 735 179 805 235C865 283 935 302 1020 278C1100 255 1160 200 1235 188C1300 178 1350 211 1405 263"
+        fill="none" stroke="url(#specRim)" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M855 0C915 25 952 76 1008 130C1065 185 1130 222 1220 211C1295 202 1338 154 1402 137"
+        fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
+
   <!-- Soft translucent lower edge -->
   <path d="M735 0C820 60 860 130 920 190C990 260 1060 282 1145 270C1235 258 1300 225 1365 270C1430 315 1420 390 1475 450C1495 472 1515 485 1536 495"
         fill="none" stroke="#B9FFD0" stroke-width="34" stroke-linecap="round" opacity=".24"/>
 
-  <!-- Decorative droplets -->
-  <circle cx="940" cy="132" r="13" fill="url(#dot)" opacity=".9"/>
-  <circle cx="970" cy="170" r="7" fill="url(#dot)" opacity=".85"/>
-  <circle cx="1345" cy="335" r="16" fill="url(#dot)" opacity=".82"/>
-  <circle cx="1385" cy="370" r="8" fill="url(#dot)" opacity=".78"/>
+  <!-- Glossy 3D dew droplets with white specular glints -->
+  <circle cx="940" cy="132" r="13" fill="url(#dot)" opacity=".92"/>
+  <circle cx="935" cy="127" r="4.2" fill="#FFFFFF" opacity=".82"/>
+  <circle cx="970" cy="170" r="7" fill="url(#dot)" opacity=".88"/>
+  <circle cx="967.5" cy="167.5" r="2.3" fill="#FFFFFF" opacity=".8"/>
+  <circle cx="1345" cy="335" r="16" fill="url(#dot)" opacity=".88"/>
+  <circle cx="1339" cy="329" r="5" fill="#FFFFFF" opacity=".82"/>
+  <circle cx="1385" cy="370" r="8" fill="url(#dot)" opacity=".82"/>
+  <circle cx="1382" cy="367" r="2.6" fill="#FFFFFF" opacity=".78"/>
 </svg>''';
 
 /// Modern blended harmonic wave background painter for mobile auth screen.
@@ -2271,44 +2264,88 @@ class _MobileCornerBlendedWavesPainter extends CustomPainter {
         ..isAntiAlias = true,
     );
 
-    // 7. Fine Luminous Crest Contour Ribbons (Subtle glowing highlight contours)
+    // 7. Fine Luminous Crest Contour Ribbons + Glossy White Specular Highlights
     final crestPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
+      ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true;
 
-    // Upper crest line
+    final whiteRimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+
+    // Upper crest line + white glossy rim
     final crest1 = Path();
     crest1.moveTo(0, h * 0.38);
     crest1.cubicTo(w * 0.35, h * 0.28, w * 0.65, h * 0.44, w, h * 0.20);
+    whiteRimPaint.shader = LinearGradient(
+      begin: Alignment.topRight,
+      end: Alignment.bottomLeft,
+      colors: [
+        Colors.white.withValues(alpha: 0.85),
+        Colors.white.withValues(alpha: 0.35),
+        Colors.transparent,
+      ],
+      stops: const [0.0, 0.65, 1.0],
+    ).createShader(Rect.fromLTWH(0, h * 0.18, w, h * 0.28));
+    canvas.drawPath(crest1, whiteRimPaint);
+
     crestPaint.shader = LinearGradient(
       begin: Alignment.topRight,
       end: Alignment.bottomLeft,
       colors: [
-        _highlight.withValues(alpha: 0.28),
-        _mintBright.withValues(alpha: 0.12),
+        _highlight.withValues(alpha: 0.38),
+        _mintBright.withValues(alpha: 0.18),
         Colors.transparent,
       ],
       stops: const [0.0, 0.60, 1.0],
     ).createShader(Rect.fromLTWH(0, h * 0.18, w, h * 0.28));
     canvas.drawPath(crest1, crestPaint);
 
-    // Lower crest line
+    // Lower crest line + white glossy rim
     final crest2 = Path();
     crest2.moveTo(0, h * 0.72);
     crest2.cubicTo(w * 0.32, h * 0.84, w * 0.68, h * 0.68, w, h * 0.86);
+    whiteRimPaint.shader = LinearGradient(
+      begin: Alignment.bottomLeft,
+      end: Alignment.topRight,
+      colors: [
+        Colors.white.withValues(alpha: 0.82),
+        Colors.white.withValues(alpha: 0.30),
+        Colors.transparent,
+      ],
+      stops: const [0.0, 0.65, 1.0],
+    ).createShader(Rect.fromLTWH(0, h * 0.65, w, h * 0.25));
+    canvas.drawPath(crest2, whiteRimPaint);
+
     crestPaint.shader = LinearGradient(
       begin: Alignment.bottomLeft,
       end: Alignment.topRight,
       colors: [
-        _highlight.withValues(alpha: 0.26),
-        _emerald.withValues(alpha: 0.10),
+        _highlight.withValues(alpha: 0.34),
+        _emerald.withValues(alpha: 0.14),
         Colors.transparent,
       ],
       stops: const [0.0, 0.60, 1.0],
     ).createShader(Rect.fromLTWH(0, h * 0.65, w, h * 0.25));
     canvas.drawPath(crest2, crestPaint);
+
+    // Soft glass specular top wash
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h * 0.32),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.42),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, w, h * 0.32)),
+    );
   }
 
   @override

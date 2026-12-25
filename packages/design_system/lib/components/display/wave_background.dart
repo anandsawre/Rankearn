@@ -8,6 +8,7 @@ class WaveBackground extends StatelessWidget {
   final Color secondaryColor;
   final Color accentColor;
   final double intensity;
+  final bool glossy;
 
   const WaveBackground({
     super.key,
@@ -16,6 +17,7 @@ class WaveBackground extends StatelessWidget {
     this.secondaryColor = const Color(0xFF1677FF), // Brand Blue
     this.accentColor = const Color(0xFF38BDF8), // Cyan / Sky Blue
     this.intensity = 1.0,
+    this.glossy = false,
   });
 
   @override
@@ -27,6 +29,7 @@ class WaveBackground extends StatelessWidget {
           secondaryColor: secondaryColor,
           accentColor: accentColor,
           intensity: intensity,
+          glossy: glossy,
         ),
         size: Size.infinite,
       ),
@@ -45,12 +48,14 @@ class _MultiLayerWavePainter extends CustomPainter {
   final Color secondaryColor;
   final Color accentColor;
   final double intensity;
+  final bool glossy;
 
   _MultiLayerWavePainter({
     required this.primaryColor,
     required this.secondaryColor,
     required this.accentColor,
     required this.intensity,
+    this.glossy = false,
   });
 
   @override
@@ -193,6 +198,111 @@ class _MultiLayerWavePainter extends CustomPainter {
       ..strokeWidth = 1.6
       ..isAntiAlias = true;
     canvas.drawPath(ribbonPath, ribbonPaint);
+
+    // -------------------------------------------------------------------------
+    // 7. Optional Glossy Glass Sheen, Specular Crests & Soft Bokeh Orbs
+    // -------------------------------------------------------------------------
+    if (glossy) {
+      // Soft top-to-mid porcelain specular sheen wash across viewport
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, w, h * 0.42),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.white.withValues(alpha: 0.45),
+              Colors.white.withValues(alpha: 0.0),
+            ],
+          ).createShader(Rect.fromLTWH(0, 0, w, h * 0.42)),
+      );
+
+      // Glossy inner sheen fill along Wave 1 crest
+      final crest1Path = Path()
+        ..moveTo(0, h * 0.68)
+        ..cubicTo(w * 0.28, h * 0.40, w * 0.56, h * 0.84, w, h * 0.52);
+      canvas.drawPath(
+        crest1Path,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.88),
+              Colors.white.withValues(alpha: 0.36),
+              Colors.white.withValues(alpha: 0.72),
+            ],
+          ).createShader(Rect.fromLTWH(0, h * 0.40, w, h * 0.44))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round
+          ..isAntiAlias = true,
+      );
+
+      // Glossy inner sheen fill along Wave 2 crest
+      final crest2Path = Path()
+        ..moveTo(0, h * 0.78)
+        ..cubicTo(w * 0.32, h * 0.96, w * 0.65, h * 0.58, w, h * 0.78);
+      canvas.drawPath(
+        crest2Path,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.30),
+              Colors.white.withValues(alpha: 0.85),
+              Colors.white.withValues(alpha: 0.35),
+            ],
+          ).createShader(Rect.fromLTWH(0, h * 0.58, w, h * 0.38))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.2
+          ..strokeCap = StrokeCap.round
+          ..isAntiAlias = true,
+      );
+
+      // Soft translucent top-corner specular rim arc
+      final cornerRim = Path()
+        ..moveTo(w * 0.62, 0)
+        ..cubicTo(w * 0.58, h * 0.28, w * 0.30, h * 0.44, 0, h * 0.46);
+      canvas.drawPath(
+        cornerRim,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [
+              Colors.white.withValues(alpha: 0.78),
+              Colors.white.withValues(alpha: 0.28),
+              Colors.white.withValues(alpha: 0.0),
+            ],
+          ).createShader(Rect.fromLTWH(0, 0, w * 0.62, h * 0.46))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0
+          ..isAntiAlias = true,
+      );
+
+      // Subtle glossy light orbs / glass bubbles
+      final orbSpecs = [
+        (center: Offset(w * 0.22, h * 0.22), radius: 52.0, alpha: 0.26),
+        (center: Offset(w * 0.42, h * 0.14), radius: 28.0, alpha: 0.22),
+        (center: Offset(w * 0.52, h * 0.78), radius: 44.0, alpha: 0.24),
+        (center: Offset(w * 0.14, h * 0.74), radius: 34.0, alpha: 0.22),
+      ];
+      for (final orb in orbSpecs) {
+        final rect = Rect.fromCircle(center: orb.center, radius: orb.radius);
+        canvas.drawCircle(
+          orb.center,
+          orb.radius,
+          Paint()
+            ..shader = RadialGradient(
+              center: const Alignment(-0.35, -0.35),
+              colors: [
+                Colors.white.withValues(alpha: orb.alpha),
+                primaryColor.withValues(alpha: orb.alpha * 0.12),
+                Colors.white.withValues(alpha: 0.0),
+              ],
+              stops: const [0.0, 0.55, 1.0],
+            ).createShader(rect),
+        );
+      }
+    }
   }
 
   @override
@@ -200,6 +310,7 @@ class _MultiLayerWavePainter extends CustomPainter {
     return oldDelegate.primaryColor != primaryColor ||
         oldDelegate.secondaryColor != secondaryColor ||
         oldDelegate.accentColor != accentColor ||
-        oldDelegate.intensity != intensity;
+        oldDelegate.intensity != intensity ||
+        oldDelegate.glossy != glossy;
   }
 }
