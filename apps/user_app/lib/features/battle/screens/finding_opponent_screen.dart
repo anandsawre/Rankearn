@@ -220,7 +220,7 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8FF),
+      backgroundColor: const Color(0xFFF3F7FF),
       appBar: BattleAppBar(
         coins: widget.userCoins,
         onBack: _cancelMatchmaking,
@@ -256,7 +256,7 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
-                          color: AppColors.battleNavy,
+                          color: AppGlossyColors.navyHeading,
                           letterSpacing: -0.3,
                           fontFamily: 'Inter',
                         ),
@@ -267,7 +267,7 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.battleSecondaryText,
+                          color: AppGlossyColors.navyBody,
                           fontFamily: 'Inter',
                         ),
                         textAlign: TextAlign.center,

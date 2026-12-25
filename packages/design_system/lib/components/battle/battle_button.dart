@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
 import '../buttons/app_button.dart';
 
@@ -34,6 +35,7 @@ class BattlePrimaryButton extends StatelessWidget {
       onPressed: onPressed,
       variant: AppButtonVariant.primary,
       size: AppButtonSize.large,
+      glossy: true,
       isLoading: isLoading,
       disabled: !isEnabled,
       fullWidth: width == null,
@@ -71,22 +73,83 @@ class BattleSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = isSoftTint ? const Color(0xFF00A859) : AppColors.brandPrimary;
+    final fg = isSoftTint ? const Color(0xFF047857) : AppColors.brandPrimary;
+    final radius = borderRadius ?? AppRadii.borderMd;
+
+    if (isSoftTint) {
+      return Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: radius,
+          child: Container(
+            width: width ?? double.infinity,
+            height: height ?? 48.0,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFFFFF), Color(0xFFDCFCE7)],
+              ),
+              borderRadius: radius,
+              border: Border.all(
+                color: const Color(0xFF16A34A).withValues(alpha: 0.34),
+                width: 1.4,
+              ),
+              boxShadow: AppGlossyShadows.accentedCard(
+                const Color(0xFF16A34A),
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.48,
+                      opacity: 0.42,
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, color: fg, size: 20),
+                        const SizedBox(width: 8),
+                      ],
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: fg,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return AppButton(
       label: label,
       onPressed: onPressed,
-      variant: isSoftTint
-          ? AppButtonVariant.secondary
-          : AppButtonVariant.outlined,
+      variant: AppButtonVariant.outlined,
       size: AppButtonSize.large,
-      backgroundColor: isSoftTint ? const Color(0xFFD5F7E6) : Colors.white,
+      backgroundColor: Colors.white,
       foregroundColor: fg,
-      borderColor: isSoftTint ? null : AppColors.brandPrimary,
+      borderColor: AppColors.brandPrimary,
       fullWidth: width == null,
       width: width,
       height: height,
-      borderRadius: borderRadius,
+      borderRadius: radius,
       leadingIcon: icon != null ? Icon(icon, color: fg, size: 20) : null,
     );
   }

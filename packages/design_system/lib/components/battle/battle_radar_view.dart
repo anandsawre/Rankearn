@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 
 /// Animated Matchmaking Radar View
 /// Features concentric rings, glowing orbiting dots, avatar orbiters,
@@ -72,40 +73,63 @@ class _MatchmakingRadarState extends State<MatchmakingRadar>
                 );
               }),
 
-              // 3. Central Pulsing Radar Scanner Circle
+              // 3. Central Pulsing Glossy Radar Scanner Orb
               Container(
-                width: s * 0.32,
-                height: s * 0.32,
+                width: s * 0.34,
+                height: s * 0.34,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFD3F9E5),
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFFD3F9E5),
+                      const Color(0xFFE7FAF0).withValues(alpha: 0.72),
+                    ],
+                  ),
+                  border: Border.all(color: Colors.white, width: 2.0),
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.battleGreen.withAlpha(
-                        (40 + 25 * math.sin(angle * 2)).toInt(),
+                        (48 + 26 * math.sin(angle * 2)).toInt(),
                       ),
-                      blurRadius: 18,
+                      blurRadius: 22,
                       spreadRadius: 4,
                     ),
                   ],
                 ),
                 alignment: Alignment.center,
                 child: Container(
-                  width: s * 0.24,
-                  height: s * 0.24,
-                  decoration: const BoxDecoration(
+                  width: s * 0.25,
+                  height: s * 0.25,
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF00C975), Color(0xFF009C5A)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                    gradient: AppGlossyGradients.emerald,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      width: 2.0,
+                    ),
+                    boxShadow: AppGlossyShadows.glow(
+                      const Color(0xFF16A34A),
+                      blur: 14,
+                      dy: 4,
                     ),
                   ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.search_rounded,
-                    color: Colors.white,
-                    size: 34,
+                  child: const ClipOval(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned.fill(
+                          child: GlossySheenOverlay(
+                            heightFraction: 0.48,
+                            opacity: 0.42,
+                          ),
+                        ),
+                        Icon(
+                          Icons.search_rounded,
+                          color: Colors.white,
+                          size: 36,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -129,28 +153,28 @@ class _MatchmakingRadarState extends State<MatchmakingRadar>
     final color = avatarColors[index % avatarColors.length];
 
     return Container(
-      width: 44,
-      height: 44,
+      width: 46,
+      height: 46,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white,
-        border: Border.all(color: color.withAlpha(120), width: 2),
+        gradient: AppGlossyGradients.porcelainSurface,
+        border: Border.all(color: Colors.white, width: 2.0),
         boxShadow: [
           BoxShadow(
-            color: color.withAlpha(50),
-            blurRadius: 8,
+            color: color.withValues(alpha: 0.28),
+            blurRadius: 10,
             offset: const Offset(0, 3),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(2),
-      child: CircleAvatar(
-        backgroundColor: color.withAlpha(40),
-        child: Icon(
-          index % 2 == 0 ? Icons.face_rounded : Icons.face_3_rounded,
-          color: color,
-          size: 26,
-        ),
+      padding: const EdgeInsets.all(3),
+      child: GlossyIconPod(
+        icon: index % 2 == 0 ? Icons.face_rounded : Icons.face_3_rounded,
+        color: color,
+        size: 38,
+        iconSize: 22,
+        circle: true,
+        showShadow: false,
       ),
     );
   }
