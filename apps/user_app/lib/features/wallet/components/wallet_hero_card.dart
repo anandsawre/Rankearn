@@ -1,8 +1,11 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import 'wallet_icons.dart';
 
-/// Desktop Wallet Hero Banner (Glossy Emerald Porcelain)
+/// Desktop Wallet Hero Banner matching the Contest / Rewards / Tests glossy
+/// lavender-violet hero template via [GlossyHeroBannerTemplate].
 class DesktopWalletHeroBanner extends StatelessWidget {
   final VoidCallback? onBuyCoinsTap;
 
@@ -10,124 +13,222 @@ class DesktopWalletHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: AppColors.walletHeroGradient,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white, width: 2.0),
-        boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF00B96B)),
+    return GlossyHeroBannerTemplate(
+      leadingText: 'My',
+      pillText: 'Wallet',
+      desktopHeadlineFontSize: 52,
+      desktopCtaFontSize: 30,
+      subtitle:
+          'Your coins, earnings and rewards\nall in one place.',
+      ctaLabel: 'Buy / Top-up Coins',
+      showCta: onBuyCoinsTap != null,
+      onCtaTap: onBuyCoinsTap,
+      badge: const GlossyHeroBadgeData(
+        label: 'WALLET & COINS',
+        color: Color(0xFF059669),
+        icon: Icons.account_balance_wallet_rounded,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: GlossySheenOverlay(heightFraction: 0.45, opacity: 0.34),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'My Wallet',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            color: AppGlossyColors.navyHeading,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Your coins, earnings and rewards in one place.',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppGlossyColors.navyBody,
-                          ),
-                        ),
-                        if (onBuyCoinsTap != null) ...[
-                          const SizedBox(height: 14),
-                          Material(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(14),
-                            child: InkWell(
-                              onTap: onBuyCoinsTap,
-                              borderRadius: BorderRadius.circular(14),
-                              child: Container(
-                                decoration: AppGlossyDecorations.glossyButton(
-                                  color: const Color(0xFF00A864),
-                                  gradient: AppGlossyGradients.emerald,
-                                  radius: 14,
-                                  blur: 12,
-                                  dy: 4,
-                                  borderOpacity: 0.65,
-                                ),
-                                child: const ClipRRect(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(13),
-                                  ),
-                                  child: Stack(
-                                    children: [
-                                      Positioned.fill(
-                                        child: GlossySheenOverlay(
-                                          heightFraction: 0.48,
-                                          opacity: 0.32,
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 18,
-                                          vertical: 10,
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.add_circle_rounded,
-                                              color: Colors.white,
-                                              size: 18,
-                                            ),
-                                            SizedBox(width: 7),
-                                            Text(
-                                              'Buy / Top-up Coins',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  const WalletIllustration(width: 150, height: 95),
-                ],
-              ),
-            ),
-          ],
+      cards: const [
+        GlossyHeroFeatureCardData(
+          line1: 'Add',
+          line2: 'Coins',
+          icon: Icons.add_circle_rounded,
         ),
-      ),
+        GlossyHeroFeatureCardData(
+          line1: 'Track',
+          line2: 'Earnings',
+          icon: Icons.analytics_rounded,
+        ),
+        GlossyHeroFeatureCardData(
+          line1: 'Redeem',
+          line2: 'Rewards',
+          icon: Icons.card_giftcard_rounded,
+        ),
+      ],
+      scenePainter: _paintWalletCenterpieceScene,
     );
   }
+}
+
+void _paintWalletCenterpieceScene(Canvas canvas, double cx) {
+  paintGlossyHeroLaurel(canvas, cx - 2, 118, mirror: false);
+  paintGlossyHeroLaurel(canvas, cx + 2, 118, mirror: true);
+
+  canvas.drawCircle(
+    Offset(cx, 118),
+    108,
+    Paint()
+      ..shader = RadialGradient(
+        colors: [
+          const Color(0xFFFFF5B8).withValues(alpha: 0.85),
+          const Color(0xFF6EE7B7).withValues(alpha: 0.25),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.55, 1.0],
+      ).createShader(Rect.fromCircle(center: Offset(cx, 118), radius: 108)),
+  );
+
+  canvas.save();
+  canvas.translate(cx, 122);
+  canvas.rotate(-0.06);
+
+  // Peeking emerald cash note behind wallet
+  final noteRect = RRect.fromRectAndRadius(
+    const Rect.fromLTWH(-64, -76, 112, 68),
+    const Radius.circular(12),
+  );
+  canvas.save();
+  canvas.rotate(-0.14);
+  canvas.drawRRect(
+    noteRect,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF6CE824), Color(0xFF10B981), Color(0xFF047857)],
+      ).createShader(noteRect.outerRect),
+  );
+  canvas.drawRRect(
+    noteRect,
+    Paint()
+      ..color = Colors.white.withValues(alpha: 0.72)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0,
+  );
+  canvas.restore();
+
+  // Wallet 3D base shadow
+  final walletRect = RRect.fromRectAndRadius(
+    const Rect.fromLTWH(-86, -42, 172, 120),
+    const Radius.circular(24),
+  );
+  canvas.drawRRect(
+    walletRect.shift(const Offset(0, 10)),
+    Paint()
+      ..color = const Color(0xFF2E086E).withValues(alpha: 0.42)
+      ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 8),
+  );
+
+  // Glossy royal-purple wallet leather body
+  canvas.drawRRect(
+    walletRect,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF9E3DF5), Color(0xFF6D19D9), Color(0xFF42069E)],
+      ).createShader(walletRect.outerRect),
+  );
+  canvas.drawRRect(
+    walletRect,
+    Paint()
+      ..color = Colors.white.withValues(alpha: 0.78)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.8,
+  );
+
+  // Subtle dashed stitch line along wallet perimeter
+  canvas.drawRRect(
+    walletRect.deflate(10),
+    Paint()
+      ..color = const Color(0xFFE9D5FF).withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6,
+  );
+
+  // Golden clasp strap on right side
+  final clasp = RRect.fromRectAndRadius(
+    const Rect.fromLTWH(24, -2, 68, 42),
+    const Radius.circular(14),
+  );
+  canvas.drawRRect(
+    clasp,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFFF59D), Color(0xFFFFC107), Color(0xFFF57C00)],
+      ).createShader(clasp.outerRect),
+  );
+  canvas.drawRRect(
+    clasp,
+    Paint()
+      ..color = Colors.white.withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2,
+  );
+  canvas.drawCircle(
+    const Offset(46, 19),
+    9,
+    Paint()..color = const Color(0xFFFFFFFF),
+  );
+
+  // Glossy upper specular sheen
+  canvas.save();
+  canvas.clipRRect(walletRect);
+  canvas.drawPath(
+    Path()
+      ..moveTo(-86, -42)
+      ..lineTo(86, -42)
+      ..lineTo(-86, 32)
+      ..close(),
+    Paint()..color = Colors.white.withValues(alpha: 0.16),
+  );
+  canvas.restore();
+  canvas.restore();
+
+  // Floating golden "$" coin hovering above wallet top-right
+  final coinCenter = Offset(cx + 42, 48);
+  canvas.drawCircle(
+    coinCenter.translate(0, 6),
+    36,
+    Paint()
+      ..color = const Color(0xFF92400E).withValues(alpha: 0.36)
+      ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 6),
+  );
+  canvas.drawCircle(
+    coinCenter,
+    36,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFFFBC2), Color(0xFFFFDC2E), Color(0xFFF59E0B)],
+      ).createShader(Rect.fromCircle(center: coinCenter, radius: 36)),
+  );
+  canvas.drawCircle(
+    coinCenter,
+    36,
+    Paint()
+      ..color = Colors.white.withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6,
+  );
+  final dollarTp = TextPainter(
+    text: const TextSpan(
+      text: r'$',
+      style: TextStyle(
+        fontFamily: 'Segoe UI',
+        fontSize: 40,
+        fontWeight: FontWeight.w900,
+        color: Color(0xFF9A3E00),
+        height: 1.0,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  dollarTp.paint(
+    canvas,
+    Offset(
+      coinCenter.dx - dollarTp.width / 2,
+      coinCenter.dy - dollarTp.height / 2,
+    ),
+  );
+
+  paintGlossyHeroSparkle(canvas, Offset(cx - 100, 34), 15);
+  paintGlossyHeroSparkle(canvas, Offset(cx + 106, 70), 14);
+  paintGlossyHeroSparkle(canvas, Offset(cx - 90, 184), 11);
+  paintGlossyHeroSparkle(canvas, Offset(cx + 96, 200), 12);
 }
 
 /// Mobile Wallet Hero Card & Header (Glossy Emerald Porcelain)

@@ -46,6 +46,7 @@ export 'components/display/app_line_chart.dart';
 export 'components/display/app_bar_chart.dart';
 export 'components/display/admin_hero_card.dart';
 export 'components/display/app_hero_banner.dart';
+export 'components/display/glossy_hero_banner_template.dart';
 export 'components/display/hero_promo_banner.dart';
 export 'components/display/banner_carousel.dart';
 export 'components/display/tests_hero_banner.dart';
