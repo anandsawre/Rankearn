@@ -58,6 +58,21 @@ class AppPromoCard extends StatelessWidget {
   /// Whether to render decorative background shapes (halo, rings, dot-grid).
   final bool showBackgroundDecorations;
 
+  /// Optional title text color (defaults to [Colors.white]).
+  final Color titleColor;
+
+  /// Optional subtitle text color (defaults to `#E2E8F0`).
+  final Color subtitleColor;
+
+  /// Optional CTA button gradient override.
+  final Gradient? ctaGradient;
+
+  /// Optional border width override.
+  final double borderWidth;
+
+  /// Optional soft glossy porcelain top sheen overlay.
+  final bool showGlossySheen;
+
   const AppPromoCard({
     super.key,
     required this.title,
@@ -77,124 +92,121 @@ class AppPromoCard extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     this.watermarkIcon,
     this.showBackgroundDecorations = true,
+    this.titleColor = Colors.white,
+    this.subtitleColor = const Color(0xFFE2E8F0),
+    this.ctaGradient,
+    this.borderWidth = 1.1,
+    this.showGlossySheen = false,
   });
 
-  /// Factory preset for Live Test Series banner
+  /// Factory preset for Live Test Series banner (Glossy Porcelain Purple)
   factory AppPromoCard.liveTestSeries({VoidCallback? onViewSeries}) {
     return AppPromoCard(
       title: 'Live Test Series',
-      watermarkIcon: Icons.emoji_events_rounded,
+      titleColor: AppGlossyColors.navyHeading,
+      subtitleColor: AppGlossyColors.navyBody,
+      showBackgroundDecorations: false,
+      showGlossySheen: true,
       badge: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFF43F5E),
-          borderRadius: BorderRadius.circular(4),
+          gradient: AppGlossyGradients.crimson,
+          borderRadius: AppRadii.borderPill,
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.65),
+            width: 1.0,
+          ),
+          boxShadow: AppGlossyShadows.glow(
+            const Color(0xFFE11D48),
+            blur: 6,
+            dy: 2,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.play_arrow_rounded, color: Colors.white, size: 10),
-            SizedBox(width: 2),
-            Text(
-              'LIVE',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 8.5,
-                fontWeight: FontWeight.w900,
+        child: ClipRRect(
+          borderRadius: AppRadii.borderPill,
+          child: const Stack(
+            children: [
+              Positioned.fill(
+                child: GlossySheenOverlay(heightFraction: 0.5, opacity: 0.32),
               ),
-            ),
-          ],
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.play_arrow_rounded, color: Colors.white, size: 10),
+                    SizedBox(width: 2),
+                    Text(
+                      'LIVE',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       subtitle: 'Daily live tests with rewards and certificates.',
       ctaLabel: 'View Series',
+      ctaColor: const Color(0xFF7D22E8),
+      ctaGradient: AppGlossyGradients.purple,
+      ctaTextColor: Colors.white,
       onCtaPressed: onViewSeries,
-      gradient: const LinearGradient(
-        colors: [
-          Color(0xFF3B0764), // Deep royal purple
-          Color(0xFF6B21A8), // Rich magenta purple
-          Color(0xFF9333EA), // Bright purple
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+      gradient: AppGlossyGradients.tintedPorcelain(
+        const Color(0xFF7D22E8),
+        topAlpha: 26,
       ),
-      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderColor: Colors.white,
+      borderWidth: 2.0,
       borderRadius: 22,
-      boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF7C3AED)),
-      leading: Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: [
-              Colors.white.withValues(alpha: 0.28),
-              Colors.white.withValues(alpha: 0.10),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.45),
-            width: 1.2,
-          ),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.emoji_events_rounded,
-            color: Color(0xFFFFD633),
-            size: 28,
-          ),
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF7D22E8)),
+      leading: const GlossyIconPod(
+        icon: Icons.emoji_events_rounded,
+        gradient: AppGlossyGradients.purple,
+        color: Color(0xFF7D22E8),
+        size: 48,
+        iconSize: 24,
+        radius: 14,
       ),
     );
   }
 
-  /// Factory preset for Create a Live Test banner
+  /// Factory preset for Create a Live Test banner (Glossy Porcelain Blue)
   factory AppPromoCard.createLiveTest({VoidCallback? onCreateLiveTest}) {
     return AppPromoCard(
       title: 'Create a Live Test',
-      watermarkIcon: Icons.group_add_rounded,
+      titleColor: AppGlossyColors.navyHeading,
+      subtitleColor: AppGlossyColors.navyBody,
+      showBackgroundDecorations: false,
+      showGlossySheen: true,
       subtitle: 'Host tests, invite friends, compete together.',
       ctaLabel: 'Create Now',
+      ctaColor: const Color(0xFF0677E8),
+      ctaGradient: AppGlossyGradients.blue,
+      ctaTextColor: Colors.white,
       onCtaPressed: onCreateLiveTest,
-      gradient: const LinearGradient(
-        colors: [
-          Color(0xFF1E1B4B), // Deep indigo
-          Color(0xFF3730A3), // Rich indigo
-          Color(0xFF4F46E5), // Electric indigo
-        ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+      gradient: AppGlossyGradients.tintedPorcelain(
+        const Color(0xFF0677E8),
+        topAlpha: 26,
       ),
-      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderColor: Colors.white,
+      borderWidth: 2.0,
       borderRadius: 22,
-      boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF4F46E5)),
-      leading: Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: [
-              Colors.white.withValues(alpha: 0.28),
-              Colors.white.withValues(alpha: 0.10),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.45),
-            width: 1.2,
-          ),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.add_circle_outline_rounded,
-            color: Color(0xFF38BDF8),
-            size: 28,
-          ),
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF0677E8)),
+      leading: const GlossyIconPod(
+        icon: Icons.add_circle_rounded,
+        gradient: AppGlossyGradients.blue,
+        color: Color(0xFF0677E8),
+        size: 48,
+        iconSize: 24,
+        radius: 14,
       ),
     );
   }
@@ -369,7 +381,7 @@ class AppPromoCard extends StatelessWidget {
         gradient: gradient,
         borderRadius: BorderRadius.circular(borderRadius),
         border: borderColor != null
-            ? Border.all(color: borderColor!, width: 1.1)
+            ? Border.all(color: borderColor!, width: borderWidth)
             : Border.all(color: Colors.white.withAlpha(30), width: 1),
         boxShadow: boxShadow ??
             const [
@@ -384,6 +396,12 @@ class AppPromoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         child: Stack(
           children: [
+            // --- Glossy Porcelain Sheen ---
+            if (showGlossySheen)
+              const Positioned.fill(
+                child: GlossySheenOverlay(heightFraction: 0.46, opacity: 0.34),
+              ),
+
             // --- Background Decorative Designs (Themed to Card Gradient) ---
             if (showBackgroundDecorations) ...[
               // 1. Top-Right Soft Glowing Halo
@@ -507,8 +525,8 @@ class AppPromoCard extends StatelessWidget {
                               else
                                 Text(
                                   title,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: titleColor,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w900,
                                   ),
@@ -522,10 +540,10 @@ class AppPromoCard extends StatelessWidget {
                         // Subtitle
                         Text(
                           subtitle,
-                          style: const TextStyle(
-                            color: Color(0xFFE2E8F0),
+                          style: TextStyle(
+                            color: subtitleColor,
                             fontSize: 11,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -547,6 +565,7 @@ class AppPromoCard extends StatelessWidget {
                         child: Container(
                           decoration: AppGlossyDecorations.glossyButton(
                             color: ctaColor,
+                            gradient: ctaGradient,
                             radius: 20,
                             blur: 10,
                             dy: 3,
