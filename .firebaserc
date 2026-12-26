@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "rankearn"
+  },
+  "targets": {
+    "rankearn": {
+      "hosting": {
+        "user": [
+          "rankearn"
+        ],
+        "admin": [
+          "rankadmin"
+        ]
+      }
+    }
   }
 }
