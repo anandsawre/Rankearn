@@ -365,247 +365,472 @@ class _MobileContestBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final narrow = maxW < 380;
-    final trophySize = narrow ? 78.0 : 92.0;
+    // Match Home tab HeroPromoBanner mobile height rule strictly (174px < 420px).
+    final isCompact = maxW < 420;
+    final aspectHeight = maxW * (420 / 1560);
+    final bannerHeight =
+        isCompact && aspectHeight < 174.0 ? 174.0 : aspectHeight;
+    final virtualHeight = (1560.0 * bannerHeight / maxW).clamp(420.0, 960.0);
+    final extra = (virtualHeight - 420.0).clamp(0.0, 540.0);
+    final t = (extra / 240.0).clamp(0.0, 1.0);
 
-    return Stack(
-      children: [
-        // Exact same luminous pastel lavender-to-violet gradient & bottom wave
-        const Positioned.fill(
-          child: CustomPaint(
-            painter: _BackdropSvgPainter(isCompact: true),
-          ),
-        ),
-        const Positioned.fill(
-          child: IgnorePointer(
+    // Vertically spread elements evenly across virtualHeight just like Home tab.
+    final cardsBottom = virtualHeight * 0.085 + 12 * t;
+    final cardsTop = virtualHeight - cardsBottom - 186;
+    final studentHeight = (virtualHeight * 0.96).clamp(404.0, 620.0);
+    final studentWidth = studentHeight * (1297 / 1213) * 0.88;
+    final studentLeft = -42.0 - 18.0 * t;
+
+    return SizedBox(
+      height: bannerHeight,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Full-bleed pastel lavender-to-violet gradient & silk waves
+          const RepaintBoundary(
             child: CustomPaint(
-              painter: _WavesAndRibbonsPainter(isCompact: true),
+              painter: _BackdropSvgPainter(isCompact: true),
             ),
           ),
-        ),
-
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            narrow ? 12 : 16,
-            10,
-            narrow ? 10 : 14,
-            12,
+          const RepaintBoundary(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _WavesAndRibbonsPainter(isCompact: true),
+              ),
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top row: Left copy & CTA + Right crisp vector golden trophy + podium
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+
+          // Exact desktop composition scaled proportionally across 1560 × virtualHeight
+          FittedBox(
+            fit: BoxFit.contain,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: 1560,
+              height: virtualHeight,
+              child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // White "MEGA CONTESTS" pill
-                        const _MegaContestsBadge(scale: 0.40),
-                        const SizedBox(height: 6),
-
-                        // Bold italic headline + hot-pink skewed "Contests" pill
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              _HeavySegoeText(
-                                text: narrow ? 'Mega ' : 'All-India Mega ',
-                                fontSize: narrow ? 17 : 19,
-                                color: const Color(0xFF0E0A42),
-                                letterSpacing: -0.3,
-                                extraStroke: 0.7,
-                                height: 1.04,
-                              ),
-                              Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  const Positioned(
-                                    right: -14,
-                                    top: -7,
-                                    child: CustomPaint(
-                                      size: Size(18, 12),
-                                      painter: _BurstDashesPainter(),
-                                    ),
-                                  ),
-                                  const Positioned(
-                                    left: 2,
-                                    right: 2,
-                                    bottom: -4,
-                                    child: CustomPaint(
-                                      size: Size.fromHeight(4.5),
-                                      painter: _GoldBrushUnderlinePainter(),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    height: narrow ? 25 : 28,
-                                    child: _HotPinkContestsPill(
-                                      fontSize: narrow ? 16 : 18,
-                                      compact: true,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                  // 1. Subtle sunburst halo behind trophy + halftone dots
+                  Positioned(
+                    right: 100,
+                    top: (cardsTop - 385).clamp(0.0, virtualHeight),
+                    width: 420,
+                    height: 360,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              const Color(0xFFFFF8D6).withValues(alpha: 0.92),
+                              const Color(0xFFFFE4F5).withValues(alpha: 0.62),
+                              const Color(0xFFD894FF).withValues(alpha: 0.24),
+                              Colors.transparent,
                             ],
+                            stops: const [0.0, 0.34, 0.66, 1.0],
                           ),
                         ),
-                        const SizedBox(height: 6),
+                      ),
+                    ),
+                  ),
 
-                        // Clean 2-line subtitle
-                        Text(
-                          'Compete with thousands of students and win coins, prizes & certificates!',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: narrow ? 10.0 : 11.0,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF161042),
-                            height: 1.22,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Glossy 3D golden CTA button (scaled cleanly)
-                        SizedBox(
-                          height: 31,
-                          child: FittedBox(
-                            fit: BoxFit.contain,
-                            alignment: Alignment.centerLeft,
-                            child: SizedBox(
-                              width: 480,
-                              height: 113,
-                              child: _GoldenExploreButton(
-                                scale: 1.0,
-                                onTap: onExploreTap,
+                  // 2. Left Student Cutout (Rankearn notebook) with soft purple
+                  // contour shadow & gentle right-edge alpha fade (same as Home tab)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: 440 + 24 * t,
+                    height: virtualHeight,
+                    child: ClipRect(
+                      child: ShaderMask(
+                        blendMode: BlendMode.dstIn,
+                        shaderCallback: (bounds) => const LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            Colors.white,
+                            Colors.white,
+                            Color(0x00FFFFFF),
+                          ],
+                          stops: [0.0, 0.86, 1.0],
+                        ).createShader(bounds),
+                        child: Stack(
+                          clipBehavior: Clip.hardEdge,
+                          children: [
+                            Positioned(
+                              left: studentLeft,
+                              bottom: 10 + 14 * t,
+                              width: studentWidth,
+                              height: studentHeight,
+                              child: IgnorePointer(
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Transform.translate(
+                                      offset: const Offset(6, 8),
+                                      child: ImageFiltered(
+                                        imageFilter: ui.ImageFilter.blur(
+                                          sigmaX: 12,
+                                          sigmaY: 12,
+                                        ),
+                                        child: Image.asset(
+                                          'assets/images/hero_student_cutout.png',
+                                          fit: BoxFit.contain,
+                                          alignment: Alignment.bottomCenter,
+                                          color: const Color(0xFF4E1894)
+                                              .withValues(alpha: 0.38),
+                                          colorBlendMode: BlendMode.srcIn,
+                                          errorBuilder: (_, _, _) =>
+                                              const SizedBox.shrink(),
+                                        ),
+                                      ),
+                                    ),
+                                    Image.asset(
+                                      'assets/images/hero_student_cutout.png',
+                                      fit: BoxFit.contain,
+                                      alignment: Alignment.bottomCenter,
+                                      filterQuality: FilterQuality.medium,
+                                      errorBuilder: (_, _, _) =>
+                                          const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 6),
 
-                  // Right pure-vector 3D golden trophy + purple podium
-                  SizedBox(
-                    width: trophySize,
-                    height: trophySize * 0.84,
-                    child: const CustomPaint(
-                      painter: _CompactTrophyPainter(),
+                  // 3. Foreground bottom-left diagonal triple ribbons (Purple/Gold/Pink)
+                  const Positioned(
+                    left: 0,
+                    bottom: 0,
+                    width: 280,
+                    height: 124,
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _MobileCornerRibbonPainter(),
+                      ),
+                    ),
+                  ),
+
+                  // 4. Right Giant 3D Golden Trophy + Laurels + Purple Dome Podium
+                  Positioned(
+                    left: 995,
+                    top: (cardsTop - 350 - 20 * t).clamp(8.0, virtualHeight),
+                    width: 480,
+                    height: 410,
+                    child: const IgnorePointer(
+                      child: CustomPaint(
+                        painter: _MobileSceneTrophyPainter(),
+                      ),
+                    ),
+                  ),
+
+                  // 5. Center Copy Stack (evenly spaced across virtualHeight)
+                  Positioned(
+                    left: 336,
+                    top: 16 + 18 * t,
+                    width: 618,
+                    bottom: 24 + 34 * t,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: 660,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Floating white "MEGA CONTESTS" pill
+                            _MegaContestsBadge(scale: 0.86 + 0.14 * t),
+                            SizedBox(height: 14 + 20 * t),
+
+                            // Bold italic "All-India Mega" + skewed hot-pink "Contests" pill
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                _HeavySegoeText(
+                                  text: 'All-India Mega ',
+                                  fontSize: 49 + 5 * t,
+                                  color: const Color(0xFF0E0A42),
+                                  letterSpacing: -0.9,
+                                  extraStroke: 1.6,
+                                ),
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    const Positioned(
+                                      right: -34,
+                                      top: -36,
+                                      child: CustomPaint(
+                                        size: Size(68, 48),
+                                        painter: _BurstDashesPainter(),
+                                      ),
+                                    ),
+                                    const Positioned(
+                                      left: 6,
+                                      right: 6,
+                                      bottom: -14,
+                                      child: CustomPaint(
+                                        size: Size.fromHeight(14),
+                                        painter: _GoldBrushUnderlinePainter(),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      height: 80 + 10 * t,
+                                      child: _HotPinkContestsPill(
+                                        fontSize: 49 + 4 * t,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 18 + 20 * t),
+
+                            // Two-line crisp bold subtitle
+                            Text(
+                              'Compete with thousands of students and\nwin coins, prizes & certificates!',
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              style: TextStyle(
+                                fontSize: 23.0 + 6.0 * t,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF161042),
+                                letterSpacing: -0.3,
+                                height: 1.24,
+                              ),
+                            ),
+                            SizedBox(height: 22 + 24 * t),
+
+                            // Glossy 3D golden CTA button
+                            SizedBox(
+                              width: 458 + 38 * t,
+                              height: 108 + 10 * t,
+                              child: FittedBox(
+                                fit: BoxFit.contain,
+                                child: SizedBox(
+                                  width: 480,
+                                  height: 113,
+                                  child: _GoldenExploreButton(
+                                    scale: 1.0,
+                                    onTap: onExploreTap,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // 6. Right 3 Tilted 3D-Extruded Pastel Feature Cards
+                  Positioned(
+                    left: 970,
+                    top: cardsTop,
+                    width: 158,
+                    height: 186,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: 170,
+                        height: 206,
+                        child: _FeatureCard3D(
+                          line1: 'Compete',
+                          line2: 'Live',
+                          skewDeg: -5.5,
+                          faceColors: const [
+                            Color(0xFFFFFFFF),
+                            Color(0xFFFFEEF6),
+                            Color(0xFFFFC4DF),
+                          ],
+                          edgeColors: const [
+                            Color(0xFFFF7AB8),
+                            Color(0xFFF22985),
+                            Color(0xFFC4085C),
+                          ],
+                          sqColors: const [
+                            Color(0xFFFF6EB6),
+                            Color(0xFFF0147F),
+                            Color(0xFFB80458),
+                          ],
+                          sqStroke: const Color(0xFFFFAAD4),
+                          icon: Icons.groups_rounded,
+                          onTap: onExploreTap,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 1152,
+                    top: cardsTop,
+                    width: 158,
+                    height: 186,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: 170,
+                        height: 206,
+                        child: _FeatureCard3D(
+                          line1: 'Win',
+                          line2: 'Rewards',
+                          skewDeg: -1.4,
+                          faceColors: const [
+                            Color(0xFFFFFFFF),
+                            Color(0xFFEAF6FF),
+                            Color(0xFFB8DDFF),
+                          ],
+                          edgeColors: const [
+                            Color(0xFF7EC4FF),
+                            Color(0xFF3B82F6),
+                            Color(0xFF1D4ED8),
+                          ],
+                          sqColors: const [
+                            Color(0xFFFFE347),
+                            Color(0xFFFF9408),
+                            Color(0xFFDB5000),
+                          ],
+                          sqStroke: const Color(0xFFFFE880),
+                          icon: Icons.card_giftcard_rounded,
+                          onTap: onExploreTap,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 1334,
+                    top: cardsTop,
+                    width: 162,
+                    height: 186,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: 174,
+                        height: 206,
+                        child: _FeatureCard3D(
+                          line1: 'Get',
+                          line2: 'Certificates',
+                          skewDeg: 2.2,
+                          faceColors: const [
+                            Color(0xFFFFFEF5),
+                            Color(0xFFFFF4C4),
+                            Color(0xFFFFE082),
+                          ],
+                          edgeColors: const [
+                            Color(0xFFFFD54F),
+                            Color(0xFFF59E0B),
+                            Color(0xFFC26200),
+                          ],
+                          sqColors: const [
+                            Color(0xFFFFEA4D),
+                            Color(0xFFF79F00),
+                            Color(0xFFCF6400),
+                          ],
+                          sqStroke: const Color(0xFFFFF09C),
+                          icon: Icons.card_membership_rounded,
+                          onTap: onExploreTap,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 9),
-
-              // Bottom row: 3 evenly-spaced chunky 3D pastel feature cards
-              Row(
-                children: [
-                  Expanded(
-                    child: _CompactFeatureCard3D(
-                      line1: 'Compete',
-                      line2: 'Live',
-                      faceColors: const [
-                        Color(0xFFFFFFFF),
-                        Color(0xFFFFEEF6),
-                        Color(0xFFFFC4DF),
-                      ],
-                      edgeColors: const [
-                        Color(0xFFFF7AB8),
-                        Color(0xFFF22985),
-                        Color(0xFFC4085C),
-                      ],
-                      sqColors: const [
-                        Color(0xFFFF6EB6),
-                        Color(0xFFF0147F),
-                        Color(0xFFB80458),
-                      ],
-                      sqStroke: const Color(0xFFFFAAD4),
-                      icon: Icons.groups_rounded,
-                      onTap: onExploreTap,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: _CompactFeatureCard3D(
-                      line1: 'Win',
-                      line2: 'Rewards',
-                      faceColors: const [
-                        Color(0xFFFFFFFF),
-                        Color(0xFFEAF6FF),
-                        Color(0xFFB8DDFF),
-                      ],
-                      edgeColors: const [
-                        Color(0xFF7EC4FF),
-                        Color(0xFF3B82F6),
-                        Color(0xFF1D4ED8),
-                      ],
-                      sqColors: const [
-                        Color(0xFFFFE347),
-                        Color(0xFFFF9408),
-                        Color(0xFFDB5000),
-                      ],
-                      sqStroke: const Color(0xFFFFE880),
-                      icon: Icons.card_giftcard_rounded,
-                      onTap: onExploreTap,
-                    ),
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: _CompactFeatureCard3D(
-                      line1: 'Get',
-                      line2: 'Certificates',
-                      faceColors: const [
-                        Color(0xFFFFFEF5),
-                        Color(0xFFFFF4C4),
-                        Color(0xFFFFE082),
-                      ],
-                      edgeColors: const [
-                        Color(0xFFFFD54F),
-                        Color(0xFFF59E0B),
-                        Color(0xFFC26200),
-                      ],
-                      sqColors: const [
-                        Color(0xFFFFEA4D),
-                        Color(0xFFF79F00),
-                        Color(0xFFCF6400),
-                      ],
-                      sqStroke: const Color(0xFFFFF09C),
-                      icon: Icons.card_membership_rounded,
-                      onTap: onExploreTap,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
 
-        // Crisp inner white rim
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  width: 1.8,
+          // Crisp inner white glass rim
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.72),
+                    width: 1.8,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+class _MobileCornerRibbonPainter extends CustomPainter {
+  const _MobileCornerRibbonPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawPath(
+      Path()
+        ..moveTo(-4, 0)
+        ..lineTo(w, h)
+        ..lineTo(-4, h)
+        ..close(),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF9333EA), Color(0xFF7E1CE8), Color(0xFF580EC4)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(-4, h * 0.28)
+        ..lineTo(w * 0.82, h)
+        ..lineTo(-4, h)
+        ..close(),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF24A), Color(0xFFFFCF0D), Color(0xFFFF9900)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(-4, h * 0.62)
+        ..lineTo(w * 0.45, h)
+        ..lineTo(-4, h)
+        ..close(),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFE014E8), Color(0xFFF01092), Color(0xFFBF0662)],
+        ).createShader(Offset.zero & size),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MobileCornerRibbonPainter oldDelegate) => false;
+}
+
+class _MobileSceneTrophyPainter extends CustomPainter {
+  const _MobileSceneTrophyPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width * 0.50, size.height * 0.54);
+    canvas.scale(1.18);
+    canvas.translate(-1272, -138);
+    _paintTrophyScene(canvas, 1272, 118, 1.62, showPodium: true);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _MobileSceneTrophyPainter oldDelegate) => false;
 }
 
 // =============================================================================
@@ -669,7 +894,6 @@ class _HeavySegoeText extends StatelessWidget {
   final Color color;
   final double letterSpacing;
   final double extraStroke;
-  final double height;
 
   const _HeavySegoeText({
     required this.text,
@@ -677,7 +901,6 @@ class _HeavySegoeText extends StatelessWidget {
     required this.color,
     this.letterSpacing = 0,
     this.extraStroke = 1.4,
-    this.height = 1.0,
   });
 
   @override
@@ -694,7 +917,7 @@ class _HeavySegoeText extends StatelessWidget {
             fontWeight: FontWeight.w900,
             fontStyle: FontStyle.italic,
             letterSpacing: letterSpacing,
-            height: height,
+            height: 1.0,
             foreground: Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = extraStroke
@@ -713,7 +936,7 @@ class _HeavySegoeText extends StatelessWidget {
             fontStyle: FontStyle.italic,
             color: color,
             letterSpacing: letterSpacing,
-            height: height,
+            height: 1.0,
           ),
         ),
       ],
@@ -723,9 +946,8 @@ class _HeavySegoeText extends StatelessWidget {
 
 class _HotPinkContestsPill extends StatelessWidget {
   final double fontSize;
-  final bool compact;
 
-  const _HotPinkContestsPill({required this.fontSize, this.compact = false});
+  const _HotPinkContestsPill({required this.fontSize});
 
   @override
   Widget build(BuildContext context) {
@@ -745,21 +967,21 @@ class _HotPinkContestsPill extends StatelessWidget {
               Color(0xFFC90364),
             ],
           ),
-          borderRadius: BorderRadius.circular(compact ? 14 : 40),
+          borderRadius: BorderRadius.circular(40),
           border: Border.all(
             color: const Color(0xFFFF88CB),
-            width: compact ? 1.0 : 1.6,
+            width: 1.6,
           ),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFFB8045F).withValues(alpha: 0.34),
-              blurRadius: compact ? 8 : 20,
-              offset: Offset(0, compact ? 4 : 10),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(compact ? 13 : 38),
+          borderRadius: BorderRadius.circular(38),
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -768,7 +990,7 @@ class _HotPinkContestsPill extends StatelessWidget {
                 left: 0,
                 right: 0,
                 top: 0,
-                height: compact ? 13 : 36,
+                height: 36,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -783,18 +1005,13 @@ class _HotPinkContestsPill extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  compact ? 9 : 26,
-                  compact ? 0 : 0,
-                  compact ? 11 : 30,
-                  compact ? 3 : 8,
-                ),
+                padding: const EdgeInsets.fromLTRB(26, 0, 30, 8),
                 child: _HeavySegoeText(
                   text: 'Contests',
                   fontSize: fontSize,
                   color: Colors.white,
-                  letterSpacing: compact ? -0.3 : -0.8,
-                  extraStroke: compact ? 0.65 : 1.5,
+                  letterSpacing: -0.8,
+                  extraStroke: 1.5,
                 ),
               ),
             ],
@@ -1139,107 +1356,6 @@ class _FeatureCard3D extends StatelessWidget {
   }
 }
 
-class _CompactFeatureCard3D extends StatelessWidget {
-  final String line1;
-  final String line2;
-  final List<Color> faceColors;
-  final List<Color> edgeColors;
-  final List<Color> sqColors;
-  final Color sqStroke;
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  const _CompactFeatureCard3D({
-    required this.line1,
-    required this.line2,
-    required this.faceColors,
-    required this.edgeColors,
-    required this.sqColors,
-    required this.sqStroke,
-    required this.icon,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.only(bottom: 4.5),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: edgeColors,
-          ),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF3B0799).withValues(alpha: 0.22),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Container(
-          height: 58,
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: faceColors,
-            ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white, width: 1.8),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: sqColors,
-                  ),
-                  borderRadius: BorderRadius.circular(7.5),
-                  border: Border.all(color: sqStroke, width: 1.1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF1E0B4A).withValues(alpha: 0.22),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Icon(icon, size: 14, color: Colors.white),
-              ),
-              const SizedBox(height: 3),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '$line1\n$line2',
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: const TextStyle(
-                    fontSize: 9.0,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF120C3A),
-                    height: 1.04,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 // =============================================================================
 // CUSTOM PAINTERS: Exact HTML/SVG Vector Geometry & Gradients
 // =============================================================================
@@ -1425,6 +1541,90 @@ class _BackdropSvgPainter extends CustomPainter {
           );
         }
       }
+    } else {
+      // Mobile: render identical sunburst rays, top-left sparkle dots,
+      // and right-edge 3x6 halftone grid scaled proportionally to mobile size.
+      final sx = w / 1560.0;
+      final sy = h / 420.0;
+
+      // 6. Radiant sunburst rays fanning behind mobile golden trophy
+      final sunC = Offset(w * 0.79, h * 0.38);
+      final sunR = h * 0.62;
+      canvas.drawCircle(
+        sunC,
+        sunR,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              const Color(0xFFFFF8D6).withValues(alpha: 0.90),
+              const Color(0xFFFFE4F5).withValues(alpha: 0.62),
+              const Color(0xFFD894FF).withValues(alpha: 0.28),
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.30, 0.62, 1.0],
+          ).createShader(Rect.fromCircle(center: sunC, radius: sunR)),
+      );
+      canvas.save();
+      canvas.translate(sunC.dx, sunC.dy);
+      final rayPaint = Paint()..color = Colors.white.withValues(alpha: 0.24);
+      const rays = [
+        [-92.0, -240.0, -26.0, -240.0],
+        [32.0, -240.0, 104.0, -240.0],
+        [140.0, -210.0, 215.0, -140.0],
+        [240.0, -58.0, 240.0, 14.0],
+        [-230.0, -116.0, -170.0, -190.0],
+        [-250.0, 20.0, -240.0, -42.0],
+      ];
+      for (final r in rays) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(0, 0)
+            ..lineTo(r[0] * sx * 1.1, r[1] * sy * 0.95)
+            ..lineTo(r[2] * sx * 1.1, r[3] * sy * 0.95)
+            ..close(),
+          rayPaint,
+        );
+      }
+      canvas.restore();
+
+      // 7. Halftone dot sprinkle top-left
+      const tlDots = [
+        [20.0, 22.0, 4.5, 0.72],
+        [44.0, 18.0, 3.2, 0.56],
+        [70.0, 24.0, 2.5, 0.42],
+        [18.0, 46.0, 3.5, 0.60],
+        [42.0, 42.0, 4.8, 0.85],
+        [66.0, 48.0, 3.4, 0.55],
+        [90.0, 44.0, 2.2, 0.35],
+        [26.0, 72.0, 2.8, 0.50],
+        [52.0, 68.0, 4.0, 0.68],
+        [76.0, 74.0, 2.4, 0.38],
+        [34.0, 96.0, 2.2, 0.35],
+        [58.0, 94.0, 3.2, 0.52],
+      ];
+      for (final d in tlDots) {
+        canvas.drawCircle(
+          Offset(d[0] * sx * 1.4, d[1] * sy * 1.1),
+          (d[2] * sx * 1.6).clamp(1.2, 3.0),
+          Paint()..color = Colors.white.withValues(alpha: d[3]),
+        );
+      }
+
+      // 8. Right-edge crisp vertical 3x6 translucent white rounded-squares grid
+      for (int row = 0; row < 6; row++) {
+        for (int col = 0; col < 3; col++) {
+          final x = w - (24.0 - col * 7.5);
+          final y = h * 0.20 + row * (h * 0.068);
+          final op = 0.18 + (col * 0.14) + ((row == 2 || row == 3) ? 0.16 : 0.0);
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(x, y, 3.2, 3.2),
+              const Radius.circular(1.0),
+            ),
+            Paint()..color = Colors.white.withValues(alpha: op.clamp(0.0, 1.0)),
+          );
+        }
+      }
     }
   }
 
@@ -1444,50 +1644,74 @@ class _WavesAndRibbonsPainter extends CustomPainter {
     final h = size.height;
 
     if (isCompact) {
-      // Sleek undulating bottom violet silk wave hugging bottom edge
-      final wavePath = Path()
-        ..moveTo(0, h * 0.88)
-        ..quadraticBezierTo(w * 0.25, h * 0.81, w * 0.52, h * 0.89)
-        ..quadraticBezierTo(w * 0.78, h * 0.96, w, h * 0.84)
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close();
+      // Mobile: exact same double-layered undulating violet silk wave, specular
+      // crest line, and white flare glint as desktop (corner ribbon is drawn in
+      // front of the student inside _MobileContestBanner).
+      final sx = w / 1560.0;
+      final sy = h / 420.0;
+
       canvas.drawPath(
-        wavePath,
+        Path()
+          ..moveTo(0, 380 * sy)
+          ..quadraticBezierTo(170 * sx, 350 * sy, 340 * sx, 383 * sy)
+          ..quadraticBezierTo(520 * sx, 416 * sy, 700 * sx, 381 * sy)
+          ..quadraticBezierTo(880 * sx, 348 * sy, 1060 * sx, 385 * sy)
+          ..quadraticBezierTo(1200 * sx, 405 * sy, 1340 * sx, 374 * sy)
+          ..quadraticBezierTo(1450 * sx, 358 * sy, w, 382 * sy)
+          ..lineTo(w, h)
+          ..lineTo(0, h)
+          ..close(),
+        Paint()..color = const Color(0xFFC084FC).withValues(alpha: 0.34),
+      );
+
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, 392 * sy)
+          ..quadraticBezierTo(175 * sx, 366 * sy, 355 * sx, 394 * sy)
+          ..quadraticBezierTo(535 * sx, 422 * sy, 720 * sx, 394 * sy)
+          ..quadraticBezierTo(900 * sx, 366 * sy, 1075 * sx, 397 * sy)
+          ..quadraticBezierTo(1205 * sx, 415 * sy, 1335 * sx, 386 * sy)
+          ..quadraticBezierTo(1450 * sx, 372 * sy, w, 396 * sy)
+          ..lineTo(w, h + 1)
+          ..lineTo(0, h + 1)
+          ..close(),
         Paint()
           ..shader = const LinearGradient(
             colors: [
               Color(0xFF9E3DF5),
               Color(0xFF8B2CF5),
               Color(0xFFA84CFF),
+              Color(0xFF8520F2),
               Color(0xFF6B12DB),
             ],
-          ).createShader(Rect.fromLTWH(0, h * 0.80, w, h * 0.20)),
+            stops: [0.0, 0.28, 0.56, 0.82, 1.0],
+          ).createShader(Rect.fromLTWH(0, 366 * sy, w, 56 * sy)),
       );
-      // Small diagonal corner triple ribbon bottom-left
+
       canvas.drawPath(
         Path()
-          ..moveTo(0, h * 0.83)
-          ..lineTo(w * 0.28, h)
-          ..lineTo(0, h)
-          ..close(),
-        Paint()..color = const Color(0xFF7E1CE8),
+          ..moveTo(290 * sx, 388 * sy)
+          ..quadraticBezierTo(480 * sx, 412 * sy, 720 * sx, 394 * sy)
+          ..quadraticBezierTo(900 * sx, 366 * sy, 1075 * sx, 397 * sy)
+          ..quadraticBezierTo(1205 * sx, 415 * sy, 1335 * sx, 386 * sy)
+          ..quadraticBezierTo(1450 * sx, 372 * sy, w, 396 * sy),
+        Paint()
+          ..color = const Color(0xFFF5D0FE).withValues(alpha: 0.62)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
       );
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, h * 0.88)
-          ..lineTo(w * 0.22, h)
-          ..lineTo(0, h)
-          ..close(),
-        Paint()..color = const Color(0xFFFFCF0D),
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, h * 0.94)
-          ..lineTo(w * 0.12, h)
-          ..lineTo(0, h)
-          ..close(),
-        Paint()..color = const Color(0xFFF01092),
+
+      final flareC = Offset(1322 * sx, 388 * sy);
+      canvas.drawOval(
+        Rect.fromCenter(center: flareC, width: 52, height: 10),
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              Colors.white.withValues(alpha: 0.85),
+              const Color(0xFFFFE8FF).withValues(alpha: 0.42),
+              Colors.transparent,
+            ],
+          ).createShader(Rect.fromCenter(center: flareC, width: 52, height: 10)),
       );
       return;
     }
@@ -1649,24 +1873,6 @@ class _TrophyAndPodiumPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrophyAndPodiumPainter oldDelegate) => false;
-}
-
-class _CompactTrophyPainter extends CustomPainter {
-  const _CompactTrophyPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = (size.width / 350).clamp(0.22, 0.50);
-    canvas.save();
-    canvas.translate(size.width / 2, size.height * 0.46);
-    canvas.scale(scale);
-    canvas.translate(-1272, -138);
-    _paintTrophyScene(canvas, 1272, 118, 1.38, showPodium: true);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _CompactTrophyPainter oldDelegate) => false;
 }
 
 void _paintTrophyScene(
