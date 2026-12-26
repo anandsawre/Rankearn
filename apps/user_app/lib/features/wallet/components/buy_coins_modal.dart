@@ -125,12 +125,23 @@ class BuyCoinsModal extends StatefulWidget {
         maxChildSize: 0.95,
         builder: (ctx, scrollCtrl) => Container(
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            gradient: AppGlossyGradients.porcelainSurface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: Colors.white, width: 2.0)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x28182258),
+                blurRadius: 24,
+                offset: Offset(0, -6),
+              ),
+            ],
           ),
-          child: BuyCoinsModal(
-            profile: profile,
-            onTopUpSubmitted: onTopUpSubmitted,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: BuyCoinsModal(
+              profile: profile,
+              onTopUpSubmitted: onTopUpSubmitted,
+            ),
           ),
         ),
       ),
@@ -234,85 +245,121 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Column(
+      body: Stack(
         children: [
-          // Drag handle for modal
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 6),
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+          const Positioned.fill(
+            child: GlossySheenOverlay(heightFraction: 0.20, opacity: 0.32),
           ),
-
-          // Modal Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
+          Column(
+            children: [
+              // Drag handle
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 10, bottom: 6),
+                  width: 40,
+                  height: 4.5,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF9E6),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFDE68A)),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.monetization_on_rounded,
-                    color: Color(0xFFF59E0B),
-                    size: 22,
+                    color: const Color(0xFFCBD5E1),
+                    borderRadius: BorderRadius.circular(3),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _currentStep == 1
-                            ? 'Buy Coins / Top-up'
-                            : (_currentStep == 2 ? 'Complete Payment' : 'Top-up Submitted'),
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF101A3A),
+              ),
+
+              // Glossy Modal Header
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    const GlossyIconPod(
+                      icon: Icons.monetization_on_rounded,
+                      gradient: AppGlossyGradients.amber,
+                      color: Color(0xFFD97706),
+                      size: 40,
+                      iconSize: 22,
+                      radius: 12,
+                      showShadow: true,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _currentStep == 1
+                                ? 'Buy Coins / Top-up'
+                                : (_currentStep == 2
+                                      ? 'Complete Payment'
+                                      : 'Top-up Submitted'),
+                            style: const TextStyle(
+                              fontSize: 17.5,
+                              fontWeight: FontWeight.w900,
+                              color: AppGlossyColors.navyHeading,
+                            ),
+                          ),
+                          Text(
+                            _currentStep == 1
+                                ? 'Choose a coin pack to unlock premium tests'
+                                : (_currentStep == 2
+                                      ? 'Pay via UPI and enter reference number'
+                                      : 'Request sent for admin verification'),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppGlossyColors.navyBody,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Material(
+                      color: Colors.transparent,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF1F5F9),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 1.4,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: AppGlossyColors.navyBody,
+                          ),
                         ),
                       ),
-                      Text(
-                        _currentStep == 1
-                            ? 'Choose a coin pack to unlock premium tests'
-                            : (_currentStep == 2 ? 'Pay via UPI and enter reference number' : 'Request sent for admin verification'),
-                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20, color: Color(0xFF64748B)),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              ),
+              const Divider(height: 1, color: AppGlossyColors.divider),
 
-          // Modal Body
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              physics: const BouncingScrollPhysics(),
-              child: switch (_currentStep) {
-                1 => _buildPackSelectionStep(),
-                2 => _buildPaymentVerificationStep(),
-                _ => _buildSuccessStep(),
-              },
-            ),
+              // Modal Body
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  physics: const BouncingScrollPhysics(),
+                  child: switch (_currentStep) {
+                    1 => _buildPackSelectionStep(),
+                    2 => _buildPaymentVerificationStep(),
+                    _ => _buildSuccessStep(),
+                  },
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -326,165 +373,263 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Live User Balance Card
+        // Live User Balance Card (Warm Amber Glossy)
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFFFFC928),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.star_rounded, color: Colors.white, size: 20),
+          decoration: AppGlossyDecorations.warmAmberCard(radius: 16),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.45,
+                    opacity: 0.30,
                   ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Current Balance',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                      Row(
+                        children: [
+                          const GlossyIconPod(
+                            icon: Icons.star_rounded,
+                            gradient: AppGlossyGradients.amber,
+                            color: Color(0xFFD97706),
+                            size: 36,
+                            iconSize: 20,
+                            circle: true,
+                          ),
+                          const SizedBox(width: 11),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Current Balance',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppGlossyColors.navyBody,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                '${widget.profile.coins} Coins',
+                                style: const TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${widget.profile.coins} Coins',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF10194F),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: AppGlossyGradients.emerald,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.72),
+                            width: 1.0,
+                          ),
+                        ),
+                        child: const Text(
+                          '10 Coins ≈ ₹1',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8FAF2),
-                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
-                  '10 Coins ≈ ₹1',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF008C52)),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
 
         const Text(
           'Select Coin Pack',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF101A3A)),
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w900,
+            color: AppGlossyColors.navyHeading,
+          ),
         ),
         const SizedBox(height: 10),
 
-        // Predefined Coin Packs Grid
+        // Predefined Coin Packs List
         ...kPredefinedCoinPacks.map((pack) {
           final isSelected = !_isCustomPack && _selectedPack.id == pack.id;
           return _buildCoinPackCard(pack, isSelected);
         }),
 
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // Custom Amount Toggle
-        InkWell(
-          onTap: () => setState(() => _isCustomPack = true),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: _isCustomPack ? const Color(0xFFF5F3FF) : Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: _isCustomPack ? const Color(0xFF8B5CF6) : const Color(0xFFE2E8F0),
-                width: _isCustomPack ? 2 : 1,
+        Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            onTap: () => setState(() => _isCustomPack = true),
+            borderRadius: BorderRadius.circular(16),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: const EdgeInsets.all(13),
+              decoration: AppGlossyDecorations.porcelainCard(
+                radius: 16,
+                accent: _isCustomPack ? const Color(0xFF7D22E8) : null,
+                borderWidth: _isCustomPack ? 2.0 : 1.4,
+                topAlpha: _isCustomPack ? 32 : 0,
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      _isCustomPack ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                      color: _isCustomPack ? const Color(0xFF8B5CF6) : const Color(0xFF94A3B8),
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Enter Custom Amount (₹)',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF101A3A)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        _isCustomPack
+                            ? Icons.radio_button_checked_rounded
+                            : Icons.radio_button_off_rounded,
+                        color: _isCustomPack
+                            ? const Color(0xFF7D22E8)
+                            : const Color(0xFF94A3B8),
+                        size: 21,
                       ),
-                    ),
-                    if (_isCustomPack)
-                      Text(
-                        '= $_calculatedCoins Coins',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF8B5CF6)),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Enter Custom Amount (₹)',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppGlossyColors.navyHeading,
+                          ),
+                        ),
                       ),
-                  ],
-                ),
-                if (_isCustomPack) ...[
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: _customAmountCtrl,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      prefixText: '₹ ',
-                      hintText: 'Enter amount (min ₹10)',
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
+                      if (_isCustomPack)
+                        Text(
+                          '= $_calculatedCoins Coins',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF7D22E8),
+                          ),
+                        ),
+                    ],
                   ),
+                  if (_isCustomPack) ...[
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _customAmountCtrl,
+                      keyboardType: TextInputType.number,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        prefixText: '₹ ',
+                        hintText: 'Enter amount (min ₹10)',
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: AppGlossyColors.divider,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF7D22E8),
+                            width: 1.8,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
         const SizedBox(height: 20),
 
-        // Continue Button
-        ElevatedButton(
-          onPressed: () {
-            if (_payableAmount < 10) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Minimum deposit amount is ₹10.')),
-              );
-              return;
-            }
-            setState(() => _currentStep = 2);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF00B96B),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            minimumSize: const Size(double.infinity, 48),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                'Buy $_calculatedCoins Coins for ₹${_payableAmount.toStringAsFixed(0)}',
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        // Glossy Emerald Continue CTA
+        Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            onTap: () {
+              if (_payableAmount < 10) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Minimum deposit amount is ₹10.'),
+                  ),
+                );
+                return;
+              }
+              setState(() => _currentStep = 2);
+            },
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              height: 52,
+              width: double.infinity,
+              decoration: AppGlossyDecorations.glossyButton(
+                color: const Color(0xFF00A864),
+                gradient: AppGlossyGradients.emerald,
+                radius: 16,
+                blur: 14,
+                dy: 4,
+                borderOpacity: 0.65,
               ),
-              const SizedBox(width: 6),
-              const Icon(Icons.arrow_forward_rounded, size: 18),
-            ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: GlossySheenOverlay(
+                        heightFraction: 0.48,
+                        opacity: 0.30,
+                      ),
+                    ),
+                    Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Buy $_calculatedCoins Coins for ₹${_payableAmount.toStringAsFixed(0)}',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 19,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -493,97 +638,158 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
 
   Widget _buildCoinPackCard(CoinPack pack, bool isSelected) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        onTap: () => setState(() {
-          _isCustomPack = false;
-          _selectedPack = pack;
-        }),
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFECFDF5) : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? const Color(0xFF00B96B) : const Color(0xFFE2E8F0),
-              width: isSelected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: isSelected ? const Color(0xFF00B96B) : const Color(0xFF94A3B8),
-                size: 20,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: () => setState(() {
+            _isCustomPack = false;
+            _selectedPack = pack;
+          }),
+          borderRadius: BorderRadius.circular(16),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            decoration: isSelected
+                ? BoxDecoration(
+                    gradient: AppGlossyGradients.tintedPorcelain(
+                      const Color(0xFF059669),
+                      topAlpha: 42,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: const Color(0xFF00B96B),
+                      width: 2.0,
+                    ),
+                    boxShadow: AppGlossyShadows.accentedCard(
+                      const Color(0xFF059669),
+                    ),
+                  )
+                : AppGlossyDecorations.porcelainCard(
+                    radius: 16,
+                    borderWidth: 1.4,
+                  ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.45,
+                      opacity: 0.28,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
                       children: [
-                        Text(
-                          '${pack.totalCoins} Coins',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF101A3A),
+                        Icon(
+                          isSelected
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_off_rounded,
+                          color: isSelected
+                              ? const Color(0xFF00A864)
+                              : const Color(0xFF94A3B8),
+                          size: 21,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    '${pack.totalCoins} Coins',
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppGlossyColors.navyHeading,
+                                    ),
+                                  ),
+                                  if (pack.bonusCoins > 0) ...[
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2.5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: AppGlossyGradients.amber,
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.72,
+                                          ),
+                                          width: 0.8,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '+${pack.bonusCoins} Bonus',
+                                        style: const TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w900,
+                                          color: Color(0xFF4E2305),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                pack.tag,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: pack.accentColor ??
+                                      AppGlossyColors.navyBody,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        if (pack.bonusCoins > 0) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF9E6),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: const Color(0xFFFDE68A)),
-                            ),
-                            child: Text(
-                              '+${pack.bonusCoins} Bonus',
-                              style: const TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFFD97706),
-                              ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 7,
+                          ),
+                          decoration: isSelected
+                              ? AppGlossyDecorations.glossyButton(
+                                  color: const Color(0xFF00A864),
+                                  gradient: AppGlossyGradients.emerald,
+                                  radius: 10,
+                                  blur: 8,
+                                  dy: 2,
+                                )
+                              : BoxDecoration(
+                                  color: const Color(0xFFF3F6FD),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1.4,
+                                  ),
+                                ),
+                          child: Text(
+                            '₹${pack.priceRupees.toStringAsFixed(0)}',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w900,
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppGlossyColors.navyHeading,
                             ),
                           ),
-                        ],
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      pack.tag,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: pack.accentColor ?? const Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF00B96B) : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isSelected ? const Color(0xFF00B96B) : const Color(0xFFCBD5E1),
                   ),
-                ),
-                child: Text(
-                  '₹${pack.priceRupees.toStringAsFixed(0)}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: isSelected ? Colors.white : const Color(0xFF101A3A),
-                  ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -818,19 +1024,14 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const SizedBox(height: 20),
-        Container(
-          width: 72,
-          height: 72,
-          decoration: const BoxDecoration(
-            color: Color(0xFFE8FAF2),
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.check_circle_rounded,
-            color: Color(0xFF00B96B),
-            size: 48,
-          ),
+        const GlossyIconPod(
+          icon: Icons.check_circle_rounded,
+          gradient: AppGlossyGradients.emerald,
+          color: Color(0xFF059669),
+          size: 74,
+          iconSize: 44,
+          circle: true,
+          showShadow: true,
         ),
         const SizedBox(height: 16),
         const Text(
