@@ -490,31 +490,17 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                     ),
                     SizedBox(width: isVeryCompact ? 4 : (isCompact ? 6 : 8)),
 
-                    // User Profile Capsule (Name & Role on desktop)
+                    // User Profile (Name & Role on desktop)
                     InkWell(
                       onTap: onProfileTap,
                       borderRadius: BorderRadius.circular(24),
                       child: Container(
                         padding: isDesktop
-                            ? const EdgeInsets.fromLTRB(3, 3, 10, 3)
-                            : EdgeInsets.zero,
-                        decoration: isDesktop
-                            ? BoxDecoration(
-                                gradient: AppGlossyGradients.porcelainSurface,
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 1.5,
-                                ),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x1F2C3E78),
-                                    blurRadius: 10,
-                                    offset: Offset(0, 3),
-                                  ),
-                                ],
+                            ? const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
                               )
-                            : null,
+                            : EdgeInsets.zero,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -659,105 +645,68 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     Gradient? podGradient,
   }) {
     final active = _isTabActive(tab);
+    final lineGradient =
+        podGradient ??
+        LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [accent, accent],
+        );
 
     return InkWell(
       onTap: () => onTabSelected?.call(tab),
-      borderRadius: BorderRadius.circular(14),
-      child: active
-          ? Container(
-              decoration: BoxDecoration(
-                gradient: AppGlossyGradients.primaryCta,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.65),
-                  width: 1.2,
+      borderRadius: BorderRadius.circular(12),
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 6, 8, 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GlossyIconPod(
+                  icon: icon,
+                  gradient: podGradient,
+                  color: accent,
+                  size: 24,
+                  iconSize: 14,
+                  radius: 7,
+                  showShadow: false,
                 ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(13),
-                child: Stack(
-                  children: [
-                    const Positioned.fill(
-                      child: GlossySheenOverlay(
-                        heightFraction: 0.48,
-                        opacity: 0.30,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              color: const Color(0x3DFFFFFF),
-                              borderRadius: BorderRadius.circular(7),
-                              border: Border.all(
-                                color: const Color(0x66FFFFFF),
-                                width: 1.0,
-                              ),
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(icon, size: 14, color: Colors.white),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            label,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              shadows: [
-                                Shadow(
-                                  color: Color(0x331E1B4B),
-                                  blurRadius: 4,
-                                  offset: Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: active ? FontWeight.w800 : FontWeight.w700,
+                    color: AppGlossyColors.navyHeading,
+                  ),
                 ),
-              ),
-            )
-          : Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GlossyIconPod(
-                    icon: icon,
-                    gradient: podGradient,
-                    color: accent,
-                    size: 24,
-                    iconSize: 14,
-                    radius: 7,
-                    showShadow: false,
+              ],
+            ),
+          ),
+          if (active)
+            Positioned(
+              left: 8,
+              right: 8,
+              bottom: 1,
+              child: Container(
+                height: 3.5,
+                decoration: BoxDecoration(
+                  gradient: lineGradient,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: const GlossySheenOverlay(
+                    heightFraction: 0.55,
+                    opacity: 0.45,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppGlossyColors.navyHeading,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
+        ],
+      ),
     );
   }
 }
