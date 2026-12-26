@@ -9,7 +9,7 @@ class WithdrawalPreset {
   const WithdrawalPreset({required this.coins, required this.rupees});
 }
 
-/// Web-Only Withdrawal Panel with UPI conversion and authentic NPCI brand asset.
+/// Web-Only Glossy Porcelain Withdrawal Panel with UPI conversion.
 class WithdrawalPanel extends StatefulWidget {
   final int userCoins;
   final Future<bool> Function({
@@ -98,268 +98,296 @@ class _WithdrawalPanelState extends State<WithdrawalPanel> {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.walletBorder, width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFF059669),
+        borderWidth: 1.8,
+        topAlpha: 20,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Header Row: Icon + Title + Rate Badge
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const UpiIconBadge(size: 26),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Withdraw to UPI',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.walletNavy,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.34, opacity: 0.28),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            UpiIconBadge(size: 28),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Withdraw to UPI',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppGlossyColors.navyHeading,
+                                    ),
+                                  ),
+                                  SizedBox(height: 1),
+                                  Text(
+                                    'Convert your coins to real money',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppGlossyColors.navyBody,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: AppGlossyGradients.amber,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.78),
+                            width: 1.0,
                           ),
-                          SizedBox(height: 1),
-                          Text(
-                            'Convert your coins to real money',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.walletSecondaryText,
+                        ),
+                        child: const Text(
+                          '1 Coin = ₹0.10',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF4E2305),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  // Presets 2x2 Grid
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final itemWidth = (constraints.maxWidth - 10) / 2;
+
+                      return Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: presets.map((preset) {
+                          final isSelected = _selectedCoins == preset.coins;
+                          return Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                            child: InkWell(
+                              onTap: () =>
+                                  setState(() => _selectedCoins = preset.coins),
+                              borderRadius: BorderRadius.circular(14),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 160),
+                                width: itemWidth,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                  horizontal: 8,
+                                ),
+                                decoration: isSelected
+                                    ? AppGlossyDecorations.porcelainCard(
+                                        radius: 14,
+                                        accent: const Color(0xFF059669),
+                                        borderWidth: 2.0,
+                                        topAlpha: 42,
+                                      )
+                                    : BoxDecoration(
+                                        color: const Color(0xFFF6F8FE),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 1.4,
+                                        ),
+                                      ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      '${_formatCoins(preset.coins)} Coins',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: isSelected
+                                            ? const Color(0xFF007A43)
+                                            : AppGlossyColors.navyBody,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '₹${preset.rupees}',
+                                      style: TextStyle(
+                                        fontSize: 17.5,
+                                        fontWeight: FontWeight.w900,
+                                        color: isSelected
+                                            ? const Color(0xFF007A43)
+                                            : AppGlossyColors.navyHeading,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 14),
+
+                  // UPI ID Input Field
+                  TextField(
+                    controller: _upiController,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppGlossyColors.navyHeading,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Enter UPI ID (e.g. yourname@upi)',
+                      hintStyle: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppGlossyColors.navyBody,
+                      ),
+                      filled: true,
+                      fillColor: Colors.white.withValues(alpha: 0.92),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      prefixIcon: const Padding(
+                        padding: EdgeInsets.only(left: 14, right: 10),
+                        child: UpiIconBadge(size: 18),
+                      ),
+                      prefixIconConstraints: const BoxConstraints(
+                        minWidth: 42,
+                        minHeight: 20,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: _errorMessage != null
+                              ? AppColors.walletErrorRed
+                              : AppGlossyColors.divider,
+                          width: 1.4,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: _errorMessage != null
+                              ? AppColors.walletErrorRed
+                              : AppGlossyColors.divider,
+                          width: 1.4,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.walletPrimaryGreen,
+                          width: 1.8,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _errorMessage!,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.walletErrorRed,
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF6D8),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFFFE082)),
-                ),
-                child: const Text(
-                  '1 Coin = ₹0.10',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF8D5B00),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
+                  const SizedBox(height: 14),
 
-          // Presets 2x2 Grid
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final itemWidth = (constraints.maxWidth - 10) / 2;
-
-              return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: presets.map((preset) {
-                  final isSelected = _selectedCoins == preset.coins;
-                  return InkWell(
-                    onTap: () => setState(() => _selectedCoins = preset.coins),
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      width: itemWidth,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                        horizontal: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? const Color(0xFFE8FDF2)
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.walletPrimaryGreen
-                              : AppColors.walletBorder,
-                          width: isSelected ? 1.8 : 1,
+                  // Glossy Emerald Withdraw Now Button
+                  Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      onTap: _isSubmitting ? null : _handleWithdraw,
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        width: double.infinity,
+                        height: 46,
+                        decoration: AppGlossyDecorations.glossyButton(
+                          color: const Color(0xFF00A864),
+                          gradient: AppGlossyGradients.emerald,
+                          radius: 14,
+                          blur: 12,
+                          dy: 4,
+                          borderOpacity: 0.65,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
+                          child: Stack(
+                            children: [
+                              const Positioned.fill(
+                                child: GlossySheenOverlay(
+                                  heightFraction: 0.48,
+                                  opacity: 0.30,
+                                ),
+                              ),
+                              Center(
+                                child: _isSubmitting
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Withdraw Now',
+                                        style: TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '${_formatCoins(preset.coins)} Coins',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected
-                                  ? const Color(0xFF007A43)
-                                  : AppColors.walletSecondaryText,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '₹${preset.rupees}',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
-                              color: isSelected
-                                  ? const Color(0xFF007A43)
-                                  : AppColors.walletNavy,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                  );
-                }).toList(),
-              );
-            },
-          ),
-          const SizedBox(height: 14),
-
-          // UPI ID Input Field
-          TextField(
-            controller: _upiController,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.walletNavy,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Enter UPI ID (e.g. yourname@upi)',
-              hintStyle: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w500,
-                color: AppColors.walletSecondaryText,
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 13,
-              ),
-              prefixIcon: const Padding(
-                padding: EdgeInsets.only(left: 14, right: 10),
-                child: UpiIconBadge(size: 18),
-              ),
-              prefixIconConstraints: const BoxConstraints(
-                minWidth: 42,
-                minHeight: 20,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(
-                  color: _errorMessage != null
-                      ? AppColors.walletErrorRed
-                      : AppColors.walletBorder,
-                  width: 1.2,
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(
-                  color: _errorMessage != null
-                      ? AppColors.walletErrorRed
-                      : AppColors.walletBorder,
-                  width: 1.2,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: AppColors.walletPrimaryGreen,
-                  width: 1.5,
-                ),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: AppColors.walletErrorRed,
-                  width: 1.2,
-                ),
-              ),
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: AppColors.walletErrorRed,
-                  width: 1.5,
-                ),
-              ),
-            ),
-          ),
-
-          if (_errorMessage != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              _errorMessage!,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.walletErrorRed,
+                  ),
+                ],
               ),
             ),
           ],
-          const SizedBox(height: 14),
-
-          // Withdraw Now Button
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: ElevatedButton(
-              onPressed: _isSubmitting ? null : _handleWithdraw,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.walletPrimaryGreen,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              child: _isSubmitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text(
-                      'Withdraw Now',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

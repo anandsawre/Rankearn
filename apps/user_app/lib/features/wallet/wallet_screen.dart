@@ -392,9 +392,23 @@ class _WalletScreenState extends State<WalletScreen> {
                       onHowItWorks: () =>
                           WalletModals.showHowItWorksDialog(context),
                     ),
+                    const SizedBox(height: 16),
+
+                    // C. Daily Tasks & Refer & Earn Banners (below Quick Actions)
+                    DailyTasksBanner(
+                      onViewTasks: () =>
+                          widget.onNavigateToTab?.call(UserNavTab.tests),
+                    ),
+                    const SizedBox(height: 14),
+                    ReferEarnBanner(
+                      onReferNow: () => WalletModals.showReferralModal(
+                        context,
+                        referralCode: widget.profile.referralCode ?? 'VIKRAM2026',
+                      ),
+                    ),
                     const SizedBox(height: 18),
 
-                    // C. Your Earnings Card
+                    // D. Your Earnings Card
                     EarningsSummaryCard(
                       totalEarned: _totalEarned,
                       totalWithdrawn: _totalWithdrawn,
@@ -409,16 +423,6 @@ class _WalletScreenState extends State<WalletScreen> {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 24),
-
-          // Bottom Promotional Banners (Side-by-side on desktop)
-          DesktopPromotionalBannersSection(
-            onViewTasks: () => widget.onNavigateToTab?.call(UserNavTab.tests),
-            onReferNow: () => WalletModals.showReferralModal(
-              context,
-              referralCode: widget.profile.referralCode ?? 'VIKRAM2026',
-            ),
           ),
           const SizedBox(height: 36),
         ],
@@ -482,6 +486,18 @@ class _WalletScreenState extends State<WalletScreen> {
                       onHowItWorks: () =>
                           WalletModals.showHowItWorksDialog(context),
                     ),
+                    const SizedBox(height: 14),
+                    DailyTasksBanner(
+                      onViewTasks: () =>
+                          widget.onNavigateToTab?.call(UserNavTab.tests),
+                    ),
+                    const SizedBox(height: 12),
+                    ReferEarnBanner(
+                      onReferNow: () => WalletModals.showReferralModal(
+                        context,
+                        referralCode: widget.profile.referralCode ?? 'VIKRAM2026',
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     EarningsSummaryCard(
                       totalEarned: _totalEarned,
@@ -504,15 +520,6 @@ class _WalletScreenState extends State<WalletScreen> {
             onFilterSelected: (cat) => setState(() => _activeFilter = cat),
             onRowTap: (tx) => WalletModals.showTransactionDetails(context, tx),
             showWithdrawals: isWithdrawalSupported,
-          ),
-          const SizedBox(height: 22),
-
-          DesktopPromotionalBannersSection(
-            onViewTasks: () => widget.onNavigateToTab?.call(UserNavTab.tests),
-            onReferNow: () => WalletModals.showReferralModal(
-              context,
-              referralCode: widget.profile.referralCode ?? 'VIKRAM2026',
-            ),
           ),
           const SizedBox(height: 32),
         ],
@@ -556,31 +563,49 @@ class _WalletScreenState extends State<WalletScreen> {
             ),
             onHowItWorks: () => WalletModals.showHowItWorksDialog(context),
           ),
+          const SizedBox(height: 14),
+
+          // Daily Tasks & Refer & Earn Banners (below Quick Actions)
+          DailyTasksBanner(
+            onViewTasks: () => widget.onNavigateToTab?.call(UserNavTab.tests),
+          ),
+          const SizedBox(height: 12),
+          ReferEarnBanner(
+            onReferNow: () => WalletModals.showReferralModal(
+              context,
+              referralCode: widget.profile.referralCode ?? 'VIKRAM2026',
+            ),
+          ),
           const SizedBox(height: 18),
 
           // 4. Transaction History Card (with Integrated Filters)
           Container(
             key: _transactionsKey,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.walletBorder, width: 1.2),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x06000000),
-                  blurRadius: 10,
-                  offset: Offset(0, 3),
-                ),
-              ],
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 20,
+              accent: const Color(0xFF0677E8),
+              borderWidth: 1.8,
+              topAlpha: 14,
             ),
-            child: Column(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header with Title & Count
+                // Header with Glossy Icon Pod, Title & Count
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
                   child: Row(
                     children: [
+                      const GlossyIconPod(
+                        icon: Icons.receipt_long_rounded,
+                        gradient: AppGlossyGradients.blue,
+                        color: Color(0xFF0677E8),
+                        size: 28,
+                        iconSize: 15,
+                        radius: 8,
+                      ),
+                      const SizedBox(width: 9),
                       const Expanded(
                         child: Text(
                           'Recent Transactions',
@@ -588,8 +613,8 @@ class _WalletScreenState extends State<WalletScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.walletNavy,
+                            fontWeight: FontWeight.w900,
+                            color: AppGlossyColors.navyHeading,
                           ),
                         ),
                       ),
@@ -597,18 +622,18 @@ class _WalletScreenState extends State<WalletScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
-                          vertical: 2,
+                          vertical: 2.5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: const Color(0xFFEEF2FF),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           '${filteredTxs.length}',
                           style: const TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.walletSecondaryText,
+                            fontWeight: FontWeight.w800,
+                            color: AppGlossyColors.navyBody,
                           ),
                         ),
                       ),
@@ -627,7 +652,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: AppColors.walletBorder),
+                const Divider(height: 1, color: AppGlossyColors.divider),
 
                 if (_isLoadingTransactions)
                   const Padding(
@@ -642,20 +667,23 @@ class _WalletScreenState extends State<WalletScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 36),
                     alignment: Alignment.center,
-                    child: Column(
-                      children: const [
-                        Icon(
-                          Icons.receipt_long,
-                          size: 40,
-                          color: AppColors.walletSecondaryText,
+                    child: const Column(
+                      children: [
+                        GlossyIconPod(
+                          icon: Icons.receipt_long_rounded,
+                          gradient: AppGlossyGradients.blue,
+                          color: Color(0xFF0677E8),
+                          size: 46,
+                          iconSize: 22,
+                          circle: true,
                         ),
-                        SizedBox(height: 8),
+                        SizedBox(height: 10),
                         Text(
                           'No transactions found',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.walletNavy,
+                            fontWeight: FontWeight.w800,
+                            color: AppGlossyColors.navyHeading,
                           ),
                         ),
                       ],
@@ -667,7 +695,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(12),
                     itemCount: filteredTxs.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final tx = filteredTxs[index];
                       return WalletTransactionTile(
@@ -678,21 +706,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     },
                   ),
               ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // 6. Complete Daily Tasks Banner
-          DailyTasksBanner(
-            onViewTasks: () => widget.onNavigateToTab?.call(UserNavTab.tests),
-          ),
-          const SizedBox(height: 12),
-
-          // Refer & Earn Banner
-          ReferEarnBanner(
-            onReferNow: () => WalletModals.showReferralModal(
-              context,
-              referralCode: widget.profile.referralCode ?? 'VIKRAM2026',
+              ),
             ),
           ),
           const SizedBox(height: 24),

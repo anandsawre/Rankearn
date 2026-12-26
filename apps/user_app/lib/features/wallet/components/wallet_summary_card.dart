@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
-import 'wallet_icons.dart';
 
-/// Single Wallet Summary Stat Card
+/// Single Glossy Porcelain Wallet Summary Stat Card
 class WalletSummaryCard extends StatelessWidget {
   final String title;
   final int coins;
   final Widget iconWidget;
+  final Color? accentColor;
   final bool showInfoIcon;
   final VoidCallback? onInfoTap;
   final Widget? trailing;
@@ -16,6 +16,7 @@ class WalletSummaryCard extends StatelessWidget {
     required this.title,
     required this.coins,
     required this.iconWidget,
+    this.accentColor,
     this.showInfoIcon = false,
     this.onInfoTap,
     this.trailing,
@@ -26,83 +27,97 @@ class WalletSummaryCard extends StatelessWidget {
     final rupeeValue = (coins * 0.10).toStringAsFixed(2);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: AppGlossyDecorations.porcelainCard(
         radius: 20,
+        accent: accentColor,
         borderWidth: 1.8,
+        topAlpha: 22,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          iconWidget,
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.walletSecondaryText,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    _formatCoins(coins),
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.walletNavy,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                InkWell(
-                  onTap: onInfoTap,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          '≈ ₹$rupeeValue',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.28),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  iconWidget,
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.walletSecondaryText,
+                            color: AppGlossyColors.navyBody,
                           ),
                         ),
-                      ),
-                      if (showInfoIcon) ...[
-                        const SizedBox(width: 3),
-                        const Icon(
-                          Icons.info_outline_rounded,
-                          size: 13,
-                          color: AppColors.walletSecondaryText,
+                        const SizedBox(height: 2.5),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _formatCoins(coins),
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: AppGlossyColors.navyHeading,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        InkWell(
+                          onTap: onInfoTap,
+                          borderRadius: BorderRadius.circular(4),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '≈ ₹$rupeeValue',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppGlossyColors.navyBody,
+                                  ),
+                                ),
+                              ),
+                              if (showInfoIcon) ...[
+                                const SizedBox(width: 3),
+                                const Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 13,
+                                  color: AppGlossyColors.navyBody,
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                  if (trailing != null) ...[
+                    const SizedBox(width: 8),
+                    trailing!,
+                  ],
+                ],
+              ),
             ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: 8),
-            trailing!,
           ],
-        ],
+        ),
       ),
     );
   }
@@ -118,7 +133,7 @@ class WalletSummaryCard extends StatelessWidget {
   }
 }
 
-/// 3-Card Summary Row for Desktop / Tablet
+/// 3-Card Glossy Summary Row for Desktop / Tablet
 class DesktopWalletSummaryRow extends StatelessWidget {
   final int currentCoins;
   final int totalEarned;
@@ -170,54 +185,75 @@ class DesktopWalletSummaryRow extends StatelessWidget {
     return WalletSummaryCard(
       title: 'Total Coins',
       coins: currentCoins,
+      accentColor: const Color(0xFFD97706),
       showInfoIcon: true,
       onInfoTap: onInfoTap,
       trailing: onBuyCoinsTap != null
-          ? InkWell(
-              onTap: onBuyCoinsTap,
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF00B96B), Color(0xFF009355)],
+          ? Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                onTap: onBuyCoinsTap,
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  decoration: AppGlossyDecorations.glossyButton(
+                    color: const Color(0xFF00A864),
+                    gradient: AppGlossyGradients.emerald,
+                    radius: 10,
+                    blur: 8,
+                    dy: 3,
+                    borderOpacity: 0.60,
                   ),
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x2800B96B),
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
+                  child: const ClipRRect(
+                    borderRadius: BorderRadius.all(Radius.circular(9)),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: GlossySheenOverlay(
+                            heightFraction: 0.48,
+                            opacity: 0.30,
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6.5,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.add_rounded,
+                                size: 15,
+                                color: Colors.white,
+                              ),
+                              SizedBox(width: 3),
+                              Text(
+                                'Add Coins',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(Icons.add, size: 14, color: Colors.white),
-                    SizedBox(width: 4),
-                    Text(
-                      'Add Coins',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             )
           : null,
-      iconWidget: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF7DC),
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFFFE082), width: 1.5),
-        ),
-        child: const Center(child: RankearnCurrencyCoin(size: 30)),
+      iconWidget: const GlossyIconPod(
+        icon: Icons.monetization_on_rounded,
+        gradient: AppGlossyGradients.amber,
+        color: Color(0xFFD97706),
+        size: 46,
+        iconSize: 25,
+        circle: true,
+        showShadow: true,
       ),
     );
   }
@@ -226,21 +262,15 @@ class DesktopWalletSummaryRow extends StatelessWidget {
     return WalletSummaryCard(
       title: 'Total Earned',
       coins: totalEarned,
-      iconWidget: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: const Color(0xFFE8FDF2),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFA7F3D0), width: 1.5),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.card_giftcard_rounded,
-            color: Color(0xFF00B96B),
-            size: 26,
-          ),
-        ),
+      accentColor: const Color(0xFF059669),
+      iconWidget: const GlossyIconPod(
+        icon: Icons.card_giftcard_rounded,
+        gradient: AppGlossyGradients.emerald,
+        color: Color(0xFF059669),
+        size: 46,
+        iconSize: 24,
+        radius: 14,
+        showShadow: true,
       ),
     );
   }
@@ -249,21 +279,15 @@ class DesktopWalletSummaryRow extends StatelessWidget {
     return WalletSummaryCard(
       title: 'Total Withdrawn',
       coins: totalWithdrawn,
-      iconWidget: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF1F2),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFFECDD3), width: 1.5),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.account_balance_wallet_rounded,
-            color: Color(0xFFF43F5E),
-            size: 26,
-          ),
-        ),
+      accentColor: const Color(0xFFE11D48),
+      iconWidget: const GlossyIconPod(
+        icon: Icons.account_balance_wallet_rounded,
+        gradient: AppGlossyGradients.crimson,
+        color: Color(0xFFE11D48),
+        size: 46,
+        iconSize: 24,
+        radius: 14,
+        showShadow: true,
       ),
     );
   }

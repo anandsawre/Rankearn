@@ -6,8 +6,7 @@ class QuickActionItem {
   final String subtitle;
   final IconData icon;
   final Color iconColor;
-  final Color bgColor;
-  final Color arrowColor;
+  final Gradient iconGradient;
   final VoidCallback onTap;
 
   const QuickActionItem({
@@ -15,13 +14,67 @@ class QuickActionItem {
     required this.subtitle,
     required this.icon,
     required this.iconColor,
-    required this.bgColor,
-    required this.arrowColor,
+    required this.iconGradient,
     required this.onTap,
   });
 }
 
-/// Mobile Quick Actions Row (4 Cards)
+List<QuickActionItem> _buildQuickActions({
+  required VoidCallback onWithdraw,
+  required VoidCallback onHistory,
+  required VoidCallback onEarnMore,
+  required VoidCallback onRedeem,
+  VoidCallback? onAddCoins,
+  required bool showWithdraw,
+}) {
+  return [
+    if (onAddCoins != null)
+      QuickActionItem(
+        title: 'Add Coins',
+        subtitle: 'Buy Packs',
+        icon: Icons.add_circle_rounded,
+        iconColor: const Color(0xFF059669),
+        iconGradient: AppGlossyGradients.emerald,
+        onTap: onAddCoins,
+      ),
+    if (showWithdraw)
+      QuickActionItem(
+        title: 'Withdraw',
+        subtitle: 'To UPI',
+        icon: Icons.account_balance_wallet_rounded,
+        iconColor: const Color(0xFF059669),
+        iconGradient: AppGlossyGradients.emerald,
+        onTap: onWithdraw,
+      ),
+    QuickActionItem(
+      title: 'History',
+      subtitle: 'View all',
+      icon: Icons.access_time_rounded,
+      iconColor: const Color(0xFF0677E8),
+      iconGradient: AppGlossyGradients.blue,
+      onTap: onHistory,
+    ),
+    if (onAddCoins == null || !showWithdraw)
+      QuickActionItem(
+        title: 'Earn More',
+        subtitle: 'Play & Earn',
+        icon: Icons.card_giftcard_rounded,
+        iconColor: const Color(0xFFD97706),
+        iconGradient: AppGlossyGradients.amber,
+        onTap: onEarnMore,
+      ),
+    QuickActionItem(
+      title: 'Redeem',
+      subtitle: 'Offers',
+      icon: Icons.confirmation_number_rounded,
+      iconColor: const Color(0xFF7D22E8),
+      iconGradient: AppGlossyGradients.purple,
+      onTap: onRedeem,
+    ),
+  ];
+}
+
+/// Mobile Glossy Porcelain Quick Actions Row (no duplicate Redeem!)
 class MobileQuickActionsRow extends StatelessWidget {
   final VoidCallback onWithdraw;
   final VoidCallback onHistory;
@@ -44,128 +97,90 @@ class MobileQuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      if (onAddCoins != null)
-        QuickActionItem(
-          title: 'Add Coins',
-          subtitle: 'Buy Packs',
-          icon: Icons.add_circle_rounded,
-          iconColor: const Color(0xFF00B96B),
-          bgColor: const Color(0xFFE8FDF2),
-          arrowColor: const Color(0xFF00B96B),
-          onTap: onAddCoins!,
-        ),
-      if (showWithdraw)
-        QuickActionItem(
-          title: 'Withdraw',
-          subtitle: 'To UPI',
-          icon: Icons.account_balance_wallet_rounded,
-          iconColor: const Color(0xFF00B96B),
-          bgColor: const Color(0xFFE8FDF2),
-          arrowColor: const Color(0xFF00B96B),
-          onTap: onWithdraw,
-        )
-      else
-        QuickActionItem(
-          title: 'Redeem',
-          subtitle: 'Use Coins',
-          icon: Icons.confirmation_number_rounded,
-          iconColor: const Color(0xFF8B5CF6),
-          bgColor: const Color(0xFFF5F3FF),
-          arrowColor: const Color(0xFF8B5CF6),
-          onTap: onRedeem,
-        ),
-      QuickActionItem(
-        title: 'History',
-        subtitle: 'View all',
-        icon: Icons.access_time_rounded,
-        iconColor: const Color(0xFF2587F8),
-        bgColor: const Color(0xFFEFF6FF),
-        arrowColor: const Color(0xFF2587F8),
-        onTap: onHistory,
-      ),
-      if (onAddCoins == null)
-        QuickActionItem(
-          title: 'Earn More',
-          subtitle: 'Play & Earn',
-          icon: Icons.card_giftcard_rounded,
-          iconColor: const Color(0xFFF59E0B),
-          bgColor: const Color(0xFFFFFBEB),
-          arrowColor: const Color(0xFFF59E0B),
-          onTap: onEarnMore,
-        ),
-      QuickActionItem(
-        title: 'Redeem',
-        subtitle: 'Offers',
-        icon: Icons.confirmation_number_rounded,
-        iconColor: const Color(0xFF8B5CF6),
-        bgColor: const Color(0xFFF5F3FF),
-        arrowColor: const Color(0xFF8B5CF6),
-        onTap: onRedeem,
-      ),
-    ];
+    final items = _buildQuickActions(
+      onWithdraw: onWithdraw,
+      onHistory: onHistory,
+      onEarnMore: onEarnMore,
+      onRedeem: onRedeem,
+      onAddCoins: onAddCoins,
+      showWithdraw: showWithdraw,
+    );
 
     return Row(
       children: items.map((item) {
         return Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: InkWell(
-              onTap: item.onTap,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: item.bgColor,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: item.arrowColor.withAlpha(50),
-                    width: 1,
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                onTap: item.onTap,
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 16,
+                    accent: item.iconColor,
+                    borderWidth: 1.6,
+                    topAlpha: 26,
                   ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(item.icon, color: item.iconColor, size: 26),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.walletNavy,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Stack(
                       children: [
-                        Flexible(
-                          child: Text(
-                            item.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.walletSecondaryText,
+                        const Positioned.fill(
+                          child: GlossySheenOverlay(
+                            heightFraction: 0.45,
+                            opacity: 0.30,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 5,
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GlossyIconPod(
+                                  icon: item.icon,
+                                  gradient: item.iconGradient,
+                                  color: item.iconColor,
+                                  size: 36,
+                                  iconSize: 19,
+                                  radius: 11,
+                                  showShadow: true,
+                                ),
+                                const SizedBox(height: 7),
+                                Text(
+                                  item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppGlossyColors.navyHeading,
+                                  ),
+                                ),
+                                const SizedBox(height: 1.5),
+                                Text(
+                                  item.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppGlossyColors.navyBody,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 13,
-                          color: item.arrowColor,
-                        ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -176,7 +191,7 @@ class MobileQuickActionsRow extends StatelessWidget {
   }
 }
 
-/// Desktop Quick Actions Card Container
+/// Desktop Glossy Porcelain Quick Actions Card Container
 class DesktopQuickActionsCard extends StatelessWidget {
   final VoidCallback onWithdraw;
   final VoidCallback onHistory;
@@ -199,148 +214,112 @@ class DesktopQuickActionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = [
-      if (onAddCoins != null)
-        QuickActionItem(
-          title: 'Add Coins',
-          subtitle: 'Buy Packs',
-          icon: Icons.add_circle_rounded,
-          iconColor: const Color(0xFF00B96B),
-          bgColor: const Color(0xFFE8FDF2),
-          arrowColor: const Color(0xFF00B96B),
-          onTap: onAddCoins!,
-        ),
-      if (showWithdraw)
-        QuickActionItem(
-          title: 'Withdraw',
-          subtitle: 'To UPI',
-          icon: Icons.account_balance_wallet_rounded,
-          iconColor: const Color(0xFF00B96B),
-          bgColor: const Color(0xFFE8FDF2),
-          arrowColor: const Color(0xFF00B96B),
-          onTap: onWithdraw,
-        )
-      else
-        QuickActionItem(
-          title: 'Redeem',
-          subtitle: 'Use Coins',
-          icon: Icons.confirmation_number_rounded,
-          iconColor: const Color(0xFF8B5CF6),
-          bgColor: const Color(0xFFF5F3FF),
-          arrowColor: const Color(0xFF8B5CF6),
-          onTap: onRedeem,
-        ),
-      QuickActionItem(
-        title: 'History',
-        subtitle: 'View all',
-        icon: Icons.access_time_rounded,
-        iconColor: const Color(0xFF2587F8),
-        bgColor: const Color(0xFFEFF6FF),
-        arrowColor: const Color(0xFF2587F8),
-        onTap: onHistory,
-      ),
-      if (onAddCoins == null)
-        QuickActionItem(
-          title: 'Earn More',
-          subtitle: 'Play & Earn',
-          icon: Icons.card_giftcard_rounded,
-          iconColor: const Color(0xFFF59E0B),
-          bgColor: const Color(0xFFFFFBEB),
-          arrowColor: const Color(0xFFF59E0B),
-          onTap: onEarnMore,
-        ),
-      QuickActionItem(
-        title: 'Redeem',
-        subtitle: 'Use Coins',
-        icon: Icons.confirmation_number_rounded,
-        iconColor: const Color(0xFF8B5CF6),
-        bgColor: const Color(0xFFF5F3FF),
-        arrowColor: const Color(0xFF8B5CF6),
-        onTap: onRedeem,
-      ),
-    ];
+    final items = _buildQuickActions(
+      onWithdraw: onWithdraw,
+      onHistory: onHistory,
+      onEarnMore: onEarnMore,
+      onRedeem: onRedeem,
+      onAddCoins: onAddCoins,
+      showWithdraw: showWithdraw,
+    );
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
       decoration: AppGlossyDecorations.porcelainCard(
         radius: 22,
         accent: const Color(0xFF2587F8),
         topAlpha: 18,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const GlossySectionHeader(
-            icon: Icons.near_me_rounded,
-            gradient: AppGlossyGradients.blue,
-            accentColor: Color(0xFF2587F8),
-            title: 'Quick Actions',
-          ),
-          const SizedBox(height: 16),
-
-          Row(
-            children: items.map((item) {
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: InkWell(
-                    onTap: item.onTap,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                        horizontal: 6,
-                      ),
-                      decoration: AppGlossyDecorations.porcelainCard(
-                        radius: 16,
-                        accent: item.iconColor,
-                        borderWidth: 1.6,
-                        topAlpha: 26,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          GlossyIconPod(
-                            icon: item.icon,
-                            color: item.iconColor,
-                            size: 38,
-                            iconSize: 20,
-                            radius: 12,
-                            showShadow: false,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.walletNavy,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            item.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.walletSecondaryText,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.36, opacity: 0.28),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const GlossySectionHeader(
+                    icon: Icons.near_me_rounded,
+                    gradient: AppGlossyGradients.blue,
+                    accentColor: Color(0xFF2587F8),
+                    title: 'Quick Actions',
                   ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: items.map((item) {
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(16),
+                            child: InkWell(
+                              onTap: item.onTap,
+                              borderRadius: BorderRadius.circular(16),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                  horizontal: 6,
+                                ),
+                                decoration: AppGlossyDecorations.porcelainCard(
+                                  radius: 16,
+                                  accent: item.iconColor,
+                                  borderWidth: 1.6,
+                                  topAlpha: 26,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GlossyIconPod(
+                                      icon: item.icon,
+                                      gradient: item.iconGradient,
+                                      color: item.iconColor,
+                                      size: 38,
+                                      iconSize: 20,
+                                      radius: 12,
+                                      showShadow: true,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      item.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppGlossyColors.navyHeading,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      item.subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppGlossyColors.navyBody,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -3,7 +3,7 @@ import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 import 'wallet_icons.dart';
 
-/// Mobile Transaction Card Tile matching mobile reference screenshot
+/// Mobile Glossy Porcelain Transaction Card Tile
 class WalletTransactionTile extends StatelessWidget {
   final WalletTransactionModel transaction;
   final VoidCallback? onTap;
@@ -22,92 +22,88 @@ class WalletTransactionTile extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.walletBorder, width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x04000000),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: isWithdrawal
+            ? AppColors.walletErrorRed
+            : const Color(0xFF059669),
+        borderWidth: 1.4,
+        topAlpha: 14,
       ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Category Icon Badge
-              _buildCategoryBadge(transaction),
-              const SizedBox(width: 12),
-
-              // Title and Date/Time
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _buildCategoryBadge(transaction),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        transaction.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppGlossyColors.navyHeading,
+                        ),
+                      ),
+                      const SizedBox(height: 2.5),
+                      Text(
+                        _formatDateTime(transaction.createdAt),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppGlossyColors.navyBody,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      transaction.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.walletNavy,
+                      '${isPositive ? '+ ' : '- '}${_formatCoins(transaction.amount.abs())} Coins',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: isWithdrawal
+                            ? AppColors.walletErrorRed
+                            : const Color(0xFF008C52),
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
-                      _formatDateTime(transaction.createdAt),
+                      'Balance: ${_formatCoins(transaction.balanceAfter)}',
                       style: const TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.walletSecondaryText,
+                        fontWeight: FontWeight.w600,
+                        color: AppGlossyColors.navyBody,
                       ),
                     ),
                   ],
                 ),
-              ),
-
-              // Amount & Balance After + Chevron
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${isPositive ? '+ ' : '- '}${_formatCoins(transaction.amount.abs())} Coins',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: isWithdrawal
-                          ? AppColors.walletErrorRed
-                          : AppColors.walletPrimaryGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Balance: ${_formatCoins(transaction.balanceAfter)}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.walletSecondaryText,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: Color(0xFF94A3B8),
-              ),
-            ],
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 19,
+                  color: Color(0xFF94A3B8),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -119,52 +115,56 @@ class WalletTransactionTile extends StatelessWidget {
       return Container(
         width: 38,
         height: 38,
-        decoration: const BoxDecoration(
-          color: Color(0xFFFFF1F2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF1F2),
           shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 1.5),
         ),
         child: const Center(child: UpiIconBadge(size: 20)),
       );
     }
 
-    final (icon, color, bg) = switch (tx.category) {
+    final (icon, color, gradient) = switch (tx.category) {
       'quiz_reward' || 'tournament_prize' => (
         Icons.emoji_events_rounded,
-        const Color(0xFF00B96B),
-        const Color(0xFFE8FDF2),
+        const Color(0xFF059669),
+        AppGlossyGradients.emerald,
       ),
       'battle_win' || 'battle' => (
         Icons.sports_kabaddi_rounded,
-        const Color(0xFF6366F1),
-        const Color(0xFFEEF2FF),
+        const Color(0xFF7D22E8),
+        AppGlossyGradients.purple,
       ),
       'lucky_wheel_win' || 'spin' => (
         Icons.incomplete_circle_rounded,
-        const Color(0xFFF59E0B),
-        const Color(0xFFFFFBEB),
+        const Color(0xFFD97706),
+        AppGlossyGradients.amber,
       ),
       'mock_test' || 'test_purchase' => (
         Icons.description_rounded,
-        const Color(0xFF0284C7),
-        const Color(0xFFE0F2FE),
+        const Color(0xFF0677E8),
+        AppGlossyGradients.blue,
       ),
       'referral' => (
         Icons.card_giftcard_rounded,
         const Color(0xFFD97706),
-        const Color(0xFFFFF7ED),
+        AppGlossyGradients.amber,
       ),
       _ => (
         Icons.monetization_on_rounded,
-        const Color(0xFF00B96B),
-        const Color(0xFFE8FDF2),
+        const Color(0xFF059669),
+        AppGlossyGradients.emerald,
       ),
     };
 
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon, color: color, size: 20),
+    return GlossyIconPod(
+      icon: icon,
+      gradient: gradient,
+      color: color,
+      size: 38,
+      iconSize: 20,
+      circle: true,
+      showShadow: true,
     );
   }
 

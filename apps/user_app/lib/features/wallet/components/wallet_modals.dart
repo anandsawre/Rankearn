@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
-import 'wallet_icons.dart';
 import 'buy_coins_modal.dart';
 
 class WalletModals {
@@ -21,432 +20,296 @@ class WalletModals {
     );
   }
 
-  /// "How It Works" Explanation Dialog
+  /// "How It Works" Glossy Porcelain Dialog
   static void showHowItWorksDialog(BuildContext context) {
-    showDialog(
+    AppBottomSheet.show(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 8,
-          ),
-          actionsPadding: const EdgeInsets.all(20),
-          title: Row(
-            children: const [
-              Icon(
-                Icons.help_outline_rounded,
-                color: AppColors.walletPrimaryGreen,
-                size: 26,
-              ),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'How Wallet Works',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.walletNavy,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildHowItWorksItem(
-                  icon: Icons.monetization_on_rounded,
-                  color: const Color(0xFFF59E0B),
-                  title: 'Coin Value & Rate',
-                  description:
-                      '1 Coin = ₹0.10 INR. 1,000 Coins equal ₹100 real money withdrawable directly to your UPI ID.',
-                ),
-                const SizedBox(height: 12),
-                _buildHowItWorksItem(
-                  icon: Icons.military_tech_rounded,
-                  color: const Color(0xFF00B96B),
-                  title: 'How to Earn Coins',
-                  description:
-                      'Score top ranks in Full Mock Tests, win 1v1 Battle Arenas, spin the daily lucky fortune wheel, and complete daily study tasks.',
-                ),
-                const SizedBox(height: 12),
-                _buildHowItWorksItem(
-                  icon: Icons.account_balance_rounded,
-                  color: const Color(0xFF2587F8),
-                  title: 'Fast UPI Withdrawals',
-                  description:
-                      'Minimum withdrawal is 1,000 Coins (₹100). Payouts are credited directly to your bank account via UPI within 24 hours.',
-                ),
-                const SizedBox(height: 12),
-                _buildHowItWorksItem(
-                  icon: Icons.card_giftcard_rounded,
-                  color: const Color(0xFF8B5CF6),
-                  title: 'Referral Rewards',
-                  description:
-                      'Invite friends using your unique referral code. Earn 200 coins immediately once your friend joins!',
-                ),
-              ],
+      builder: (ctx) => AppBottomSheet(
+        title: 'How Wallet Works',
+        subtitle: 'Everything about earning & withdrawing coins',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.help_outline_rounded,
+          gradient: AppGlossyGradients.emerald,
+          color: Color(0xFF059669),
+          size: 38,
+          iconSize: 20,
+          radius: 12,
+        ),
+        accentColor: const Color(0xFF059669),
+        glossy: true,
+        bottomAction: _glossyCta(
+          label: 'Got It',
+          gradient: AppGlossyGradients.emerald,
+          glowColor: const Color(0xFF059669),
+          onTap: () => Navigator.pop(ctx),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _HowItWorksRow(
+              icon: Icons.monetization_on_rounded,
+              color: Color(0xFFD97706),
+              gradient: AppGlossyGradients.amber,
+              title: 'Coin Value & Rate',
+              description:
+                  '1 Coin = ₹0.10 INR. 1,000 Coins equal ₹100 real money withdrawable directly to your UPI ID.',
             ),
-          ),
-          actions: [
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.walletPrimaryGreen,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: const Text(
-                  'Got It',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
+            SizedBox(height: 12),
+            _HowItWorksRow(
+              icon: Icons.military_tech_rounded,
+              color: Color(0xFF059669),
+              gradient: AppGlossyGradients.emerald,
+              title: 'How to Earn Coins',
+              description:
+                  'Score top ranks in Full Mock Tests, win 1v1 Battle Arenas, spin the daily lucky wheel, and complete daily study tasks.',
+            ),
+            SizedBox(height: 12),
+            _HowItWorksRow(
+              icon: Icons.account_balance_rounded,
+              color: Color(0xFF0677E8),
+              gradient: AppGlossyGradients.blue,
+              title: 'Fast UPI Withdrawals',
+              description:
+                  'Minimum withdrawal is 1,000 Coins (₹100). Payouts are credited directly to your bank account via UPI within 24 hours.',
+            ),
+            SizedBox(height: 12),
+            _HowItWorksRow(
+              icon: Icons.card_giftcard_rounded,
+              color: Color(0xFF7D22E8),
+              gradient: AppGlossyGradients.purple,
+              title: 'Referral Rewards',
+              description:
+                  'Invite friends using your unique referral code. Earn 200 coins immediately once your friend joins!',
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 
-  static Widget _buildHowItWorksItem({
-    required IconData icon,
-    required Color color,
-    required String title,
-    required String description,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: color.withAlpha(25),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.walletNavy,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                description,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.walletSecondaryText,
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Refer & Earn Modal Dialog
+  /// Refer & Earn Glossy BottomSheet
   static void showReferralModal(
     BuildContext context, {
     required String referralCode,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+      builder: (ctx) => AppBottomSheet(
+        title: 'Invite Friends & Earn',
+        subtitle: 'Earn 200 Coins per successful registration',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.card_giftcard_rounded,
+          gradient: AppGlossyGradients.purple,
+          color: Color(0xFF7D22E8),
+          size: 38,
+          iconSize: 20,
+          radius: 12,
+        ),
+        accentColor: const Color(0xFF7D22E8),
+        glossy: true,
+        bottomAction: _glossyCta(
+          label: 'Share Invite Link',
+          icon: Icons.share_rounded,
+          gradient: AppGlossyGradients.emerald,
+          glowColor: const Color(0xFF059669),
+          onTap: () {
+            Clipboard.setData(
+              ClipboardData(
+                text:
+                    'Join Rankearn using my referral code $referralCode and earn coins to win cash prizes! https://rankearn.in/join?ref=$referralCode',
               ),
-              const SizedBox(height: 20),
-              Container(
-                width: 60,
-                height: 60,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF5F3FF),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.card_giftcard_rounded,
-                    color: Color(0xFF8B5CF6),
-                    size: 32,
-                  ),
-                ),
+            );
+            Navigator.pop(ctx);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Referral link copied to clipboard!'),
+                backgroundColor: Color(0xFF7D22E8),
               ),
-              const SizedBox(height: 14),
-              const Text(
-                'Invite Friends & Earn Coins',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.walletNavy,
-                ),
+            );
+          },
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Share your unique code with fellow aspirants. Earn 200 Coins once they sign up!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppGlossyColors.navyBody,
+                height: 1.4,
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'Share your unique code with your fellow aspirants. You will earn 200 Coins for every successful registration!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.walletSecondaryText,
-                ),
+            ),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              decoration: AppGlossyDecorations.porcelainCard(
+                radius: 16,
+                accent: const Color(0xFF7D22E8),
+                borderWidth: 1.6,
+                topAlpha: 22,
               ),
-              const SizedBox(height: 20),
-
-              // Code Box
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF9FBFF),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0xFFDDD6FE),
-                    width: 1.5,
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'YOUR REFERRAL CODE',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.walletSecondaryText,
-                            letterSpacing: 0.5,
-                          ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'YOUR REFERRAL CODE',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: AppGlossyColors.navyBody,
+                          letterSpacing: 0.6,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          referralCode,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF8B5CF6),
-                            letterSpacing: 1.5,
-                          ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        referralCode,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF6D28D9),
+                          letterSpacing: 1.5,
                         ),
-                      ],
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: () {
+                      ),
+                    ],
+                  ),
+                  Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(11),
+                      onTap: () {
                         Clipboard.setData(ClipboardData(text: referralCode));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Referral code copied to clipboard!'),
-                            backgroundColor: Color(0xFF8B5CF6),
+                            backgroundColor: Color(0xFF7D22E8),
                             duration: Duration(seconds: 2),
                           ),
                         );
                       },
-                      icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B5CF6),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                        decoration: AppGlossyDecorations.glossyButton(
+                          color: const Color(0xFF7D22E8),
+                          gradient: AppGlossyGradients.purple,
+                          radius: 11,
+                          blur: 8,
+                          dy: 2,
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Clipboard.setData(
-                      ClipboardData(
-                        text:
-                            'Join Rankearn using my referral code $referralCode and earn coins to win cash prizes! https://rankearn.in/join?ref=$referralCode',
-                      ),
-                    );
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Referral link copied to clipboard!'),
-                        backgroundColor: Color(0xFF8B5CF6),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.share_rounded, size: 18),
-                  label: const Text(
-                    'Share Invite Link',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.walletPrimaryGreen,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  /// Redeem Offers & Coupons Modal
-  static void showRedeemOffersModal(
-    BuildContext context, {
-    required int userCoins,
-  }) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Redeem Coin Rewards',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.walletNavy,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF6D8),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: [
-                        const RankearnCurrencyCoin(size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          '$userCoins Coins',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF8D5B00),
+                        child: const ClipRRect(
+                          borderRadius: BorderRadius.all(Radius.circular(10)),
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: GlossySheenOverlay(
+                                  heightFraction: 0.48,
+                                  opacity: 0.28,
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.copy_rounded,
+                                      size: 15,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      'Copy',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-              _buildOfferTile(
-                context,
-                title: 'BPSC Prelims Mock Series Pass',
-                description: 'Unlock 15 Premium Full Mocks with solutions',
-                coinsRequired: 500,
-                userCoins: userCoins,
-              ),
-              const SizedBox(height: 12),
-              _buildOfferTile(
-                context,
-                title: 'Mega Contest Free Entry Pass',
-                description: 'Enter any ₹50 prize league with zero cash',
-                coinsRequired: 300,
-                userCoins: userCoins,
-              ),
-              const SizedBox(height: 12),
-              _buildOfferTile(
-                context,
-                title: '1-Month Pro Subscription',
-                description: 'Unlimited 1v1 battles & detailed analytics',
-                coinsRequired: 1500,
-                userCoins: userCoins,
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
+  /// Redeem Offers & Coupons Glossy BottomSheet
+  static void showRedeemOffersModal(
+    BuildContext context, {
+    required int userCoins,
+  }) {
+    AppBottomSheet.show(
+      context: context,
+      builder: (ctx) => AppBottomSheet(
+        title: 'Redeem Coin Rewards',
+        subtitle: 'Available balance: $userCoins Coins',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.confirmation_number_rounded,
+          gradient: AppGlossyGradients.purple,
+          color: Color(0xFF7D22E8),
+          size: 38,
+          iconSize: 20,
+          radius: 12,
+        ),
+        accentColor: const Color(0xFF7D22E8),
+        glossy: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildOfferTile(
+              ctx,
+              rootContext: context,
+              title: 'BPSC Prelims Mock Series Pass',
+              description: 'Unlock 15 Premium Full Mocks with solutions',
+              coinsRequired: 500,
+              userCoins: userCoins,
+            ),
+            const SizedBox(height: 12),
+            _buildOfferTile(
+              ctx,
+              rootContext: context,
+              title: 'Mega Contest Free Entry Pass',
+              description: 'Enter any ₹50 prize league with zero cash',
+              coinsRequired: 300,
+              userCoins: userCoins,
+            ),
+            const SizedBox(height: 12),
+            _buildOfferTile(
+              ctx,
+              rootContext: context,
+              title: '1-Month Pro Subscription',
+              description: 'Unlimited 1v1 battles & detailed analytics',
+              coinsRequired: 1500,
+              userCoins: userCoins,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   static Widget _buildOfferTile(
-    BuildContext context, {
+    BuildContext sheetContext, {
+    required BuildContext rootContext,
     required String title,
     required String description,
     required int coinsRequired,
@@ -455,26 +318,22 @@ class WalletModals {
     final canAfford = userCoins >= coinsRequired;
 
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.walletBorder),
+      padding: const EdgeInsets.all(13),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: const Color(0xFF7D22E8),
+        borderWidth: 1.5,
+        topAlpha: 18,
       ),
       child: Row(
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: const Color(0xFFEDE9FE),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.confirmation_number_rounded,
-              color: Color(0xFF7C3AED),
-              size: 22,
-            ),
+          const GlossyIconPod(
+            icon: Icons.confirmation_number_rounded,
+            gradient: AppGlossyGradients.purple,
+            color: Color(0xFF7D22E8),
+            size: 42,
+            iconSize: 21,
+            radius: 12,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -486,7 +345,7 @@ class WalletModals {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.walletNavy,
+                    color: AppGlossyColors.navyHeading,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -494,53 +353,66 @@ class WalletModals {
                   description,
                   style: const TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.walletSecondaryText,
+                    fontWeight: FontWeight.w600,
+                    color: AppGlossyColors.navyBody,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 10),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              if (canAfford) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Offer redeemed successfully! $coinsRequired Coins used.',
+          Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                if (canAfford) {
+                  ScaffoldMessenger.of(rootContext).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Offer redeemed successfully! $coinsRequired Coins used.',
+                      ),
+                      backgroundColor: AppColors.walletPrimaryGreen,
                     ),
-                    backgroundColor: AppColors.walletPrimaryGreen,
-                  ),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Need $coinsRequired Coins to redeem this offer.',
+                  );
+                } else {
+                  ScaffoldMessenger.of(rootContext).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Need $coinsRequired Coins to redeem this offer.',
+                      ),
+                      backgroundColor: AppColors.walletErrorRed,
                     ),
-                    backgroundColor: AppColors.walletErrorRed,
+                  );
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: canAfford
+                    ? AppGlossyDecorations.glossyButton(
+                        color: const Color(0xFF00A864),
+                        gradient: AppGlossyGradients.emerald,
+                        radius: 10,
+                        blur: 8,
+                        dy: 2,
+                      )
+                    : BoxDecoration(
+                        color: const Color(0xFFE2E8F0),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                child: Text(
+                  '$coinsRequired Coins',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: canAfford ? Colors.white : const Color(0xFF64748B),
                   ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: canAfford
-                  ? AppColors.walletPrimaryGreen
-                  : Colors.grey.shade300,
-              foregroundColor: canAfford ? Colors.white : Colors.grey.shade600,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Text(
-              '$coinsRequired Coins',
-              style: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
@@ -549,106 +421,234 @@ class WalletModals {
     );
   }
 
-  /// Transaction Details Dialog
+  /// Transaction Details Glossy BottomSheet
   static void showTransactionDetails(
     BuildContext context,
     WalletTransactionModel tx,
   ) {
-    showDialog(
+    final isPositive = tx.amount > 0 || tx.type == 'earn';
+    final accent = isPositive
+        ? const Color(0xFF059669)
+        : AppColors.walletErrorRed;
+
+    AppBottomSheet.show(
       context: context,
-      builder: (context) {
-        final isPositive = tx.amount > 0 || tx.type == 'earn';
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+      builder: (ctx) => AppBottomSheet(
+        title: tx.title,
+        subtitle: '${isPositive ? '+' : '-'}${tx.amount.abs()} Coins',
+        leadingIcon: GlossyIconPod(
+          icon: isPositive
+              ? Icons.arrow_downward_rounded
+              : Icons.arrow_upward_rounded,
+          gradient: isPositive
+              ? AppGlossyGradients.emerald
+              : AppGlossyGradients.crimson,
+          color: accent,
+          size: 38,
+          iconSize: 20,
+          radius: 12,
+        ),
+        accentColor: accent,
+        glossy: true,
+        bottomAction: _glossyCta(
+          label: 'Close',
+          gradient: AppGlossyGradients.blue,
+          glowColor: const Color(0xFF0677E8),
+          onTap: () => Navigator.pop(ctx),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 16,
+            accent: accent,
+            borderWidth: 1.5,
+            topAlpha: 14,
           ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: isPositive
-                      ? const Color(0xFFE8FDF2)
-                      : const Color(0xFFFFF1F2),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isPositive
-                      ? Icons.arrow_downward_rounded
-                      : Icons.arrow_upward_rounded,
-                  color: isPositive
-                      ? AppColors.walletPrimaryGreen
-                      : AppColors.walletErrorRed,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  tx.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.walletNavy,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _detailRow('Transaction ID', tx.id),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _detailRow(
                 'Coins Change',
                 '${isPositive ? "+" : "-"}${tx.amount.abs()} Coins',
+                valueColor: accent,
               ),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _detailRow(
                 'INR Value',
                 '≈ ₹${(tx.amount.abs() * 0.10).toStringAsFixed(2)}',
               ),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _detailRow('Balance After', '${tx.balanceAfter} Coins'),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _detailRow('Category', tx.category),
+              const Divider(height: 16, color: AppGlossyColors.divider),
               _detailRow(
                 'Date & Time',
                 tx.createdAt.toLocal().toString().split('.').first,
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Close',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ],
-        );
-      },
+        ),
+      ),
     );
   }
 
-  static Widget _detailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.walletSecondaryText,
+  static Widget _detailRow(
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AppGlossyColors.navyBody,
+          ),
+        ),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: valueColor ?? AppGlossyColors.navyHeading,
             ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.walletNavy,
+        ),
+      ],
+    );
+  }
+
+  static Widget _glossyCta({
+    required String label,
+    IconData? icon,
+    required Gradient gradient,
+    required Color glowColor,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 46,
+          width: double.infinity,
+          decoration: AppGlossyDecorations.glossyButton(
+            color: glowColor,
+            gradient: gradient,
+            radius: 14,
+            blur: 12,
+            dy: 4,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.30,
+                  ),
+                ),
+                Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, size: 18, color: Colors.white),
+                        const SizedBox(width: 7),
+                      ],
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HowItWorksRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final Gradient gradient;
+  final String title;
+  final String description;
+
+  const _HowItWorksRow({
+    required this.icon,
+    required this.color,
+    required this.gradient,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: color,
+        borderWidth: 1.4,
+        topAlpha: 18,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GlossyIconPod(
+            icon: icon,
+            gradient: gradient,
+            color: color,
+            size: 38,
+            iconSize: 20,
+            radius: 11,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: AppGlossyColors.navyHeading,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppGlossyColors.navyBody,
+                    height: 1.38,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

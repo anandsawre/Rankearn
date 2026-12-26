@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import 'wallet_icons.dart';
 
-/// Desktop Wallet Hero Banner
+/// Desktop Wallet Hero Banner (Glossy Emerald Porcelain)
 class DesktopWalletHeroBanner extends StatelessWidget {
   final VoidCallback? onBuyCoinsTap;
 
@@ -12,107 +12,125 @@ class DesktopWalletHeroBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
       decoration: BoxDecoration(
         gradient: AppColors.walletHeroGradient,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Colors.white, width: 2.0),
         boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF00B96B)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'My Wallet',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.walletNavy,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Your coins, earnings and rewards in one place.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.walletSecondaryText,
-                  ),
-                ),
-                if (onBuyCoinsTap != null) ...[
-                  const SizedBox(height: 12),
-                  InkWell(
-                    onTap: onBuyCoinsTap,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      decoration: AppGlossyDecorations.glossyButton(
-                        color: const Color(0xFF00B96B),
-                        gradient: AppGlossyGradients.emerald,
-                        radius: 12,
-                        blur: 10,
-                        dy: 3,
-                        borderOpacity: 0.62,
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(11),
-                        child: const Stack(
-                          children: [
-                            Positioned.fill(
-                              child: GlossySheenOverlay(
-                                heightFraction: 0.48,
-                                opacity: 0.34,
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 9,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.add_circle_rounded,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    'Buy / Top-up Coins',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.45, opacity: 0.34),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'My Wallet',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            color: AppGlossyColors.navyHeading,
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Your coins, earnings and rewards in one place.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppGlossyColors.navyBody,
+                          ),
+                        ),
+                        if (onBuyCoinsTap != null) ...[
+                          const SizedBox(height: 14),
+                          Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(14),
+                            child: InkWell(
+                              onTap: onBuyCoinsTap,
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                decoration: AppGlossyDecorations.glossyButton(
+                                  color: const Color(0xFF00A864),
+                                  gradient: AppGlossyGradients.emerald,
+                                  radius: 14,
+                                  blur: 12,
+                                  dy: 4,
+                                  borderOpacity: 0.65,
+                                ),
+                                child: const ClipRRect(
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(13),
+                                  ),
+                                  child: Stack(
+                                    children: [
+                                      Positioned.fill(
+                                        child: GlossySheenOverlay(
+                                          heightFraction: 0.48,
+                                          opacity: 0.32,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 18,
+                                          vertical: 10,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.add_circle_rounded,
+                                              color: Colors.white,
+                                              size: 18,
+                                            ),
+                                            SizedBox(width: 7),
+                                            Text(
+                                              'Buy / Top-up Coins',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
+                  const SizedBox(width: 16),
+                  const WalletIllustration(width: 150, height: 95),
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
-          const WalletIllustration(width: 150, height: 95),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Mobile Wallet Hero Card & Header
+/// Mobile Wallet Hero Card & Header (Glossy Emerald Porcelain)
 class MobileWalletHeroSection extends StatelessWidget {
   final int coins;
   final VoidCallback? onHowItWorksTap;
@@ -136,14 +154,14 @@ class MobileWalletHeroSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Title Row with "How it works?" button
+        // Title Row with frosted glossy "How it works?" pill
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'My Wallet',
                     maxLines: 1,
@@ -151,63 +169,59 @@ class MobileWalletHeroSection extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
-                      color: AppColors.walletNavy,
+                      color: AppGlossyColors.navyHeading,
                       letterSpacing: -0.4,
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'View your coins, earnings and withdrawal history',
+                    'View your coins, earnings and history',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.walletSecondaryText,
+                      fontWeight: FontWeight.w600,
+                      color: AppGlossyColors.navyBody,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            InkWell(
-              onTap: onHowItWorksTap,
+            Material(
+              color: Colors.transparent,
               borderRadius: BorderRadius.circular(20),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.walletBorder),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x06000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(
-                      Icons.help_outline_rounded,
-                      size: 15,
-                      color: AppColors.walletSecondaryText,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'How it works?',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.walletNavy,
+              child: InkWell(
+                onTap: onHowItWorksTap,
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 6.5,
+                  ),
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 20,
+                    borderWidth: 1.5,
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.help_outline_rounded,
+                        size: 15,
+                        color: AppColors.walletPrimaryGreen,
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 4),
+                      Text(
+                        'How it works?',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: AppGlossyColors.navyHeading,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -215,184 +229,214 @@ class MobileWalletHeroSection extends StatelessWidget {
         ),
         const SizedBox(height: 14),
 
-        // Total Coins Mint Hero Card
+        // Glossy Mint Total Coins Hero Card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: AppColors.walletHeroGradient,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.walletMintBorder, width: 1.5),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x08000000),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white, width: 2.0),
+            boxShadow: AppGlossyShadows.accentedCard(const Color(0xFF00B96B)),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Left side: Total Coins amount & INR value
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Total Coins',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.walletNavy,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const RankearnCurrencyCoin(size: 26),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              _formatCoins(coins),
-                              style: const TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF007A43),
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    InkWell(
-                      onTap: onInfoTap,
-                      borderRadius: BorderRadius.circular(4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              '≈ ₹$rupeeValue',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.34),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Left side: Total Coins amount & INR value
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'Total Coins',
+                              style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.walletSecondaryText,
+                                color: AppGlossyColors.navyBody,
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Icons.info_outline_rounded,
-                            size: 13,
-                            color: AppColors.walletSecondaryText,
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (onBuyCoinsTap != null) ...[
-                      const SizedBox(height: 10),
-                      InkWell(
-                        onTap: onBuyCoinsTap,
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF00B96B), Color(0xFF009355)],
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x2800B96B),
-                                blurRadius: 6,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(Icons.add_circle_rounded, color: Colors.white, size: 14),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Add Coins',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const RankearnCurrencyCoin(size: 28),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      _formatCoins(coins),
+                                      style: const TextStyle(
+                                        fontSize: 27,
+                                        fontWeight: FontWeight.w900,
+                                        color: Color(0xFF007A43),
+                                        letterSpacing: -0.5,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
+                            const SizedBox(height: 5),
+                            InkWell(
+                              onTap: onInfoTap,
+                              borderRadius: BorderRadius.circular(6),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      '≈ ₹$rupeeValue',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppGlossyColors.navyBody,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 13.5,
+                                    color: AppGlossyColors.navyBody,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (onBuyCoinsTap != null) ...[
+                              const SizedBox(height: 11),
+                              Material(
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(11),
+                                child: InkWell(
+                                  onTap: onBuyCoinsTap,
+                                  borderRadius: BorderRadius.circular(11),
+                                  child: Container(
+                                    decoration:
+                                        AppGlossyDecorations.glossyButton(
+                                      color: const Color(0xFF00A864),
+                                      gradient: AppGlossyGradients.emerald,
+                                      radius: 11,
+                                      blur: 9,
+                                      dy: 3,
+                                      borderOpacity: 0.62,
+                                    ),
+                                    child: const ClipRRect(
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(10),
+                                      ),
+                                      child: Stack(
+                                        children: [
+                                          Positioned.fill(
+                                            child: GlossySheenOverlay(
+                                              heightFraction: 0.48,
+                                              opacity: 0.30,
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 13,
+                                              vertical: 7.5,
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.add_circle_rounded,
+                                                  color: Colors.white,
+                                                  size: 15,
+                                                ),
+                                                SizedBox(width: 5),
+                                                Text(
+                                                  'Add Coins',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                    ],
-                  ],
-                ),
-              ),
 
-              // Right side: Coins illustration + Conversion Badges
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const MobileCoinsIllustration(size: 60),
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF6D8),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFFFE082)),
-                    ),
-                    child: const Text(
-                      '1 Coin = ₹0.10',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF8D5B00),
+                      // Right side: Coins illustration + Glossy Rate Badge
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const MobileCoinsIllustration(size: 62),
+                          const SizedBox(height: 5),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3.5,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: AppGlossyGradients.amber,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.78),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: const Text(
+                              '1 Coin = ₹0.10',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF4E2305),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            showWithdrawalInfo
+                                ? 'Minimum withdrawal'
+                                : 'Redeem for rewards',
+                            style: const TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppGlossyColors.navyBody,
+                            ),
+                          ),
+                          Text(
+                            showWithdrawalInfo
+                                ? '1,000 Coins (₹100)'
+                                : 'Unlock Test Series',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF007A43),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 3),
-                  Text(
-                    showWithdrawalInfo
-                        ? 'Minimum withdrawal'
-                        : 'Redeem for rewards',
-                    style: const TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.walletSecondaryText,
-                    ),
-                  ),
-                  Text(
-                    showWithdrawalInfo
-                        ? '1,000 Coins (₹100)'
-                        : 'Unlock Test Series',
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF008C52),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ],

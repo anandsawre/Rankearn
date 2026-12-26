@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 
 /// Pre-configured Coin Top-up Pack
@@ -91,14 +92,22 @@ class BuyCoinsModal extends StatefulWidget {
       return showDialog(
         context: context,
         builder: (_) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 580, maxHeight: 750),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: BuyCoinsModal(
-                profile: profile,
-                onTopUpSubmitted: onTopUpSubmitted,
+            child: Container(
+              decoration: AppGlossyDecorations.porcelainCard(
+                radius: 24,
+                accent: const Color(0xFF059669),
+                borderWidth: 2.0,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: BuyCoinsModal(
+                  profile: profile,
+                  onTopUpSubmitted: onTopUpSubmitted,
+                ),
               ),
             ),
           ),
@@ -742,9 +751,22 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
             },
           ),
           const SizedBox(height: 6),
-          const Text(
-            'ℹ️ You can find the 12-digit UPI Transaction ID / UTR in your payment app under receipt details.',
-            style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                size: 14,
+                color: Color(0xFF64748B),
+              ),
+              SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  'You can find the 12-digit UPI Transaction ID / UTR in your payment app under receipt details.',
+                  style: TextStyle(fontSize: 10.5, color: Color(0xFF64748B)),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 22),
 
