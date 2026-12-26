@@ -351,11 +351,10 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
 
   Widget _buildMobileStage(BoxConstraints constraints) {
     final wheelSize = (constraints.maxWidth * 0.86).clamp(290.0, 380.0);
-    final promoWidth = (constraints.maxWidth * 0.90).clamp(260.0, 360.0);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 28),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -368,13 +367,9 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
                 maxSpinsPerDay: _spinState.maxSpinsPerDay,
                 formattedCooldown: _spinState.formattedCooldown,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 22),
 
-              // 2. Compact Open Gift Box + "Spin & Win" Ribbon + Laurels
-              SpinLeftPromoArtwork(width: promoWidth),
-              const SizedBox(height: 2),
-
-              // 3. Interactive Purple & Gold Wheel on Pedestal
+              // 2. Interactive Wheel
               SpinWheel(
                 rewards: _rewards,
                 controller: _spinController,
@@ -385,24 +380,14 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
                 onSpin: _handleSpin,
                 size: wheelSize,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 22),
 
-              // 4. Wide Glossy Purple "Spin Now | Free Spin" CTA Bar
+              // 3. Wide Glossy Purple "Spin Now | Free Spin" CTA Bar
               SpinActionButton(
                 isSpinning: _isSpinning,
                 spinsRemaining: _spinState.spinsRemaining,
                 onSpin: _handleSpin,
                 cooldownText: _spinState.formattedCooldown,
-              ),
-              const SizedBox(height: 22),
-
-              // 5. "You Can Win" Trophy + 4 Pastel Reward Pills Card
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: SpinYouCanWinCard(
-                  rewards: _rewards,
-                  onPillTap: _showPrizeToast,
-                ),
               ),
             ],
           ),
