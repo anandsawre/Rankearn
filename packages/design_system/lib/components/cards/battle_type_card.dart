@@ -112,7 +112,8 @@ class BattleTypeCard extends StatelessWidget {
       onAction: onCreateRoom,
       onSecondaryAction: onJoinRoom,
       iconWidget: _buildBadgeIcon(
-        color: const Color(0xFFEA580C),
+        color: const Color(0xFFF57C08),
+        gradient: AppGlossyGradients.amber,
         icon: Icons.group_add_rounded,
       ),
     );
@@ -120,10 +121,12 @@ class BattleTypeCard extends StatelessWidget {
 
   static Widget _buildBadgeIcon({
     required Color color,
+    Gradient? gradient,
     required IconData icon,
   }) {
     return GlossyIconPod(
       icon: icon,
+      gradient: gradient,
       color: color,
       size: 50,
       iconSize: 26,
@@ -280,7 +283,12 @@ class BattleTypeCard extends StatelessWidget {
                 Expanded(
                   child: _buildGlossyCta(
                     label: ctaLabel,
-                    color: accentColor,
+                    color: type == BattleType.friends
+                        ? const Color(0xFFF57C08)
+                        : accentColor,
+                    gradient: type == BattleType.friends
+                        ? AppGlossyGradients.amber
+                        : null,
                     onPressed: onAction,
                     fontSize: 13,
                   ),
@@ -299,7 +307,12 @@ class BattleTypeCard extends StatelessWidget {
           else
             _buildGlossyCta(
               label: ctaLabel,
-              color: accentColor,
+              color: type == BattleType.friends
+                  ? const Color(0xFFF57C08)
+                  : accentColor,
+              gradient: type == BattleType.friends
+                  ? AppGlossyGradients.amber
+                  : null,
               onPressed: onAction,
               fontSize: 13.5,
             ),
@@ -315,6 +328,7 @@ class BattleTypeCard extends StatelessWidget {
   Widget _buildGlossyCta({
     required String label,
     required Color color,
+    Gradient? gradient,
     required VoidCallback onPressed,
     required double fontSize,
   }) {
@@ -329,6 +343,7 @@ class BattleTypeCard extends StatelessWidget {
           width: double.infinity,
           decoration: AppGlossyDecorations.glossyButton(
             color: color,
+            gradient: gradient,
             radius: 14,
             blur: 10,
             dy: 3,

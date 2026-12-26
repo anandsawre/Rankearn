@@ -69,6 +69,7 @@ export 'components/display/battle_hero_banner.dart';
 export 'components/cards/battle_type_card.dart';
 export 'components/cards/battle_player_card.dart';
 export 'components/cards/battle_mission_card.dart';
+export 'components/cards/battle_hub_panels.dart';
 export 'components/cards/battle_metrics_row.dart';
 export 'components/navigation/battle_navigation.dart';
 export 'components/cards/top_rewards_card.dart';

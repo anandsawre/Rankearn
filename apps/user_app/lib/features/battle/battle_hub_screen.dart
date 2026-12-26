@@ -1034,7 +1034,6 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 990;
-        final isWideDesktop = constraints.maxWidth >= 1150;
         final isTablet = constraints.maxWidth >= 640 && constraints.maxWidth < 990;
 
         final mainContent = Column(
@@ -1098,28 +1097,47 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
               _buildBattleTypeCards(isDesktop, isTablet),
               const SizedBox(height: 24),
 
-              // B. Top Players Section
-              AppSectionHeader(
-                title: 'Top Players',
-                icon: Icons.emoji_events_rounded,
-                iconColor: const Color(0xFFF59E0B),
-                onAction: _openLeaderboardModal,
-              ),
-              const SizedBox(height: 12),
-              _buildTopPlayersGrid(isWideDesktop, isTablet),
-              const SizedBox(height: 24),
-
-              // C. Daily Battle Mission Section
-              if (_missions.isNotEmpty) ...[
-                AppSectionHeader(
-                  title: 'Daily Battle Mission',
-                  icon: Icons.track_changes_rounded,
-                  iconColor: const Color(0xFF2587F8),
-                  onAction: _openMissionsModal,
+              // B. Top Players Section (Pure-Vector Crown & Ribbon Panel)
+              if (_topPlayers.isNotEmpty) ...[
+                BattleTopPlayersPanel(
+                  players: _topPlayers.take(4).map((p) {
+                    return BattleTopPlayerItem(
+                      rank: p.rank,
+                      name: p.name,
+                      coins: p.score,
+                      avatarUrl: p.avatarUrl,
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${p.name} • Rank #${p.rank} with ${p.score} coins',
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  }).toList(),
+                  onViewAll: _openLeaderboardModal,
                 ),
-                const SizedBox(height: 12),
-                _buildDailyMissionsGrid(isWideDesktop, isTablet),
+                const SizedBox(height: 24),
               ],
+
+              // C. Daily Battle Mission Section (Pure-Vector Purple Header + Dual-Coin Panel)
+              if (_missions.isNotEmpty)
+                BattleDailyMissionsPanel(
+                  missions: _missions.take(4).map((m) {
+                    return BattleDailyMissionItem(
+                      title: m.title,
+                      currentProgress: m.currentProgress,
+                      targetProgress: m.targetProgress,
+                      rewardCoins: m.rewardCoins,
+                      icon: _getMissionIcon(m.iconKey),
+                      isClaimed: m.isClaimed,
+                      onClaim: () => _claimMissionReward(m),
+                    );
+                  }).toList(),
+                  onViewAll: _openMissionsModal,
+                ),
             ],
           ],
         );
@@ -1309,112 +1327,6 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
         rankedCard,
         const SizedBox(height: 12),
         friendsCard,
-      ],
-    );
-  }
-
-  // --- Top Players Grid (Real Players) ---
-  Widget _buildTopPlayersGrid(bool isDesktop, bool isTablet) {
-    final players = _topPlayers.take(4).toList();
-    if (players.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    const avatarColors = [
-      Color(0xFF99F6E4),
-      Color(0xFFFBCFE8),
-      Color(0xFFBAE6FD),
-      Color(0xFFE2E8F0),
-    ];
-
-    final cards = List.generate(players.length, (i) {
-      final p = players[i];
-      return BattlePlayerCard(
-        rank: p.rank,
-        name: p.name,
-        score: p.score,
-        avatarBgColor: avatarColors[i % avatarColors.length],
-      );
-    });
-
-    if (isDesktop) {
-      return Row(
-        children: [
-          for (int i = 0; i < cards.length; i++) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Expanded(child: cards[i]),
-          ],
-        ],
-      );
-    }
-
-    // Mobile / Tablet safe 2-column grid (guards against < 4 cards)
-    if (cards.isEmpty) return const SizedBox.shrink();
-    return Column(
-      children: [
-        for (int i = 0; i < cards.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: cards[i]),
-              const SizedBox(width: 8),
-              if (i + 1 < cards.length)
-                Expanded(child: cards[i + 1])
-              else
-                const Spacer(),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-
-  // --- Daily Missions Grid (4 Cards) ---
-  Widget _buildDailyMissionsGrid(bool isDesktop, bool isTablet) {
-    final missions = _missions.take(4).toList();
-
-    final cards = missions.map((m) {
-      return BattleMissionCard(
-        icon: _getMissionIcon(m.iconKey),
-        iconColor: _getMissionIconColor(m.iconKey),
-        iconBgColor: _getMissionIconBg(m.iconKey),
-        title: m.title,
-        currentProgress: m.currentProgress,
-        targetProgress: m.targetProgress,
-        rewardCoins: m.rewardCoins,
-        isClaimed: m.isClaimed,
-        onClaim: () => _claimMissionReward(m),
-      );
-    }).toList();
-
-    if (isDesktop) {
-      return Row(
-        children: [
-          for (int i = 0; i < cards.length; i++) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Expanded(child: cards[i]),
-          ],
-        ],
-      );
-    }
-
-    // Mobile / Tablet safe 2-column grid
-    if (cards.isEmpty) return const SizedBox.shrink();
-    return Column(
-      children: [
-        for (int i = 0; i < cards.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: cards[i]),
-              const SizedBox(width: 8),
-              if (i + 1 < cards.length)
-                Expanded(child: cards[i + 1])
-              else
-                const Spacer(),
-            ],
-          ),
-        ],
       ],
     );
   }
@@ -1866,7 +1778,8 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
         subtitle: 'Create a private 1v1 room or join with code',
         leadingIcon: const GlossyIconPod(
           icon: Icons.meeting_room_rounded,
-          color: Color(0xFFF97316),
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF57C08),
           size: 38,
           iconSize: 20,
           radius: 12,
@@ -2071,17 +1984,62 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                 ),
                 const SizedBox(height: 10),
               ],
-              AppButton(
-                label: 'Generate Room Code',
-                size: AppButtonSize.medium,
-                variant: AppButtonVariant.primary,
-                glossy: true,
-                fullWidth: true,
-                isLoading: _isSubmitting,
-                backgroundColor: const Color(0xFFF97316),
-                foregroundColor: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                onPressed: _isSubmitting ? null : _handleCreateRoom,
+              Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).pop(),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          height: 44,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFFFFFF), Color(0xFFEDF2FA)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppGlossyColors.divider,
+                              width: 1.4,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppGlossyColors.navyHeading,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: AppButton(
+                      label: 'Generate Room Code',
+                      size: AppButtonSize.medium,
+                      variant: AppButtonVariant.primary,
+                      glossy: true,
+                      gradient: AppGlossyGradients.amber,
+                      fullWidth: true,
+                      height: 44,
+                      isLoading: _isSubmitting,
+                      backgroundColor: const Color(0xFFF57C08),
+                      foregroundColor: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      onPressed: _isSubmitting ? null : _handleCreateRoom,
+                    ),
+                  ),
+                ],
               ),
             ] else ...[
               const Text(
@@ -2145,17 +2103,61 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
                 ),
                 const SizedBox(height: 10),
               ],
-              AppButton(
-                label: 'Join Arena',
-                size: AppButtonSize.medium,
-                variant: AppButtonVariant.primary,
-                glossy: true,
-                fullWidth: true,
-                isLoading: _isSubmitting,
-                backgroundColor: const Color(0xFF10B981),
-                foregroundColor: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                onPressed: _isSubmitting ? null : _handleJoinRoom,
+              Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).pop(),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          height: 44,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFFFFFF), Color(0xFFEDF2FA)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppGlossyColors.divider,
+                              width: 1.4,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppGlossyColors.navyHeading,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: AppButton(
+                      label: 'Join Arena',
+                      size: AppButtonSize.medium,
+                      variant: AppButtonVariant.primary,
+                      glossy: true,
+                      fullWidth: true,
+                      height: 44,
+                      isLoading: _isSubmitting,
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      onPressed: _isSubmitting ? null : _handleJoinRoom,
+                    ),
+                  ),
+                ],
               ),
             ],
           ],
@@ -2181,7 +2183,8 @@ class _CustomRoomDialogState extends State<_CustomRoomDialog> {
           alignment: Alignment.center,
           decoration: isSelected
               ? AppGlossyDecorations.glossyButton(
-                  color: const Color(0xFFF97316),
+                  color: const Color(0xFFF57C08),
+                  gradient: AppGlossyGradients.amber,
                   radius: 12,
                   blur: 10,
                   dy: 3,
