@@ -162,28 +162,21 @@ class ProfileStreakBanner extends StatelessWidget {
   }
 
   // ---------------------------------------------------------------------------
-  // 3D Glowing Flame Icon
+  // 3D Glossy Flame Icon Pod
   // ---------------------------------------------------------------------------
   Widget _buildFlameIcon() {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const RadialGradient(
-          colors: [Color(0xFFEA580C), Color(0xFFC2410C), Color(0xFF7C2D12)],
-        ),
-        border: Border.all(color: const Color(0xFFFB923C), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x60F97316),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
+    return const GlossyIconPod(
+      icon: Icons.local_fire_department_rounded,
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFFB224), Color(0xFFF97316), Color(0xFFC2410C)],
       ),
-      alignment: Alignment.center,
-      child: const Text('🔥', style: TextStyle(fontSize: 22)),
+      color: Color(0xFFF97316),
+      size: 46,
+      iconSize: 26,
+      circle: true,
+      showShadow: true,
     );
   }
 
@@ -303,23 +296,14 @@ class ProfileStreakBanner extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: const Color(0xFF7C3AED).withAlpha(40),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: const Color(0xFF8B5CF6).withAlpha(80),
-              width: 1,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.calendar_month_rounded,
-            color: Color(0xFFA78BFA),
-            size: 20,
-          ),
+        const GlossyIconPod(
+          icon: Icons.calendar_month_rounded,
+          gradient: AppGlossyGradients.purple,
+          color: Color(0xFF8B5CF6),
+          size: 38,
+          iconSize: 20,
+          radius: 12,
+          showShadow: true,
         ),
         const SizedBox(width: 8),
         Column(

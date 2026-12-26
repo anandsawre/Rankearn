@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 
-/// Interactive Modals and Dialogs for the Rankearn Profile Dashboard
+/// Interactive Glossy Porcelain Modals and Dialogs for the Rankearn Profile Tab.
 class ProfileModals {
   ProfileModals._();
 
@@ -36,27 +36,22 @@ class ProfileModals {
           child: AppBottomSheet(
             title: 'Edit Profile',
             subtitle: 'Update your display name, contact & target exam',
-            leadingIcon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.brandGreen.withValues(alpha: 0.12),
-                borderRadius: AppRadii.borderMd,
-              ),
-              child: const Icon(
-                Icons.person_rounded,
-                color: AppColors.brandGreen,
-                size: 20,
-              ),
+            leadingIcon: const GlossyIconPod(
+              icon: Icons.person_rounded,
+              gradient: AppGlossyGradients.emerald,
+              color: Color(0xFF10B981),
+              size: 40,
+              iconSize: 21,
+              radius: 12,
             ),
+            glossy: true,
+            accentColor: const Color(0xFF10B981),
             showCloseButton: false,
-            bottomAction: AppButton(
+            bottomAction: _glossyCtaButton(
               label: 'Save Changes',
-              variant: AppButtonVariant.primary,
-              fullWidth: true,
-              backgroundColor: AppColors.brandGreen,
-              foregroundColor: Colors.white,
-              borderRadius: AppRadii.borderMd,
-              onPressed: () {
+              gradient: AppGlossyGradients.emerald,
+              glowColor: const Color(0xFF19960B),
+              onTap: () {
                 final updated = profile.copyWith(
                   name: nameCtrl.text.trim().isNotEmpty
                       ? nameCtrl.text.trim()
@@ -80,35 +75,57 @@ class ProfileModals {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Name field
-                _buildTextField(
+                AppTextField(
                   label: 'Full Name',
                   controller: nameCtrl,
-                  icon: Icons.person_rounded,
+                  prefixIcon: const Icon(
+                    Icons.person_rounded,
+                    size: 20,
+                    color: Color(0xFF2563EB),
+                  ),
+                  glossy: true,
+                  focusedBorderColor: const Color(0xFF2563EB),
+                  cursorColor: const Color(0xFF2563EB),
                 ),
                 const SizedBox(height: 14),
-
-                // Phone field
-                _buildTextField(
+                AppTextField(
                   label: 'Phone Number',
                   controller: phoneCtrl,
-                  icon: Icons.phone_rounded,
+                  prefixIcon: const Icon(
+                    Icons.phone_rounded,
+                    size: 20,
+                    color: Color(0xFF10B981),
+                  ),
+                  keyboardType: TextInputType.phone,
+                  glossy: true,
+                  focusedBorderColor: const Color(0xFF10B981),
+                  cursorColor: const Color(0xFF10B981),
                 ),
                 const SizedBox(height: 14),
-
-                // Location field
-                _buildTextField(
+                AppTextField(
                   label: 'Location / State',
                   controller: stateCtrl,
-                  icon: Icons.location_on_rounded,
+                  prefixIcon: const Icon(
+                    Icons.location_on_rounded,
+                    size: 20,
+                    color: Color(0xFFF59E0B),
+                  ),
+                  glossy: true,
+                  focusedBorderColor: const Color(0xFFF59E0B),
+                  cursorColor: const Color(0xFFF59E0B),
                 ),
                 const SizedBox(height: 14),
-
-                // Target Exam / Role field
-                _buildTextField(
+                AppTextField(
                   label: 'Target Exam / Role',
                   controller: examCtrl,
-                  icon: Icons.school_rounded,
+                  prefixIcon: const Icon(
+                    Icons.school_rounded,
+                    size: 20,
+                    color: Color(0xFF7C3AED),
+                  ),
+                  glossy: true,
+                  focusedBorderColor: const Color(0xFF7C3AED),
+                  cursorColor: const Color(0xFF7C3AED),
                 ),
               ],
             ),
@@ -119,108 +136,69 @@ class ProfileModals {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. NOTIFICATION SETTINGS MODAL
+  // 2. NOTIFICATION SETTINGS MODAL (Fixes switch state reset bug!)
   // ---------------------------------------------------------------------------
   static void showNotificationSettings({required BuildContext context}) {
-    showModalBottomSheet(
+    bool pushEnabled = true;
+    bool quizAlerts = true;
+    bool battleAlerts = true;
+    bool coinAlerts = true;
+
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            bool pushEnabled = true;
-            bool quizAlerts = true;
-            bool battleAlerts = true;
-            bool coinAlerts = true;
-
-            return Material(
-              color: Colors.white,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(24),
+            return AppBottomSheet(
+              title: 'Notification Settings',
+              subtitle: 'Choose which alerts you want to receive',
+              leadingIcon: const GlossyIconPod(
+                icon: Icons.notifications_active_rounded,
+                gradient: AppGlossyGradients.blue,
+                color: Color(0xFF0284C7),
+                size: 40,
+                iconSize: 20,
+                radius: 12,
               ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.notifications_active_rounded,
-                          color: Color(0xFF0284C7),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Notification Settings',
-                            style: AppTypography.sectionHeading,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () => Navigator.pop(ctx),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    SwitchListTile(
-                      title: const Text(
-                        'Push Notifications',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        'Receive important alerts and announcements',
-                        style: AppTypography.supporting,
-                      ),
-                      value: pushEnabled,
-                      activeThumbColor: const Color(0xFF10B981),
-                      onChanged: (v) => setModalState(() => pushEnabled = v),
-                    ),
-                    SwitchListTile(
-                      title: const Text(
-                        'Test & Quiz Alerts',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        'Upcoming live contests and daily tests',
-                        style: AppTypography.supporting,
-                      ),
-                      value: quizAlerts,
-                      activeThumbColor: const Color(0xFF10B981),
-                      onChanged: (v) => setModalState(() => quizAlerts = v),
-                    ),
-                    SwitchListTile(
-                      title: const Text(
-                        '1v1 Battle Challenges',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        'Notify when opponents challenge you',
-                        style: AppTypography.supporting,
-                      ),
-                      value: battleAlerts,
-                      activeThumbColor: const Color(0xFF10B981),
-                      onChanged: (v) => setModalState(() => battleAlerts = v),
-                    ),
-                    SwitchListTile(
-                      title: const Text(
-                        'Coins & Wallet Alerts',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        'Earnings, bonus credits and reward redemptions',
-                        style: AppTypography.supporting,
-                      ),
-                      value: coinAlerts,
-                      activeThumbColor: const Color(0xFF10B981),
-                      onChanged: (v) => setModalState(() => coinAlerts = v),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                ),
+              glossy: true,
+              accentColor: const Color(0xFF0284C7),
+              showCloseButton: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _glossySwitchTile(
+                    icon: Icons.notifications_rounded,
+                    color: const Color(0xFF0284C7),
+                    title: 'Push Notifications',
+                    subtitle: 'Receive important alerts and announcements',
+                    value: pushEnabled,
+                    onChanged: (v) => setModalState(() => pushEnabled = v),
+                  ),
+                  _glossySwitchTile(
+                    icon: Icons.quiz_rounded,
+                    color: const Color(0xFF7C3AED),
+                    title: 'Test & Quiz Alerts',
+                    subtitle: 'Upcoming live contests and daily tests',
+                    value: quizAlerts,
+                    onChanged: (v) => setModalState(() => quizAlerts = v),
+                  ),
+                  _glossySwitchTile(
+                    icon: Icons.sports_esports_rounded,
+                    color: const Color(0xFFEC4899),
+                    title: '1v1 Battle Challenges',
+                    subtitle: 'Notify when opponents challenge you',
+                    value: battleAlerts,
+                    onChanged: (v) => setModalState(() => battleAlerts = v),
+                  ),
+                  _glossySwitchTile(
+                    icon: Icons.monetization_on_rounded,
+                    color: const Color(0xFFF59E0B),
+                    title: 'Coins & Wallet Alerts',
+                    subtitle: 'Earnings, bonus credits and reward redemptions',
+                    value: coinAlerts,
+                    onChanged: (v) => setModalState(() => coinAlerts = v),
+                  ),
+                ],
               ),
             );
           },
@@ -233,92 +211,64 @@ class ProfileModals {
   // 3. APP SETTINGS MODAL
   // ---------------------------------------------------------------------------
   static void showAppSettings({required BuildContext context}) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return Material(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.tune_rounded, color: Color(0xFF4F46E5)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'App Settings',
-                        style: AppTypography.sectionHeading,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+        return AppBottomSheet(
+          title: 'App Settings',
+          subtitle: 'Language, sound effects & haptic feedback',
+          leadingIcon: const GlossyIconPod(
+            icon: Icons.tune_rounded,
+            gradient: AppGlossyGradients.purple,
+            color: Color(0xFF4F46E5),
+            size: 40,
+            iconSize: 20,
+            radius: 12,
+          ),
+          glossy: true,
+          accentColor: const Color(0xFF4F46E5),
+          showCloseButton: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _glossyInfoTile(
+                icon: Icons.language_rounded,
+                color: const Color(0xFF2563EB),
+                title: 'Language',
+                subtitle: 'English (Default)',
+                trailing: const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppGlossyColors.navyBody,
+                ),
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Language switched to English (US)'),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
+                  );
+                },
+              ),
+              _glossyInfoTile(
+                icon: Icons.volume_up_rounded,
+                color: const Color(0xFF10B981),
+                title: 'Sound Effects & Audio',
+                subtitle: 'Quiz timers and battle victory sound',
+                trailing: const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF10B981),
                 ),
-                const SizedBox(height: 12),
-                ListTile(
-                  leading: const Icon(
-                    Icons.language_rounded,
-                    color: Color(0xFF2563EB),
-                  ),
-                  title: const Text(
-                    'Language',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text('English (Default)'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Language switched to English (US)'),
-                      ),
-                    );
-                  },
+              ),
+              _glossyInfoTile(
+                icon: Icons.vibration_rounded,
+                color: const Color(0xFFF59E0B),
+                title: 'Haptic Vibration',
+                subtitle: 'Tactile feedback on correct/wrong answers',
+                trailing: const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF10B981),
                 ),
-                ListTile(
-                  leading: const Icon(
-                    Icons.volume_up_rounded,
-                    color: Color(0xFF10B981),
-                  ),
-                  title: const Text(
-                    'Sound Effects & Audio',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text('Quiz timers and battle victory sound'),
-                  trailing: const Icon(
-                    Icons.check_circle_rounded,
-                    color: Color(0xFF10B981),
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(
-                    Icons.vibration_rounded,
-                    color: Color(0xFFF59E0B),
-                  ),
-                  title: const Text(
-                    'Haptic Vibration',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Tactile feedback on correct/wrong answers',
-                  ),
-                  trailing: const Icon(
-                    Icons.check_circle_rounded,
-                    color: Color(0xFF10B981),
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
@@ -332,56 +282,54 @@ class ProfileModals {
     required BuildContext context,
     required String referralCode,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        return AppBottomSheet(
+          title: 'Invite Friends & Earn 100 Coins',
+          subtitle: 'Both of you earn 100 bonus coins on signup',
+          leadingIcon: const GlossyIconPod(
+            icon: Icons.card_giftcard_rounded,
+            gradient: AppGlossyGradients.emerald,
+            color: Color(0xFF059669),
+            size: 40,
+            iconSize: 20,
+            radius: 12,
           ),
-          padding: const EdgeInsets.all(22),
+          glossy: true,
+          accentColor: const Color(0xFF10B981),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFECFDF5),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.card_giftcard_rounded,
-                  color: Color(0xFF059669),
-                  size: 30,
-                ),
+              const SizedBox(height: 4),
+              const GlossyIconPod(
+                icon: Icons.card_giftcard_rounded,
+                gradient: AppGlossyGradients.emerald,
+                color: Color(0xFF10B981),
+                size: 60,
+                iconSize: 30,
+                circle: true,
+                showShadow: true,
               ),
               const SizedBox(height: 12),
               Text(
-                'Invite Friends & Earn 100 Coins',
-                style: AppTypography.sectionHeading,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Share your unique referral code with friends. Both of you receive 100 Bonus Coins on sign-up!',
-                style: AppTypography.supporting,
+                'Share your unique referral code with friends and earn bonus coins together!',
+                style: AppTypography.supporting.copyWith(
+                  color: AppGlossyColors.navyBody,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 18),
-
-              // Code Box with Copy Button
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                decoration: AppGlossyDecorations.porcelainCard(
+                  radius: 16,
+                  accent: const Color(0xFF10B981),
+                  borderWidth: 1.6,
+                  topAlpha: 22,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -391,27 +339,28 @@ class ProfileModals {
                       children: [
                         Text(
                           'YOUR REFERRAL CODE',
-                          style: AppTypography.microTag,
+                          style: AppTypography.microTag.copyWith(
+                            color: const Color(0xFF047857),
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           referralCode,
                           style: AppTypography.metricValue.copyWith(
                             letterSpacing: 1.5,
+                            color: AppGlossyColors.navyHeading,
                           ),
                         ),
                       ],
                     ),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF10B981),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        elevation: 0,
-                      ),
-                      onPressed: () {
+                    _glossyCtaButton(
+                      label: 'Copy',
+                      icon: Icons.copy_rounded,
+                      gradient: AppGlossyGradients.emerald,
+                      glowColor: const Color(0xFF19960B),
+                      compact: true,
+                      onTap: () {
                         Clipboard.setData(ClipboardData(text: referralCode));
                         Navigator.pop(ctx);
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -419,16 +368,14 @@ class ProfileModals {
                             content: Text(
                               'Referral code $referralCode copied to clipboard!',
                             ),
+                            backgroundColor: const Color(0xFF00B96B),
                           ),
                         );
                       },
-                      icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy'),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
             ],
           ),
         );
@@ -454,28 +401,40 @@ class ProfileModals {
       'College Graduate',
     ];
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        return AppBottomSheet(
+          title: 'Select Your Target Exam / Role',
+          subtitle: 'Personalize tests, battles & recommendations',
+          leadingIcon: const GlossyIconPod(
+            icon: Icons.school_rounded,
+            gradient: AppGlossyGradients.purple,
+            color: Color(0xFF7C3AED),
+            size: 40,
+            iconSize: 20,
+            radius: 12,
           ),
-          padding: const EdgeInsets.all(20),
+          glossy: true,
+          accentColor: const Color(0xFF7C3AED),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Select Your Target Exam / Role',
-                style: AppTypography.sectionHeading,
-              ),
-              const SizedBox(height: 12),
-              ...roles.map((role) {
-                final isSelected = profile.examPreparingFor == role;
-                return ListTile(
+            children: roles.map((role) {
+              final isSelected = profile.examPreparingFor == role;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                decoration: AppGlossyDecorations.porcelainCard(
+                  radius: 14,
+                  accent: isSelected
+                      ? const Color(0xFF10B981)
+                      : const Color(0xFF94A3B8),
+                  borderWidth: isSelected ? 1.8 : 1.2,
+                  topAlpha: isSelected ? 26 : 10,
+                ),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   leading: Icon(
                     isSelected
                         ? Icons.check_circle_rounded
@@ -487,9 +446,9 @@ class ProfileModals {
                   title: Text(
                     role,
                     style: TextStyle(
-                      fontWeight: isSelected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
+                      fontWeight:
+                          isSelected ? FontWeight.w800 : FontWeight.w600,
+                      color: AppGlossyColors.navyHeading,
                     ),
                   ),
                   onTap: () {
@@ -497,9 +456,9 @@ class ProfileModals {
                     onSave(updated);
                     Navigator.pop(ctx);
                   },
-                );
-              }),
-            ],
+                ),
+              );
+            }).toList(),
           ),
         );
       },
@@ -514,85 +473,229 @@ class ProfileModals {
     required String title,
     required String content,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return Container(
-          height: MediaQuery.of(ctx).size.height * 0.65,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        return AppBottomSheet(
+          title: title,
+          leadingIcon: const GlossyIconPod(
+            icon: Icons.info_rounded,
+            gradient: AppGlossyGradients.blue,
+            color: Color(0xFF2563EB),
+            size: 38,
+            iconSize: 20,
+            radius: 11,
           ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(title, style: AppTypography.sectionHeading),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const Divider(height: 20),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Text(content, style: AppTypography.bodyMedium),
-                ),
-              ),
-            ],
+          glossy: true,
+          accentColor: const Color(0xFF2563EB),
+          showCloseButton: true,
+          child: Text(
+            content,
+            style: AppTypography.bodyMedium.copyWith(
+              color: AppGlossyColors.navyBody,
+              height: 1.5,
+            ),
           ),
         );
       },
     );
   }
 
-  static Widget _buildTextField({
-    required String label,
-    required TextEditingController controller,
+  // ---------------------------------------------------------------------------
+  // SHARED GLOSSY HELPERS
+  // ---------------------------------------------------------------------------
+  static Widget _glossySwitchTile({
     required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTypography.labelLarge),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          cursorColor: AppColors.brandGreen,
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, size: 20, color: AppColors.textMuted),
-            filled: true,
-            fillColor: Colors.white,
-            focusColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: color,
+        borderWidth: 1.4,
+        topAlpha: 20,
+      ),
+      child: Row(
+        children: [
+          GlossyIconPod(
+            icon: icon,
+            gradient: AppGlossyGradients.glossyFromColor(color),
+            color: color,
+            size: 38,
+            iconSize: 19,
+            radius: 11,
+            showShadow: false,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                    color: AppGlossyColors.navyHeading,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: AppTypography.supporting.copyWith(
+                    color: AppGlossyColors.navyBody,
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
             ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.borderStrong),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.brandGreen,
-                width: 1.8,
-              ),
+          ),
+          Switch(
+            value: value,
+            activeThumbColor: Colors.white,
+            activeTrackColor: const Color(0xFF10B981),
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget _glossyInfoTile({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: color,
+        borderWidth: 1.4,
+        topAlpha: 20,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              children: [
+                GlossyIconPod(
+                  icon: icon,
+                  gradient: AppGlossyGradients.glossyFromColor(color),
+                  color: color,
+                  size: 38,
+                  iconSize: 19,
+                  radius: 11,
+                  showShadow: false,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                          color: AppGlossyColors.navyHeading,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: AppTypography.supporting.copyWith(
+                          color: AppGlossyColors.navyBody,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ?trailing,
+              ],
             ),
           ),
         ),
-      ],
+      ),
+    );
+  }
+
+  static Widget _glossyCtaButton({
+    required String label,
+    IconData? icon,
+    required Gradient gradient,
+    required Color glowColor,
+    bool compact = false,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.78),
+              width: 1.3,
+            ),
+            boxShadow: AppGlossyShadows.glow(glowColor, blur: 10, dy: 3),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.36,
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 16 : 20,
+                    vertical: compact ? 10 : 13,
+                  ),
+                  child: Row(
+                    mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, size: 16, color: Colors.white),
+                        const SizedBox(width: 6),
+                      ],
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: compact ? 13 : 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

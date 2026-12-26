@@ -93,19 +93,25 @@ class ProfileSettingsList extends StatelessWidget {
           children: [
             // Card Header Inside
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.settings_rounded,
-                    size: 22,
-                    color: AppColors.textPrimary,
+                  const GlossyIconPod(
+                    icon: Icons.settings_rounded,
+                    gradient: AppGlossyGradients.blue,
+                    color: Color(0xFF2563EB),
+                    size: 32,
+                    iconSize: 17,
+                    radius: 10,
+                    showShadow: true,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Account & Settings',
-                      style: AppTypography.cardHeading,
+                      style: AppTypography.cardHeading.copyWith(
+                        color: AppGlossyColors.navyHeading,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -183,16 +189,22 @@ class ProfileSettingsList extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.description_outlined,
-                    size: 20,
-                    color: AppColors.textPrimary,
+                  const GlossyIconPod(
+                    icon: Icons.description_rounded,
+                    gradient: AppGlossyGradients.purple,
+                    color: Color(0xFF7C3AED),
+                    size: 32,
+                    iconSize: 17,
+                    radius: 10,
+                    showShadow: true,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Legal & About',
-                      style: AppTypography.cardHeading,
+                      style: AppTypography.cardHeading.copyWith(
+                        color: AppGlossyColors.navyHeading,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -202,20 +214,23 @@ class ProfileSettingsList extends StatelessWidget {
             ),
             _buildDivider(),
             _buildSimpleNavRow(
-              icon: Icons.description_outlined,
+              icon: Icons.description_rounded,
+              accent: const Color(0xFF2563EB),
               title: 'Terms & Conditions',
               onTap: onTermsConditions,
             ),
             _buildDivider(),
             _buildSimpleNavRow(
-              icon: Icons.shield_outlined,
+              icon: Icons.shield_rounded,
+              accent: const Color(0xFF10B981),
               title: 'Privacy Policy',
               onTap: onPrivacyPolicy,
             ),
             if (onContactUs != null) ...[
               _buildDivider(),
               _buildSimpleNavRow(
-                icon: Icons.mail_outline_rounded,
+                icon: Icons.mail_rounded,
+                accent: const Color(0xFFF59E0B),
                 title: 'Contact Us',
                 onTap: onContactUs!,
               ),
@@ -224,13 +239,15 @@ class ProfileSettingsList extends StatelessWidget {
               _buildDivider(),
               _buildSimpleNavRow(
                 icon: Icons.public_rounded,
+                accent: const Color(0xFFEC4899),
                 title: 'Social Handles',
                 onTap: onSocialHandles!,
               ),
             ],
             _buildDivider(),
             _buildSimpleNavRow(
-              icon: Icons.info_outline_rounded,
+              icon: Icons.info_rounded,
+              accent: const Color(0xFF6366F1),
               title: 'About Rankearn',
               trailingText: appVersion,
               onTap: onAboutRankearn,
@@ -242,11 +259,12 @@ class ProfileSettingsList extends StatelessWidget {
   }
 
   // ---------------------------------------------------------------------------
-  // SECTION 3: Full-width Pink/Coral Logout Button
+  // SECTION 3: Full-width Glossy Pink/Coral Logout Button
   // ---------------------------------------------------------------------------
   Widget _buildLogoutButton(BuildContext context) {
     return Material(
       color: Colors.transparent,
+      borderRadius: BorderRadius.circular(18),
       child: InkWell(
         key: const Key('profile_logout_button'),
         onTap: () => _confirmLogout(context),
@@ -255,34 +273,43 @@ class ProfileSettingsList extends StatelessWidget {
           width: double.infinity,
           height: 52,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [
-                Color(0xFFFF4778), // Coral pink from reference
-                Color(0xFFF43F5E), // Vibrant rose
-              ],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: AppGlossyGradients.crimson,
             borderRadius: BorderRadius.circular(18),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x28FF4778),
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.72),
+              width: 1.4,
+            ),
+            boxShadow: AppGlossyShadows.glow(
+              const Color(0xFFE11D48),
+              blur: 14,
+              dy: 4,
+            ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.lock_open_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text('Logout', style: AppTypography.buttonText),
-            ],
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(17),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.34,
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.lock_open_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Text('Logout', style: AppTypography.buttonText),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -292,62 +319,143 @@ class ProfileSettingsList extends StatelessWidget {
   void _confirmLogout(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Row(
-            children: [
-              const Icon(
-                Icons.logout_rounded,
-                color: AppColors.brandPink,
-                size: 24,
-              ),
-              const SizedBox(width: 10),
-              Text('Logout', style: AppTypography.titleLarge),
-            ],
-          ),
-          content: Text(
-            'Are you sure you want to sign out from your Rankearn account?',
-            style: AppTypography.bodyMedium,
-          ),
-          actionsPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 12,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('Cancel', style: AppTypography.labelLarge),
+      builder: (dialogCtx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 380),
+            padding: const EdgeInsets.all(22),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 26,
+              accent: const Color(0xFFE11D48),
+              borderWidth: 2.0,
+              topAlpha: 22,
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brandPink,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const GlossyIconPod(
+                  icon: Icons.logout_rounded,
+                  gradient: AppGlossyGradients.crimson,
+                  color: Color(0xFFE11D48),
+                  size: 56,
+                  iconSize: 28,
+                  circle: true,
+                  showShadow: true,
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 10,
+                const SizedBox(height: 14),
+                Text(
+                  'Logout?',
+                  style: AppTypography.titleLarge.copyWith(
+                    color: AppGlossyColors.navyHeading,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-                elevation: 0,
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-                onLogout();
-              },
-              child: Text('Sign Out', style: AppTypography.buttonText),
+                const SizedBox(height: 6),
+                Text(
+                  'Are you sure you want to sign out from your Rankearn account?',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppGlossyColors.navyBody,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          onTap: () => Navigator.pop(dialogCtx),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            height: 44,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFFFFFFFF), Color(0xFFEEF3FC)],
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFFD8E2F2),
+                                width: 1.4,
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: AppTypography.labelLarge.copyWith(
+                                color: AppGlossyColors.navyHeading,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.pop(dialogCtx);
+                            onLogout();
+                          },
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            height: 44,
+                            decoration: BoxDecoration(
+                              gradient: AppGlossyGradients.crimson,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.72),
+                                width: 1.2,
+                              ),
+                              boxShadow: AppGlossyShadows.glow(
+                                const Color(0xFFE11D48),
+                                blur: 10,
+                                dy: 3,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(13),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  const Positioned.fill(
+                                    child: GlossySheenOverlay(
+                                      heightFraction: 0.48,
+                                      opacity: 0.34,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Sign Out',
+                                    style: AppTypography.buttonText,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
   }
 
   // ---------------------------------------------------------------------------
-  // Row Builders
+  // Row Builders (Glossy Icon Pods)
   // ---------------------------------------------------------------------------
   Widget _buildSettingRow({
     required IconData icon,
@@ -362,34 +470,55 @@ class ProfileSettingsList extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Icon(icon, color: iconColor, size: 24),
+              GlossyIconPod(
+                icon: icon,
+                gradient: AppGlossyGradients.glossyFromColor(iconColor),
+                color: iconColor,
+                size: 42,
+                iconSize: 21,
+                circle: true,
+                showShadow: true,
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: AppTypography.titleSmall),
+                    Text(
+                      title,
+                      style: AppTypography.titleSmall.copyWith(
+                        color: AppGlossyColors.navyHeading,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(subtitle, style: AppTypography.supporting),
+                    Text(
+                      subtitle,
+                      style: AppTypography.supporting.copyWith(
+                        color: AppGlossyColors.navyBody,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textMuted,
-                size: 20,
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: iconColor.withValues(alpha: 0.10),
+                  border: Border.all(
+                    color: iconColor.withValues(alpha: 0.22),
+                    width: 1,
+                  ),
+                ),
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: iconColor,
+                  size: 17,
+                ),
               ),
             ],
           ),
@@ -400,6 +529,7 @@ class ProfileSettingsList extends StatelessWidget {
 
   Widget _buildSimpleNavRow({
     required IconData icon,
+    required Color accent,
     required String title,
     String? trailingText,
     required VoidCallback onTap,
@@ -409,18 +539,50 @@ class ProfileSettingsList extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.textPrimary, size: 22),
-              const SizedBox(width: 14),
-              Expanded(child: Text(title, style: AppTypography.titleSmall)),
+              GlossyIconPod(
+                icon: icon,
+                gradient: AppGlossyGradients.glossyFromColor(accent),
+                color: accent,
+                size: 32,
+                iconSize: 16,
+                radius: 10,
+                showShadow: false,
+              ),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.titleSmall.copyWith(
+                    color: AppGlossyColors.navyHeading,
+                  ),
+                ),
+              ),
               if (trailingText != null)
-                Text(trailingText, style: AppTypography.supporting)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF2FF),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: const Color(0xFFC7D2FE)),
+                  ),
+                  child: Text(
+                    trailingText,
+                    style: AppTypography.microTag.copyWith(
+                      color: const Color(0xFF4338CA),
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                )
               else
                 const Icon(
                   Icons.chevron_right_rounded,
-                  color: AppColors.textMuted,
+                  color: AppGlossyColors.navyBody,
                   size: 20,
                 ),
             ],

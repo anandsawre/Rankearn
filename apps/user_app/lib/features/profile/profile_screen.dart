@@ -155,59 +155,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _openAvatarPicker() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Change Profile Photo', style: AppTypography.cardHeading),
-              const SizedBox(height: 6),
-              Text(
-                'Auto-compressed to ≤ 20 KB for fast loading',
-                style: AppTypography.supporting,
-              ),
-              const SizedBox(height: 14),
-              ListTile(
-                leading: const Icon(
-                  Icons.cloud_upload_rounded,
-                  color: Color(0xFF2563EB),
-                ),
-                title: const Text(
-                  'Upload Photo (Gallery / Files)',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: const Text('Any size image — saved under 20 KB'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _pickAndUploadAvatar();
-                },
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.face_rounded,
-                  color: Color(0xFF7C3AED),
-                ),
-                title: const Text(
-                  'Use Rankearn 3D Avatar (Default)',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _resetAvatarToDefault();
-                },
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (ctx) => AppBottomSheet(
+        title: 'Change Profile Photo',
+        subtitle: 'Auto-compressed to ≤ 20 KB for fast loading',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.camera_alt_rounded,
+          gradient: AppGlossyGradients.purple,
+          color: Color(0xFF7C3AED),
+          size: 40,
+          iconSize: 20,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFF7C3AED),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildSheetActionTile(
+              icon: Icons.cloud_upload_rounded,
+              color: const Color(0xFF2563EB),
+              title: 'Upload Photo (Gallery / Files)',
+              subtitle: 'Any size image — saved under 20 KB',
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndUploadAvatar();
+              },
+            ),
+            const SizedBox(height: 10),
+            _buildSheetActionTile(
+              icon: Icons.face_rounded,
+              color: const Color(0xFF7C3AED),
+              title: 'Use Rankearn 3D Avatar (Default)',
+              subtitle: 'Restore built-in student portrait',
+              onTap: () {
+                Navigator.pop(ctx);
+                _resetAvatarToDefault();
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -220,121 +209,111 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showRankDetails() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFEFF6FF),
-                ),
-                child: const Icon(
-                  Icons.military_tech_rounded,
-                  color: Color(0xFF1D4ED8),
-                  size: 32,
-                ),
+      builder: (ctx) => AppBottomSheet(
+        title: 'All-India Rank #1256',
+        subtitle: 'Top 5% of active test aspirants in India',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.military_tech_rounded,
+          gradient: AppGlossyGradients.blue,
+          color: Color(0xFF1D4ED8),
+          size: 40,
+          iconSize: 22,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFF2563EB),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const GlossyIconPod(
+              icon: Icons.military_tech_rounded,
+              gradient: AppGlossyGradients.blue,
+              color: Color(0xFF1D4ED8),
+              size: 62,
+              iconSize: 34,
+              circle: true,
+              showShadow: true,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Earn 744 more points to unlock Rank #1000 and enter the Elite League!',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppGlossyColors.navyBody,
               ),
-              const SizedBox(height: 12),
-              Text('All-India Rank #1256', style: AppTypography.sectionHeading),
-              const SizedBox(height: 6),
-              Text(
-                'Top 5% of all active test aspirants in India. Earn 744 more points to unlock Rank #1000 and enter the Elite League!',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMedium,
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E3A8A),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    widget.onNavigateToTab?.call(UserNavTab.tests);
-                  },
-                  child: const Text(
-                    'Take Tests to Boost Rank',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+            ),
+            const SizedBox(height: 18),
+            _buildGlossySheetButton(
+              label: 'Take Tests to Boost Rank',
+              gradient: AppGlossyGradients.blue,
+              glowColor: const Color(0xFF0677E8),
+              onTap: () {
+                Navigator.pop(ctx);
+                widget.onNavigateToTab?.call(UserNavTab.tests);
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   void _showStreakDetails() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('🔥', style: TextStyle(fontSize: 42)),
-              const SizedBox(height: 10),
-              Text(
-                '7 Days Active Streak!',
-                style: AppTypography.sectionHeading,
+      builder: (ctx) => AppBottomSheet(
+        title: '7 Days Active Streak!',
+        subtitle: 'Practice consistently to unlock mega bonuses',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.local_fire_department_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF97316),
+          size: 40,
+          iconSize: 22,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFFF97316),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const GlossyIconPod(
+              icon: Icons.local_fire_department_rounded,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFB224), Color(0xFFF97316), Color(0xFFC2410C)],
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Amazing dedication! You have practiced every day this week. Complete Saturday and Sunday quizzes to claim the Weekly 50-Coin Streak Bonus!',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMedium,
+              color: Color(0xFFF97316),
+              size: 62,
+              iconSize: 34,
+              circle: true,
+              showShadow: true,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Amazing dedication! Complete Saturday and Sunday quizzes to claim the Weekly 50-Coin Streak Bonus!',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppGlossyColors.navyBody,
               ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F172A),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    widget.onNavigateToTab?.call(UserNavTab.tests);
-                  },
-                  child: const Text(
-                    'Practice Today\'s Quiz',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+            ),
+            const SizedBox(height: 18),
+            _buildGlossySheetButton(
+              label: 'Practice Today\'s Quiz',
+              gradient: AppGlossyGradients.amber,
+              glowColor: const Color(0xFFF57C08),
+              textColor: const Color(0xFF4E2305),
+              onTap: () {
+                Navigator.pop(ctx);
+                widget.onNavigateToTab?.call(UserNavTab.tests);
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -344,18 +323,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (ctx) => AppBottomSheet(
         title: 'My Learning Progress',
         subtitle: 'Your tests, accuracy & battle performance',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.brandPrimary.withValues(alpha: 0.12),
-            borderRadius: AppRadii.borderMd,
-          ),
-          child: const Icon(
-            Icons.insights_rounded,
-            color: AppColors.brandPrimary,
-            size: 20,
-          ),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.insights_rounded,
+          gradient: AppGlossyGradients.blue,
+          color: AppColors.brandPrimary,
+          size: 40,
+          iconSize: 20,
+          radius: 12,
         ),
+        glossy: true,
+        accentColor: AppColors.brandPrimary,
         showCloseButton: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -435,45 +412,125 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (ctx) => AppBottomSheet(
         title: 'My Achievements & Badges',
         subtitle: 'Unlocked milestones & membership tier',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: AppRadii.borderMd,
-          ),
-          child: const Icon(
-            Icons.emoji_events_rounded,
-            color: Color(0xFFF59E0B),
-            size: 20,
-          ),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.emoji_events_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 40,
+          iconSize: 20,
+          radius: 12,
         ),
+        glossy: true,
+        accentColor: const Color(0xFFF59E0B),
         showCloseButton: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ...badges.map(
-              (b) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: b.$4.withValues(alpha: 0.12),
-                    borderRadius: AppRadii.borderMd,
+          children: badges
+              .map(
+                (b) => Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(12),
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 16,
+                    accent: b.$4,
+                    borderWidth: 1.5,
+                    topAlpha: 22,
                   ),
-                  child: Icon(b.$3, color: b.$4, size: 22),
+                  child: Row(
+                    children: [
+                      GlossyIconPod(
+                        icon: b.$3,
+                        gradient: AppGlossyGradients.glossyFromColor(b.$4),
+                        color: b.$4,
+                        size: 42,
+                        iconSize: 22,
+                        radius: 12,
+                        showShadow: true,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              b.$1,
+                              style: AppTypography.titleSmall.copyWith(
+                                color: AppGlossyColors.navyHeading,
+                              ),
+                            ),
+                            Text(
+                              b.$2,
+                              style: AppTypography.metricLabel.copyWith(
+                                color: AppGlossyColors.navyBody,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        b.$5
+                            ? Icons.check_circle_rounded
+                            : Icons.lock_outline_rounded,
+                        color: b.$5
+                            ? const Color(0xFF10B981)
+                            : const Color(0xFF94A3B8),
+                      ),
+                    ],
+                  ),
                 ),
-                title: Text(b.$1, style: AppTypography.titleSmall),
-                subtitle: Text(b.$2, style: AppTypography.metricLabel),
-                trailing: Icon(
-                  b.$5
-                      ? Icons.check_circle_rounded
-                      : Icons.lock_outline_rounded,
-                  color: b.$5
-                      ? const Color(0xFF10B981)
-                      : const Color(0xFF94A3B8),
-                ),
+              )
+              .toList(),
+        ),
+      ),
+    );
+  }
+
+  void _showDownloads() {
+    AppBottomSheet.show(
+      context: context,
+      builder: (ctx) => AppBottomSheet(
+        title: 'Downloaded Tests & Notes',
+        subtitle: 'Available offline anytime without internet',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.download_done_rounded,
+          gradient: AppGlossyGradients.emerald,
+          color: Color(0xFF059669),
+          size: 40,
+          iconSize: 20,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFF10B981),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const GlossyIconPod(
+              icon: Icons.download_done_rounded,
+              gradient: AppGlossyGradients.emerald,
+              color: Color(0xFF059669),
+              size: 60,
+              iconSize: 30,
+              circle: true,
+              showShadow: true,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '3 full-length mock tests and 14 quick revision notes available offline.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppGlossyColors.navyBody,
               ),
+            ),
+            const SizedBox(height: 18),
+            _buildGlossySheetButton(
+              label: 'Open Offline Tests',
+              gradient: AppGlossyGradients.emerald,
+              glowColor: const Color(0xFF19960B),
+              onTap: () {
+                Navigator.pop(ctx);
+                widget.onNavigateToTab?.call(UserNavTab.tests);
+              },
             ),
           ],
         ),
@@ -481,206 +538,241 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _showDownloads() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFECFDF5),
-                ),
-                child: const Icon(
-                  Icons.download_done_rounded,
-                  color: Color(0xFF059669),
-                  size: 30,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Downloaded Tests & Notes',
-                style: AppTypography.sectionHeading,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '3 full-length mock tests and 14 quick revision notes available offline.',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMedium,
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    widget.onNavigateToTab?.call(UserNavTab.tests);
-                  },
-                  child: const Text(
-                    'Open Offline Tests',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   void _showWishlist() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFFFE4E6),
-                ),
-                child: const Icon(
-                  Icons.favorite_rounded,
-                  color: Color(0xFFE11D48),
-                  size: 30,
-                ),
+      builder: (ctx) => AppBottomSheet(
+        title: 'Saved Tests (Wishlist)',
+        subtitle: 'Bookmarked series ready to practice later',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.favorite_rounded,
+          gradient: AppGlossyGradients.crimson,
+          color: Color(0xFFE11D48),
+          size: 40,
+          iconSize: 20,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFFE11D48),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const GlossyIconPod(
+              icon: Icons.favorite_rounded,
+              gradient: AppGlossyGradients.crimson,
+              color: Color(0xFFE11D48),
+              size: 60,
+              iconSize: 30,
+              circle: true,
+              showShadow: true,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'You have 5 bookmarked test series saved to practice later.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppGlossyColors.navyBody,
               ),
-              const SizedBox(height: 12),
-              Text(
-                'Saved Tests (Wishlist)',
-                style: AppTypography.sectionHeading,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'You have 5 bookmarked test series saved to practice later.',
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMedium,
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE11D48),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    widget.onNavigateToTab?.call(UserNavTab.tests);
-                  },
-                  child: const Text(
-                    'Browse Saved Tests',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+            ),
+            const SizedBox(height: 18),
+            _buildGlossySheetButton(
+              label: 'Browse Saved Tests',
+              gradient: AppGlossyGradients.crimson,
+              glowColor: const Color(0xFFE11D48),
+              onTap: () {
+                Navigator.pop(ctx);
+                widget.onNavigateToTab?.call(UserNavTab.tests);
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   void _showUpgradePass() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('👑', style: TextStyle(fontSize: 44)),
-              const SizedBox(height: 10),
-              Text(
-                'Upgrade to Rankearn PRO',
-                style: AppTypography.sectionHeading,
-              ),
-              const SizedBox(height: 8),
-              Text(
+      builder: (ctx) => AppBottomSheet(
+        title: 'Upgrade to Rankearn PRO',
+        subtitle: 'Unlock every VIP perk & tournament pass',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.workspace_premium_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 40,
+          iconSize: 22,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFFF59E0B),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const GlossyIconPod(
+              icon: Icons.workspace_premium_rounded,
+              gradient: AppGlossyGradients.amber,
+              color: Color(0xFFF59E0B),
+              size: 62,
+              iconSize: 34,
+              circle: true,
+              showShadow: true,
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: AppGlossyDecorations.warmAmberCard(radius: 16),
+              child: Text(
                 '• Unlimited Mock Tests & Solution Analytics\n• Free Entry to Weekly Paid Battle Tournaments\n• Gold VIP Crown Badge on Leaderboard\n• Priority 24/7 Expert Doubt Support',
-                style: AppTypography.bodyMedium.copyWith(height: 1.6),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF59E0B),
-                    foregroundColor: const Color(0xFF0F172A),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    elevation: 0,
-                  ),
-                  onPressed: () {
-                    final updated = _currentProfile.copyWith(
-                      subscriptionStatus: 'premium',
-                    );
-                    _handleProfileUpdate(updated);
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          '🎉 Congratulations! You are now a PRO Gold Member!',
-                        ),
-                        backgroundColor: Color(0xFFF59E0B),
-                        duration: Duration(seconds: 3),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    'Activate PRO (5,000 Coins) →',
-                    style: AppTypography.buttonText.copyWith(
-                      color: const Color(0xFF0F172A),
-                    ),
-                  ),
+                style: AppTypography.bodyMedium.copyWith(
+                  color: const Color(0xFF78350F),
+                  height: 1.65,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ],
+            ),
+            const SizedBox(height: 18),
+            _buildGlossySheetButton(
+              label: 'Activate PRO (5,000 Coins) →',
+              gradient: AppGlossyGradients.amber,
+              glowColor: const Color(0xFFF59E0B),
+              textColor: const Color(0xFF4E2305),
+              onTap: () {
+                final updated = _currentProfile.copyWith(
+                  subscriptionStatus: 'premium',
+                );
+                _handleProfileUpdate(updated);
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      '🎉 Congratulations! You are now a PRO Gold Member!',
+                    ),
+                    backgroundColor: Color(0xFFF59E0B),
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSheetActionTile({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: color,
+        borderWidth: 1.5,
+        topAlpha: 22,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                GlossyIconPod(
+                  icon: icon,
+                  gradient: AppGlossyGradients.glossyFromColor(color),
+                  color: color,
+                  size: 42,
+                  iconSize: 21,
+                  radius: 12,
+                  showShadow: true,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          color: AppGlossyColors.navyHeading,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: AppTypography.supporting.copyWith(
+                          color: AppGlossyColors.navyBody,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: color),
+              ],
+            ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlossySheetButton({
+    required String label,
+    required Gradient gradient,
+    required Color glowColor,
+    Color textColor = Colors.white,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: double.infinity,
+          height: 48,
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.78),
+              width: 1.3,
+            ),
+            boxShadow: AppGlossyShadows.glow(glowColor, blur: 12, dy: 4),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.36,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14.5,
+                    color: textColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -690,21 +782,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required IconData icon,
     required Color color,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: color,
+        borderWidth: 1.5,
+        topAlpha: 22,
+      ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withAlpha(30),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: color, size: 20),
+          GlossyIconPod(
+            icon: icon,
+            gradient: AppGlossyGradients.glossyFromColor(color),
+            color: color,
+            size: 38,
+            iconSize: 20,
+            circle: true,
+            showShadow: true,
           ),
           const SizedBox(width: 14),
-          Expanded(child: Text(title, style: AppTypography.titleSmall)),
-          Text(value, style: AppTypography.metricValue),
+          Expanded(
+            child: Text(
+              title,
+              style: AppTypography.titleSmall.copyWith(
+                color: AppGlossyColors.navyHeading,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: AppTypography.metricValue.copyWith(
+              color: AppGlossyColors.navyHeading,
+            ),
+          ),
         ],
       ),
     );

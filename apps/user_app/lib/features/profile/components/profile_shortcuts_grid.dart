@@ -162,7 +162,7 @@ class ProfileShortcutsGrid extends StatelessWidget {
                 size: 48,
                 iconSize: 25,
                 radius: 15,
-                showShadow: false,
+                showShadow: true,
               ),
               const SizedBox(height: 10),
 

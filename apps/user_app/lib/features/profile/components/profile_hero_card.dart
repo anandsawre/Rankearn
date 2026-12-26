@@ -231,25 +231,24 @@ class ProfileHeroCard extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: onChangeAvatar,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               child: Container(
-                padding: const EdgeInsets.all(6),
+                width: 30,
+                height: 30,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A), // Dark navy circle
+                  gradient: AppGlossyGradients.purple,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x25000000),
-                      blurRadius: 6,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+                  boxShadow: AppGlossyShadows.glow(
+                    const Color(0xFF7D22E8),
+                    blur: 8,
+                    dy: 2,
+                  ),
                 ),
                 child: const Icon(
                   Icons.camera_alt_rounded,
                   color: Colors.white,
-                  size: 13,
+                  size: 14,
                 ),
               ),
             ),
@@ -332,17 +331,25 @@ class ProfileHeroCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(210),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 1,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFEEF3FC)],
                   ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.4),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1C182258),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: const Icon(
-                  Icons.edit_outlined,
+                  Icons.edit_rounded,
                   size: 14,
-                  color: AppColors.textPrimary,
+                  color: AppGlossyColors.navyHeading,
                 ),
               ),
             ),
@@ -425,71 +432,80 @@ class ProfileHeroCard extends StatelessWidget {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // Student Role Dropdown Pill
+            // Student Role Dropdown Pill (Glossy Frosted Porcelain)
             InkWell(
               onTap: onSelectRole,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
-                  vertical: 4,
+                  vertical: 4.5,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border, width: 1),
-                  boxShadow: AppShadows.subtle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.white, width: 1.4),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x18182258),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
-                      Icons.person_outline_rounded,
+                      Icons.person_rounded,
                       size: 14,
-                      color: AppColors.textPrimary,
+                      color: Color(0xFF4F46E5),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       profile.examPreparingFor ?? 'Student',
-                      style: AppTypography.captionBold,
+                      style: AppTypography.captionBold.copyWith(
+                        color: AppGlossyColors.navyHeading,
+                      ),
                     ),
                     const SizedBox(width: 2),
                     const Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 15,
-                      color: AppColors.textMuted,
+                      color: AppGlossyColors.navyBody,
                     ),
                   ],
                 ),
               ),
             ),
 
-            // Membership Badge (Gold Member / Pro Member)
+            // Membership Badge (Glossy Gold Member / PRO Member)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFEF08A), Color(0xFFFDE047)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                gradient: AppGlossyGradients.amber,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  width: 1.2,
                 ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFFACC15), width: 1),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x18CA8A04),
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppGlossyShadows.glow(
+                  const Color(0xFFF59E0B),
+                  blur: 8,
+                  dy: 2,
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(2),
+                    padding: const EdgeInsets.all(2.5),
                     decoration: const BoxDecoration(
-                      color: Color(0xFF7C3AED), // Purple crown background
+                      gradient: AppGlossyGradients.purple,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -502,7 +518,7 @@ class ProfileHeroCard extends StatelessWidget {
                   Text(
                     profile.isPro ? 'PRO Member' : 'Gold Member',
                     style: AppTypography.captionBold.copyWith(
-                      color: const Color(0xFF78350F),
+                      color: const Color(0xFF4E2305),
                     ),
                   ),
                 ],
@@ -594,15 +610,38 @@ class ProfileHeroCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // Neon Green Progress Bar
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: 0.68,
-                  minHeight: 6,
-                  backgroundColor: const Color(0xFF334155),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    AppColors.brandGreen,
+              // Glossy Emerald Progress Bar
+              Container(
+                height: 8,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF334155),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    width: 0.8,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.68,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: AppGlossyGradients.emerald,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: AppGlossyShadows.glow(
+                          const Color(0xFF32BF11),
+                          blur: 6,
+                          dy: 0,
+                        ),
+                      ),
+                      child: const GlossySheenOverlay(
+                        heightFraction: 0.5,
+                        opacity: 0.35,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -649,14 +688,12 @@ class ProfileHeroCard extends StatelessWidget {
         gradient: const RadialGradient(
           colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF172554)],
         ),
-        border: Border.all(color: const Color(0xFF60A5FA), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x403B82F6),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.5),
+        boxShadow: AppGlossyShadows.glow(
+          const Color(0xFF3B82F6),
+          blur: 12,
+          dy: 2,
+        ),
       ),
       child: Stack(
         alignment: Alignment.center,

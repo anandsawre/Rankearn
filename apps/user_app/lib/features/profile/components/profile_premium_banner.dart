@@ -50,31 +50,15 @@ class ProfilePremiumBanner extends StatelessWidget {
 
                   return Row(
                     children: [
-                      // 1. Left Crown Icon in Squircle
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFBBF24), Color(0xFFF59E0B)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x25F59E0B),
-                              blurRadius: 8,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.workspace_premium_rounded,
-                          color: Colors.white,
-                          size: 26,
-                        ),
+                      // 1. Left Glossy Crown Icon Pod
+                      const GlossyIconPod(
+                        icon: Icons.workspace_premium_rounded,
+                        gradient: AppGlossyGradients.amber,
+                        color: Color(0xFFF59E0B),
+                        size: 48,
+                        iconSize: 26,
+                        radius: 14,
+                        showShadow: true,
                       ),
                       const SizedBox(width: 12),
 
@@ -137,42 +121,61 @@ class ProfilePremiumBanner extends StatelessWidget {
   Widget _buildUpgradeButton() {
     return Material(
       color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onUpgrade,
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFFFDF00), Color(0xFFF59E0B)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: AppGlossyGradients.amber,
             borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x35F59E0B),
-                blurRadius: 8,
-                offset: Offset(0, 3),
-              ),
-            ],
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.85),
+              width: 1.3,
+            ),
+            boxShadow: AppGlossyShadows.glow(
+              const Color(0xFFF59E0B),
+              blur: 10,
+              dy: 3,
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                isPro ? 'View Pass' : 'Upgrade Now',
-                style: AppTypography.captionBold.copyWith(
-                  color: AppColors.textPrimary,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(19),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.50,
+                    opacity: 0.44,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                size: 14,
-                color: AppColors.textPrimary,
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 9,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        isPro ? 'View Pass' : 'Upgrade Now',
+                        style: AppTypography.captionBold.copyWith(
+                          color: const Color(0xFF4E2305),
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 14,
+                        color: Color(0xFF4E2305),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
