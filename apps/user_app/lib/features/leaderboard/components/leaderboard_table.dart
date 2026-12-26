@@ -508,12 +508,17 @@ class LeaderboardTable extends StatelessWidget {
         ),
       );
     }
-    return Text(
-      '$rank',
-      style: const TextStyle(
-        color: AppGlossyColors.navyHeading,
-        fontWeight: FontWeight.w800,
-        fontSize: 13,
+    return SizedBox(
+      width: 26,
+      child: Center(
+        child: Text(
+          '$rank',
+          style: const TextStyle(
+            color: AppGlossyColors.navyHeading,
+            fontWeight: FontWeight.w800,
+            fontSize: 13,
+          ),
+        ),
       ),
     );
   }

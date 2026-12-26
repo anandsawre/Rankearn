@@ -52,7 +52,7 @@ class LeaderboardService {
       try {
         final attemptRows = await client
             .from('attempts')
-            .select('user_id, accuracy, score, total_questions')
+            .select('user_id, accuracy, score')
             .limit(1000);
         for (final raw in (attemptRows as List)) {
           final m = Map<String, dynamic>.from(raw as Map);
@@ -63,17 +63,11 @@ class LeaderboardService {
           if (acc != null) {
             accuracySum[uid] = (accuracySum[uid] ?? 0) + acc;
             accuracyCount[uid] = (accuracyCount[uid] ?? 0) + 1;
-          } else {
-            final score = (m['score'] as num?)?.toDouble();
-            final totalQ = (m['total_questions'] as num?)?.toDouble();
-            if (score != null && totalQ != null && totalQ > 0) {
-              accuracySum[uid] =
-                  (accuracySum[uid] ?? 0) + ((score / totalQ) * 100);
-              accuracyCount[uid] = (accuracyCount[uid] ?? 0) + 1;
-            }
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('LeaderboardService attempts aggregation error: $e');
+      }
 
       // Optional period coin earnings from wallet_transactions for Weekly / Monthly.
       Map<String, int>? periodCoins;
@@ -126,7 +120,8 @@ class LeaderboardService {
         final photoUrl = row['profile_photo_url']?.toString().trim();
         final coins = (row['coins'] as num?)?.toInt() ?? 0;
         final totalEarned = (row['total_earned'] as num?)?.toInt() ?? 0;
-        final allTimeEarned = totalEarned > 0 ? totalEarned : coins;
+        // Match Home tab Top Performers & Wallet balance (`profiles.coins`)
+        final allTimeEarned = coins >= totalEarned ? coins : totalEarned;
         final scoreCoins = periodCoins != null
             ? (periodCoins[uid] ?? 0)
             : allTimeEarned;
@@ -260,9 +255,9 @@ class LeaderboardService {
     UserProfile profile, {
     int rank = 0,
   }) {
-    final earned = profile.totalEarned > 0
-        ? profile.totalEarned
-        : profile.coins;
+    final earned = profile.coins >= profile.totalEarned
+        ? profile.coins
+        : profile.totalEarned;
     final rawState = profile.state?.trim() ?? '';
     final stateLabel = rawState.isNotEmpty
         ? rawState.split(',').first.trim()
