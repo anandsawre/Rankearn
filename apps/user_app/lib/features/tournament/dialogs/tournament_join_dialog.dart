@@ -32,6 +32,7 @@ class TournamentJoinDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final entryFee = tournament.entryFeeCoins;
     final isFree = entryFee == 0;
+    final isEnded = tournament.isPast || tournament.status == 'completed';
     final hasInsufficientCoins = !isFree && userCoins < entryFee;
 
     return AppBottomSheet(
@@ -81,8 +82,12 @@ class TournamentJoinDialog extends StatelessWidget {
           Expanded(
             flex: 2,
             child: AppButton(
-              label: isFree ? 'Confirm & Join' : 'Pay $entryFee Coins & Join',
-              onPressed: hasInsufficientCoins
+              label: isEnded
+                  ? 'Contest Ended'
+                  : (isFree
+                      ? 'Confirm & Join'
+                      : 'Pay $entryFee Coins & Join'),
+              onPressed: (hasInsufficientCoins || isEnded)
                   ? null
                   : () => Navigator.of(context).pop(true),
               variant: AppButtonVariant.primary,
@@ -91,7 +96,7 @@ class TournamentJoinDialog extends StatelessWidget {
               gradient: AppGlossyGradients.emerald,
               backgroundColor: const Color(0xFF16A34A),
               foregroundColor: Colors.white,
-              disabled: hasInsufficientCoins,
+              disabled: hasInsufficientCoins || isEnded,
               fullWidth: true,
               height: 48,
               borderRadius: BorderRadius.circular(14),
@@ -228,7 +233,16 @@ class TournamentJoinDialog extends StatelessWidget {
           const SizedBox(height: 14),
 
           // 3. Status Note or Warning
-          if (isFree)
+          if (isEnded)
+            _buildStatusBanner(
+              accent: const Color(0xFFE11D48),
+              gradient: AppGlossyGradients.crimson,
+              icon: Icons.event_busy_rounded,
+              text:
+                  'This contest has already ended and is no longer open for registration.',
+              textColor: const Color(0xFF9F1239),
+            )
+          else if (isFree)
             _buildStatusBanner(
               accent: const Color(0xFF16A34A),
               gradient: AppGlossyGradients.emerald,

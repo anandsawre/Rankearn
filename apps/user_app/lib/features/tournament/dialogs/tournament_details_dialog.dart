@@ -57,40 +57,90 @@ class TournamentDetailsDialog extends StatelessWidget {
       showDragHandle: true,
       showCloseButton: false,
       header: _buildHeader(),
-      bottomAction: AppButton(
-        label: tournament.isPast
-            ? 'Contest Ended'
-            : (tournament.isUpcoming
-                ? (isRegistered
-                    ? 'Registered (Starts ${tournament.datesFormatted.isNotEmpty ? tournament.datesFormatted : "Soon"})'
-                    : 'Register Now')
-                : (isRegistered ? 'Start Contest Quiz' : 'Participate Now')),
-        onPressed: () {
-          Navigator.of(context).pop();
-          onParticipate();
-        },
-        variant: AppButtonVariant.primary,
-        size: AppButtonSize.large,
-        glossy: true,
-        gradient: AppGlossyGradients.emerald,
-        backgroundColor: const Color(0xFF16A34A),
-        foregroundColor: Colors.white,
-        fullWidth: true,
-        height: 48,
-        borderRadius: BorderRadius.circular(14),
-        leadingIcon: Icon(
-          tournament.isPast
-              ? Icons.leaderboard_rounded
-              : (tournament.isUpcoming
-                  ? (isRegistered
-                      ? Icons.check_circle_outline_rounded
-                      : Icons.how_to_reg_rounded)
-                  : (isRegistered
-                      ? Icons.play_arrow_rounded
-                      : Icons.how_to_reg_rounded)),
-          size: 20,
-          color: Colors.white,
-        ),
+      bottomAction: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                onTap: () => Navigator.of(context).pop(),
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFFFF), Color(0xFFEDF2FA)],
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppGlossyColors.divider,
+                      width: 1.4,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Close',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppGlossyColors.navyHeading,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: AppButton(
+              label: (tournament.isPast || tournament.status == 'completed')
+                  ? 'View Results'
+                  : (tournament.isUpcoming
+                      ? (isRegistered
+                          ? 'Registered (Starts ${tournament.datesFormatted.isNotEmpty ? tournament.datesFormatted : "Soon"})'
+                          : 'Register Now')
+                      : (isRegistered
+                          ? 'Start Contest Quiz'
+                          : 'Participate Now')),
+              onPressed: () {
+                Navigator.of(context).pop();
+                onParticipate();
+              },
+              variant: AppButtonVariant.primary,
+              size: AppButtonSize.large,
+              glossy: true,
+              gradient: (tournament.isPast || tournament.status == 'completed')
+                  ? AppGlossyGradients.purple
+                  : AppGlossyGradients.emerald,
+              backgroundColor:
+                  (tournament.isPast || tournament.status == 'completed')
+                      ? const Color(0xFF7D22E8)
+                      : const Color(0xFF16A34A),
+              foregroundColor: Colors.white,
+              fullWidth: true,
+              height: 48,
+              borderRadius: BorderRadius.circular(14),
+              leadingIcon: Icon(
+                (tournament.isPast || tournament.status == 'completed')
+                    ? Icons.leaderboard_rounded
+                    : (tournament.isUpcoming
+                        ? (isRegistered
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.how_to_reg_rounded)
+                        : (isRegistered
+                            ? Icons.play_arrow_rounded
+                            : Icons.how_to_reg_rounded)),
+                size: 20,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,13 +469,13 @@ class TournamentDetailsDialog extends StatelessWidget {
       final r3 = (rupees * 0.15).round();
       final r4to10 = ((rupees * 0.10) / 7).round();
       return [
-        _buildPrizeRow('Rank 1', '₹${AppFormatters.formatNumber(r1)}', const Color(0xFFF59E0B), icon: Icons.emoji_events_rounded, isFirst: true),
+        _buildPrizeRow('Rank 1', AppFormatters.formatNumber(r1), const Color(0xFFF59E0B), icon: Icons.emoji_events_rounded, isFirst: true, showCoinIcon: true),
         const Divider(color: AppGlossyColors.divider, height: 18),
-        _buildPrizeRow('Rank 2', '₹${AppFormatters.formatNumber(r2)}', const Color(0xFF7D22E8), icon: Icons.military_tech_rounded),
+        _buildPrizeRow('Rank 2', AppFormatters.formatNumber(r2), const Color(0xFF7D22E8), icon: Icons.military_tech_rounded, showCoinIcon: true),
         const Divider(color: AppGlossyColors.divider, height: 18),
-        _buildPrizeRow('Rank 3', '₹${AppFormatters.formatNumber(r3)}', const Color(0xFFB45309), icon: Icons.workspace_premium_rounded),
+        _buildPrizeRow('Rank 3', AppFormatters.formatNumber(r3), const Color(0xFFB45309), icon: Icons.workspace_premium_rounded, showCoinIcon: true),
         const Divider(color: AppGlossyColors.divider, height: 18),
-        _buildPrizeRow('Rank 4 - 10', '₹${AppFormatters.formatNumber(r4to10)} each', const Color(0xFF0677E8), icon: Icons.card_giftcard_rounded),
+        _buildPrizeRow('Rank 4 - 10', '${AppFormatters.formatNumber(r4to10)} each', const Color(0xFF0677E8), icon: Icons.card_giftcard_rounded, showCoinIcon: true),
       ];
     } else if (coins > 0) {
       final c1 = (coins * 0.50).round();
@@ -433,13 +483,13 @@ class TournamentDetailsDialog extends StatelessWidget {
       final c3 = (coins * 0.15).round();
       final c4to10 = ((coins * 0.10) / 7).round();
       return [
-        _buildPrizeRow('Rank 1', '$c1 Coins', const Color(0xFFF59E0B), icon: Icons.emoji_events_rounded, isFirst: true),
+        _buildPrizeRow('Rank 1', '$c1 Coins', const Color(0xFFF59E0B), icon: Icons.emoji_events_rounded, isFirst: true, showCoinIcon: true),
         const Divider(color: AppGlossyColors.divider, height: 18),
-        _buildPrizeRow('Rank 2', '$c2 Coins', const Color(0xFF7D22E8), icon: Icons.military_tech_rounded),
+        _buildPrizeRow('Rank 2', '$c2 Coins', const Color(0xFF7D22E8), icon: Icons.military_tech_rounded, showCoinIcon: true),
         const Divider(color: AppGlossyColors.divider, height: 18),
-        _buildPrizeRow('Rank 3', '$c3 Coins', const Color(0xFFB45309), icon: Icons.workspace_premium_rounded),
+        _buildPrizeRow('Rank 3', '$c3 Coins', const Color(0xFFB45309), icon: Icons.workspace_premium_rounded, showCoinIcon: true),
         const Divider(color: AppGlossyColors.divider, height: 18),
-        _buildPrizeRow('Rank 4 - 10', '$c4to10 Coins each', const Color(0xFF0677E8), icon: Icons.card_giftcard_rounded),
+        _buildPrizeRow('Rank 4 - 10', '$c4to10 Coins each', const Color(0xFF0677E8), icon: Icons.card_giftcard_rounded, showCoinIcon: true),
       ];
     } else {
       return [
@@ -460,6 +510,7 @@ class TournamentDetailsDialog extends StatelessWidget {
     Color rankColor, {
     required IconData icon,
     bool isFirst = false,
+    bool showCoinIcon = false,
   }) {
     return Row(
       children: [
@@ -481,6 +532,18 @@ class TournamentDetailsDialog extends StatelessWidget {
           ),
         ),
         const Spacer(),
+        if (showCoinIcon) ...[
+          const GlossyIconPod(
+            icon: Icons.monetization_on_rounded,
+            gradient: AppGlossyGradients.amber,
+            color: Color(0xFFF59E0B),
+            size: 18,
+            iconSize: 11,
+            circle: true,
+            showShadow: false,
+          ),
+          const SizedBox(width: 5),
+        ],
         Text(
           reward,
           style: TextStyle(

@@ -148,6 +148,16 @@ class _TournamentScreenState extends State<TournamentScreen> {
   }
 
   Future<void> _handleParticipate(TestModel tournament) async {
+    // Ended contests never allow join/payment or quiz start — open leaderboard results instead
+    if (tournament.isPast || tournament.status == 'completed') {
+      TournamentLeaderboardDialog.show(
+        context,
+        leaderboardUsers: _leaderboardUsers,
+        currentUserId: widget.profile.id,
+      );
+      return;
+    }
+
     final isRegistered = _registeredIds.contains(tournament.id);
 
     // If already registered or joined, start test directly only if currently running
@@ -494,105 +504,75 @@ class _TournamentScreenState extends State<TournamentScreen> {
 
         // 5. Main Contests Section
         if (_selectedFilter == 'all' && _activeShortcut != 'my') ...[
-          // Section A: Running Contests
-          Row(
-            children: [
-              const GlossyIconPod(
-                icon: Icons.play_arrow_rounded,
-                gradient: AppGlossyGradients.purple,
-                color: AppColors.brandPurple,
-                size: 28,
-                iconSize: 17,
-                circle: true,
-                showShadow: false,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              const Text(
-                'Running Contests',
-                style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w900,
-                  color: AppGlossyColors.navyHeading,
+          // Section A: Running Contests (hidden when empty)
+          if (running.isNotEmpty) ...[
+            Row(
+              children: [
+                const GlossyIconPod(
+                  icon: Icons.play_arrow_rounded,
+                  gradient: AppGlossyGradients.purple,
+                  color: AppColors.brandPurple,
+                  size: 28,
+                  iconSize: 17,
+                  circle: true,
+                  showShadow: false,
                 ),
-              ),
-              const Spacer(),
-              InkWell(
-                onTap: () => setState(() => _selectedFilter = 'running'),
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4.5,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: AppColors.brandPurple.withValues(alpha: 0.25),
+                const SizedBox(width: AppSpacing.sm),
+                const Expanded(
+                  child: Text(
+                    'Running Contests',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w900,
+                      color: AppGlossyColors.navyHeading,
                     ),
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'View All',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
+                ),
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: () => setState(() => _selectedFilter = 'running'),
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4.5,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.brandPurple.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'View All',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF6D28D9),
+                          ),
+                        ),
+                        SizedBox(width: 2),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 12.5,
                           color: Color(0xFF6D28D9),
                         ),
-                      ),
-                      SizedBox(width: 2),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 12.5,
-                        color: Color(0xFF6D28D9),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Running Cards List (Strictly active running tournaments)
-          if (running.isEmpty)
-            Container(
-              decoration: AppGlossyDecorations.porcelainCard(
-                radius: 16,
-                accent: AppColors.brandPurple,
-                borderWidth: 1.6,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-              child: const Row(
-                children: [
-                  GlossyIconPod(
-                    icon: Icons.info_outline_rounded,
-                    gradient: AppGlossyGradients.purple,
-                    color: AppColors.brandPurple,
-                    size: 32,
-                    iconSize: 17,
-                    circle: true,
-                    showShadow: false,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'No active contests running right now. Check upcoming contests below!',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppGlossyColors.navyBody,
-                      ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            )
-          else
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -617,7 +597,8 @@ class _TournamentScreenState extends State<TournamentScreen> {
               },
             ),
 
-          const SizedBox(height: 22),
+            const SizedBox(height: 22),
+          ],
 
           // Section B: Upcoming Contests
           Row(
@@ -632,15 +613,19 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 showShadow: false,
               ),
               const SizedBox(width: AppSpacing.sm),
-              const Text(
-                'Upcoming Contests',
-                style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w900,
-                  color: AppGlossyColors.navyHeading,
+              const Expanded(
+                child: Text(
+                  'Upcoming Contests',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                    color: AppGlossyColors.navyHeading,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => setState(() => _selectedFilter = 'upcoming'),
                 borderRadius: BorderRadius.circular(14),
@@ -757,15 +742,19 @@ class _TournamentScreenState extends State<TournamentScreen> {
                   showShadow: false,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                const Text(
-                  'Completed Contests',
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w900,
-                    color: AppGlossyColors.navyHeading,
+                const Expanded(
+                  child: Text(
+                    'Completed Contests',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w900,
+                      color: AppGlossyColors.navyHeading,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () => setState(() => _selectedFilter = 'completed'),
                   borderRadius: BorderRadius.circular(14),
@@ -850,25 +839,29 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 showShadow: false,
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                _selectedFilter == 'running'
-                    ? 'Running Contests (${displayTournaments.length})'
-                    : (_selectedFilter == 'upcoming'
-                        ? 'Upcoming Contests (${displayTournaments.length})'
-                        : (_selectedFilter == 'completed'
-                            ? 'Completed Contests (${displayTournaments.length})'
-                            : (_selectedFilter == 'free'
-                                ? 'Free Contests (${displayTournaments.length})'
-                                : (_selectedFilter == 'paid'
-                                    ? 'Paid Contests (${displayTournaments.length})'
-                                    : 'Contests (${displayTournaments.length})')))),
-                style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w900,
-                  color: AppGlossyColors.navyHeading,
+              Expanded(
+                child: Text(
+                  _selectedFilter == 'running'
+                      ? 'Running Contests (${displayTournaments.length})'
+                      : (_selectedFilter == 'upcoming'
+                          ? 'Upcoming Contests (${displayTournaments.length})'
+                          : (_selectedFilter == 'completed'
+                              ? 'Completed Contests (${displayTournaments.length})'
+                              : (_selectedFilter == 'free'
+                                  ? 'Free Contests (${displayTournaments.length})'
+                                  : (_selectedFilter == 'paid'
+                                      ? 'Paid Contests (${displayTournaments.length})'
+                                      : 'Contests (${displayTournaments.length})')))),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                    color: AppGlossyColors.navyHeading,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => setState(() => _selectedFilter = 'all'),
                 child: const Text(
