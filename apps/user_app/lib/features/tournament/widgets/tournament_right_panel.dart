@@ -73,6 +73,7 @@ class TournamentRightPanel extends StatelessWidget {
               'rank': index + 1,
               'name': name,
               'coins': coins,
+              'avatarUrl': user['profile_photo_url']?.toString(),
               'avatarColor': palette[index % palette.length],
               'initial': initial,
             };

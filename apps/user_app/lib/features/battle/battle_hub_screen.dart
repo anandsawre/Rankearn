@@ -994,6 +994,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                 'rank': p.rank,
                 'name': p.name,
                 'coins': p.score,
+                'avatarUrl': p.avatarUrl,
                 'avatarColor': palette[index % palette.length],
                 'initial': initial,
               };

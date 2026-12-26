@@ -786,6 +786,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           'rank': i + 1,
           'name': name,
           'coins': (u['coins'] as num?)?.toInt() ?? 0,
+          'avatarUrl': u['profile_photo_url']?.toString(),
           'isCurrentUser': isUser,
         };
       }),
@@ -797,38 +798,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
     AppBottomSheet.show(
       context: context,
       builder: (ctx) => AppBottomSheet(
+        glossy: true,
+        accentColor: const Color(0xFFF97316),
         title: 'Daily Streak: 7 Days!',
         subtitle: 'Daily learning consistency reward',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF7ED),
-            borderRadius: AppRadii.borderMd,
-            border: Border.all(
-              color: const Color(0xFFF97316).withValues(alpha: 0.25),
-            ),
-          ),
-          child: const Icon(
-            Icons.local_fire_department_rounded,
-            color: Color(0xFFF97316),
-            size: 20,
-          ),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.local_fire_department_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF97316),
+          size: 46,
+          iconSize: 24,
+          radius: 13,
         ),
         showCloseButton: false,
         bottomAction: AppButton(
           label: 'Got it!',
           variant: AppButtonVariant.primary,
-          fullWidth: true,
-          backgroundColor: const Color(0xFFF97316),
+          size: AppButtonSize.large,
+          glossy: true,
+          gradient: AppGlossyGradients.amber,
+          backgroundColor: const Color(0xFFF57C08),
           foregroundColor: Colors.white,
-          borderRadius: AppRadii.borderMd,
+          fullWidth: true,
+          height: 48,
+          borderRadius: BorderRadius.circular(14),
           onPressed: () => Navigator.pop(ctx),
         ),
-        child: Text(
-          'Keep your momentum going! Attempt at least 1 mock test or quiz daily to maintain your streak and earn 50 bonus coins every 7 days.',
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
-            height: 1.45,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 14,
+            accent: const Color(0xFFF97316),
+            borderWidth: 1.4,
+            topAlpha: 22,
+          ),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GlossyIconPod(
+                icon: Icons.emoji_events_rounded,
+                gradient: AppGlossyGradients.amber,
+                color: Color(0xFFF59E0B),
+                size: 30,
+                iconSize: 16,
+                circle: true,
+                showShadow: false,
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Keep your momentum going! Attempt at least 1 mock test or quiz daily to maintain your streak and earn 50 bonus coins every 7 days.',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppGlossyColors.navyBody,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -836,34 +864,116 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _showRankInfo(BuildContext context) {
-    showDialog(
+    AppBottomSheet.show(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Row(
-          children: const [
-            Icon(Icons.military_tech_rounded, color: Color(0xFF7C3AED)),
-            SizedBox(width: 8),
-            Text('All India Rank #1256', style: TextStyle(fontWeight: FontWeight.w900)),
+      builder: (ctx) => AppBottomSheet(
+        glossy: true,
+        accentColor: const Color(0xFF7D22E8),
+        title: 'All India Rank #1256',
+        subtitle: 'Calculated across tests and live contests',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.military_tech_rounded,
+          gradient: AppGlossyGradients.purple,
+          color: Color(0xFF7D22E8),
+          size: 46,
+          iconSize: 24,
+          radius: 13,
+        ),
+        showCloseButton: false,
+        bottomAction: Row(
+          children: [
+            Expanded(
+              flex: 1,
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  onTap: () => Navigator.pop(ctx),
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFEDF2FA)],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppGlossyColors.divider,
+                        width: 1.4,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppGlossyColors.navyHeading,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                label: 'Practice Now',
+                variant: AppButtonVariant.primary,
+                size: AppButtonSize.large,
+                glossy: true,
+                gradient: AppGlossyGradients.purple,
+                backgroundColor: const Color(0xFF7D22E8),
+                foregroundColor: Colors.white,
+                fullWidth: true,
+                height: 48,
+                borderRadius: BorderRadius.circular(14),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  widget.onStartTest();
+                },
+              ),
+            ),
           ],
         ),
-        content: const Text(
-          'Your rank is calculated dynamically across all mock tests and live tournaments. Score above 80% on 3 more tests to break into the Top 500!',
-          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 14,
+            accent: const Color(0xFF7D22E8),
+            borderWidth: 1.4,
+            topAlpha: 22,
+          ),
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              GlossyIconPod(
+                icon: Icons.trending_up_rounded,
+                gradient: AppGlossyGradients.purple,
+                color: Color(0xFF7D22E8),
+                size: 30,
+                iconSize: 16,
+                circle: true,
+                showShadow: false,
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Your rank is calculated dynamically across all mock tests and live tournaments. Score above 80% on 3 more tests to break into the Top 500!',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppGlossyColors.navyBody,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.brandPurple),
-            onPressed: () {
-              Navigator.pop(ctx);
-              widget.onStartTest();
-            },
-            child: const Text('Practice Now', style: TextStyle(color: Colors.white)),
-          ),
-        ],
       ),
     );
   }

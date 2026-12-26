@@ -1583,6 +1583,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
           'rank': p.rank,
           'name': isMe ? '${p.name} (You)' : p.name,
           'coins': p.score,
+          'avatarUrl': p.avatarUrl,
           'isCurrentUser': isMe,
         };
       }).toList(),

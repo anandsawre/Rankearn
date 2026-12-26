@@ -93,7 +93,7 @@ class BattleRepository {
     try {
       final data = await client
           .from('profiles')
-          .select('id, name, coins')
+          .select('id, name, coins, profile_photo_url')
           .order('coins', ascending: false)
           .limit(10);
 
@@ -109,6 +109,7 @@ class BattleRepository {
           id: row['id'] as String? ?? 'p_$i',
           name: row['name'] as String? ?? 'Player ${i + 1}',
           score: (row['coins'] as num?)?.toInt() ?? 0,
+          avatarUrl: (row['profile_photo_url'] as String?)?.trim(),
         ));
       }
       return Success(list);

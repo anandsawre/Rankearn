@@ -129,46 +129,184 @@ class _QuizScreenState extends State<QuizScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (dlgCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: const [
-            Icon(Icons.save_outlined, color: Color(0xFF007BFF)),
-            SizedBox(width: 8),
-            Text(
-              'Leave Test?',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+      builder: (dlgCtx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Container(
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 24,
+              accent: const Color(0xFF0677E8),
+              borderWidth: 2.0,
+              topAlpha: 20,
             ),
-          ],
-        ),
-        content: const Text(
-          'Your answered questions and remaining time will be saved in Continue Learning so you can resume anytime.',
-          style: TextStyle(color: Color(0xFF475569), fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(dlgCtx).pop();
-              setState(() => _isPaused = false);
-            },
-            child: const Text('Resume Test'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF007BFF),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.34,
+                      opacity: 0.34,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: const [
+                            GlossyIconPod(
+                              icon: Icons.save_rounded,
+                              gradient: AppGlossyGradients.blue,
+                              color: Color(0xFF0677E8),
+                              size: 46,
+                              iconSize: 23,
+                              radius: 13,
+                            ),
+                            SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Leave Test?',
+                                    style: TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppGlossyColors.navyHeading,
+                                    ),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'Progress will be saved safely',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppGlossyColors.navyBody,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: AppGlossyDecorations.porcelainCard(
+                            radius: 14,
+                            accent: const Color(0xFF0677E8),
+                            borderWidth: 1.4,
+                            topAlpha: 18,
+                          ),
+                          child: const Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GlossyIconPod(
+                                icon: Icons.bookmark_added_rounded,
+                                gradient: AppGlossyGradients.blue,
+                                color: Color(0xFF0677E8),
+                                size: 28,
+                                iconSize: 15,
+                                circle: true,
+                                showShadow: false,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Your answered questions and remaining time will be saved in Continue Learning so you can resume anytime.',
+                                  style: TextStyle(
+                                    color: AppGlossyColors.navyBody,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.42,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 1,
+                              child: Material(
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(14),
+                                child: InkWell(
+                                  onTap: () {
+                                    Navigator.of(dlgCtx).pop();
+                                    setState(() => _isPaused = false);
+                                  },
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Container(
+                                    height: 46,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Color(0xFFFFFFFF),
+                                          Color(0xFFEDF2FA),
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: AppGlossyColors.divider,
+                                        width: 1.4,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: const Text(
+                                      'Resume Test',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppGlossyColors.navyHeading,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              flex: 1,
+                              child: AppButton(
+                                label: 'Save & Exit',
+                                variant: AppButtonVariant.primary,
+                                size: AppButtonSize.large,
+                                glossy: true,
+                                gradient: AppGlossyGradients.blue,
+                                backgroundColor: const Color(0xFF0677E8),
+                                foregroundColor: Colors.white,
+                                fullWidth: true,
+                                height: 46,
+                                borderRadius: BorderRadius.circular(14),
+                                onPressed: () async {
+                                  await _saveCurrentProgress();
+                                  if (dlgCtx.mounted) Navigator.of(dlgCtx).pop();
+                                  widget.onExit();
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            onPressed: () async {
-              await _saveCurrentProgress();
-              if (dlgCtx.mounted) Navigator.of(dlgCtx).pop();
-              widget.onExit();
-            },
-            child: const Text('Save & Exit'),
           ),
-        ],
+        ),
       ),
     );
   }

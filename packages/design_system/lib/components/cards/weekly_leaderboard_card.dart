@@ -72,6 +72,26 @@ class LeaderboardRow extends StatelessWidget {
     final effectiveAvatarColor = avatarColor ?? _getAvatarColor(rank);
     final letter =
         initial ?? (name.isNotEmpty ? name.trim()[0].toUpperCase() : '?');
+    final cleanAvatarUrl = avatarUrl?.trim();
+    final hasAvatar = cleanAvatarUrl != null && cleanAvatarUrl.isNotEmpty;
+
+    final Widget initialAvatarContent = Center(
+      child: Text(
+        letter,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w800,
+          shadows: [
+            Shadow(
+              color: Color(0x330F172A),
+              blurRadius: 3,
+              offset: Offset(0, 1),
+            ),
+          ],
+        ),
+      ),
+    );
 
     return Material(
       color: Colors.transparent,
@@ -116,7 +136,7 @@ class LeaderboardRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // 2. Glossy Initial Avatar Circle
+              // 2. Glossy Profile Avatar Circle (Real photo with glossy initial fallback)
               Container(
                 width: 33,
                 height: 33,
@@ -126,8 +146,8 @@ class LeaderboardRow extends StatelessWidget {
                     effectiveAvatarColor,
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    width: 1.2,
+                    color: Colors.white.withValues(alpha: hasAvatar ? 0.92 : 0.7),
+                    width: 1.4,
                   ),
                   boxShadow: AppGlossyShadows.glow(
                     effectiveAvatarColor,
@@ -135,23 +155,17 @@ class LeaderboardRow extends StatelessWidget {
                     dy: 2,
                   ),
                 ),
-                child: Center(
-                  child: Text(
-                    letter,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      shadows: [
-                        Shadow(
-                          color: Color(0x330F172A),
-                          blurRadius: 3,
-                          offset: Offset(0, 1),
+                child: hasAvatar
+                    ? ClipOval(
+                        child: Image.network(
+                          cleanAvatarUrl,
+                          width: 33,
+                          height: 33,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => initialAvatarContent,
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                      )
+                    : initialAvatarContent,
               ),
               const SizedBox(width: 12),
 
@@ -430,7 +444,10 @@ class WeeklyLeaderboardCard extends StatelessWidget {
                     rank: topUsers[i]['rank'] as int,
                     name: topUsers[i]['name'] as String,
                     coins: topUsers[i]['coins'] as int,
-                    avatarUrl: topUsers[i]['avatarUrl'] as String?,
+                    avatarUrl: (topUsers[i]['avatarUrl'] ??
+                            topUsers[i]['profile_photo_url'] ??
+                            topUsers[i]['avatar_url'])
+                        ?.toString(),
                     avatarColor: topUsers[i]['avatarColor'] as Color?,
                     initial: topUsers[i]['initial'] as String?,
                     isCurrentUser: topUsers[i]['isCurrentUser'] as bool? ?? false,
