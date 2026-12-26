@@ -916,50 +916,68 @@ class _UserAppShellState extends State<UserAppShell> {
               showCloseButton: false,
               scrollable: false,
               maxHeightRatio: 0.85,
+              glossy: true,
+              accentColor: const Color(0xFF7D22E8),
               title: 'Notifications',
               subtitle: _notificationsList.isNotEmpty
                   ? '${_notificationsList.length} updates & alerts'
                   : 'All caught up',
-              leadingIcon: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: AppColors.primarySubtle,
-                  borderRadius: AppRadii.borderMd,
-                ),
-                child: const Icon(
-                  Icons.notifications_active_rounded,
-                  color: AppColors.primary,
-                  size: 20,
-                ),
+              leadingIcon: const GlossyIconPod(
+                icon: Icons.notifications_active_rounded,
+                gradient: AppGlossyGradients.purple,
+                color: Color(0xFF7D22E8),
+                size: 38,
+                iconSize: 20,
+                radius: 12,
               ),
               headerTrailing: _notificationsList.isNotEmpty
-                  ? InkWell(
-                      onTap: () async {
-                        await _clearAllNotifications();
-                        setModalState(() {});
-                      },
-                      borderRadius: AppRadii.borderSm,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceSubtle,
-                          borderRadius: AppRadii.borderSm,
-                          border: Border.all(color: AppColors.borderSubtle),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.cleaning_services_rounded, size: 14, color: AppColors.textSecondary),
-                            SizedBox(width: 5),
-                            Text(
-                              'Clear All',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textSecondary,
-                              ),
+                  ? Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () async {
+                          await _clearAllNotifications();
+                          setModalState(() {});
+                        },
+                        borderRadius: AppRadii.borderPill,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: AppGlossyGradients.porcelainSurface,
+                            borderRadius: AppRadii.borderPill,
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 1.5,
                             ),
-                          ],
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x1A2C3E78),
+                                blurRadius: 8,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.cleaning_services_rounded,
+                                size: 13.5,
+                                color: AppGlossyColors.navyBody,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'Clear All',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     )
@@ -971,17 +989,52 @@ class _UserAppShellState extends State<UserAppShell> {
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Icon(Icons.notifications_off_outlined, size: 48, color: AppColors.textMuted),
-                            SizedBox(height: 12),
-                            Text(
-                              'No notifications',
-                              style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textPrimary, fontSize: 16),
+                          children: [
+                            Container(
+                              width: 88,
+                              height: 88,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: AppGlossyGradients.tintedPorcelain(
+                                  const Color(0xFF7D22E8),
+                                  topAlpha: 28,
+                                ),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2.5,
+                                ),
+                                boxShadow: AppGlossyShadows.accentedCard(
+                                  const Color(0xFF7D22E8),
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: const GlossyIconPod(
+                                icon: Icons.notifications_off_rounded,
+                                gradient: AppGlossyGradients.purple,
+                                color: Color(0xFF7D22E8),
+                                size: 48,
+                                iconSize: 25,
+                                circle: true,
+                              ),
                             ),
-                            SizedBox(height: 4),
-                            Text(
+                            const SizedBox(height: 18),
+                            const Text(
+                              'No notifications',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                color: AppGlossyColors.navyHeading,
+                                fontSize: 17,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            const Text(
                               'You have cleared all alerts',
-                              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                              style: TextStyle(
+                                color: AppGlossyColors.navyBody,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ],
                         ),
@@ -989,12 +1042,10 @@ class _UserAppShellState extends State<UserAppShell> {
                     )
                   : ListView.separated(
                       shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       physics: const BouncingScrollPhysics(),
                       itemCount: _notificationsList.length,
-                      separatorBuilder: (_, _) => const Divider(
-                        color: AppColors.borderSubtle,
-                        height: 1,
-                      ),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
                     final n = _notificationsList[index];
                     final title = n['title']?.toString() ?? 'Announcement';
@@ -1008,132 +1059,226 @@ class _UserAppShellState extends State<UserAppShell> {
                     final type = n['type']?.toString() ?? 'alert';
 
                     IconData icon = Icons.notifications_rounded;
-                    Color iconColor = AppColors.primary;
-                    Color iconBg = AppColors.primarySubtle;
+                    Color iconColor = const Color(0xFF7D22E8);
+                    Gradient iconGradient = AppGlossyGradients.purple;
 
                     if (type == 'alert' || type == 'high') {
                       icon = Icons.campaign_rounded;
-                      iconColor = const Color(0xFFD97706);
-                      iconBg = const Color(0xFFFEF3C7);
+                      iconColor = const Color(0xFFF57C08);
+                      iconGradient = AppGlossyGradients.amber;
                     } else if (type == 'system') {
                       icon = Icons.info_outline_rounded;
-                      iconColor = const Color(0xFF2563EB);
-                      iconBg = const Color(0xFFEFF6FF);
+                      iconColor = const Color(0xFF0677E8);
+                      iconGradient = AppGlossyGradients.blue;
                     }
 
                     Widget leadingWidget;
                     if (imageUrl != null && imageUrl.isNotEmpty) {
-                      leadingWidget = ClipRRect(
-                        borderRadius: AppRadii.borderMd,
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
+                      leadingWidget = Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.white, width: 1.8),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x1F2C3E78),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
                           child: Image.network(
                             imageUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (ctx, err, stack) => Container(
-                              padding: const EdgeInsets.all(8),
-                              color: iconBg,
-                              child: Icon(icon, color: iconColor, size: 20),
+                            errorBuilder: (ctx, err, stack) => GlossyIconPod(
+                              icon: icon,
+                              gradient: iconGradient,
+                              color: iconColor,
+                              size: 40,
+                              iconSize: 20,
+                              radius: 10,
+                              showShadow: false,
                             ),
                           ),
                         ),
                       );
                     } else {
-                      leadingWidget = Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: iconBg,
-                          borderRadius: AppRadii.borderMd,
-                        ),
-                        child: Icon(icon, color: iconColor, size: 20),
+                      leadingWidget = GlossyIconPod(
+                        icon: icon,
+                        gradient: iconGradient,
+                        color: iconColor,
+                        size: 40,
+                        iconSize: 20,
+                        radius: 12,
                       );
                     }
 
-                    return InkWell(
-                      onTap: () {
-                        _notificationsRepo.markRead(notifId, userId: _profile.id);
-                        Navigator.pop(context);
-                        InAppNotificationDialog.show(
-                          context: context,
-                          notification: n,
-                          onAction: (url) {
-                            _notificationsRepo.recordClick(notifId);
-                            _handleNotificationUrl(url);
-                          },
-                        );
-                      },
-                      borderRadius: AppRadii.borderMd,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            leadingWidget,
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          title,
-                                          style: TextStyle(
-                                            fontWeight: isRead ? FontWeight.w600 : FontWeight.w800,
-                                            fontSize: 14,
-                                            color: AppColors.textPrimary,
-                                            letterSpacing: -0.2,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      if (!isRead) ...[
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          width: 7,
-                                          height: 7,
-                                          decoration: const BoxDecoration(
-                                            color: AppColors.primary,
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          _notificationsRepo.markRead(notifId, userId: _profile.id);
+                          Navigator.pop(context);
+                          InAppNotificationDialog.show(
+                            context: context,
+                            notification: n,
+                            onAction: (url) {
+                              _notificationsRepo.recordClick(notifId);
+                              _handleNotificationUrl(url);
+                            },
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 11,
+                            horizontal: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: isRead
+                                ? AppGlossyGradients.porcelainSurface
+                                : AppGlossyGradients.tintedPorcelain(
+                                    iconColor,
+                                    topAlpha: 22,
                                   ),
-                                  if (message.isNotEmpty) ...[
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      message,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textSecondary,
-                                        height: 1.35,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ],
-                              ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.white,
+                              width: 1.8,
                             ),
-                            if (actionUrl != null && actionUrl.isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              AppButton(
-                                label: actionLabel,
-                                size: AppButtonSize.small,
-                                variant: AppButtonVariant.primary,
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                  _notificationsRepo.recordClick(notifId);
-                                  _handleNotificationUrl(actionUrl);
-                                },
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x182C3E78),
+                                blurRadius: 12,
+                                offset: Offset(0, 4),
                               ),
                             ],
-                          ],
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              leadingWidget,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            title,
+                                            style: TextStyle(
+                                              fontWeight: isRead
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w900,
+                                              fontSize: 14,
+                                              color: AppGlossyColors.navyHeading,
+                                              letterSpacing: -0.2,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        if (!isRead) ...[
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            width: 8,
+                                            height: 8,
+                                            decoration: BoxDecoration(
+                                              gradient: iconGradient,
+                                              shape: BoxShape.circle,
+                                              boxShadow: AppGlossyShadows.glow(
+                                                iconColor,
+                                                blur: 6,
+                                                dy: 1,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    if (message.isNotEmpty) ...[
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        message,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppGlossyColors.navyBody,
+                                          height: 1.35,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              if (actionUrl != null && actionUrl.isNotEmpty) ...[
+                                const SizedBox(width: 10),
+                                Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                      _notificationsRepo.recordClick(notifId);
+                                      _handleNotificationUrl(actionUrl);
+                                    },
+                                    borderRadius: AppRadii.borderPill,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        gradient: AppGlossyGradients.primaryCta,
+                                        borderRadius: AppRadii.borderPill,
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.55,
+                                          ),
+                                          width: 1.2,
+                                        ),
+                                        boxShadow: AppGlossyShadows.glow(
+                                          const Color(0xFF7D22E8),
+                                          blur: 8,
+                                          dy: 3,
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: AppRadii.borderPill,
+                                        child: Stack(
+                                          children: [
+                                            const Positioned.fill(
+                                              child: GlossySheenOverlay(
+                                                heightFraction: 0.5,
+                                                opacity: 0.30,
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 13,
+                                                    vertical: 7,
+                                                  ),
+                                              child: Text(
+                                                actionLabel,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
                     );
