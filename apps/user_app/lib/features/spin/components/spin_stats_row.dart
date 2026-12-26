@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:design_system/design_system.dart';
 
-/// Two compact statistic cards matching the reference:
-/// 1. Today's Spins (Wheel icon, 1 / 3)
-/// 2. Next Spin In (Clock icon, 14h 25m)
+/// Two glossy porcelain statistic cards for Spin & Win:
+/// 1. Today's Spins (purple glossy icon pod, e.g. 1 / 3)
+/// 2. Next Spin In (emerald glossy icon pod, e.g. 14h 25m)
 class SpinStatsRow extends StatelessWidget {
   final int spinsUsedToday;
   final int maxSpinsPerDay;
@@ -23,8 +24,8 @@ class SpinStatsRow extends StatelessWidget {
         Expanded(
           child: _buildStatCard(
             icon: Icons.cyclone_rounded,
-            iconColor: const Color(0xFFC026D3), // Vibrant magenta/purple
-            iconBg: const Color(0xFFFDF4FF),
+            accentColor: const Color(0xFF9333EA),
+            iconGradient: AppGlossyGradients.purple,
             label: "Today's Spins",
             value: '$spinsUsedToday / $maxSpinsPerDay',
           ),
@@ -35,8 +36,8 @@ class SpinStatsRow extends StatelessWidget {
         Expanded(
           child: _buildStatCard(
             icon: Icons.access_time_filled_rounded,
-            iconColor: const Color(0xFF059669), // Emerald green
-            iconBg: const Color(0xFFECFDF5),
+            accentColor: const Color(0xFF059669),
+            iconGradient: AppGlossyGradients.emerald,
             label: 'Next Spin In',
             value: formattedCooldown,
           ),
@@ -47,72 +48,76 @@ class SpinStatsRow extends StatelessWidget {
 
   Widget _buildStatCard({
     required IconData icon,
-    required Color iconColor,
-    required Color iconBg,
+    required Color accentColor,
+    required Gradient iconGradient,
     required String label,
     required String value,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFDFECFA), width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0610194F),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: accentColor,
+        borderWidth: 1.8,
+        topAlpha: 22,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Icon Container
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-            child: Icon(icon, color: iconColor, size: 22),
-          ),
-          const SizedBox(width: 10),
-
-          // Label & Value
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF586B9B),
-                    height: 1.15,
-                    fontFamily: 'Inter',
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF10194F),
-                    letterSpacing: -0.2,
-                    fontFamily: 'Inter',
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.48, opacity: 0.28),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  GlossyIconPod(
+                    icon: icon,
+                    gradient: iconGradient,
+                    color: accentColor,
+                    size: 40,
+                    iconSize: 21,
+                    circle: true,
+                    showShadow: true,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppGlossyColors.navyBody,
+                            height: 1.15,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2.5),
+                        Text(
+                          value,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: AppGlossyColors.navyHeading,
+                            letterSpacing: -0.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -272,62 +272,142 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
                   if (_rewards.isEmpty) {
                     return Center(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(22),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE8F5E9),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.casino_outlined,
-                                size: 48,
-                                color: Color(0xFF00B96B),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 40,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: Container(
+                            decoration: AppGlossyDecorations.porcelainCard(
+                              radius: 24,
+                              accent: const Color(0xFF00B96B),
+                              borderWidth: 2.0,
+                              topAlpha: 28,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(22),
+                              child: Stack(
+                                children: [
+                                  const Positioned.fill(
+                                    child: GlossySheenOverlay(
+                                      heightFraction: 0.40,
+                                      opacity: 0.30,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24,
+                                      vertical: 30,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const GlossyIconPod(
+                                          icon: Icons.casino_outlined,
+                                          gradient: AppGlossyGradients.emerald,
+                                          color: Color(0xFF00A86B),
+                                          size: 68,
+                                          iconSize: 34,
+                                          circle: true,
+                                          showShadow: true,
+                                        ),
+                                        const SizedBox(height: 18),
+                                        const Text(
+                                          'No Active Lucky Wheel Campaign',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w900,
+                                            color: AppGlossyColors.navyHeading,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 8),
+                                        const Text(
+                                          'The Lucky Wheel is currently resting or being configured. Please check back soon!',
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppGlossyColors.navyBody,
+                                            height: 1.45,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 22),
+                                        Material(
+                                          color: Colors.transparent,
+                                          borderRadius:
+                                              BorderRadius.circular(18),
+                                          child: InkWell(
+                                            onTap: _initDynamicWheel,
+                                            borderRadius:
+                                                BorderRadius.circular(18),
+                                            child: Container(
+                                              decoration: AppGlossyDecorations
+                                                  .glossyButton(
+                                                color: const Color(0xFF009955),
+                                                gradient:
+                                                    AppGlossyGradients.emerald,
+                                                radius: 18,
+                                                blur: 12,
+                                                dy: 4,
+                                              ),
+                                              child: const ClipRRect(
+                                                borderRadius: BorderRadius.all(
+                                                  Radius.circular(17),
+                                                ),
+                                                child: Stack(
+                                                  children: [
+                                                    Positioned.fill(
+                                                      child: GlossySheenOverlay(
+                                                        heightFraction: 0.48,
+                                                        opacity: 0.28,
+                                                      ),
+                                                    ),
+                                                    Padding(
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                        horizontal: 24,
+                                                        vertical: 13,
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          Icon(
+                                                            Icons
+                                                                .refresh_rounded,
+                                                            size: 18,
+                                                            color: Colors.white,
+                                                          ),
+                                                          SizedBox(width: 8),
+                                                          Text(
+                                                            'Refresh Wheel',
+                                                            style: TextStyle(
+                                                              fontSize: 14.5,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w900,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 18),
-                            const Text(
-                              'No Active Lucky Wheel Campaign',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: 'Inter',
-                                color: Color(0xFF1E293B),
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'The Lucky Wheel is currently resting or being configured. Please check back soon!',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF64748B),
-                                height: 1.45,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 22),
-                            ElevatedButton.icon(
-                              onPressed: _initDynamicWheel,
-                              icon: const Icon(Icons.refresh_rounded, size: 18),
-                              label: const Text('Refresh Wheel'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF00B96B),
-                                foregroundColor: Colors.white,
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 13,
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     );

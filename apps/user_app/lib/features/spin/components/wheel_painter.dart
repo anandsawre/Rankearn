@@ -425,7 +425,6 @@ class WheelSlicesPainter extends CustomPainter {
           color: color,
           fontSize: fontSize,
           fontWeight: weight,
-          fontFamily: 'Inter',
           height: 1.0,
           letterSpacing: 0.4,
         ),

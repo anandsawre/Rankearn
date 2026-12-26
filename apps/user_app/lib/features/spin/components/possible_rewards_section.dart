@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:design_system/design_system.dart';
 import '../models/spin_reward_model.dart';
 import 'reward_art.dart';
 
-/// Bottom showcase of the 8 possible rewards matching the reference:
-/// - 10 Coins
-/// - 50 Coins
-/// - 100 Coins
-/// - 200 Coins
-/// - 500 Coins
-/// - Rank Booster
-/// - Extra Attempt
-/// - Surprise Gift
+/// Glossy porcelain bottom showcase of possible Lucky Wheel rewards.
 class PossibleRewardsSection extends StatelessWidget {
   final List<SpinRewardItem> rewards;
   final ValueChanged<SpinRewardItem>? onRewardTap;
@@ -28,130 +21,158 @@ class PossibleRewardsSection extends StatelessWidget {
     }
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFDFECFA), width: 1.2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0610194F),
-            blurRadius: 12,
-            offset: Offset(0, 3),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFF059669),
+        borderWidth: 2.0,
+        topAlpha: 20,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Section Title: 🎁 Possible Rewards
-          Row(
-            children: const [
-              Text('🎁', style: TextStyle(fontSize: 20)),
-              SizedBox(width: 8),
-              Text(
-                'Possible Rewards',
-                style: TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF10194F),
-                  fontFamily: 'Inter',
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // 8 Horizontal Reward Cards
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final isWide = constraints.maxWidth >= 640;
-
-              if (isWide) {
-                // Desktop / Tablet: Spread all 8 evenly
-                return Row(
-                  children: rewards.map((r) {
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: _buildRewardCard(r),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.36, opacity: 0.26),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      GlossyIconPod(
+                        icon: Icons.card_giftcard_rounded,
+                        gradient: AppGlossyGradients.amber,
+                        color: Color(0xFFD97706),
+                        size: 30,
+                        iconSize: 16,
+                        radius: 9,
                       ),
-                    );
-                  }).toList(),
-                );
-              }
+                      SizedBox(width: 9),
+                      Text(
+                        'Possible Rewards',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: AppGlossyColors.navyHeading,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 640;
 
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: rewards.map((r) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: SizedBox(width: 76, child: _buildRewardCard(r)),
-                    );
-                  }).toList(),
-                ),
-              );
-            },
-          ),
-        ],
+                      if (isWide) {
+                        return Row(
+                          children: rewards.map((r) {
+                            return Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                child: _buildRewardCard(r),
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      }
+
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        child: Row(
+                          children: rewards.map((r) {
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: SizedBox(
+                                width: 76,
+                                child: _buildRewardCard(r),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildRewardCard(SpinRewardItem item) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
       decoration: BoxDecoration(
-        color: item.cardTint.withAlpha(80),
+        gradient: AppGlossyGradients.tintedPorcelain(
+          item.accentColor,
+          topAlpha: 28,
+        ),
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: item.accentColor.withAlpha(45), width: 1.1),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Reward Icon
-          SizedBox(
-            width: 38,
-            height: 38,
-            child: RewardArtWidget(rewardId: item.id, size: 34),
-          ),
-          const SizedBox(height: 6),
-
-          // Title (e.g. 10, 50, Rank, Extra)
-          Text(
-            item.title,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF10194F),
-              fontFamily: 'Inter',
-              letterSpacing: -0.2,
-              height: 1.1,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-
-          // Subtitle (e.g. Coins, Booster, Attempt)
-          Text(
-            item.subtitle,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF586B9B),
-              fontFamily: 'Inter',
-              height: 1.15,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
+        border: Border.all(color: Colors.white, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: item.accentColor.withValues(alpha: 0.14),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.45, opacity: 0.28),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 38,
+                    height: 38,
+                    child: RewardArtWidget(rewardId: item.id, size: 34),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.title,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w900,
+                      color: AppGlossyColors.navyHeading,
+                      letterSpacing: -0.2,
+                      height: 1.1,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                  Text(
+                    item.subtitle,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AppGlossyColors.navyBody,
+                      height: 1.15,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

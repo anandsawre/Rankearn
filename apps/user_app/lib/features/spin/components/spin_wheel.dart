@@ -168,7 +168,6 @@ class _SpinWheelState extends State<SpinWheel> {
                               fontWeight: FontWeight.w900,
                               fontSize: 28 * s,
                               letterSpacing: 1.0,
-                              fontFamily: 'Inter',
                               shadows: const [
                                 Shadow(
                                   color: Color(0x99FFF4B8),

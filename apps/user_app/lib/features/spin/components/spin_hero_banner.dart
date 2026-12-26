@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:design_system/design_system.dart';
 
-/// Rounded mint-green hero banner matching the Spin the Wheel reference:
-/// - Title: "Spin the Wheel" ("Wheel" highlighted in emerald green)
-/// - Subtitle: "Win coins, rewards and more!"
-/// - Right: Cheering 3D student mascot with floating gold coins & sparkles
+/// Glossy emerald porcelain hero banner for the Spin & Win screen:
+/// - Soft emerald-tinted porcelain card with crisp white bevel border & sheen
+/// - Glossy "LUCKY SPIN" badge pill + gradient "Spin the Wheel" headline
+/// - Framed 3D cheering mascot with glossy border & fallback illustration
 class SpinHeroBanner extends StatelessWidget {
   const SpinHeroBanner({super.key});
 
@@ -11,111 +12,172 @@ class SpinHeroBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Color(0xFFE8FDF5), // Soft pastel mint
-            Color(0xFFD6F9EB), // Seafoam mint
-            Color(0xFFE0FBF0),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFFA7F3D0).withAlpha(180),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0C00B96B),
-            blurRadius: 14,
-            offset: Offset(0, 4),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFF00B96B),
+        borderWidth: 2.0,
+        topAlpha: 38,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
-            // Ambient soft glow on top left
+            // Soft ambient glow orbs
             Positioned(
-              top: -30,
-              left: -30,
+              top: -36,
+              left: -28,
+              child: Container(
+                width: 130,
+                height: 130,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0.85),
+                      Colors.white.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -44,
+              right: 70,
               child: Container(
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withAlpha(90),
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFF10B981).withValues(alpha: 0.14),
+                      const Color(0xFF10B981).withValues(alpha: 0.0),
+                    ],
+                  ),
                 ),
               ),
+            ),
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.45, opacity: 0.34),
             ),
 
             // Content Row
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
+              padding: const EdgeInsets.fromLTRB(18, 15, 14, 15),
               child: Row(
                 children: [
-                  // Left: Titles
+                  // Left: Badge + Headline + Subtitle
                   Expanded(
                     flex: 12,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text.rich(
-                          TextSpan(
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                              fontFamily: 'Inter',
-                              letterSpacing: -0.6,
-                              height: 1.15,
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 3.5,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: AppGlossyGradients.emerald,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              width: 1.0,
                             ),
+                            boxShadow: AppGlossyShadows.glow(
+                              const Color(0xFF19960B),
+                              blur: 8,
+                              dy: 2,
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              TextSpan(
-                                text: 'Spin the ',
-                                style: TextStyle(color: Color(0xFF10194F)),
+                              Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 11,
+                                color: Colors.white,
                               ),
-                              TextSpan(
-                                text: 'Wheel',
-                                style: TextStyle(color: Color(0xFF00B96B)),
+                              SizedBox(width: 4),
+                              Text(
+                                'DAILY LUCKY SPIN',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
+                        const Text.rich(
+                          TextSpan(
+                            style: TextStyle(
+                              fontSize: 23,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.6,
+                              height: 1.12,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: 'Spin the ',
+                                style: TextStyle(
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                              ),
+                              TextSpan(
+                                text: 'Wheel',
+                                style: TextStyle(color: Color(0xFF009D5B)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 5),
                         const Text(
                           'Win coins, rewards and more!',
                           style: TextStyle(
-                            color: Color(0xFF586B9B),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            fontFamily: 'Inter',
+                            color: AppGlossyColors.navyBody,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
 
-                  // Right: Mascot Illustration
-                  Expanded(
-                    flex: 9,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        height: 96,
-                        constraints: const BoxConstraints(maxWidth: 140),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Image.asset(
+                  // Right: White-beveled Glossy Mascot Frame
+                  Container(
+                    height: 92,
+                    width: 112,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.white, width: 2.2),
+                      boxShadow: AppGlossyShadows.glow(
+                        const Color(0xFF00A86B),
+                        blur: 14,
+                        dy: 4,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
                             'assets/images/spin_hero_mascot.jpg',
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 _buildFallbackMascot(),
                           ),
-                        ),
+                          const GlossySheenOverlay(
+                            heightFraction: 0.36,
+                            opacity: 0.22,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -130,33 +192,22 @@ class SpinHeroBanner extends StatelessWidget {
 
   Widget _buildFallbackMascot() {
     return Container(
-      width: 96,
-      height: 96,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const RadialGradient(
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
           colors: [Color(0xFFE8FDF5), Color(0xFFA7F3D0)],
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1500B96B),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
       ),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Floating Gold Coin Top-Left
           Positioned(
-            top: 6,
-            left: 8,
+            top: 8,
+            left: 10,
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFFFFD32A),
+                gradient: AppGlossyGradients.amber,
               ),
               child: const Icon(
                 Icons.star_rounded,
@@ -165,54 +216,47 @@ class SpinHeroBanner extends StatelessWidget {
               ),
             ),
           ),
-          // Floating Gold Coin Bottom-Right
           Positioned(
             bottom: 8,
-            right: 6,
+            right: 8,
             child: Container(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(3.5),
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFFF59E0B),
+                gradient: AppGlossyGradients.amber,
               ),
               child: const Icon(
                 Icons.star_rounded,
                 color: Colors.white,
-                size: 11,
+                size: 10,
               ),
             ),
           ),
-          // Sparkle
           const Positioned(
             top: 8,
-            right: 14,
-            child: Icon(Icons.auto_awesome, color: Color(0xFF00B96B), size: 13),
+            right: 12,
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              color: Color(0xFF009D5B),
+              size: 13,
+            ),
           ),
-          // Student Avatar in Green Hoodie Cheering
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFF00B96B),
-                ),
-                child: const Icon(
-                  Icons.sentiment_very_satisfied_rounded,
-                  color: Colors.white,
-                  size: 34,
-                ),
+              const GlossyIconPod(
+                icon: Icons.sentiment_very_satisfied_rounded,
+                gradient: AppGlossyGradients.emerald,
+                color: Color(0xFF00A86B),
+                size: 42,
+                iconSize: 28,
+                circle: true,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 1.5,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF008C52),
+                  color: const Color(0xFF007E4A),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Text(
