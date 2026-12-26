@@ -783,114 +783,6 @@ class _UserAppShellState extends State<UserAppShell> {
 
   int _unreadNotifications = 2;
 
-  // Sample Mock Test for Quick Launch
-  final TestModel _defaultMockTest = const TestModel(
-    id: 'test_bpsc_01',
-    title: '70th BPSC Prelims Grand Mock 1',
-    categoryId: 'BPSC',
-    durationMinutes: 120,
-    totalQuestions: 150,
-    negativeMarking: 0.33,
-    isProOnly: false,
-    unlockPriceCoins: 0,
-  );
-
-  final List<QuestionModel> _sampleQuestions = const [
-    QuestionModel(
-      id: 'q_01',
-      testId: 'test_bpsc_01',
-      questionNumber: 1,
-      questionTextEnglish:
-          'When was the state of Bihar carved out from the Bengal Presidency?',
-      questionTextHindi:
-          'बिहार राज्य को बंगाल प्रेसीडेंसी से कब अलग किया गया था?',
-      options: [
-        QuestionOption(textEnglish: '1912', textHindi: '1912'),
-        QuestionOption(textEnglish: '1905', textHindi: '1905'),
-        QuestionOption(textEnglish: '1936', textHindi: '1936'),
-        QuestionOption(textEnglish: '1947', textHindi: '1947'),
-      ],
-      correctAnswer: 0,
-      explanationEnglish:
-          'Bihar was carved out of the Bengal Presidency on 22 March 1912 (celebrated as Bihar Diwas).',
-    ),
-    QuestionModel(
-      id: 'q_02',
-      testId: 'test_bpsc_01',
-      questionNumber: 2,
-      questionTextEnglish:
-          'Which river is historically known as the "Sorrow of Bihar"?',
-      questionTextHindi:
-          'किस नदी को ऐतिहासिक रूप से "बिहार का शोक" कहा जाता है?',
-      options: [
-        QuestionOption(textEnglish: 'Gandak River', textHindi: 'गंडक नदी'),
-        QuestionOption(textEnglish: 'Kosi River', textHindi: 'कोसी नदी'),
-        QuestionOption(textEnglish: 'Son River', textHindi: 'सोन नदी'),
-        QuestionOption(textEnglish: 'Ghaghara River', textHindi: 'घाघरा नदी'),
-      ],
-      correctAnswer: 1,
-      explanationEnglish:
-          'The Kosi river is called the Sorrow of Bihar due to its frequent course shifts and devastating floods.',
-    ),
-    QuestionModel(
-      id: 'q_03',
-      testId: 'test_bpsc_01',
-      questionNumber: 3,
-      questionTextEnglish:
-          'What is the minimum age required to become the Governor of an Indian state?',
-      questionTextHindi:
-          'भारत के किसी राज्य का राज्यपाल बनने के लिए न्यूनतम आयु क्या है?',
-      options: [
-        QuestionOption(textEnglish: '25 Years', textHindi: '25 वर्ष'),
-        QuestionOption(textEnglish: '30 Years', textHindi: '30 वर्ष'),
-        QuestionOption(textEnglish: '35 Years', textHindi: '35 वर्ष'),
-        QuestionOption(textEnglish: '40 Years', textHindi: '40 वर्ष'),
-      ],
-      correctAnswer: 2,
-      explanationEnglish:
-          'Under Article 157 of the Indian Constitution, the minimum age is 35 years.',
-    ),
-    QuestionModel(
-      id: 'q_04',
-      testId: 'test_bpsc_01',
-      questionNumber: 4,
-      questionTextEnglish:
-          'Who founded the Nalanda Mahavihara in ancient India?',
-      questionTextHindi:
-          'प्राचीन भारत में नालंदा महाविहार की स्थापना किसने की थी?',
-      options: [
-        QuestionOption(textEnglish: 'Harshavardhana', textHindi: 'हर्षवर्धन'),
-        QuestionOption(
-          textEnglish: 'Kumaragupta I',
-          textHindi: 'कुमारगुप्त प्रथम',
-        ),
-        QuestionOption(textEnglish: 'Samudragupta', textHindi: 'समुद्रगुप्त'),
-        QuestionOption(textEnglish: 'Ashoka', textHindi: 'अशोक'),
-      ],
-      correctAnswer: 1,
-      explanationEnglish:
-          'Nalanda was founded during the 5th century CE by Gupta Emperor Kumaragupta I.',
-    ),
-    QuestionModel(
-      id: 'q_05',
-      testId: 'test_bpsc_01',
-      questionNumber: 5,
-      questionTextEnglish:
-          'In the Indian Rupee coin system on Rankearn, how many coins equal ₹1.00?',
-      questionTextHindi:
-          'Rankearn के कॉइन सिस्टम में कितने कॉइन ₹1.00 के बराबर होते हैं?',
-      options: [
-        QuestionOption(textEnglish: '10 Coins', textHindi: '10 कॉइन'),
-        QuestionOption(textEnglish: '20 Coins', textHindi: '20 कॉइन'),
-        QuestionOption(textEnglish: '50 Coins', textHindi: '50 कॉइन'),
-        QuestionOption(textEnglish: '100 Coins', textHindi: '100 कॉइन'),
-      ],
-      correctAnswer: 1,
-      explanationEnglish:
-          'On Rankearn, 20 Coins equal ₹1.00 for withdrawal and test entries.',
-    ),
-  ];
-
   Future<void> _startQuiz(
     TestModel test, [
     List<QuestionModel>? customQuestions,
@@ -946,16 +838,17 @@ class _UserAppShellState extends State<UserAppShell> {
       }
     }
 
-    if (questions.isEmpty) {
-      questions = (test.title.toLowerCase().contains('science') || test.id.contains('sci')
-          ? TestResultModel.sampleGeneralScienceMock(
-              studentName: _profile.name,
-              photoUrl: _profile.profilePhotoUrl,
-            ).questionItems.map((e) => e.question).toList()
-          : _sampleQuestions);
-    }
-
     if (!mounted) return;
+
+    if (questions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No questions are available for this test yet.'),
+          backgroundColor: Color(0xFFDC2626),
+        ),
+      );
+      return;
+    }
 
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -995,7 +888,7 @@ class _UserAppShellState extends State<UserAppShell> {
           onBackToTests: () => Navigator.of(context).pop(),
           onPracticeAgain: () {
             Navigator.of(context).pop();
-            _startQuiz(_defaultMockTest);
+            setState(() => _activeTab = UserNavTab.tests);
           },
           onMoreTests: () {
             Navigator.of(context).pop();
@@ -1681,7 +1574,7 @@ class _UserAppShellState extends State<UserAppShell> {
           UserNavTab.home => DashboardScreen(
             profile: _profile,
             featureFlags: _featureFlags,
-            onStartTest: () => _startQuiz(_defaultMockTest),
+            onStartTest: () => setState(() => _activeTab = UserNavTab.tests),
             onStartTestModel: (test) => _startQuiz(test),
             onResumeTest: (
               test, {
