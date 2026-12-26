@@ -4,24 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import 'models/spin_reward_model.dart';
 import 'services/spin_service.dart';
-import 'components/spin_header.dart';
-import 'components/spin_hero_banner.dart';
 import 'components/spin_stats_row.dart';
 import 'components/spin_wheel.dart';
 import 'components/spin_action_button.dart';
 import 'components/spin_result_dialog.dart';
+import 'components/spin_wheel_vector_art.dart';
+import 'components/spin_you_can_win_card.dart';
 
 /// Top-level Screen alias for Spin & Win
 typedef SpinAndWinScreen = LuckyWheelScreen;
 
-/// Production-ready Spin & Win screen strictly matching the Rankearn reference design.
-/// - Top green header with gift icon, "Spin & Win" title and wallet balance chip
-/// - Mint pastel hero banner with 3D cheering mascot
-/// - Compact stat cards: "Today's Spins (1 / 3)" and "Next Spin In (14h 25m)"
-/// - 8-segment emerald & cream circular wheel with glowing rim lights & pointer
-/// - Full-width "Spin Now" action button with free spins badge
-/// - 8 Possible Rewards showcase cards
-/// - Celebratory claim result dialog
+/// Production-ready Spin & Win screen faithfully matching the 1600×700
+/// pastel-lavender pure-vector Rankearn design across desktop & mobile,
+/// connected to real Supabase/RPC spin state and reward balances.
 class LuckyWheelScreen extends StatefulWidget {
   final int currentCoins;
   final String? userId;
@@ -72,7 +67,6 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
       duration: const Duration(milliseconds: 3600),
     );
 
-    // Refresh cooldown countdown every minute
     _cooldownTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) {
         setState(() {
@@ -109,19 +103,17 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
   Future<void> _handleSpin() async {
     if (_isSpinning || !_spinState.hasSpinsLeft) return;
 
-    const int preSpinMs = 380; // ~2.63 rev/s smooth cruising speed
-    const double decelPower = 3.0; // smooth casino-wheel bearing deceleration
+    const int preSpinMs = 380;
+    const double decelPower = 3.0;
 
     setState(() {
       _isSpinning = true;
       _spinAnimation = null;
     });
 
-    // 1. Instant smooth continuous rotation on button tap (zero latency)
     _spinController.duration = const Duration(milliseconds: preSpinMs);
     _spinController.repeat();
 
-    // 2. Authoritative request (RPC execution)
     final requestId = 'SPIN_${DateTime.now().millisecondsSinceEpoch}';
     final res = await SpinService.requestSpin(
       userId: widget.userId ?? 'user_current',
@@ -149,12 +141,10 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
     final targetIndex = outcome.targetIndex;
     final reward = outcome.reward;
 
-    // 3. Capture current visual angle without snapping
     final currentVisualAngle =
         _currentAngle + (_spinController.value * 2 * math.pi);
     _spinController.stop();
 
-    // 4. Compute target angle
     final totalSectors = _rewards.isNotEmpty ? _rewards.length : 8;
     final sectorAngle = (2 * math.pi) / totalSectors;
     final currentNorm = currentVisualAngle % (2 * math.pi);
@@ -167,16 +157,13 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
       delta += 2 * math.pi;
     }
 
-    // 3 full dramatic turns + exact target alignment
     final totalDelta = (3 * 2 * math.pi) + delta;
     final targetAngle = currentVisualAngle + totalDelta;
 
-    // Match initial angular velocity of Stage 2 to Stage 1 for zero jerk
     final omega0 = (2 * math.pi) / (preSpinMs / 1000.0);
     final matchedDurationMs =
         ((decelPower * totalDelta) / omega0 * 1000).round().clamp(3000, 4200);
 
-    // 5. Push the new animation to SpinWheel via setState so it never stays null
     final newAnimation = Tween<double>(
       begin: currentVisualAngle,
       end: targetAngle,
@@ -199,7 +186,6 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
 
     if (!mounted) return;
 
-    // Commit resting angle immediately so wheel never snaps back during fetch
     final landedAngle = targetAngle % (2 * math.pi);
     setState(() {
       _currentAngle = landedAngle;
@@ -216,7 +202,6 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
       _spinState = refreshedState;
     });
 
-    // 6. Show Celebration Result Dialog
     await SpinResultDialog.show(
       context: context,
       reward: reward,
@@ -228,13 +213,29 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
     );
   }
 
+  void _showPrizeToast(String label) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Prize Pool: $label'),
+          backgroundColor: const Color(0xFF430A9E),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+  }
+
   // ---------------------------------------------------------------------------
   // BUILD
   // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F8FF), // Light blue-white canvas
+      backgroundColor: const Color(0xFFEFE6FF),
       body: LayoutBuilder(
         builder: (context, bodyConstraints) {
           if (bodyConstraints.maxWidth < 120 ||
@@ -242,247 +243,307 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
             return const SizedBox.shrink();
           }
 
-          return Column(
+          return Stack(
+            fit: StackFit.expand,
             children: [
-              // 1. Green Top Header (Back, Spin & Win, Coin Balance)
-              SpinHeader(
-                coinBalance: widget.currentCoins,
-                onBack: widget.onBack,
-                onOpenWallet: widget.onOpenWallet,
+              const RepaintBoundary(
+                child: CustomPaint(painter: SpinBackdropPainter()),
               ),
-
-              // 2. Main Scrollable Content Area with Fluid Wave Background
-              Expanded(
-                child: WaveBackground(
-              primaryColor: const Color(0xFF00B96B),
-              secondaryColor: const Color(0xFF38BDF8),
-              accentColor: const Color(0xFFFFD32A),
-              intensity: 0.85,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  if (_isLoading) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(40),
-                        child: CircularProgressIndicator(color: Color(0xFF00B96B)),
-                      ),
-                    );
-                  }
-
-                  if (_rewards.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 40,
+              SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (_isLoading) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFF7C1CF0),
                         ),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: Container(
-                            decoration: AppGlossyDecorations.porcelainCard(
-                              radius: 24,
-                              accent: const Color(0xFF00B96B),
-                              borderWidth: 2.0,
-                              topAlpha: 28,
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(22),
-                              child: Stack(
-                                children: [
-                                  const Positioned.fill(
-                                    child: GlossySheenOverlay(
-                                      heightFraction: 0.40,
-                                      opacity: 0.30,
+                      );
+                    }
+
+                    if (_rewards.isEmpty) {
+                      return _buildEmptyState();
+                    }
+
+                    final isWide = constraints.maxWidth >= 1060;
+                    if (isWide) {
+                      return _buildDesktopStage(constraints);
+                    }
+                    return _buildMobileStage(constraints);
+                  },
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildDesktopStage(BoxConstraints constraints) {
+    final wheelSize = ((constraints.maxWidth - 680) * 0.92).clamp(320.0, 420.0);
+    final promoWidth = (constraints.maxWidth * 0.28).clamp(300.0, 430.0);
+    final cardWidth = (constraints.maxWidth * 0.24).clamp(260.0, 340.0);
+
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1440),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Top centered info chips
+              SpinStatsRow(
+                spinsUsedToday: _spinState.spinsUsedToday,
+                maxSpinsPerDay: _spinState.maxSpinsPerDay,
+                formattedCooldown: _spinState.formattedCooldown,
+              ),
+              const SizedBox(height: 10),
+
+              // Main 3-column stage (Gift Promo | Purple Pedestal Wheel | You Can Win Card)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: promoWidth,
+                    child: SpinLeftPromoArtwork(width: promoWidth),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: SpinWheel(
+                        rewards: _rewards,
+                        controller: _spinController,
+                        animation: _isSpinning ? _spinAnimation : null,
+                        currentAngle: _currentAngle,
+                        isSpinning: _isSpinning,
+                        spinsRemaining: _spinState.spinsRemaining,
+                        onSpin: _handleSpin,
+                        size: wheelSize,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: cardWidth,
+                    child: SpinYouCanWinCard(
+                      rewards: _rewards,
+                      onPillTap: _showPrizeToast,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // Bottom centered wide glossy purple CTA bar
+              SpinActionButton(
+                isSpinning: _isSpinning,
+                spinsRemaining: _spinState.spinsRemaining,
+                onSpin: _handleSpin,
+                cooldownText: _spinState.formattedCooldown,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileStage(BoxConstraints constraints) {
+    final wheelSize = (constraints.maxWidth * 0.86).clamp(290.0, 380.0);
+    final promoWidth = (constraints.maxWidth * 0.90).clamp(260.0, 360.0);
+
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // 1. Info chips row
+              SpinStatsRow(
+                spinsUsedToday: _spinState.spinsUsedToday,
+                maxSpinsPerDay: _spinState.maxSpinsPerDay,
+                formattedCooldown: _spinState.formattedCooldown,
+              ),
+              const SizedBox(height: 8),
+
+              // 2. Compact Open Gift Box + "Spin & Win" Ribbon + Laurels
+              SpinLeftPromoArtwork(width: promoWidth),
+              const SizedBox(height: 2),
+
+              // 3. Interactive Purple & Gold Wheel on Pedestal
+              SpinWheel(
+                rewards: _rewards,
+                controller: _spinController,
+                animation: _isSpinning ? _spinAnimation : null,
+                currentAngle: _currentAngle,
+                isSpinning: _isSpinning,
+                spinsRemaining: _spinState.spinsRemaining,
+                onSpin: _handleSpin,
+                size: wheelSize,
+              ),
+              const SizedBox(height: 14),
+
+              // 4. Wide Glossy Purple "Spin Now | Free Spin" CTA Bar
+              SpinActionButton(
+                isSpinning: _isSpinning,
+                spinsRemaining: _spinState.spinsRemaining,
+                onSpin: _handleSpin,
+                cooldownText: _spinState.formattedCooldown,
+              ),
+              const SizedBox(height: 22),
+
+              // 5. "You Can Win" Trophy + 4 Pastel Reward Pills Card
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: SpinYouCanWinCard(
+                  rewards: _rewards,
+                  onPillTap: _showPrizeToast,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Container(
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 24,
+              accent: const Color(0xFF7C1CF0),
+              borderWidth: 2.0,
+              topAlpha: 28,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.40,
+                      opacity: 0.30,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 30,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const GlossyIconPod(
+                          icon: Icons.casino_outlined,
+                          gradient: AppGlossyGradients.purple,
+                          color: Color(0xFF7C1CF0),
+                          size: 68,
+                          iconSize: 34,
+                          circle: true,
+                          showShadow: true,
+                        ),
+                        const SizedBox(height: 18),
+                        const Text(
+                          'No Active Lucky Wheel Campaign',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF140B42),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'The Lucky Wheel is currently resting or being configured. Please check back soon!',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF475569),
+                            height: 1.45,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 22),
+                        Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(18),
+                          child: InkWell(
+                            onTap: _initDynamicWheel,
+                            borderRadius: BorderRadius.circular(18),
+                            child: Container(
+                              decoration: AppGlossyDecorations.glossyButton(
+                                color: const Color(0xFF7C1CF0),
+                                gradient: AppGlossyGradients.purple,
+                                radius: 18,
+                                blur: 12,
+                                dy: 4,
+                              ),
+                              child: const ClipRRect(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(17),
+                                ),
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: GlossySheenOverlay(
+                                        heightFraction: 0.48,
+                                        opacity: 0.28,
+                                      ),
                                     ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                      vertical: 30,
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const GlossyIconPod(
-                                          icon: Icons.casino_outlined,
-                                          gradient: AppGlossyGradients.emerald,
-                                          color: Color(0xFF00A86B),
-                                          size: 68,
-                                          iconSize: 34,
-                                          circle: true,
-                                          showShadow: true,
-                                        ),
-                                        const SizedBox(height: 18),
-                                        const Text(
-                                          'No Active Lucky Wheel Campaign',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w900,
-                                            color: AppGlossyColors.navyHeading,
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                        vertical: 13,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.refresh_rounded,
+                                            size: 18,
+                                            color: Colors.white,
                                           ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        const SizedBox(height: 8),
-                                        const Text(
-                                          'The Lucky Wheel is currently resting or being configured. Please check back soon!',
-                                          style: TextStyle(
-                                            fontSize: 13.5,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppGlossyColors.navyBody,
-                                            height: 1.45,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        const SizedBox(height: 22),
-                                        Material(
-                                          color: Colors.transparent,
-                                          borderRadius:
-                                              BorderRadius.circular(18),
-                                          child: InkWell(
-                                            onTap: _initDynamicWheel,
-                                            borderRadius:
-                                                BorderRadius.circular(18),
-                                            child: Container(
-                                              decoration: AppGlossyDecorations
-                                                  .glossyButton(
-                                                color: const Color(0xFF009955),
-                                                gradient:
-                                                    AppGlossyGradients.emerald,
-                                                radius: 18,
-                                                blur: 12,
-                                                dy: 4,
-                                              ),
-                                              child: const ClipRRect(
-                                                borderRadius: BorderRadius.all(
-                                                  Radius.circular(17),
-                                                ),
-                                                child: Stack(
-                                                  children: [
-                                                    Positioned.fill(
-                                                      child: GlossySheenOverlay(
-                                                        heightFraction: 0.48,
-                                                        opacity: 0.28,
-                                                      ),
-                                                    ),
-                                                    Padding(
-                                                      padding:
-                                                          EdgeInsets.symmetric(
-                                                        horizontal: 24,
-                                                        vertical: 13,
-                                                      ),
-                                                      child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: [
-                                                          Icon(
-                                                            Icons
-                                                                .refresh_rounded,
-                                                            size: 18,
-                                                            color: Colors.white,
-                                                          ),
-                                                          SizedBox(width: 8),
-                                                          Text(
-                                                            'Refresh Wheel',
-                                                            style: TextStyle(
-                                                              fontSize: 14.5,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w900,
-                                                              color:
-                                                                  Colors.white,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
+                                          SizedBox(width: 8),
+                                          Text(
+                                            'Refresh Wheel',
+                                            style: TextStyle(
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w900,
+                                              color: Colors.white,
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }
-
-                  final isDesktop = constraints.maxWidth >= 900;
-                  final maxContentWidth = isDesktop ? 680.0 : double.infinity;
-
-                  // Responsive wheel sizing
-                  final wheelSize = (constraints.maxWidth * 0.85).clamp(
-                    290.0,
-                    360.0,
-                  );
-
-                  return SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: AppSpacing.pagePadding(context),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: maxContentWidth),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            // 2.1 Hero Banner (Mint gradient + Mascot)
-                            const SpinHeroBanner(),
-                            const SizedBox(height: 16),
-
-                            // 2.2 Spin Statistics Row (Today's Spins + Next Spin In)
-                            SpinStatsRow(
-                              spinsUsedToday: _spinState.spinsUsedToday,
-                              maxSpinsPerDay: _spinState.maxSpinsPerDay,
-                              formattedCooldown: _spinState.formattedCooldown,
-                            ),
-                            const SizedBox(height: 20),
-
-                            // 2.3 Main Interactive Spin Wheel
-                            SpinWheel(
-                              rewards: _rewards,
-                              controller: _spinController,
-                              animation: _isSpinning ? _spinAnimation : null,
-                              currentAngle: _currentAngle,
-                              isSpinning: _isSpinning,
-                              spinsRemaining: _spinState.spinsRemaining,
-                              onSpin: _handleSpin,
-                              size: wheelSize,
-                            ),
-                            const SizedBox(height: 22),
-
-                            // 2.4 Spin Now Action Button
-                            SpinActionButton(
-                              isSpinning: _isSpinning,
-                              spinsRemaining: _spinState.spinsRemaining,
-                              onSpin: _handleSpin,
-                              cooldownText: _spinState.formattedCooldown,
-                            ),
-                            const SizedBox(height: 24),
-                          ],
-                        ),
-                      ),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
             ),
           ),
-        ],
-      );
-        },
+        ),
       ),
     );
   }
 }
 
 /// Smooth physical bearing deceleration curve: `1 - (1 - t)^power`.
-/// Initial slope equals `power`, enabling exact velocity matching from pre-spin.
 class _PowerEaseOutCurve extends Curve {
   final double power;
 

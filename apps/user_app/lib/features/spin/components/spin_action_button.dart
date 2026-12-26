@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 
-/// Full-width glossy emerald "Spin Now" CTA button with top glass sheen,
-/// gleaming circular play pod, and glossy amber free-spin badge.
+/// Wide glossy purple "Spin Now | N Free Spin" CTA bar matching the 1600×700 design:
+/// - Soft glowing outer halo rim
+/// - Glossy purple gradient bar with upper glass sheen
+/// - Left white circular play triangle button (#4F08AB)
+/// - Crisp white "Spin Now" text + white vertical divider
+/// - Right canary-yellow pill badge with dark navy remaining spins count
 class SpinActionButton extends StatelessWidget {
   final bool isSpinning;
   final int spinsRemaining;
@@ -20,192 +24,212 @@ class SpinActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canSpin = !isSpinning && spinsRemaining > 0 && onSpin != null;
-
     final badgeLabel = isSpinning
         ? 'Spinning...'
         : (spinsRemaining > 0
-              ? '$spinsRemaining Free Spin${spinsRemaining == 1 ? '' : 's'}'
+              ? '$spinsRemaining Free Spin'
               : (cooldownText ?? 'Cooldown'));
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(29),
-      child: InkWell(
-        onTap: canSpin ? onSpin : null,
-        borderRadius: BorderRadius.circular(29),
-        child: Container(
-          width: double.infinity,
-          height: 58,
-          decoration: AppGlossyDecorations.glossyButton(
-            color: canSpin ? const Color(0xFF009955) : const Color(0xFF64748B),
-            gradient: canSpin
-                ? const LinearGradient(
-                    colors: [
-                      Color(0xFF14DC84),
-                      Color(0xFF00B268),
-                      Color(0xFF00844E),
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  )
-                : const LinearGradient(
-                    colors: [Color(0xFF94A3B8), Color(0xFF64748B)],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-            radius: 29,
-            blur: canSpin ? 16 : 8,
-            dy: 5,
-            borderOpacity: 0.65,
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: Stack(
-              children: [
-                const Positioned.fill(
-                  child: GlossySheenOverlay(heightFraction: 0.48, opacity: 0.30),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Left: Gleaming Play Icon Pod + "Spin Now"
-                        Expanded(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [Colors.white, Color(0xFFE8FBF2)],
-                                  ),
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.14),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Center(
-                                  child: isSpinning
-                                      ? const SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.3,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              Color(0xFF009D5B),
-                                            ),
-                                          ),
-                                        )
-                                      : Icon(
-                                          Icons.play_arrow_rounded,
-                                          color: canSpin
-                                              ? const Color(0xFF00844E)
-                                              : const Color(0xFF64748B),
-                                          size: 23,
-                                        ),
-                                ),
-                              ),
-                              const SizedBox(width: 11),
-                              Flexible(
-                                child: Text(
-                                  isSpinning ? 'Good Luck!' : 'Spin Now',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17.5,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.2,
-                                    shadows: [
-                                      Shadow(
-                                        color: Color(0x33004D2C),
-                                        offset: Offset(0, 1.2),
-                                        blurRadius: 2,
-                                      ),
-                                    ],
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 430;
+        final barHeight = compact ? 58.0 : 64.0;
 
-                        // Right: Glossy Amber Free Spin Pill
-                        Container(
-                          decoration: BoxDecoration(
-                            gradient: canSpin
-                                ? AppGlossyGradients.amber
-                                : const LinearGradient(
-                                    colors: [
-                                      Color(0xFFE2E8F0),
-                                      Color(0xFFCBD5E1),
-                                    ],
-                                  ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.72),
-                              width: 1.1,
-                            ),
-                            boxShadow: canSpin
-                                ? AppGlossyShadows.glow(
-                                    const Color(0xFFD97706),
-                                    blur: 8,
-                                    dy: 2,
-                                  )
-                                : null,
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(19),
-                            child: Stack(
-                              children: [
-                                if (canSpin)
-                                  const Positioned.fill(
-                                    child: GlossySheenOverlay(
-                                      heightFraction: 0.48,
-                                      opacity: 0.34,
-                                    ),
-                                  ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 6.5,
-                                  ),
-                                  child: Text(
-                                    badgeLabel,
-                                    style: TextStyle(
-                                      color: canSpin
-                                          ? const Color(0xFF4E2305)
-                                          : const Color(0xFF475569),
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
-                                ),
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5E6FF),
+                borderRadius: BorderRadius.circular((barHeight + 10) / 2),
+                border: Border.all(color: Colors.white, width: 2.0),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x52530CA8),
+                    blurRadius: 22,
+                    offset: Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(barHeight / 2),
+                child: InkWell(
+                  onTap: canSpin ? onSpin : null,
+                  borderRadius: BorderRadius.circular(barHeight / 2),
+                  child: Container(
+                    height: barHeight,
+                    decoration: BoxDecoration(
+                      gradient: canSpin
+                          ? const LinearGradient(
+                              colors: [
+                                Color(0xFF7312E6),
+                                Color(0xFF8B1FF0),
+                                Color(0xFF7814DF),
+                                Color(0xFF600CC9),
                               ],
+                              stops: [0.0, 0.32, 0.68, 1.0],
+                            )
+                          : const LinearGradient(
+                              colors: [Color(0xFF94A3B8), Color(0xFF64748B)],
+                            ),
+                      borderRadius: BorderRadius.circular(barHeight / 2),
+                      border: Border.all(
+                        color: const Color(0xFFE8B8FF),
+                        width: 1.6,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(barHeight / 2 - 1),
+                      child: Stack(
+                        children: [
+                          const Positioned.fill(
+                            child: GlossySheenOverlay(
+                              heightFraction: 0.44,
+                              opacity: 0.24,
                             ),
                           ),
-                        ),
-                      ],
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 10 : 18,
+                            ),
+                            child: Center(
+                              child: Row(
+                                children: [
+                                  // Left Play Circle
+                                  Container(
+                                    width: compact ? 38 : 44,
+                                    height: compact ? 38 : 44,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Color(0x33310D66),
+                                          blurRadius: 8,
+                                          offset: Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: isSpinning
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.4,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                      Color
+                                                    >(Color(0xFF600CC9)),
+                                              ),
+                                            )
+                                          : Icon(
+                                              Icons.play_arrow_rounded,
+                                              color: canSpin
+                                                  ? const Color(0xFF4F08AB)
+                                                  : const Color(0xFF64748B),
+                                              size: compact ? 26 : 30,
+                                            ),
+                                    ),
+                                  ),
+                                  SizedBox(width: compact ? 10 : 18),
+
+                                  // "Spin Now" text
+                                  Expanded(
+                                    child: Text(
+                                      isSpinning ? 'Good Luck!' : 'Spin Now',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: compact ? 19 : 24,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.4,
+                                        shadows: const [
+                                          Shadow(
+                                            color: Color(0x662C0566),
+                                            offset: Offset(0, 2),
+                                            blurRadius: 2.5,
+                                          ),
+                                        ],
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+
+                                  // Vertical divider
+                                  Container(
+                                    width: 1.6,
+                                    height: compact ? 28 : 34,
+                                    margin: EdgeInsets.symmetric(
+                                      horizontal: compact ? 10 : 20,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.62,
+                                      ),
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+
+                                  // Canary-Yellow Free Spin Pill
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: compact ? 13 : 20,
+                                      vertical: compact ? 7 : 9,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      gradient: canSpin
+                                          ? const LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [
+                                                Color(0xFFFFF35C),
+                                                Color(0xFFFFCF12),
+                                                Color(0xFFF59E00),
+                                              ],
+                                            )
+                                          : const LinearGradient(
+                                              colors: [
+                                                Color(0xFFE2E8F0),
+                                                Color(0xFFCBD5E1),
+                                              ],
+                                            ),
+                                      borderRadius: BorderRadius.circular(22),
+                                      border: Border.all(
+                                        color: canSpin
+                                            ? const Color(0xFFFFF7B8)
+                                            : Colors.white,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      badgeLabel,
+                                      style: TextStyle(
+                                        color: canSpin
+                                            ? const Color(0xFF140B42)
+                                            : const Color(0xFF475569),
+                                        fontSize: compact ? 13 : 16,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -1493,7 +1493,6 @@ class _UserAppShellState extends State<UserAppShell> {
   Widget build(BuildContext context) {
     final isPro = _profile.subscriptionStatus == 'premium';
     final isDesktop = AppBreakpoints.isDesktop(MediaQuery.of(context).size.width);
-    final isSpinTab = _activeTab == UserNavTab.spin && !isDesktop;
 
     return PopScope(
       canPop: false,
@@ -1502,15 +1501,7 @@ class _UserAppShellState extends State<UserAppShell> {
         _handleSystemBack();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-      value: isSpinTab
-          ? const SystemUiOverlayStyle(
-              statusBarColor: Color(0xFF00B96B),
-              statusBarIconBrightness: Brightness.light,
-              statusBarBrightness: Brightness.dark,
-              systemNavigationBarColor: Colors.white,
-              systemNavigationBarIconBrightness: Brightness.dark,
-            )
-          : const SystemUiOverlayStyle(
+      value: const SystemUiOverlayStyle(
               statusBarColor: Colors.white,
               statusBarIconBrightness: Brightness.dark,
               statusBarBrightness: Brightness.light,
@@ -1520,9 +1511,7 @@ class _UserAppShellState extends State<UserAppShell> {
       child: Scaffold(
         key: _scaffoldKey,
         drawer: _buildDrawer(),
-        appBar: isSpinTab
-            ? null
-            : AppHeader(
+        appBar: AppHeader(
                 coins: _profile.coins,
                 userName: _profile.name,
                 userPhotoUrl: _profile.profilePhotoUrl,
