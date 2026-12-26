@@ -1623,162 +1623,294 @@ class _QuizScreenState extends State<QuizScreen> {
           ),
           const SizedBox(width: 4),
 
-          // Right: Pause + Timer + Language Switcher + Mobile Palette Trigger
+          // Right: Glossy Uniform-Height Controls (Close + Pause + Timer + Language + Mobile Palette)
           Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Save & Exit / Close Button
+              // 1. Save & Exit / Close Button (44x44 touch target, 30x30 visual capsule)
               InkWell(
                 onTap: _confirmAndExit,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(9),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
                   child: Center(
                     child: Container(
-                      padding: const EdgeInsets.all(6),
+                      width: 30,
+                      height: 30,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.22),
+                            Colors.white.withValues(alpha: 0.08),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(9),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.15),
+                          color: Colors.white.withValues(alpha: 0.28),
+                          width: 1.1,
                         ),
                       ),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white,
-                        size: 16,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: const [
+                            Positioned.fill(
+                              child: GlossySheenOverlay(
+                                heightFraction: 0.48,
+                                opacity: 0.24,
+                              ),
+                            ),
+                            Icon(
+                              Icons.close_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
 
-              // Pause Button
-              InkWell(
-                onTap: _showPauseDialog,
-                borderRadius: BorderRadius.circular(6),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.15),
+              // 2. Glossy Pause Button
+              Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(9),
+                child: InkWell(
+                  onTap: _showPauseDialog,
+                  borderRadius: BorderRadius.circular(9),
+                  child: Container(
+                    height: 30,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.22),
+                          Colors.white.withValues(alpha: 0.08),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.28),
+                        width: 1.1,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const Positioned.fill(
+                            child: GlossySheenOverlay(
+                              heightFraction: 0.48,
+                              opacity: 0.24,
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isDesktop ? 8 : 6,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const GlossyIconPod(
+                                  icon: Icons.pause_rounded,
+                                  gradient: AppGlossyGradients.amber,
+                                  color: Color(0xFFF59E0B),
+                                  size: 18,
+                                  iconSize: 11,
+                                  circle: true,
+                                  showShadow: false,
+                                ),
+                                if (isDesktop) ...[
+                                  const SizedBox(width: 6),
+                                  const Text(
+                                    'PAUSE',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                ),
+              ),
+              const SizedBox(width: 6),
+
+              // 3. Glossy Timer Capsule
+              Container(
+                height: 30,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1A294B), Color(0xFF0A142B)],
+                  ),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(
+                    color: const Color(0xFF60A5FA).withValues(alpha: 0.35),
+                    width: 1.1,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Stack(
+                    alignment: Alignment.center,
                     children: [
-                      const Icon(
-                        Icons.pause_circle_outline_rounded,
-                        color: Color(0xFFFACC15),
-                        size: 13,
-                      ),
-                      if (isDesktop) ...[
-                        const SizedBox(width: 4),
-                        const Text(
-                          'PAUSE',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
+                      const Positioned.fill(
+                        child: GlossySheenOverlay(
+                          heightFraction: 0.45,
+                          opacity: 0.16,
                         ),
-                      ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 0, 9, 0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const GlossyIconPod(
+                              icon: Icons.schedule_rounded,
+                              gradient: AppGlossyGradients.blue,
+                              color: Color(0xFF0677E8),
+                              size: 18,
+                              iconSize: 11,
+                              circle: true,
+                              showShadow: false,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              _formatTimer(_secondsRemaining),
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 11.5,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 6),
 
-              // Timer Pill
+              // 4. Glossy Language Toggle (EN / HI)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                height: 30,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(6),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.22),
+                      Colors.white.withValues(alpha: 0.08),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(9),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: Colors.white.withValues(alpha: 0.28),
+                    width: 1.1,
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.schedule_rounded,
-                      color: Color(0xFF60A5FA),
-                      size: 12,
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      _formatTimer(_secondsRemaining),
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 11,
-                        letterSpacing: 0.5,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Positioned.fill(
+                        child: GlossySheenOverlay(
+                          heightFraction: 0.48,
+                          opacity: 0.20,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-
-              // Language Toggle (EN / HI)
-              Container(
-                padding: const EdgeInsets.all(1.5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.15),
+                      Padding(
+                        padding: const EdgeInsets.all(2.5),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildLangButton(
+                              'EN',
+                              !_isHindi,
+                              () => setState(() => _isHindi = false),
+                            ),
+                            _buildLangButton(
+                              'HI',
+                              _isHindi,
+                              () => setState(() => _isHindi = true),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildLangButton(
-                      'EN',
-                      !_isHindi,
-                      () => setState(() => _isHindi = false),
-                    ),
-                    _buildLangButton(
-                      'HI',
-                      _isHindi,
-                      () => setState(() => _isHindi = true),
-                    ),
-                  ],
-                ),
               ),
 
-              // Mobile Question Palette Trigger Button
+              // 5. Mobile Question Palette Trigger Button
               if (!isDesktop) ...[
-                const SizedBox(width: 4),
-                InkWell(
-                  key: const Key('mobile_palette_button'),
-                  onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.2),
+                const SizedBox(width: 6),
+                Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(9),
+                  child: InkWell(
+                    key: const Key('mobile_palette_button'),
+                    onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                    borderRadius: BorderRadius.circular(9),
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.24),
+                            Colors.white.withValues(alpha: 0.09),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.30),
+                          width: 1.1,
+                        ),
                       ),
-                    ),
-                    child: const Icon(
-                      Icons.help_outline_rounded,
-                      color: Colors.white,
-                      size: 14,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: const [
+                            Positioned.fill(
+                              child: GlossySheenOverlay(
+                                heightFraction: 0.48,
+                                opacity: 0.24,
+                              ),
+                            ),
+                            Icon(
+                              Icons.help_outline_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1793,18 +1925,20 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget _buildLangButton(String label, bool isSelected, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+        height: 23,
+        padding: const EdgeInsets.symmetric(horizontal: 7.5),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           gradient: isSelected
               ? const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFFFFFFFF), Color(0xFFEAF0FA)],
+                  colors: [Color(0xFFFFFFFF), Color(0xFFE6EEFA)],
                 )
               : null,
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           label,
