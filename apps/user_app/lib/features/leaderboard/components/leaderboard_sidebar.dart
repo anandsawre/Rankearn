@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import '../models/leaderboard_model.dart';
+import 'personal_rank_summary.dart';
 
-/// Desktop Leaderboard Right Sidebar Component matching Reference Image 1
-/// Contains:
-/// 1. [Your Rank] Card with candidate avatar, level, tests, win rate & coins chips
-/// 2. [Top 3 This Week] Card with weekly podium performers & View All
-/// 3. [Leaderboard Filters] Card with scope segmented pills & subject/period dropdowns
-/// 4. [How to Climb Ranks?] Card with 4 checklist items & growth trophy illustration
-/// Built strictly following the Rankearn centralized design system.
+/// Desktop Glossy Porcelain Leaderboard Right Sidebar Component.
 class LeaderboardSidebar extends StatelessWidget {
   final LeaderboardUserEntry currentUser;
+  final String? currentUserPhotoUrl;
   final List<LeaderboardUserEntry> topWeekly;
   final LeaderboardScope selectedScope;
   final LeaderboardPeriod selectedPeriod;
@@ -24,6 +20,7 @@ class LeaderboardSidebar extends StatelessWidget {
   const LeaderboardSidebar({
     super.key,
     required this.currentUser,
+    this.currentUserPhotoUrl,
     required this.topWeekly,
     required this.selectedScope,
     required this.selectedPeriod,
@@ -49,292 +46,45 @@ class LeaderboardSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Card 1: Your Rank
-        _buildYourRankCard(),
+        PersonalRankSummary(
+          userEntry: currentUser,
+          profilePhotoUrl: currentUserPhotoUrl,
+          onTap: onViewProfile,
+        ),
         const SizedBox(height: AppSpacing.lg),
-
-        // Card 2: Top 3 This Week
         _buildTopWeeklyCard(),
         const SizedBox(height: AppSpacing.lg),
-
-        // Card 3: Leaderboard Filters
         _buildFilterCard(),
         const SizedBox(height: AppSpacing.lg),
-
-        // Card 4: How to Climb Ranks?
         _buildClimbTipsCard(),
       ],
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // 1. YOUR RANK CARD
-  // ---------------------------------------------------------------------------
-  Widget _buildYourRankCard() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppGlossyDecorations.porcelainCard(
-        radius: 22,
-        borderWidth: 1.8,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(
-                      Icons.emoji_events_rounded,
-                      color: AppColors.leaderboardAmber500,
-                      size: 18,
-                    ),
-                    SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        'Your Rank',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.leaderboardNavy,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          fontFamilyFallback: AppTypography.fontFallbacks,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              InkWell(
-                onTap: onViewProfile,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Text(
-                      'View Profile',
-                      style: TextStyle(
-                        color: AppColors.infoBlue,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        fontFamilyFallback: AppTypography.fontFallbacks,
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.infoBlue,
-                      size: 16,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-
-          // User Avatar + Rank + Name
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.leaderboardGreen,
-                  border: Border.all(color: Colors.white, width: 2.5),
-                  boxShadow: AppShadows.subtle,
-                ),
-                child: const Icon(
-                  Icons.sentiment_very_satisfied_rounded,
-                  color: Colors.white,
-                  size: 34,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '#${currentUser.rank}',
-                      style: const TextStyle(
-                        color: AppColors.leaderboardGreenDark,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
-                        fontFamilyFallback: AppTypography.fontFallbacks,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            currentUser.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.leaderboardNavy,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              fontFamilyFallback: AppTypography.fontFallbacks,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.leaderboardGreen,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Text(
-                            'You',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w900,
-                              fontFamilyFallback: AppTypography.fontFallbacks,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      currentUser.state,
-                      style: const TextStyle(
-                        color: AppColors.leaderboardMuted,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        fontFamilyFallback: AppTypography.fontFallbacks,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // 4 Stats Grid (Level, Tests, Win Rate, Coins Earned)
-          Row(
-            children: [
-              Expanded(
-                child: _buildPersonalStatPill(
-                  label: 'Level',
-                  value: 'Lv. ${currentUser.level}',
-                  valueColor: AppColors.leaderboardGreenDark,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _buildPersonalStatPill(
-                  label: 'Tests',
-                  value: _formatNumber(currentUser.testsCompleted),
-                  valueColor: AppColors.leaderboardSlate800,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _buildPersonalStatPill(
-                  label: 'Win Rate',
-                  value: '${currentUser.winRate}%',
-                  valueColor: AppColors.leaderboardGreen,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _buildPersonalStatPill(
-                  label: 'Coins Earned',
-                  value: _formatNumber(currentUser.coinsEarned),
-                  valueColor: AppColors.leaderboardDarkSlate,
-                  isCoins: true,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPersonalStatPill({
-    required String label,
-    required String value,
-    required Color valueColor,
-    bool isCoins = false,
+  Widget _glossyCard({
+    required Color accent,
+    required Widget child,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      decoration: BoxDecoration(
-        color: AppColors.leaderboardSlate50,
-        borderRadius: AppRadii.borderMd,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: accent,
+        borderWidth: 1.8,
+        topAlpha: 18,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (isCoins)
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.leaderboardGold,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.monetization_on_rounded,
-                      color: AppColors.leaderboardGoldDark,
-                      size: 8.5,
-                    ),
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    value,
-                    style: TextStyle(
-                      color: valueColor,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w900,
-                      fontFamilyFallback: AppTypography.fontFallbacks,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            Text(
-              value,
-              style: TextStyle(
-                color: valueColor,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w900,
-                fontFamilyFallback: AppTypography.fontFallbacks,
-              ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.32, opacity: 0.28),
             ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              color: AppColors.leaderboardMuted,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              fontFamilyFallback: AppTypography.fontFallbacks,
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.cardPadding),
+              child: child,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -343,120 +93,75 @@ class LeaderboardSidebar extends StatelessWidget {
   // 2. TOP 3 THIS WEEK CARD
   // ---------------------------------------------------------------------------
   Widget _buildTopWeeklyCard() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppGlossyDecorations.porcelainCard(
-        radius: 22,
-        borderWidth: 1.8,
-      ),
+    return _glossyCard(
+      accent: const Color(0xFFD97706),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(
-                      Icons.workspace_premium_rounded,
-                      color: AppColors.leaderboardAmber500,
-                      size: 18,
-                    ),
-                    SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        'Top 3 This Week',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.leaderboardNavy,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          fontFamilyFallback: AppTypography.fontFallbacks,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              InkWell(
-                onTap: onViewAllWeekly,
-                child: Row(
-                  children: const [
-                    Text(
-                      'View All',
-                      style: TextStyle(
-                        color: AppColors.infoBlue,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        fontFamilyFallback: AppTypography.fontFallbacks,
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.infoBlue,
-                      size: 16,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          GlossySectionHeader(
+            icon: Icons.workspace_premium_rounded,
+            gradient: AppGlossyGradients.amber,
+            accentColor: const Color(0xFFD97706),
+            title: 'Top 3 This Week',
+            actionLabel: 'View All',
+            onAction: onViewAllWeekly,
           ),
-          const SizedBox(height: AppSpacing.md),
-
-          // 3 Performer Rows
-          ...topWeekly.take(3).map((user) => _buildTopWeeklyRow(user)),
+          const SizedBox(height: 12),
+          ...topWeekly.take(3).map(_buildTopWeeklyRow),
         ],
       ),
     );
   }
 
   Widget _buildTopWeeklyRow(LeaderboardUserEntry user) {
-    Color medalColor = AppColors.leaderboardGold;
-    if (user.rank == 2) medalColor = AppColors.leaderboardSilver;
-    if (user.rank == 3) medalColor = AppColors.leaderboardBronze;
+    final Gradient medalGrad = switch (user.rank) {
+      1 => AppGlossyGradients.amber,
+      2 => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFCBD5E1), Color(0xFF64748B)],
+      ),
+      _ => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFDBA74), Color(0xFFC2410C)],
+      ),
+    };
+    final textColor = user.rank == 1 ? const Color(0xFF4E2305) : Colors.white;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          // Medal
           Container(
-            width: 22,
-            height: 22,
+            width: 24,
+            height: 24,
             decoration: BoxDecoration(
-              color: medalColor,
+              gradient: medalGrad,
               shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 1.2),
             ),
             alignment: Alignment.center,
             child: Text(
               '${user.rank}',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: textColor,
                 fontWeight: FontWeight.w900,
                 fontSize: 11,
-                fontFamilyFallback: AppTypography.fontFallbacks,
               ),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-
-          // Avatar
           CircleAvatar(
             radius: 14,
             backgroundColor: user.avatarBgColor,
             child: const Icon(
-              Icons.person,
-              color: AppColors.leaderboardNavy,
+              Icons.person_rounded,
+              color: AppGlossyColors.navyHeading,
               size: 16,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-
-          // Name + State
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,48 +171,47 @@ class LeaderboardSidebar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.leaderboardNavy,
+                    color: AppGlossyColors.navyHeading,
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    fontFamilyFallback: AppTypography.fontFallbacks,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 Text(
                   user.state,
                   style: const TextStyle(
-                    color: AppColors.leaderboardMuted,
+                    color: AppGlossyColors.navyBody,
                     fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    fontFamilyFallback: AppTypography.fontFallbacks,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
           ),
-
-          // Coins Won
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: AppColors.leaderboardAmber100,
-              borderRadius: BorderRadius.circular(6),
+              gradient: AppGlossyGradients.amber,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.72),
+                width: 0.8,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(
                   Icons.monetization_on_rounded,
-                  color: AppColors.leaderboardGoldDark,
+                  color: Color(0xFF4E2305),
                   size: 11,
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: 2.5),
                 Text(
                   _formatNumber(user.coinsEarned),
                   style: const TextStyle(
-                    color: AppColors.leaderboardGoldDark,
+                    color: Color(0xFF4E2305),
                     fontSize: 10.5,
                     fontWeight: FontWeight.w900,
-                    fontFamilyFallback: AppTypography.fontFallbacks,
                   ),
                 ),
               ],
@@ -522,41 +226,23 @@ class LeaderboardSidebar extends StatelessWidget {
   // 3. LEADERBOARD FILTERS CARD
   // ---------------------------------------------------------------------------
   Widget _buildFilterCard() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppGlossyDecorations.porcelainCard(
-        radius: 22,
-        borderWidth: 1.8,
-      ),
+    return _glossyCard(
+      accent: const Color(0xFF0677E8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
-              Icon(Icons.tune_rounded, color: AppColors.infoBlue, size: 18),
-              SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'Leaderboard Filters',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.leaderboardNavy,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    fontFamilyFallback: AppTypography.fontFallbacks,
-                  ),
-                ),
-              ),
-            ],
+          const GlossySectionHeader(
+            icon: Icons.tune_rounded,
+            gradient: AppGlossyGradients.blue,
+            accentColor: Color(0xFF0677E8),
+            title: 'Leaderboard Filters',
           ),
-          const SizedBox(height: AppSpacing.md),
-
-          // Scope Selector: Global, Friends, My State
+          const SizedBox(height: 14),
           Container(
-            decoration: const BoxDecoration(
-              color: AppColors.leaderboardSlate100,
-              borderRadius: AppRadii.borderMd,
+            decoration: BoxDecoration(
+              color: const Color(0xFFEFF4FC),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.white, width: 1.2),
             ),
             padding: const EdgeInsets.all(3),
             child: Row(
@@ -567,25 +253,19 @@ class LeaderboardSidebar extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 10),
-
-          // Dropdown 1: All Subjects
-          _buildDropdownTile(
-            icon: Icons.menu_book_rounded,
-            label: selectedSubject,
-            items: const [
-              'All Subjects',
-              'BPSC Prelims',
-              'History',
-              'General Science',
-            ],
-            onChanged: (val) {
-              if (val != null) onSubjectChanged(val);
-            },
+          const SizedBox(height: 12),
+          const Padding(
+            padding: EdgeInsets.only(left: 2, bottom: 5),
+            child: Text(
+              'TIME PERIOD',
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: AppGlossyColors.navyBody,
+                letterSpacing: 0.6,
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-
-          // Dropdown 2: Period
           _buildDropdownTile(
             icon: Icons.calendar_today_rounded,
             label: switch (selectedPeriod) {
@@ -615,21 +295,25 @@ class LeaderboardSidebar extends StatelessWidget {
     return Expanded(
       child: InkWell(
         onTap: () => onScopeChanged(scope),
-        borderRadius: AppRadii.borderSm,
+        borderRadius: BorderRadius.circular(9),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: 7),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.leaderboardGreen : Colors.transparent,
-            borderRadius: AppRadii.borderSm,
-          ),
+          decoration: isSelected
+              ? AppGlossyDecorations.glossyButton(
+                  color: const Color(0xFF00A864),
+                  gradient: AppGlossyGradients.emerald,
+                  radius: 9,
+                  blur: 6,
+                  dy: 2,
+                )
+              : null,
           child: Text(
             title,
             style: TextStyle(
-              color: isSelected ? Colors.white : AppColors.leaderboardMuted,
+              color: isSelected ? Colors.white : AppGlossyColors.navyBody,
               fontSize: 11.5,
-              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              fontFamilyFallback: AppTypography.fontFallbacks,
+              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
             ),
           ),
         ),
@@ -643,41 +327,121 @@ class LeaderboardSidebar extends StatelessWidget {
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
+    final selectedValue = items.contains(label) ? label : items.first;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: AppColors.leaderboardSlate50,
-        borderRadius: AppRadii.borderMd,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 14,
+        accent: const Color(0xFF0677E8),
+        borderWidth: 1.5,
+        topAlpha: 22,
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: items.contains(label) ? label : items.first,
-          isExpanded: true,
-          icon: const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: AppColors.leaderboardMuted,
-            size: 18,
-          ),
-          style: const TextStyle(
-            color: AppColors.leaderboardNavy,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            fontFamilyFallback: AppTypography.fontFallbacks,
-          ),
-          onChanged: onChanged,
-          items: items.map((val) {
-            return DropdownMenuItem<String>(
-              value: val,
-              child: Row(
-                children: [
-                  Icon(icon, color: AppColors.leaderboardMuted, size: 14),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(val),
-                ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(13),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.45, opacity: 0.30),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(9, 4, 9, 4),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: selectedValue,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(14),
+                  dropdownColor: const Color(0xFFF8FAFF),
+                  elevation: 6,
+                  icon: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE0F2FE),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.2),
+                    ),
+                    child: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Color(0xFF0677E8),
+                      size: 16,
+                    ),
+                  ),
+                  style: const TextStyle(
+                    color: AppGlossyColors.navyHeading,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  selectedItemBuilder: (context) => items.map((val) {
+                    return Row(
+                      children: [
+                        GlossyIconPod(
+                          icon: icon,
+                          gradient: AppGlossyGradients.blue,
+                          color: const Color(0xFF0677E8),
+                          size: 28,
+                          iconSize: 15,
+                          radius: 9,
+                          showShadow: false,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            val,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppGlossyColors.navyHeading,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                  onChanged: onChanged,
+                  items: items.map((val) {
+                    final isCurrent = val == selectedValue;
+                    return DropdownMenuItem<String>(
+                      value: val,
+                      child: Row(
+                        children: [
+                          Icon(
+                            icon,
+                            color: isCurrent
+                                ? const Color(0xFF0677E8)
+                                : AppGlossyColors.navyBody,
+                            size: 15,
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              val,
+                              style: TextStyle(
+                                color: isCurrent
+                                    ? const Color(0xFF0677E8)
+                                    : AppGlossyColors.navyHeading,
+                                fontSize: 12.5,
+                                fontWeight: isCurrent
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (isCurrent)
+                            const Icon(
+                              Icons.check_rounded,
+                              color: Color(0xFF0677E8),
+                              size: 16,
+                            ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
-            );
-          }).toList(),
+            ),
+          ],
         ),
       ),
     );
@@ -687,48 +451,25 @@ class LeaderboardSidebar extends StatelessWidget {
   // 4. HOW TO CLIMB RANKS? CARD
   // ---------------------------------------------------------------------------
   Widget _buildClimbTipsCard() {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-      decoration: AppGlossyDecorations.porcelainCard(
-        radius: 22,
-        borderWidth: 1.8,
-      ),
+    return _glossyCard(
+      accent: const Color(0xFF059669),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
-              Icon(
-                Icons.insights_rounded,
-                color: AppColors.leaderboardGreen,
-                size: 18,
-              ),
-              SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'How to Climb Ranks?',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.leaderboardNavy,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    fontFamilyFallback: AppTypography.fontFallbacks,
-                  ),
-                ),
-              ),
-            ],
+          const GlossySectionHeader(
+            icon: Icons.insights_rounded,
+            gradient: AppGlossyGradients.emerald,
+            accentColor: Color(0xFF059669),
+            title: 'How to Climb Ranks?',
           ),
-          const SizedBox(height: AppSpacing.md),
-
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 14),
+          const Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // 4 Checklist items
               Expanded(
                 flex: 6,
                 child: Column(
-                  children: const [
+                  children: [
                     _TipCheckItem('Attempt more tests'),
                     SizedBox(height: AppSpacing.sm),
                     _TipCheckItem('Win 1v1 battles'),
@@ -739,35 +480,15 @@ class LeaderboardSidebar extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // Right trophy graphic with growth arrow
-              Expanded(
-                flex: 4,
-                child: Container(
-                  height: 90,
-                  alignment: Alignment.centerRight,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Green arrow up behind
-                      Positioned(
-                        right: 4,
-                        bottom: 4,
-                        child: Icon(
-                          Icons.arrow_upward_rounded,
-                          color: AppColors.brandGreen.withAlpha(160),
-                          size: 54,
-                        ),
-                      ),
-                      // Golden trophy
-                      const Icon(
-                        Icons.emoji_events_rounded,
-                        color: AppColors.leaderboardAmber500,
-                        size: 48,
-                      ),
-                    ],
-                  ),
-                ),
+              SizedBox(width: 8),
+              GlossyIconPod(
+                icon: Icons.emoji_events_rounded,
+                gradient: AppGlossyGradients.amber,
+                color: Color(0xFFD97706),
+                size: 58,
+                iconSize: 32,
+                radius: 18,
+                showShadow: true,
               ),
             ],
           ),
@@ -786,24 +507,23 @@ class _TipCheckItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 16,
-          height: 16,
-          decoration: const BoxDecoration(
-            color: AppColors.leaderboardGreen,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(Icons.check_rounded, color: Colors.white, size: 11),
+        const GlossyIconPod(
+          icon: Icons.check_rounded,
+          gradient: AppGlossyGradients.emerald,
+          color: Color(0xFF059669),
+          size: 19,
+          iconSize: 12,
+          circle: true,
+          showShadow: false,
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
             text,
             style: const TextStyle(
-              color: AppColors.leaderboardSlate700,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              fontFamilyFallback: AppTypography.fontFallbacks,
+              color: AppGlossyColors.navyHeading,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),

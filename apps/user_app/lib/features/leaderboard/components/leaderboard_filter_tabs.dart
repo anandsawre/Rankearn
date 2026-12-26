@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import '../models/leaderboard_model.dart';
 
-/// Reusable Leaderboard Filter Tabs
-/// Adapts between Desktop segmented pill row and Mobile compact period pills
-/// Built strictly following the Rankearn centralized design system.
+/// Glossy Porcelain Leaderboard Filter Tabs (Desktop & Mobile).
 class LeaderboardFilterTabs extends StatelessWidget {
   final LeaderboardScope selectedScope;
   final LeaderboardPeriod selectedPeriod;
@@ -23,57 +21,43 @@ class LeaderboardFilterTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isDesktop) {
-      return _buildDesktopTabs();
-    } else {
-      return _buildMobilePills();
-    }
+    return isDesktop ? _buildDesktopTabs() : _buildMobilePills();
   }
 
-  /// Desktop Filter Bar: [Global, Friends, Weekly, Monthly, All Time]
   Widget _buildDesktopTabs() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: [
-          // 1. Global Tab
           _buildDesktopTabButton(
             label: 'Global',
             icon: Icons.public_rounded,
             isSelected: selectedScope == LeaderboardScope.global,
             onTap: () => onScopeChanged(LeaderboardScope.global),
           ),
-          const SizedBox(width: AppSpacing.md),
-
-          // 2. Friends Tab
+          const SizedBox(width: AppSpacing.sm),
           _buildDesktopTabButton(
             label: 'Friends',
             icon: Icons.people_alt_rounded,
             isSelected: selectedScope == LeaderboardScope.friends,
             onTap: () => onScopeChanged(LeaderboardScope.friends),
           ),
-          const SizedBox(width: AppSpacing.md),
-
-          // 3. Weekly Tab
+          const SizedBox(width: AppSpacing.sm),
           _buildDesktopTabButton(
             label: 'Weekly',
             icon: Icons.calendar_today_rounded,
             isSelected: selectedPeriod == LeaderboardPeriod.weekly,
             onTap: () => onPeriodChanged(LeaderboardPeriod.weekly),
           ),
-          const SizedBox(width: AppSpacing.md),
-
-          // 4. Monthly Tab
+          const SizedBox(width: AppSpacing.sm),
           _buildDesktopTabButton(
             label: 'Monthly',
             icon: Icons.calendar_month_rounded,
             isSelected: selectedPeriod == LeaderboardPeriod.monthly,
             onTap: () => onPeriodChanged(LeaderboardPeriod.monthly),
           ),
-          const SizedBox(width: AppSpacing.md),
-
-          // 5. All Time Tab
+          const SizedBox(width: AppSpacing.sm),
           _buildDesktopTabButton(
             label: 'All Time',
             icon: Icons.workspace_premium_rounded,
@@ -91,49 +75,79 @@ class LeaderboardFilterTabs extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadii.borderMd,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.leaderboardGreen
-              : Colors.transparent,
-          borderRadius: AppRadii.borderMd,
-          border: Border.all(
-            color: isSelected
-                ? AppColors.leaderboardGreen
-                : AppColors.leaderboardBorder,
-            width: 1.2,
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          decoration: isSelected
+              ? AppGlossyDecorations.glossyButton(
+                  color: const Color(0xFF00A864),
+                  gradient: AppGlossyGradients.emerald,
+                  radius: 12,
+                  blur: 9,
+                  dy: 2,
+                  borderOpacity: 0.62,
+                )
+              : BoxDecoration(
+                  color: const Color(0xFFF3F6FD),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white, width: 1.4),
+                ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Stack(
+              children: [
+                if (isSelected)
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.48,
+                      opacity: 0.28,
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8.5,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 16,
+                        color: isSelected
+                            ? Colors.white
+                            : AppGlossyColors.navyBody,
+                      ),
+                      const SizedBox(width: 7),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: isSelected
+                              ? Colors.white
+                              : AppGlossyColors.navyHeading,
+                          fontSize: 12.5,
+                          fontWeight: isSelected
+                              ? FontWeight.w800
+                              : FontWeight.w700,
+                          fontFamilyFallback: AppTypography.fontFallbacks,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: isSelected ? Colors.white : AppColors.leaderboardSubtle,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? Colors.white : AppColors.leaderboardNavy,
-                fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                fontFamilyFallback: AppTypography.fontFallbacks,
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
 
-  /// Mobile Pills Row: [All Time, This Week, This Month, Friends]
   Widget _buildMobilePills() {
     final pills = [
       (
@@ -166,46 +180,72 @@ class LeaderboardFilterTabs extends StatelessWidget {
       (
         'Friends',
         selectedScope == LeaderboardScope.friends,
-        () {
-          onScopeChanged(LeaderboardScope.friends);
-        },
+        () => onScopeChanged(LeaderboardScope.friends),
       ),
     ];
 
     return Row(
       children: [
         for (int i = 0; i < pills.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.sm),
+          if (i > 0) const SizedBox(width: 6),
           Expanded(
-            child: InkWell(
-              onTap: pills[i].$3,
-              borderRadius: AppRadii.borderMd,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  color: pills[i].$2
-                      ? AppColors.leaderboardGreen
-                      : Colors.transparent,
-                  borderRadius: AppRadii.borderMd,
-                  border: Border.all(
-                    color: pills[i].$2
-                        ? AppColors.leaderboardGreen
-                        : AppColors.leaderboardBorder,
-                    width: 1.2,
-                  ),
-                ),
-                child: Text(
-                  pills[i].$1,
-                  style: TextStyle(
-                    color: pills[i].$2
-                        ? Colors.white
-                        : AppColors.leaderboardNavy,
-                    fontSize: 12,
-                    fontWeight:
-                        pills[i].$2 ? FontWeight.w800 : FontWeight.w600,
-                    fontFamilyFallback: AppTypography.fontFallbacks,
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(11),
+              child: InkWell(
+                onTap: pills[i].$3,
+                borderRadius: BorderRadius.circular(11),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  decoration: pills[i].$2
+                      ? AppGlossyDecorations.glossyButton(
+                          color: const Color(0xFF00A864),
+                          gradient: AppGlossyGradients.emerald,
+                          radius: 11,
+                          blur: 8,
+                          dy: 2,
+                        )
+                      : BoxDecoration(
+                          color: const Color(0xFFF3F6FD),
+                          borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: Colors.white, width: 1.2),
+                        ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Stack(
+                      children: [
+                        if (pills[i].$2)
+                          const Positioned.fill(
+                            child: GlossySheenOverlay(
+                              heightFraction: 0.48,
+                              opacity: 0.28,
+                            ),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 8,
+                            horizontal: 4,
+                          ),
+                          child: Center(
+                            child: Text(
+                              pills[i].$1,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: pills[i].$2
+                                    ? Colors.white
+                                    : AppGlossyColors.navyHeading,
+                                fontSize: 11.5,
+                                fontWeight: pills[i].$2
+                                    ? FontWeight.w800
+                                    : FontWeight.w700,
+                                fontFamilyFallback: AppTypography.fontFallbacks,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import '../models/leaderboard_model.dart';
 
-/// Mobile Ranked User List Component matching Reference Image 2
-/// Displays ranked candidates from Rank 4 downward in a compact card list
-/// with column headers [#] [User] [Level] [Win Rate] [Coins]
-/// and highlighted row for the current authenticated user.
-/// Strictly adhering to the Rankearn centralized design system.
+/// Mobile Glossy Porcelain Ranked User List Component (Ranks 4+).
 class LeaderboardMobileList extends StatelessWidget {
   final List<LeaderboardUserEntry> entries;
   final bool isLoading;
@@ -33,22 +29,20 @@ class LeaderboardMobileList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Only show ranks 4+ in the list below the podium
     final listEntries = entries.where((e) => e.rank >= 4).toList();
 
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.leaderboardBorder, width: 1.2),
-        boxShadow: AppShadows.leaderboardCard,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 20,
+        accent: AppColors.leaderboardGreen,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
       child: ClipRRect(
-        borderRadius: AppRadii.borderLg,
+        borderRadius: BorderRadius.circular(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Top Section: Filter Tabs (Inside the Mobile User List Card)
             if (filterTabs != null) ...[
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -57,14 +51,10 @@ class LeaderboardMobileList extends StatelessWidget {
               const Divider(
                 height: 1,
                 thickness: 1,
-                color: AppColors.leaderboardBorder,
+                color: AppGlossyColors.divider,
               ),
             ],
-
-            // List Header Row
             _buildListHeader(),
-
-            // User Rows or Loading Indicator
             if (isLoading)
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.xl),
@@ -82,12 +72,9 @@ class LeaderboardMobileList extends StatelessWidget {
                 separatorBuilder: (context, index) => const Divider(
                   height: 1,
                   thickness: 0.8,
-                  color: AppColors.leaderboardSlate100,
+                  color: AppGlossyColors.divider,
                 ),
-                itemBuilder: (context, index) {
-                  final entry = listEntries[index];
-                  return _buildUserRow(entry);
-                },
+                itemBuilder: (context, index) => _buildUserRow(listEntries[index]),
               ),
           ],
         ),
@@ -99,9 +86,9 @@ class LeaderboardMobileList extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: const BoxDecoration(
-        color: AppColors.leaderboardSlate50,
+        color: Color(0xFFF4F7FE),
         border: Border(
-          bottom: BorderSide(color: AppColors.leaderboardBorder, width: 1),
+          bottom: BorderSide(color: AppGlossyColors.divider, width: 1),
         ),
       ),
       child: const Row(
@@ -111,10 +98,9 @@ class LeaderboardMobileList extends StatelessWidget {
             child: Text(
               '#',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -123,10 +109,9 @@ class LeaderboardMobileList extends StatelessWidget {
             child: Text(
               'User',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -136,10 +121,9 @@ class LeaderboardMobileList extends StatelessWidget {
               child: Text(
                 'Level',
                 style: TextStyle(
-                  color: AppColors.leaderboardMuted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  fontFamilyFallback: AppTypography.fontFallbacks,
+                  color: AppGlossyColors.navyBody,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -150,10 +134,9 @@ class LeaderboardMobileList extends StatelessWidget {
               child: Text(
                 'Win Rate',
                 style: TextStyle(
-                  color: AppColors.leaderboardMuted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  fontFamilyFallback: AppTypography.fontFallbacks,
+                  color: AppGlossyColors.navyBody,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -165,10 +148,9 @@ class LeaderboardMobileList extends StatelessWidget {
               child: Text(
                 'Coins',
                 style: TextStyle(
-                  color: AppColors.leaderboardMuted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  fontFamilyFallback: AppTypography.fontFallbacks,
+                  color: AppGlossyColors.navyBody,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -184,38 +166,41 @@ class LeaderboardMobileList extends StatelessWidget {
     return InkWell(
       onTap: () => onUserTap?.call(entry),
       child: Container(
-        color: isCurrentUser ? AppColors.leaderboardMintBg : Colors.white,
+        color: isCurrentUser ? const Color(0xFFECFDF5) : Colors.transparent,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: [
-            // 1. Rank Number
             SizedBox(
               width: 28,
               child: Text(
                 '${entry.rank}',
                 style: TextStyle(
                   color: isCurrentUser
-                      ? AppColors.leaderboardGreenDark
-                      : AppColors.leaderboardSlate800,
+                      ? const Color(0xFF007A43)
+                      : AppGlossyColors.navyHeading,
                   fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  fontFamilyFallback: AppTypography.fontFallbacks,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
             ),
-
-            // 2. Avatar + Name + State + You Badge
             Expanded(
               flex: 5,
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: entry.avatarBgColor,
-                    child: const Icon(
-                      Icons.person,
-                      color: AppColors.leaderboardNavy,
-                      size: 20,
+                  Container(
+                    padding: const EdgeInsets.all(1.5),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                    ),
+                    child: CircleAvatar(
+                      radius: 15,
+                      backgroundColor: entry.avatarBgColor,
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: AppGlossyColors.navyHeading,
+                        size: 18,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -233,24 +218,22 @@ class LeaderboardMobileList extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: AppColors.leaderboardDarkSlate,
+                                  color: AppGlossyColors.navyHeading,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w800,
-                                  fontFamilyFallback:
-                                      AppTypography.fontFallbacks,
                                 ),
                               ),
                             ),
                             if (isCurrentUser) ...[
-                              const SizedBox(width: AppSpacing.xs),
+                              const SizedBox(width: 4),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 1,
+                                  horizontal: 5.5,
+                                  vertical: 1.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.leaderboardGreen,
-                                  borderRadius: BorderRadius.circular(5),
+                                  gradient: AppGlossyGradients.emerald,
+                                  borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: const Text(
                                   'You',
@@ -258,8 +241,6 @@ class LeaderboardMobileList extends StatelessWidget {
                                     color: Colors.white,
                                     fontSize: 8.5,
                                     fontWeight: FontWeight.w900,
-                                    fontFamilyFallback:
-                                        AppTypography.fontFallbacks,
                                   ),
                                 ),
                               ),
@@ -272,10 +253,9 @@ class LeaderboardMobileList extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.leaderboardMuted,
+                            color: AppGlossyColors.navyBody,
                             fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                            fontFamilyFallback: AppTypography.fontFallbacks,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -284,50 +264,46 @@ class LeaderboardMobileList extends StatelessWidget {
                 ],
               ),
             ),
-
-            // 3. Level Badge Pill
             Expanded(
               flex: 2,
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
-                    vertical: 2,
+                    vertical: 2.5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.leaderboardMintBg,
+                    color: const Color(0xFFECFDF5),
                     borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: const Color(0xFFA7F3D0),
+                      width: 0.8,
+                    ),
                   ),
                   child: Text(
                     'Lv. ${entry.level}',
                     style: const TextStyle(
-                      color: AppColors.leaderboardGreenDark,
-                      fontSize: 10.5,
+                      color: Color(0xFF007A43),
+                      fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      fontFamilyFallback: AppTypography.fontFallbacks,
                     ),
                   ),
                 ),
               ),
             ),
-
-            // 4. Win Rate
             Expanded(
               flex: 2,
               child: Center(
                 child: Text(
                   '${entry.winRate}%',
                   style: const TextStyle(
-                    color: AppColors.leaderboardGreen,
+                    color: Color(0xFF008C52),
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    fontFamilyFallback: AppTypography.fontFallbacks,
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
             ),
-
-            // 5. Coins Earned
             Expanded(
               flex: 3,
               child: FittedBox(
@@ -336,28 +312,22 @@ class LeaderboardMobileList extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 14,
-                      height: 14,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.leaderboardGold,
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.monetization_on_rounded,
-                        color: AppColors.leaderboardGoldDark,
-                        size: 10,
-                      ),
+                    const GlossyIconPod(
+                      icon: Icons.monetization_on_rounded,
+                      gradient: AppGlossyGradients.amber,
+                      color: Color(0xFFD97706),
+                      size: 16,
+                      iconSize: 10,
+                      circle: true,
+                      showShadow: false,
                     ),
-                    const SizedBox(width: AppSpacing.xs),
+                    const SizedBox(width: 4),
                     Text(
                       _formatCoins(entry.coinsEarned),
                       style: const TextStyle(
-                        color: AppColors.leaderboardDarkSlate,
+                        color: AppGlossyColors.navyHeading,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        fontFamilyFallback: AppTypography.fontFallbacks,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ],

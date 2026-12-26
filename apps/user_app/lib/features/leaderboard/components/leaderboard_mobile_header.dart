@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import '../models/leaderboard_model.dart';
 
-/// Mobile Top Green Header matching the Spin & Win Header design.
-/// - Emerald-green vertical gradient with soft elevation shadow
-/// - Left: Circular gold trophy badge with "Leaderboard" title and tagline
-/// - Right: Frosted-glass pill dropdown for selecting scope [🌐 Global ⌵]
+/// Compact Glossy Porcelain Mobile Header Strip (avoids duplicating the main AppHeader).
+/// Displays a trophy GlossyIconPod, "Leaderboard" title, and scope dropdown pill.
 class LeaderboardMobileHeader extends StatelessWidget {
   final LeaderboardScope selectedScope;
   final ValueChanged<LeaderboardScope> onScopeChanged;
@@ -19,198 +17,173 @@ class LeaderboardMobileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF00B96B), Color(0xFF008C52)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x20008C52),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
+      margin: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: const Color(0xFF059669),
+        borderWidth: 1.6,
+        topAlpha: 26,
       ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // 1. Left: Trophy Icon + Title & Tagline
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(35),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withAlpha(60),
-                          width: 1.2,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.48, opacity: 0.30),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  const GlossyIconPod(
+                    icon: Icons.emoji_events_rounded,
+                    gradient: AppGlossyGradients.amber,
+                    color: Color(0xFFD97706),
+                    size: 38,
+                    iconSize: 21,
+                    radius: 12,
+                    showShadow: true,
+                  ),
+                  const SizedBox(width: 11),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Leaderboard',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppGlossyColors.navyHeading,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.3,
+                          ),
                         ),
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.emoji_events_rounded,
-                          color: Color(0xFFFFD32A),
-                          size: 22,
+                        SizedBox(height: 1),
+                        Text(
+                          'Compete & climb the ranks',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppGlossyColors.navyBody,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    decoration: AppGlossyDecorations.glossyButton(
+                      color: const Color(0xFF00A864),
+                      gradient: AppGlossyGradients.emerald,
+                      radius: 18,
+                      blur: 8,
+                      dy: 2,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    child: PopupMenuButton<LeaderboardScope>(
+                      initialValue: selectedScope,
+                      tooltip: 'Change Leaderboard Scope',
+                      onSelected: onScopeChanged,
+                      offset: const Offset(0, 34),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.borderMd,
+                      ),
+                      itemBuilder: (context) => const [
+                        PopupMenuItem(
+                          value: LeaderboardScope.global,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.public_rounded,
+                                color: AppColors.leaderboardGreen,
+                                size: 16,
+                              ),
+                              SizedBox(width: AppSpacing.sm),
+                              Text(
+                                'Global',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: LeaderboardScope.friends,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.people_alt_rounded,
+                                color: AppColors.leaderboardBlue600,
+                                size: 16,
+                              ),
+                              SizedBox(width: AppSpacing.sm),
+                              Text(
+                                'Friends',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: LeaderboardScope.myState,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.location_on_rounded,
+                                color: AppColors.leaderboardAmber500,
+                                size: 16,
+                              ),
+                              SizedBox(width: AppSpacing.sm),
+                              Text(
+                                'My State',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Text(
-                            'Leaderboard',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              fontFamilyFallback: AppTypography.fontFallbacks,
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Compete, improve and earn more coins',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Color(0xFFD1FAE5),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              fontFamilyFallback: AppTypography.fontFallbacks,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-
-              // 2. Right: Frosted-Glass Scope Selector Pill [ 🌐 Global ⌵ ]
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF006B3D).withAlpha(160),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Colors.white.withAlpha(60),
-                    width: 1,
-                  ),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                child: PopupMenuButton<LeaderboardScope>(
-                  initialValue: selectedScope,
-                  tooltip: 'Change Leaderboard Scope',
-                  onSelected: onScopeChanged,
-                  offset: const Offset(0, 36),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: AppRadii.borderMd,
-                  ),
-                  itemBuilder: (context) => [
-                    const PopupMenuItem(
-                      value: LeaderboardScope.global,
-                      child: Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.public_rounded,
-                            color: AppColors.leaderboardGreen,
-                            size: 16,
+                            color: Color(0xFFFFF39C),
+                            size: 14,
                           ),
-                          SizedBox(width: AppSpacing.sm),
+                          const SizedBox(width: 5),
                           Text(
-                            'Global',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                            switch (selectedScope) {
+                              LeaderboardScope.global => 'Global',
+                              LeaderboardScope.friends => 'Friends',
+                              LeaderboardScope.myState => 'My State',
+                            },
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: Colors.white,
+                            size: 15,
                           ),
                         ],
                       ),
                     ),
-                    const PopupMenuItem(
-                      value: LeaderboardScope.friends,
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.people_alt_rounded,
-                            color: AppColors.leaderboardBlue600,
-                            size: 16,
-                          ),
-                          SizedBox(width: AppSpacing.sm),
-                          Text(
-                            'Friends',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuItem(
-                      value: LeaderboardScope.myState,
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.location_on_rounded,
-                            color: AppColors.leaderboardAmber500,
-                            size: 16,
-                          ),
-                          SizedBox(width: AppSpacing.sm),
-                          Text(
-                            'My State (Bihar)',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.public_rounded,
-                        color: Color(0xFFFFD32A),
-                        size: 15,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        switch (selectedScope) {
-                          LeaderboardScope.global => 'Global',
-                          LeaderboardScope.friends => 'Friends',
-                          LeaderboardScope.myState => 'My State',
-                        },
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          fontFamilyFallback: AppTypography.fontFallbacks,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      const Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ],
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

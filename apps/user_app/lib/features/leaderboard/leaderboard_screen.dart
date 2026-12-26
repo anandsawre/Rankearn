@@ -167,6 +167,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             flex: 30,
             child: LeaderboardSidebar(
               currentUser: currentUser,
+              currentUserPhotoUrl: widget.profile.profilePhotoUrl,
               topWeekly: topWeekly,
               selectedScope: _selectedScope,
               selectedPeriod: _selectedPeriod,
@@ -266,9 +267,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // Personal Rank Summary Card (Sticky/Bottom card for Vikram Singh)
+                  // Personal Rank Summary Card
                   PersonalRankSummary(
                     userEntry: currentUser,
+                    profilePhotoUrl: widget.profile.profilePhotoUrl,
                     onTap: widget.onOpenProfile,
                   ),
                   const SizedBox(height: AppSpacing.xxl),

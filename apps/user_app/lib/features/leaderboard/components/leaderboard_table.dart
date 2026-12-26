@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 import '../models/leaderboard_model.dart';
 
-/// Desktop 7-Column Leaderboard Rankings Table matching Reference Image 1
-/// Columns: [#] [User] [Level] [Tests] [Win Rate] [Coins Earned] [Badge]
-/// Strictly built with the Rankearn centralized design system.
+/// Desktop Glossy Porcelain 7-Column Leaderboard Rankings Table.
 class LeaderboardTable extends StatelessWidget {
   final List<LeaderboardUserEntry> entries;
   final bool isLoading;
@@ -35,6 +33,7 @@ class LeaderboardTable extends StatelessWidget {
       decoration: AppGlossyDecorations.porcelainCard(
         radius: 22,
         accent: AppColors.leaderboardGreen,
+        borderWidth: 1.8,
         topAlpha: 14,
       ),
       child: ClipRRect(
@@ -42,7 +41,6 @@ class LeaderboardTable extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Top Section: Filter Tabs (Inside the User List Card)
             if (filterTabs != null) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -54,14 +52,10 @@ class LeaderboardTable extends StatelessWidget {
               const Divider(
                 height: 1,
                 thickness: 1,
-                color: AppColors.leaderboardBorder,
+                color: AppGlossyColors.divider,
               ),
             ],
-
-            // Table Header Row
             _buildTableHeader(),
-
-            // Table Body or Loading Indicator
             if (isLoading)
               const Padding(
                 padding: EdgeInsets.all(AppSpacing.huge),
@@ -79,12 +73,9 @@ class LeaderboardTable extends StatelessWidget {
                 separatorBuilder: (context, index) => const Divider(
                   height: 1,
                   thickness: 1,
-                  color: AppColors.leaderboardSlate100,
+                  color: AppGlossyColors.divider,
                 ),
-                itemBuilder: (context, index) {
-                  final entry = entries[index];
-                  return _buildTableRow(entry);
-                },
+                itemBuilder: (context, index) => _buildTableRow(entries[index]),
               ),
           ],
         ),
@@ -92,7 +83,6 @@ class LeaderboardTable extends StatelessWidget {
     );
   }
 
-  /// Table Header Row
   Widget _buildTableHeader() {
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -100,9 +90,9 @@ class LeaderboardTable extends StatelessWidget {
         vertical: AppSpacing.md,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.leaderboardSlate50,
+        color: Color(0xFFF4F7FE),
         border: Border(
-          bottom: BorderSide(color: AppColors.leaderboardBorder, width: 1),
+          bottom: BorderSide(color: AppGlossyColors.divider, width: 1),
         ),
       ),
       child: const Row(
@@ -112,10 +102,9 @@ class LeaderboardTable extends StatelessWidget {
             child: Text(
               '#',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -124,10 +113,9 @@ class LeaderboardTable extends StatelessWidget {
             child: Text(
               'User',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -136,10 +124,9 @@ class LeaderboardTable extends StatelessWidget {
             child: Text(
               'Level',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -148,10 +135,9 @@ class LeaderboardTable extends StatelessWidget {
             child: Text(
               'Tests',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -160,10 +146,9 @@ class LeaderboardTable extends StatelessWidget {
             child: Text(
               'Win Rate',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -172,10 +157,9 @@ class LeaderboardTable extends StatelessWidget {
             child: Text(
               'Coins Earned',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -184,10 +168,9 @@ class LeaderboardTable extends StatelessWidget {
             child: Text(
               'Badge',
               style: TextStyle(
-                color: AppColors.leaderboardMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                fontFamilyFallback: AppTypography.fontFallbacks,
+                color: AppGlossyColors.navyBody,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -196,35 +179,39 @@ class LeaderboardTable extends StatelessWidget {
     );
   }
 
-  /// Individual User Row
   Widget _buildTableRow(LeaderboardUserEntry entry) {
     final isCurrentUser = entry.isCurrentUser;
 
     return InkWell(
       onTap: () => onUserTap?.call(entry),
+      hoverColor: const Color(0xFFF3F7FF),
       child: Container(
-        color: isCurrentUser ? AppColors.leaderboardMintBg : Colors.transparent,
+        color: isCurrentUser ? const Color(0xFFECFDF5) : Colors.transparent,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
         child: Row(
           children: [
-            // 1. Rank / Medal
             SizedBox(width: 44, child: _buildRankBadge(entry.rank)),
-
-            // 2. User Avatar + Name + State + Verified / You Badge
             Expanded(
               flex: 6,
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: entry.avatarBgColor,
-                    child: const Icon(
-                      Icons.person,
-                      color: AppColors.leaderboardNavy,
-                      size: 22,
+                  Container(
+                    padding: const EdgeInsets.all(1.5),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                    ),
+                    child: CircleAvatar(
+                      radius: 17,
+                      backgroundColor: entry.avatarBgColor,
+                      child: const Icon(
+                        Icons.person_rounded,
+                        color: AppGlossyColors.navyHeading,
+                        size: 20,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -242,32 +229,34 @@ class LeaderboardTable extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: AppColors.leaderboardNavy,
+                                  color: AppGlossyColors.navyHeading,
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w800,
-                                  fontFamilyFallback:
-                                      AppTypography.fontFallbacks,
                                 ),
                               ),
                             ),
                             if (entry.isVerified) ...[
-                              const SizedBox(width: AppSpacing.xs),
+                              const SizedBox(width: 4),
                               const Icon(
                                 Icons.verified_rounded,
                                 color: AppColors.leaderboardSky600,
-                                size: 14,
+                                size: 15,
                               ),
                             ],
                             if (isCurrentUser) ...[
                               const SizedBox(width: 6),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1.5,
+                                  horizontal: 7,
+                                  vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.leaderboardGreen,
-                                  borderRadius: BorderRadius.circular(6),
+                                  gradient: AppGlossyGradients.emerald,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.72),
+                                    width: 0.8,
+                                  ),
                                 ),
                                 child: const Text(
                                   'You',
@@ -275,22 +264,19 @@ class LeaderboardTable extends StatelessWidget {
                                     color: Colors.white,
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w900,
-                                    fontFamilyFallback:
-                                        AppTypography.fontFallbacks,
                                   ),
                                 ),
                               ),
                             ],
                           ],
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 1.5),
                         Text(
                           entry.state,
                           style: const TextStyle(
-                            color: AppColors.leaderboardMuted,
+                            color: AppGlossyColors.navyBody,
                             fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            fontFamilyFallback: AppTypography.fontFallbacks,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -299,8 +285,6 @@ class LeaderboardTable extends StatelessWidget {
                 ],
               ),
             ),
-
-            // 3. Level Pill
             Expanded(
               flex: 3,
               child: Align(
@@ -308,54 +292,49 @@ class LeaderboardTable extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 3,
+                    vertical: 3.5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.leaderboardMintBg,
-                    borderRadius: BorderRadius.circular(6),
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: const Color(0xFFA7F3D0),
+                      width: 1.0,
+                    ),
                   ),
                   child: Text(
                     'Lv. ${entry.level}',
                     style: const TextStyle(
-                      color: AppColors.leaderboardGreenDark,
-                      fontSize: 11.5,
+                      color: Color(0xFF007A43),
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      fontFamilyFallback: AppTypography.fontFallbacks,
                     ),
                   ),
                 ),
               ),
             ),
-
-            // 4. Tests Completed
             Expanded(
               flex: 3,
               child: Text(
                 _formatNumber(entry.testsCompleted),
                 style: const TextStyle(
-                  color: AppColors.leaderboardSlate700,
+                  color: AppGlossyColors.navyHeading,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  fontFamilyFallback: AppTypography.fontFallbacks,
                 ),
               ),
             ),
-
-            // 5. Win Rate
             Expanded(
               flex: 3,
               child: Text(
                 '${entry.winRate}%',
                 style: const TextStyle(
-                  color: AppColors.leaderboardGreen,
+                  color: Color(0xFF008C52),
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
-                  fontFamilyFallback: AppTypography.fontFallbacks,
                 ),
               ),
             ),
-
-            // 6. Coins Earned
             Expanded(
               flex: 4,
               child: FittedBox(
@@ -364,52 +343,51 @@ class LeaderboardTable extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 16,
-                      height: 16,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.leaderboardGold,
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.monetization_on_rounded,
-                        color: AppColors.leaderboardGoldDark,
-                        size: 12,
-                      ),
+                    const GlossyIconPod(
+                      icon: Icons.monetization_on_rounded,
+                      gradient: AppGlossyGradients.amber,
+                      color: Color(0xFFD97706),
+                      size: 18,
+                      iconSize: 12,
+                      circle: true,
+                      showShadow: false,
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 6),
                     Text(
                       _formatNumber(entry.coinsEarned),
                       style: const TextStyle(
-                        color: AppColors.leaderboardDarkSlate,
+                        color: AppGlossyColors.navyHeading,
                         fontSize: 13.5,
                         fontWeight: FontWeight.w900,
-                        fontFamilyFallback: AppTypography.fontFallbacks,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-
-            // 7. Achievement Badge
             Expanded(
               flex: 3,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
+                    horizontal: 8,
+                    vertical: 3.5,
                   ),
                   decoration: BoxDecoration(
                     color: entry.badgeBgColor,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: entry.badgeColor.withAlpha(80),
-                      width: 0.8,
+                      color: Colors.white,
+                      width: 1.0,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: entry.badgeColor.withValues(alpha: 0.16),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -421,14 +399,13 @@ class LeaderboardTable extends StatelessWidget {
                           color: entry.badgeColor,
                           size: 13,
                         ),
-                        const SizedBox(width: AppSpacing.xs),
+                        const SizedBox(width: 4),
                         Text(
                           entry.badgeLabel,
                           style: TextStyle(
                             color: entry.badgeColor,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w900,
-                            fontFamilyFallback: AppTypography.fontFallbacks,
                           ),
                         ),
                       ],
@@ -443,35 +420,40 @@ class LeaderboardTable extends StatelessWidget {
     );
   }
 
-  /// Medal icon for Top 3 or plain number for ranks 4+
   Widget _buildRankBadge(int rank) {
     if (rank == 1) {
       return Container(
-        width: 24,
-        height: 24,
-        decoration: const BoxDecoration(
-          color: AppColors.leaderboardGold,
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          gradient: AppGlossyGradients.amber,
           shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 1.2),
+          boxShadow: AppGlossyShadows.glow(const Color(0xFFD97706), blur: 6, dy: 2),
         ),
         alignment: Alignment.center,
         child: const Text(
           '1',
           style: TextStyle(
-            color: AppColors.leaderboardOrange900,
+            color: Color(0xFF4E2305),
             fontWeight: FontWeight.w900,
             fontSize: 12,
-            fontFamilyFallback: AppTypography.fontFallbacks,
           ),
         ),
       );
     }
     if (rank == 2) {
       return Container(
-        width: 24,
-        height: 24,
-        decoration: const BoxDecoration(
-          color: AppColors.leaderboardSilver,
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFCBD5E1), Color(0xFF64748B)],
+          ),
           shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 1.2),
         ),
         alignment: Alignment.center,
         child: const Text(
@@ -480,18 +462,22 @@ class LeaderboardTable extends StatelessWidget {
             color: Colors.white,
             fontWeight: FontWeight.w900,
             fontSize: 12,
-            fontFamilyFallback: AppTypography.fontFallbacks,
           ),
         ),
       );
     }
     if (rank == 3) {
       return Container(
-        width: 24,
-        height: 24,
-        decoration: const BoxDecoration(
-          color: AppColors.leaderboardBronze,
+        width: 26,
+        height: 26,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFDBA74), Color(0xFFC2410C)],
+          ),
           shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 1.2),
         ),
         alignment: Alignment.center,
         child: const Text(
@@ -500,7 +486,6 @@ class LeaderboardTable extends StatelessWidget {
             color: Colors.white,
             fontWeight: FontWeight.w900,
             fontSize: 12,
-            fontFamilyFallback: AppTypography.fontFallbacks,
           ),
         ),
       );
@@ -508,10 +493,9 @@ class LeaderboardTable extends StatelessWidget {
     return Text(
       '$rank',
       style: const TextStyle(
-        color: AppColors.leaderboardSlate800,
-        fontWeight: FontWeight.w700,
+        color: AppGlossyColors.navyHeading,
+        fontWeight: FontWeight.w800,
         fontSize: 13,
-        fontFamilyFallback: AppTypography.fontFallbacks,
       ),
     );
   }
