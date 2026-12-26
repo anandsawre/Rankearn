@@ -42,12 +42,28 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   String _selectedSubject = 'All Subjects';
 
   List<LeaderboardUserEntry> _entries = [];
+  List<LeaderboardUserEntry> _topWeekly = [];
+  LeaderboardUserEntry? _currentUserEntry;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
+    _currentUserEntry = LeaderboardService.buildCurrentUserFallback(
+      widget.profile,
+    );
     _loadData();
+    _loadWeeklyTop3();
+  }
+
+  Future<void> _loadWeeklyTop3() async {
+    final weekly = await LeaderboardService.fetchTop3Weekly(
+      currentUserId: widget.profile.id,
+    );
+    if (!mounted) return;
+    setState(() {
+      _topWeekly = weekly;
+    });
   }
 
   Future<void> _loadData() async {
@@ -57,10 +73,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       period: _selectedPeriod,
       subject: _selectedSubject,
       currentUserId: widget.profile.id,
+      currentUserState: widget.profile.state,
     );
     if (!mounted) return;
+
+    LeaderboardUserEntry? resolvedUser;
+    for (final entry in data) {
+      if (entry.isCurrentUser || entry.userId == widget.profile.id) {
+        resolvedUser = entry;
+        break;
+      }
+    }
+
     setState(() {
       _entries = data;
+      _currentUserEntry =
+          resolvedUser ??
+          LeaderboardService.buildCurrentUserFallback(widget.profile);
       _isLoading = false;
     });
   }
@@ -85,10 +114,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUserEntry = LeaderboardService.getCurrentUserEntry(
-      widget.profile,
-    );
-    final topWeekly = LeaderboardService.getTop3Weekly();
+    final currentUserEntry =
+        _currentUserEntry ??
+        LeaderboardService.buildCurrentUserFallback(widget.profile);
+    final topWeekly = _topWeekly.isNotEmpty
+        ? _topWeekly
+        : _entries.take(5).toList();
 
     return Scaffold(
       backgroundColor: AppColors.leaderboardBg,

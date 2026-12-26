@@ -32,16 +32,6 @@ class LeaderboardSidebar extends StatelessWidget {
     this.onViewAllWeekly,
   });
 
-  String _formatNumber(int amount) {
-    if (amount >= 1000) {
-      final s = amount.toString();
-      final lastThree = s.substring(s.length - 3);
-      final otherNumbers = s.substring(0, s.length - 3);
-      return otherNumbers.isNotEmpty ? '$otherNumbers,$lastThree' : lastThree;
-    }
-    return amount.toString();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -90,135 +80,25 @@ class LeaderboardSidebar extends StatelessWidget {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. TOP 3 THIS WEEK CARD
+  // 2. TOP 5 PERFORMERS CARD (Shared WeeklyLeaderboardCard matching Home tab)
   // ---------------------------------------------------------------------------
   Widget _buildTopWeeklyCard() {
-    return _glossyCard(
-      accent: const Color(0xFFD97706),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GlossySectionHeader(
-            icon: Icons.workspace_premium_rounded,
-            gradient: AppGlossyGradients.amber,
-            accentColor: const Color(0xFFD97706),
-            title: 'Top 3 This Week',
-            actionLabel: 'View All',
-            onAction: onViewAllWeekly,
-          ),
-          const SizedBox(height: 12),
-          ...topWeekly.take(3).map(_buildTopWeeklyRow),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTopWeeklyRow(LeaderboardUserEntry user) {
-    final Gradient medalGrad = switch (user.rank) {
-      1 => AppGlossyGradients.amber,
-      2 => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFFCBD5E1), Color(0xFF64748B)],
-      ),
-      _ => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFFFDBA74), Color(0xFFC2410C)],
-      ),
-    };
-    final textColor = user.rank == 1 ? const Color(0xFF4E2305) : Colors.white;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              gradient: medalGrad,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 1.2),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '${user.rank}',
-              style: TextStyle(
-                color: textColor,
-                fontWeight: FontWeight.w900,
-                fontSize: 11,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          CircleAvatar(
-            radius: 14,
-            backgroundColor: user.avatarBgColor,
-            child: const Icon(
-              Icons.person_rounded,
-              color: AppGlossyColors.navyHeading,
-              size: 16,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  user.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppGlossyColors.navyHeading,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  user.state,
-                  style: const TextStyle(
-                    color: AppGlossyColors.navyBody,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-            decoration: BoxDecoration(
-              gradient: AppGlossyGradients.amber,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.72),
-                width: 0.8,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.monetization_on_rounded,
-                  color: Color(0xFF4E2305),
-                  size: 11,
-                ),
-                const SizedBox(width: 2.5),
-                Text(
-                  _formatNumber(user.coinsEarned),
-                  style: const TextStyle(
-                    color: Color(0xFF4E2305),
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final top5 = topWeekly.take(5).toList();
+    return WeeklyLeaderboardCard(
+      title: 'Top Performers',
+      topUsers: List.generate(top5.length, (i) {
+        final u = top5[i];
+        final isUser = u.isCurrentUser || u.userId == currentUser.userId;
+        final name = isUser ? '${currentUser.name} (You)' : u.name;
+        return {
+          'rank': i + 1,
+          'name': name,
+          'coins': u.coinsEarned,
+          'avatarUrl': u.avatarUrl,
+          'isCurrentUser': isUser,
+        };
+      }),
+      onViewAll: onViewAllWeekly,
     );
   }
 

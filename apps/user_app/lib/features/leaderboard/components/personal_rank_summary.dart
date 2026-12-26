@@ -53,47 +53,22 @@ class PersonalRankSummary extends StatelessWidget {
   // WIDE LAYOUT (>= 560px) — Full Horizontal 3:1 Card
   // ===========================================================================
   Widget _buildWideCard() {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Soft bottom neon pinkish-purple outer glow
-        Positioned(
-          left: 40,
-          right: 80,
-          bottom: -8,
-          height: 22,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const RadialGradient(
-                radius: 2.2,
-                colors: [
-                  Color(0x66F472FF),
-                  Color(0x28C084FC),
-                  Color(0x00FFFFFF),
-                ],
-              ),
-            ),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x265A33B5),
+            blurRadius: 20,
+            offset: Offset(0, 8),
           ),
-        ),
-
-        // Main Pearlescent Card Shell
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x2E5A33B5),
-                blurRadius: 22,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: CustomPaint(
-              painter: const _RankCardSurfacePainter(radius: 22),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: CustomPaint(
+          painter: const _RankCardSurfacePainter(radius: 22),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
                 child: Row(
@@ -199,8 +174,6 @@ class PersonalRankSummary extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ],
     );
   }
 
@@ -208,46 +181,22 @@ class PersonalRankSummary extends StatelessWidget {
   // COMPACT MOBILE LAYOUT (< 560px) — Zero Cramped Text
   // ===========================================================================
   Widget _buildCompactCard() {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Bottom neon glow
-        Positioned(
-          left: 26,
-          right: 36,
-          bottom: -6,
-          height: 18,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: const RadialGradient(
-                radius: 2.2,
-                colors: [
-                  Color(0x5CF472FF),
-                  Color(0x24C084FC),
-                  Color(0x00FFFFFF),
-                ],
-              ),
-            ),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x245A33B5),
+            blurRadius: 18,
+            offset: Offset(0, 7),
           ),
-        ),
-
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x2C5A33B5),
-                blurRadius: 20,
-                offset: Offset(0, 8),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: CustomPaint(
-              painter: const _RankCardSurfacePainter(radius: 22),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: CustomPaint(
+          painter: const _RankCardSurfacePainter(radius: 22),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
                 child: Column(
@@ -338,8 +287,6 @@ class PersonalRankSummary extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ],
     );
   }
 
@@ -526,32 +473,33 @@ class PersonalRankSummary extends StatelessWidget {
             ],
           ],
         ),
-        const SizedBox(height: 3),
-
-        // Location Pin + State
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.location_on_rounded,
-              size: compact ? 13 : 14.5,
-              color: const Color(0xFF64748B),
-            ),
-            const SizedBox(width: 3),
-            Flexible(
-              child: Text(
-                userEntry.state,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: compact ? 11.5 : 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF525E75),
+        // Location Pin + State (only shown when real state is set)
+        if (userEntry.state.isNotEmpty) ...[
+          const SizedBox(height: 3),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.location_on_rounded,
+                size: compact ? 13 : 14.5,
+                color: const Color(0xFF64748B),
+              ),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(
+                  userEntry.state,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: compact ? 11.5 : 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF525E75),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }

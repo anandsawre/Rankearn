@@ -196,10 +196,26 @@ class LeaderboardMobileList extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 15,
                       backgroundColor: entry.avatarBgColor,
-                      child: const Icon(
-                        Icons.person_rounded,
-                        color: AppGlossyColors.navyHeading,
-                        size: 18,
+                      child: ClipOval(
+                        child:
+                            (entry.avatarUrl != null &&
+                                entry.avatarUrl!.isNotEmpty)
+                            ? Image.network(
+                                entry.avatarUrl!,
+                                width: 30,
+                                height: 30,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Icon(
+                                  Icons.person_rounded,
+                                  color: AppGlossyColors.navyHeading,
+                                  size: 18,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.person_rounded,
+                                color: AppGlossyColors.navyHeading,
+                                size: 18,
+                              ),
                       ),
                     ),
                   ),
@@ -247,17 +263,19 @@ class LeaderboardMobileList extends StatelessWidget {
                             ],
                           ],
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          entry.state,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppGlossyColors.navyBody,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
+                        if (entry.state.isNotEmpty) ...[
+                          const SizedBox(height: 1),
+                          Text(
+                            entry.state,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppGlossyColors.navyBody,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

@@ -214,10 +214,26 @@ class LeaderboardPodium extends StatelessWidget {
                               child: CircleAvatar(
                                 radius: avatarRadius,
                                 backgroundColor: entry.avatarBgColor,
-                                child: Icon(
-                                  Icons.person_rounded,
-                                  color: AppGlossyColors.navyHeading,
-                                  size: avatarRadius * 1.2,
+                                child: ClipOval(
+                                  child:
+                                      (entry.avatarUrl != null &&
+                                          entry.avatarUrl!.isNotEmpty)
+                                      ? Image.network(
+                                          entry.avatarUrl!,
+                                          width: avatarRadius * 2,
+                                          height: avatarRadius * 2,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) => Icon(
+                                            Icons.person_rounded,
+                                            color: AppGlossyColors.navyHeading,
+                                            size: avatarRadius * 1.2,
+                                          ),
+                                        )
+                                      : Icon(
+                                          Icons.person_rounded,
+                                          color: AppGlossyColors.navyHeading,
+                                          size: avatarRadius * 1.2,
+                                        ),
                                 ),
                               ),
                             ),
@@ -235,18 +251,20 @@ class LeaderboardPodium extends StatelessWidget {
                                 fontFamilyFallback: AppTypography.fontFallbacks,
                               ),
                             ),
-                            Text(
-                              entry.state,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: AppGlossyColors.navyBody,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                fontFamilyFallback: AppTypography.fontFallbacks,
+                            if (entry.state.isNotEmpty)
+                              Text(
+                                entry.state,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppGlossyColors.navyBody,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamilyFallback:
+                                      AppTypography.fontFallbacks,
+                                ),
                               ),
-                            ),
                             const SizedBox(height: 5),
 
                             // Level Pill

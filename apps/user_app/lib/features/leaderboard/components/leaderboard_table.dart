@@ -207,10 +207,26 @@ class LeaderboardTable extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 17,
                       backgroundColor: entry.avatarBgColor,
-                      child: const Icon(
-                        Icons.person_rounded,
-                        color: AppGlossyColors.navyHeading,
-                        size: 20,
+                      child: ClipOval(
+                        child:
+                            (entry.avatarUrl != null &&
+                                entry.avatarUrl!.isNotEmpty)
+                            ? Image.network(
+                                entry.avatarUrl!,
+                                width: 34,
+                                height: 34,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Icon(
+                                  Icons.person_rounded,
+                                  color: AppGlossyColors.navyHeading,
+                                  size: 20,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.person_rounded,
+                                color: AppGlossyColors.navyHeading,
+                                size: 20,
+                              ),
                       ),
                     ),
                   ),
@@ -270,15 +286,17 @@ class LeaderboardTable extends StatelessWidget {
                             ],
                           ],
                         ),
-                        const SizedBox(height: 1.5),
-                        Text(
-                          entry.state,
-                          style: const TextStyle(
-                            color: AppGlossyColors.navyBody,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                        if (entry.state.isNotEmpty) ...[
+                          const SizedBox(height: 1.5),
+                          Text(
+                            entry.state,
+                            style: const TextStyle(
+                              color: AppGlossyColors.navyBody,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
