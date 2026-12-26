@@ -125,61 +125,75 @@ class TournamentStatsCards extends StatelessWidget {
     required String title,
     required String value,
   }) {
+    final gradient = _glossyGradientForColor(iconBgColor);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.contestCardBg,
-        borderRadius: AppRadii.contestCard,
-        border: Border.all(color: AppColors.contestCardBorder),
-        boxShadow: AppShadows.contestCard,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: iconBgColor,
+        borderWidth: 1.8,
+        topAlpha: 22,
       ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Background subtle watermark icon
-          Positioned(
-            right: -6,
-            bottom: -8,
-            child: Icon(
-              watermarkIcon,
-              size: 54,
-              color: AppColors.contestWatermark,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.42,
+                opacity: 0.36,
+              ),
             ),
-          ),
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBgColor,
-                  borderRadius: AppRadii.contestThumb,
-                ),
-                alignment: Alignment.center,
-                child: Icon(icon, color: Colors.white, size: 24),
+            // Background subtle watermark icon
+            Positioned(
+              right: -4,
+              bottom: -6,
+              child: Icon(
+                watermarkIcon,
+                size: 56,
+                color: iconBgColor.withValues(alpha: 0.10),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 2,
-                      style: AppTypography.contestStatLabel,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  GlossyIconPod(
+                    icon: icon,
+                    gradient: gradient,
+                    color: iconBgColor,
+                    size: 46,
+                    iconSize: 24,
+                    radius: 13,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          style: AppTypography.contestStatLabel.copyWith(
+                            color: AppGlossyColors.navyBody,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          value,
+                          style: AppTypography.contestStatValue.copyWith(
+                            color: AppGlossyColors.navyHeading,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      value,
-                      style: AppTypography.contestStatValue,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -190,58 +204,80 @@ class TournamentStatsCards extends StatelessWidget {
     required String title,
     required String value,
   }) {
+    final gradient = _glossyGradientForColor(iconBgColor);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.contestCardBg,
-        borderRadius: AppRadii.contestCard,
-        border: Border.all(color: AppColors.contestCardBorder),
-        boxShadow: AppShadows.contestCardMobile,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: iconBgColor,
+        borderWidth: 1.6,
+        topAlpha: 22,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: iconBgColor,
-              borderRadius: AppRadii.contestThumbSm,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.44,
+                opacity: 0.36,
+              ),
             ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: Colors.white, size: 18),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.contestTextSecondary,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+              child: Row(
+                children: [
+                  GlossyIconPod(
+                    icon: icon,
+                    gradient: gradient,
+                    color: iconBgColor,
+                    size: 36,
+                    iconSize: 19,
+                    radius: 11,
                   ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.contestTextPrimary,
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppGlossyColors.navyBody,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16.5,
+                            fontWeight: FontWeight.w900,
+                            color: AppGlossyColors.navyHeading,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  LinearGradient _glossyGradientForColor(Color base) {
+    if (base == AppColors.contestCoinAmber) return AppGlossyGradients.amber;
+    if (base == AppColors.contestBlue) return AppGlossyGradients.blue;
+    if (base == AppColors.contestPurple) return AppGlossyGradients.purple;
+    if (base == AppColors.contestActiveGreen) return AppGlossyGradients.emerald;
+    return AppGlossyGradients.glossyFromColor(base);
   }
 }

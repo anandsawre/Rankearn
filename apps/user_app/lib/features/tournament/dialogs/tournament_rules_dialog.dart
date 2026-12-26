@@ -16,27 +16,23 @@ class TournamentRulesDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppBottomSheet(
+      glossy: true,
+      accentColor: const Color(0xFF7D22E8),
       showDragHandle: true,
       showCloseButton: false,
       header: _buildHeader(),
-      bottomAction: ElevatedButton(
+      bottomAction: AppButton(
+        label: 'I Understand & Agree',
         onPressed: () => Navigator.of(context).pop(),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.brandGreen,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadii.borderMd,
-          ),
-          elevation: 0,
-        ),
-        child: const Text(
-          'I Understand & Agree',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        variant: AppButtonVariant.primary,
+        size: AppButtonSize.large,
+        glossy: true,
+        gradient: AppGlossyGradients.emerald,
+        backgroundColor: const Color(0xFF16A34A),
+        foregroundColor: Colors.white,
+        fullWidth: true,
+        height: 48,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,33 +75,31 @@ class TournamentRulesDialog extends StatelessWidget {
   Widget _buildHeader() {
     return Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3E8FF),
-            borderRadius: AppRadii.borderMd,
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.gavel_rounded,
-            color: AppColors.brandPurple,
-            size: 22,
-          ),
+        const GlossyIconPod(
+          icon: Icons.gavel_rounded,
+          gradient: AppGlossyGradients.purple,
+          color: Color(0xFF7D22E8),
+          size: 46,
+          iconSize: 23,
+          radius: 13,
         ),
         const SizedBox(width: 14),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Contest Rules & Eligibility',
-                style: AppTypography.bottomSheetTitle,
+                style: AppTypography.bottomSheetTitle.copyWith(
+                  color: AppGlossyColors.navyHeading,
+                ),
               ),
-              SizedBox(height: 3),
+              const SizedBox(height: 3),
               Text(
                 'Fair play guidelines and reward criteria',
-                style: AppTypography.bottomSheetSubtitle,
+                style: AppTypography.bottomSheetSubtitle.copyWith(
+                  color: AppGlossyColors.navyBody,
+                ),
               ),
             ],
           ),
@@ -121,28 +115,31 @@ class TournamentRulesDialog extends StatelessWidget {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: AppRadii.borderMd,
-        border: Border.all(color: AppColors.borderSubtle),
+      padding: const EdgeInsets.all(13),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 14,
+        borderWidth: 1.4,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 26,
-            height: 26,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE6F8EF),
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              gradient: AppGlossyGradients.emerald,
               shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.7),
+                width: 1.0,
+              ),
             ),
             alignment: Alignment.center,
             child: Text(
               number,
               style: const TextStyle(
-                color: AppColors.brandGreen,
-                fontWeight: FontWeight.w800,
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
                 fontSize: 12,
               ),
             ),
@@ -156,8 +153,8 @@ class TournamentRulesDialog extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    color: AppGlossyColors.navyHeading,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -166,7 +163,7 @@ class TournamentRulesDialog extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12.5,
                     height: 1.4,
-                    color: AppColors.textSecondary,
+                    color: AppGlossyColors.navyBody,
                   ),
                 ),
               ],

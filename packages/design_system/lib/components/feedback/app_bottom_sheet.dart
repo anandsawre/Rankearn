@@ -111,29 +111,41 @@ class AppBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
+    final resolvedPadding = (contentPadding ?? AppSpacing.bottomSheetPadding)
+        .resolve(Directionality.of(context));
+    final hPad = EdgeInsets.only(
+      left: resolvedPadding.left,
+      right: resolvedPadding.right,
+    );
 
     final sheetBody = Material(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: contentPadding ?? AppSpacing.bottomSheetPadding,
+          padding: EdgeInsets.only(
+            top: resolvedPadding.top,
+            bottom: resolvedPadding.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. Top Drag Handle Pill
               if (showDragHandle) ...[
-                Center(
-                  child: Container(
-                    width: AppSpacing.bottomSheetDragHandleWidth,
-                    height: AppSpacing.bottomSheetDragHandleHeight,
-                    margin: const EdgeInsets.only(top: 4, bottom: 14),
-                    decoration: BoxDecoration(
-                      color: glossy
-                          ? AppGlossyColors.navyBody.withValues(alpha: 0.25)
-                          : AppColors.bottomSheetDragHandle,
-                      borderRadius: AppRadii.bottomSheetDragHandle,
+                Padding(
+                  padding: hPad,
+                  child: Center(
+                    child: Container(
+                      width: AppSpacing.bottomSheetDragHandleWidth,
+                      height: AppSpacing.bottomSheetDragHandleHeight,
+                      margin: const EdgeInsets.only(top: 4, bottom: 14),
+                      decoration: BoxDecoration(
+                        color: glossy
+                            ? AppGlossyColors.navyBody.withValues(alpha: 0.25)
+                            : AppColors.bottomSheetDragHandle,
+                        borderRadius: AppRadii.bottomSheetDragHandle,
+                      ),
                     ),
                   ),
                 ),
@@ -141,44 +153,69 @@ class AppBottomSheet extends StatelessWidget {
 
               // 2. Header Section
               if (header != null) ...[
-                header!,
+                Padding(padding: hPad, child: header!),
                 const SizedBox(height: 14),
-                Divider(
-                  color: glossy
-                      ? AppGlossyColors.divider
-                      : AppColors.bottomSheetBorder,
-                  height: 1,
+                Padding(
+                  padding: hPad,
+                  child: Divider(
+                    color: glossy
+                        ? AppGlossyColors.divider
+                        : AppColors.bottomSheetBorder,
+                    height: 1,
+                  ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 6),
               ] else if (title != null) ...[
-                _buildStandardHeader(context),
+                Padding(padding: hPad, child: _buildStandardHeader(context)),
                 const SizedBox(height: 14),
-                Divider(
-                  color: glossy
-                      ? AppGlossyColors.divider
-                      : AppColors.bottomSheetBorder,
-                  height: 1,
+                Padding(
+                  padding: hPad,
+                  child: Divider(
+                    color: glossy
+                        ? AppGlossyColors.divider
+                        : AppColors.bottomSheetBorder,
+                    height: 1,
+                  ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 6),
               ],
 
-              // 3. Scrollable or Flexible Body
+              // 3. Scrollable or Flexible Body (padding INSIDE scroll view so BoxShadows never clip!)
               if (scrollable)
                 Flexible(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      resolvedPadding.left,
+                      8,
+                      resolvedPadding.right,
+                      12,
+                    ),
                     child: child,
                   ),
                 )
               else
-                Flexible(child: child),
+                Flexible(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      resolvedPadding.left,
+                      8,
+                      resolvedPadding.right,
+                      8,
+                    ),
+                    child: child,
+                  ),
+                ),
 
               // 4. Sticky Bottom Action CTA
               if (bottomAction != null) ...[
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: bottomAction!,
+                const SizedBox(height: 8),
+                Padding(
+                  padding: hPad,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: bottomAction!,
+                  ),
                 ),
               ],
             ],

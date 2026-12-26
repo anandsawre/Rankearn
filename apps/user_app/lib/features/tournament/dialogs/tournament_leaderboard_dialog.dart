@@ -30,27 +30,41 @@ class TournamentLeaderboardDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppBottomSheet(
+      glossy: true,
+      accentColor: const Color(0xFFF59E0B),
       showDragHandle: true,
       showCloseButton: false,
       scrollable: false,
       header: _buildHeader(),
-      bottomAction: SizedBox(
-        width: double.infinity,
-        child: OutlinedButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.textPrimary,
-            side: const BorderSide(color: AppColors.borderSubtle),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: AppRadii.borderMd,
+      bottomAction: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: () => Navigator.of(context).pop(),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            width: double.infinity,
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFFFFF), Color(0xFFEDF2FA)],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppGlossyColors.divider,
+                width: 1.4,
+              ),
             ),
-          ),
-          child: const Text(
-            'Close Leaderboard',
-            style: TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
+            alignment: Alignment.center,
+            child: const Text(
+              'Close Leaderboard',
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+                color: AppGlossyColors.navyHeading,
+              ),
             ),
           ),
         ),
@@ -82,6 +96,7 @@ class TournamentLeaderboardDialog extends StatelessWidget {
             )
           : ListView.separated(
               physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
               shrinkWrap: true,
               itemCount: leaderboardUsers.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -97,30 +112,32 @@ class TournamentLeaderboardDialog extends StatelessWidget {
                     horizontal: 14,
                     vertical: 10,
                   ),
-                  decoration: BoxDecoration(
-                    color: isMe
-                        ? const Color(0xFFE6F8EF)
-                        : const Color(0xFFF8FAFC),
-                    borderRadius: AppRadii.borderMd,
-                    border: Border.all(
-                      color: isMe
-                          ? AppColors.brandGreen
-                          : AppColors.borderSubtle,
-                      width: isMe ? 1.5 : 1,
-                    ),
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 14,
+                    accent: isMe ? const Color(0xFF16A34A) : null,
+                    borderWidth: isMe ? 1.8 : 1.3,
+                    topAlpha: isMe ? 30 : 14,
                   ),
                   child: Row(
                     children: [
                       _buildRankBadge(rank),
                       const SizedBox(width: 12),
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: _getAvatarBg(index),
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          gradient: AppGlossyGradients.glossyFromColor(
+                            _getAvatarBg(index),
+                          ),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        alignment: Alignment.center,
                         child: Text(
                           name.isNotEmpty ? name[0].toUpperCase() : 'A',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             fontSize: 14,
                           ),
                         ),
@@ -140,9 +157,9 @@ class TournamentLeaderboardDialog extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: isMe
-                                          ? FontWeight.w800
-                                          : FontWeight.w700,
-                                      color: AppColors.textPrimary,
+                                          ? FontWeight.w900
+                                          : FontWeight.w800,
+                                      color: AppGlossyColors.navyHeading,
                                     ),
                                   ),
                                 ),
@@ -150,11 +167,11 @@ class TournamentLeaderboardDialog extends StatelessWidget {
                                   const SizedBox(width: 6),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
+                                      horizontal: 7,
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.brandGreen,
+                                      gradient: AppGlossyGradients.emerald,
                                       borderRadius: AppRadii.borderPill,
                                     ),
                                     child: const Text(
@@ -162,7 +179,7 @@ class TournamentLeaderboardDialog extends StatelessWidget {
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 9,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w900,
                                       ),
                                     ),
                                   ),
@@ -175,18 +192,22 @@ class TournamentLeaderboardDialog extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.monetization_on_rounded,
-                            size: 16,
+                          const GlossyIconPod(
+                            icon: Icons.monetization_on_rounded,
+                            gradient: AppGlossyGradients.amber,
                             color: Color(0xFFF59E0B),
+                            size: 18,
+                            iconSize: 11,
+                            circle: true,
+                            showShadow: false,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 5),
                           Text(
                             coins.toString(),
                             style: const TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w900,
+                              color: AppGlossyColors.navyHeading,
                             ),
                           ),
                         ],
@@ -202,33 +223,31 @@ class TournamentLeaderboardDialog extends StatelessWidget {
   Widget _buildHeader() {
     return Row(
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: AppRadii.borderMd,
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.emoji_events_rounded,
-            color: Color(0xFFD97706),
-            size: 24,
-          ),
+        const GlossyIconPod(
+          icon: Icons.emoji_events_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 46,
+          iconSize: 24,
+          radius: 13,
         ),
         const SizedBox(width: 14),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Contest Leaderboard',
-                style: AppTypography.bottomSheetTitle,
+                style: AppTypography.bottomSheetTitle.copyWith(
+                  color: AppGlossyColors.navyHeading,
+                ),
               ),
-              SizedBox(height: 3),
+              const SizedBox(height: 3),
               Text(
                 'All-India rankings and prize leaders',
-                style: AppTypography.bottomSheetSubtitle,
+                style: AppTypography.bottomSheetSubtitle.copyWith(
+                  color: AppGlossyColors.navyBody,
+                ),
               ),
             ],
           ),
@@ -246,29 +265,39 @@ class TournamentLeaderboardDialog extends StatelessWidget {
         bg = const Color(0xFFF59E0B);
         break;
       case 2:
-        bg = const Color(0xFF8B5CF6);
+        bg = const Color(0xFF7D22E8);
         break;
       case 3:
         bg = const Color(0xFFB45309);
         break;
       default:
         bg = const Color(0xFFE2E8F0);
-        fg = const Color(0xFF475569);
+        fg = AppGlossyColors.navyHeading;
     }
 
     return Container(
-      width: 26,
-      height: 26,
+      width: 28,
+      height: 28,
       decoration: BoxDecoration(
-        color: bg,
+        gradient: rank <= 3
+            ? AppGlossyGradients.glossyFromColor(bg)
+            : const LinearGradient(
+                colors: [Color(0xFFFFFFFF), Color(0xFFE7EDF7)],
+              ),
         shape: BoxShape.circle,
+        border: Border.all(
+          color: rank <= 3
+              ? Colors.white.withValues(alpha: 0.7)
+              : AppGlossyColors.divider,
+          width: 1.0,
+        ),
       ),
       alignment: Alignment.center,
       child: Text(
         rank.toString(),
         style: TextStyle(
           color: fg,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w900,
           fontSize: 12,
         ),
       ),

@@ -114,44 +114,84 @@ class TournamentShortcuts extends StatelessWidget {
     required String label,
   }) {
     final isSelected = activeShortcut == keyName;
+    final accent = _accentForKey(keyName);
 
-    return InkWell(
-      onTap: () => onShortcutTap(keyName),
+    return Material(
+      color: Colors.transparent,
       borderRadius: AppRadii.contestShortcut,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandPurple : AppColors.contestCardBg,
-          borderRadius: AppRadii.contestShortcut,
-          border: Border.all(
-            color: isSelected
-                ? AppColors.brandPurple
-                : AppColors.contestCardBorder,
-          ),
-          boxShadow: isSelected ? AppShadows.contestPillActive : AppShadows.subtle,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isSelected ? Colors.white : const Color(0xFF475569),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: isSelected ? Colors.white : const Color(0xFF1E293B),
+      child: InkWell(
+        onTap: () => onShortcutTap(keyName),
+        borderRadius: AppRadii.contestShortcut,
+        child: Container(
+          decoration: isSelected
+              ? BoxDecoration(
+                  gradient: AppGlossyGradients.purple,
+                  borderRadius: AppRadii.contestShortcut,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.65),
+                    width: 1.4,
+                  ),
+                  boxShadow: AppGlossyShadows.glow(
+                    const Color(0xFF7D22E8),
+                    blur: 12,
+                    dy: 4,
+                  ),
+                )
+              : AppGlossyDecorations.porcelainCard(
+                  radius: 14,
+                  borderWidth: 1.6,
                 ),
-              ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.45,
+                    opacity: 0.36,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (isSelected)
+                        Icon(icon, size: 18, color: Colors.white)
+                      else
+                        GlossyIconPod(
+                          icon: icon,
+                          color: accent,
+                          size: 24,
+                          iconSize: 14,
+                          radius: 7,
+                          showShadow: false,
+                        ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: isSelected
+                                ? Colors.white
+                                : AppGlossyColors.navyHeading,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -166,47 +206,82 @@ class TournamentShortcuts extends StatelessWidget {
   }) {
     final isSelected = activeShortcut == keyName;
 
-    return InkWell(
-      onTap: () => onShortcutTap(keyName),
+    return Material(
+      color: Colors.transparent,
       borderRadius: AppRadii.contestShortcut,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        decoration: BoxDecoration(
-          color: isSelected ? iconBgColor.withValues(alpha: 0.15) : bgColor,
-          borderRadius: AppRadii.contestShortcut,
-          border: Border.all(
-            color: isSelected ? iconBgColor : Colors.transparent,
-            width: isSelected ? 1.5 : 0,
+      child: InkWell(
+        onTap: () => onShortcutTap(keyName),
+        borderRadius: AppRadii.contestShortcut,
+        child: Container(
+          decoration: AppGlossyDecorations.porcelainCard(
+            radius: 16,
+            accent: iconBgColor,
+            borderWidth: isSelected ? 2.0 : 1.5,
+            topAlpha: isSelected ? 40 : 24,
           ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: iconBgColor,
-                borderRadius: AppRadii.contestThumbSm,
-              ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Stack(
               alignment: Alignment.center,
-              child: Icon(icon, color: Colors.white, size: 18),
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.42,
+                    opacity: 0.36,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 11,
+                    horizontal: 4,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GlossyIconPod(
+                        icon: icon,
+                        color: iconBgColor,
+                        size: 36,
+                        iconSize: 19,
+                        radius: 11,
+                        showShadow: isSelected,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontSize: 10.8,
+                          fontWeight:
+                              isSelected ? FontWeight.w900 : FontWeight.w800,
+                          color: AppGlossyColors.navyHeading,
+                          height: 1.15,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-                color: AppColors.contestTextPrimary,
-                height: 1.15,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  Color _accentForKey(String keyName) {
+    switch (keyName) {
+      case 'my':
+        return const Color(0xFFEC4899);
+      case 'leaderboard':
+        return const Color(0xFF16A34A);
+      case 'rewards':
+        return const Color(0xFFF59E0B);
+      case 'rules':
+        return const Color(0xFF0677E8);
+      default:
+        return const Color(0xFF7D22E8);
+    }
   }
 }
