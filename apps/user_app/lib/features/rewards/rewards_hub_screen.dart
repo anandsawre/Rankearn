@@ -66,91 +66,63 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
     });
   }
 
-  // --- How To Earn Informational Modal ---
+  // --- How To Earn Informational Modal (Glossy Porcelain) ---
   void _openHowToEarnModal() {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: const [
-                  Icon(Icons.help_outline_rounded, color: Color(0xFF10B981), size: 24),
-                  SizedBox(width: 10),
-                  Text(
-                    'How to Earn Coins?',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF111A4B),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildHowToEarnItem(
-                icon: Icons.assignment_turned_in_rounded,
-                iconColor: const Color(0xFF10B981),
-                title: 'Attempt Daily Tests',
-                subtitle: 'Score 70% or more on tests to earn up to +150 bonus coins each day.',
-              ),
-              _buildHowToEarnItem(
-                icon: Icons.sports_esports_rounded,
-                iconColor: const Color(0xFF8B5CF6),
-                title: 'Win 1v1 Quiz Battles',
-                subtitle: 'Challenge live students across India and multiply your coin pool with instant victories.',
-              ),
-              _buildHowToEarnItem(
-                icon: Icons.local_fire_department_rounded,
-                iconColor: const Color(0xFFF97316),
-                title: 'Keep Daily Streaks',
-                subtitle: 'Practice consistently every day for 7 consecutive days to unlock mega weekly milestone chests.',
-              ),
-              _buildHowToEarnItem(
-                icon: Icons.share_rounded,
-                iconColor: const Color(0xFF2587F8),
-                title: 'Refer Your Friends',
-                subtitle: 'Get 100 free coins instantly as soon as your invited friend signs up with your referral code.',
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00B96B),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text('Got It!', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (ctx) => AppBottomSheet(
+        title: 'How to Earn Coins?',
+        subtitle: 'Complete tasks and challenges to grow your coin wallet',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.help_outline_rounded,
+          gradient: AppGlossyGradients.emerald,
+          color: Color(0xFF10B981),
+          size: 40,
+          iconSize: 21,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFF10B981),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHowToEarnItem(
+              icon: Icons.assignment_turned_in_rounded,
+              iconColor: const Color(0xFF10B981),
+              title: 'Attempt Daily Tests',
+              subtitle:
+                  'Score 70% or more on tests to earn up to +150 bonus coins each day.',
+            ),
+            _buildHowToEarnItem(
+              icon: Icons.sports_esports_rounded,
+              iconColor: const Color(0xFF8B5CF6),
+              title: 'Win 1v1 Quiz Battles',
+              subtitle:
+                  'Challenge live students across India and multiply your coin pool with instant victories.',
+            ),
+            _buildHowToEarnItem(
+              icon: Icons.local_fire_department_rounded,
+              iconColor: const Color(0xFFF97316),
+              title: 'Keep Daily Streaks',
+              subtitle:
+                  'Practice consistently every day for 7 consecutive days to unlock mega weekly milestone chests.',
+            ),
+            _buildHowToEarnItem(
+              icon: Icons.share_rounded,
+              iconColor: const Color(0xFF2587F8),
+              title: 'Refer Your Friends',
+              subtitle:
+                  'Get 100 free coins instantly as soon as your invited friend signs up with your referral code.',
+            ),
+            const SizedBox(height: 8),
+            _buildGlossyEmeraldButton(
+              label: 'Got It!',
+              onTap: () => Navigator.pop(ctx),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -160,21 +132,28 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
     required String title,
     required String subtitle,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 16,
+        accent: iconColor,
+        borderWidth: 1.5,
+        topAlpha: 22,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Center(child: Icon(icon, color: iconColor, size: 20)),
+          GlossyIconPod(
+            icon: icon,
+            gradient: AppGlossyGradients.glossyFromColor(iconColor),
+            color: iconColor,
+            size: 40,
+            iconSize: 20,
+            radius: 12,
+            showShadow: true,
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,9 +161,9 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF111A4B),
+                    color: AppGlossyColors.navyHeading,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -192,9 +171,9 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
                   subtitle,
                   style: const TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF64748B),
-                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: AppGlossyColors.navyBody,
+                    height: 1.32,
                   ),
                 ),
               ],
@@ -205,192 +184,276 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
     );
   }
 
-  // --- Invite Friends Modal Flow ---
+  // --- Invite Friends Modal Flow (Glossy Porcelain) ---
   void _openInviteModal() {
     final referralCode = widget.profile.referralCode ?? 'RANK123';
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
+      builder: (ctx) => AppBottomSheet(
+        title: 'Invite Friends & Earn 100 Coins',
+        subtitle: 'Both you and your friend receive 100 bonus coins on signup',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.share_rounded,
+          gradient: AppGlossyGradients.emerald,
+          color: Color(0xFF10B981),
+          size: 40,
+          iconSize: 20,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFF10B981),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(height: 4),
+            const GlossyIconPod(
+              icon: Icons.share_rounded,
+              gradient: AppGlossyGradients.emerald,
+              color: Color(0xFF10B981),
+              size: 62,
+              iconSize: 30,
+              circle: true,
+              showShadow: true,
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Share your unique referral code with classmates and climb the rewards board faster!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppGlossyColors.navyBody,
+                height: 1.35,
               ),
-              const SizedBox(height: 18),
-              Container(
-                width: 60,
-                height: 60,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFECFDF5),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(Icons.share_rounded, color: Color(0xFF00B96B), size: 30),
-                ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: AppGlossyDecorations.porcelainCard(
+                radius: 16,
+                accent: const Color(0xFF10B981),
+                borderWidth: 1.6,
+                topAlpha: 22,
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'Invite Friends & Earn 100 Coins',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF111A4B),
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Share your unique code with your classmates. You both get 100 bonus coins on signup!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Your Referral Code',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Your Referral Code',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF047857),
                         ),
-                        Text(
-                          referralCode,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF111A4B),
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ],
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Clipboard.setData(ClipboardData(text: referralCode));
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Referral code copied to clipboard!'),
-                            backgroundColor: Color(0xFF00B96B),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.copy_rounded, size: 16),
-                      label: const Text('Copy'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF00B96B),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // --- Top Rewards Details Modal ---
-  void _openRewardsModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(10),
+                      const SizedBox(height: 2),
+                      Text(
+                        referralCode,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900,
+                          color: AppGlossyColors.navyHeading,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: const [
-                  Icon(Icons.card_giftcard_rounded, color: Color(0xFFF43F5E), size: 24),
-                  SizedBox(width: 8),
-                  Text(
-                    'Rankearn Rewards Catalog',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF111A4B),
-                    ),
+                  _buildGlossyEmeraldButton(
+                    label: 'Copy',
+                    icon: Icons.copy_rounded,
+                    compact: true,
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: referralCode));
+                      Navigator.pop(ctx);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Referral code copied to clipboard!'),
+                          backgroundColor: Color(0xFF00B96B),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              const ListTile(
-                leading: Icon(Icons.monetization_on_rounded, color: Color(0xFFF59E0B)),
-                title: Text('Instant Coins', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Earn coins directly into your wallet for all completed tasks and victories.'),
-              ),
-              const ListTile(
-                leading: Icon(Icons.emoji_events_rounded, color: Color(0xFFEAB308)),
-                title: Text('Rank Badges & Titles', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Unlock prestigious profile badges as you level up your academic ranking.'),
-              ),
-              const ListTile(
-                leading: Icon(Icons.workspace_premium_rounded, color: Color(0xFF2587F8)),
-                title: Text('Verified Certificates', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Earn official completion and merit certificates for top performance.'),
-              ),
-              const ListTile(
-                leading: Icon(Icons.card_giftcard_rounded, color: Color(0xFF8B5CF6)),
-                title: Text('Special Gifts & Tournament Passes', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Top performers receive special gifts and free entries into prize contests.'),
-              ),
-            ],
+            ),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // --- Top Rewards Details Modal (Glossy Porcelain) ---
+  void _openRewardsModal() {
+    AppBottomSheet.show(
+      context: context,
+      builder: (ctx) => AppBottomSheet(
+        title: 'Rankearn Rewards Catalog',
+        subtitle: 'Unlock coins, badges, certificates, and exclusive prizes',
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.card_giftcard_rounded,
+          gradient: AppGlossyGradients.crimson,
+          color: Color(0xFFF43F5E),
+          size: 40,
+          iconSize: 20,
+          radius: 12,
+        ),
+        glossy: true,
+        accentColor: const Color(0xFFF43F5E),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHowToEarnItem(
+              icon: Icons.monetization_on_rounded,
+              iconColor: const Color(0xFFF59E0B),
+              title: 'Instant Coins',
+              subtitle:
+                  'Earn coins directly into your wallet for all completed tasks and victories.',
+            ),
+            _buildHowToEarnItem(
+              icon: Icons.emoji_events_rounded,
+              iconColor: const Color(0xFFEAB308),
+              title: 'Rank Badges & Titles',
+              subtitle:
+                  'Unlock prestigious profile badges as you level up your academic ranking.',
+            ),
+            _buildHowToEarnItem(
+              icon: Icons.workspace_premium_rounded,
+              iconColor: const Color(0xFF2587F8),
+              title: 'Verified Certificates',
+              subtitle:
+                  'Earn official completion and merit certificates for top performance.',
+            ),
+            _buildHowToEarnItem(
+              icon: Icons.card_giftcard_rounded,
+              iconColor: const Color(0xFF8B5CF6),
+              title: 'Special Gifts & Tournament Passes',
+              subtitle:
+                  'Top performers receive special gifts and free entries into prize contests.',
+            ),
+            const SizedBox(height: 6),
+            _buildGlossyEmeraldButton(
+              label: 'Close',
+              onTap: () => Navigator.pop(ctx),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlossyEmeraldButton({
+    required String label,
+    IconData? icon,
+    bool compact = false,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: AppGlossyGradients.emerald,
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.78),
+              width: 1.3,
+            ),
+            boxShadow: AppGlossyShadows.glow(
+              const Color(0xFF19960B),
+              blur: 10,
+              dy: 3,
+            ),
           ),
-        );
-      },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.36,
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 16 : 20,
+                    vertical: compact ? 10 : 13,
+                  ),
+                  child: Row(
+                    mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, size: 16, color: Colors.white),
+                        const SizedBox(width: 6),
+                      ],
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: compact ? 13 : 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResetTimerPill(String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0xFFEEF3FC)],
+        ),
+        borderRadius: AppRadii.borderPill,
+        border: Border.all(color: const Color(0xFFD8E2F2), width: 1.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x10182258),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.access_time_rounded,
+            color: AppGlossyColors.navyBody,
+            size: 13.5,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppGlossyColors.navyBody,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -430,7 +493,7 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
           children: [
             // 1. Hero Banner
             RewardsHeroBanner(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(24),
               onHowToEarn: _openHowToEarnModal,
             ),
             const SizedBox(height: 18),
@@ -522,86 +585,20 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Header Row: Calendar Icon + Title + Resets timer
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isNarrow = constraints.maxWidth < 720;
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.calendar_today_rounded,
-                          color: Color(0xFF6428F5),
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Daily Tasks',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF111A4B),
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        if (!isNarrow) ...[
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Complete daily tasks and earn coins',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(
-                          Icons.access_time_rounded,
-                          color: Color(0xFF64748B),
-                          size: 14,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Resets in 14h 25m',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                if (isNarrow) ...[
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Complete daily tasks and earn coins',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
+        // Glossy Section Header + Frosted Resets Timer Pill
+        Row(
+          children: [
+            const Expanded(
+              child: GlossySectionHeader(
+                icon: Icons.calendar_today_rounded,
+                gradient: AppGlossyGradients.purple,
+                accentColor: Color(0xFF7C3AED),
+                title: 'Daily Tasks',
+              ),
+            ),
+            const SizedBox(width: 8),
+            _buildResetTimerPill('Resets in 14h 25m'),
+          ],
         ),
         const SizedBox(height: 12),
 
@@ -634,86 +631,20 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section Header Row: Trophy Icon + Title + Resets timer
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isNarrow = constraints.maxWidth < 720;
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.emoji_events_rounded,
-                          color: Color(0xFFF59E0B),
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        const Text(
-                          'Weekly Tasks',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF111A4B),
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        if (!isNarrow) ...[
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Complete weekly goals for bigger rewards',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF64748B),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(
-                          Icons.access_time_rounded,
-                          color: Color(0xFF64748B),
-                          size: 14,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Resets in 4d 14h',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                if (isNarrow) ...[
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Complete weekly goals for bigger rewards',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
+        // Glossy Section Header + Frosted Resets Timer Pill
+        Row(
+          children: [
+            const Expanded(
+              child: GlossySectionHeader(
+                icon: Icons.emoji_events_rounded,
+                gradient: AppGlossyGradients.amber,
+                accentColor: Color(0xFFF59E0B),
+                title: 'Weekly Tasks',
+              ),
+            ),
+            const SizedBox(width: 8),
+            _buildResetTimerPill('Resets in 4d 14h'),
+          ],
         ),
         const SizedBox(height: 12),
 
@@ -773,10 +704,11 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // 1. Today's Goal
-        const AppSectionHeader(
-          title: "Today's Goal",
+        const GlossySectionHeader(
           icon: Icons.flag_rounded,
-          iconColor: Color(0xFF2587F8),
+          gradient: AppGlossyGradients.blue,
+          accentColor: Color(0xFF2587F8),
+          title: "Today's Goal",
         ),
         const SizedBox(height: 10),
         TodayGoalCard(

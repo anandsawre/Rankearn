@@ -99,7 +99,7 @@ class _PanoramicArtboard extends StatelessWidget {
         // Layer 2: Left Indian Student Cutout with soft royal-purple contour shadow
         Positioned(
           left: -50,
-          bottom: 12,
+          bottom: 2,
           width: 434,
           height: 406,
           child: IgnorePointer(
@@ -1463,7 +1463,7 @@ class _BackdropSvgPainter extends CustomPainter {
     );
 
     if (!isCompact) {
-      // 6. Radiant sunburst rays fanning behind giant golden trophy (1272, 126)
+      // 6. Soft radiant glow halo behind giant golden trophy (1272, 126)
       final sunC = Offset(w * (1272 / 1560), h * (126 / 520));
       final sunR = 226.0 * (h / 520);
       canvas.drawCircle(
@@ -1480,28 +1480,6 @@ class _BackdropSvgPainter extends CustomPainter {
             stops: const [0.0, 0.30, 0.62, 1.0],
           ).createShader(Rect.fromCircle(center: sunC, radius: sunR)),
       );
-      canvas.save();
-      canvas.translate(sunC.dx, sunC.dy);
-      final rayPaint = Paint()..color = Colors.white.withValues(alpha: 0.24);
-      const rays = [
-        [-92.0, -240.0, -26.0, -240.0],
-        [32.0, -240.0, 104.0, -240.0],
-        [140.0, -210.0, 215.0, -140.0],
-        [240.0, -58.0, 240.0, 14.0],
-        [-230.0, -116.0, -170.0, -190.0],
-        [-250.0, 20.0, -240.0, -42.0],
-      ];
-      for (final r in rays) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(0, 0)
-            ..lineTo(r[0], r[1])
-            ..lineTo(r[2], r[3])
-            ..close(),
-          rayPaint,
-        );
-      }
-      canvas.restore();
 
       // 7. Halftone dot sprinkle top-left
       const tlDots = [
@@ -1547,7 +1525,7 @@ class _BackdropSvgPainter extends CustomPainter {
       final sx = w / 1560.0;
       final sy = h / 420.0;
 
-      // 6. Radiant sunburst rays fanning behind mobile golden trophy
+      // 6. Soft radiant glow halo behind mobile golden trophy
       final sunC = Offset(w * 0.79, h * 0.38);
       final sunR = h * 0.62;
       canvas.drawCircle(
@@ -1564,28 +1542,6 @@ class _BackdropSvgPainter extends CustomPainter {
             stops: const [0.0, 0.30, 0.62, 1.0],
           ).createShader(Rect.fromCircle(center: sunC, radius: sunR)),
       );
-      canvas.save();
-      canvas.translate(sunC.dx, sunC.dy);
-      final rayPaint = Paint()..color = Colors.white.withValues(alpha: 0.24);
-      const rays = [
-        [-92.0, -240.0, -26.0, -240.0],
-        [32.0, -240.0, 104.0, -240.0],
-        [140.0, -210.0, 215.0, -140.0],
-        [240.0, -58.0, 240.0, 14.0],
-        [-230.0, -116.0, -170.0, -190.0],
-        [-250.0, 20.0, -240.0, -42.0],
-      ];
-      for (final r in rays) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(0, 0)
-            ..lineTo(r[0] * sx * 1.1, r[1] * sy * 0.95)
-            ..lineTo(r[2] * sx * 1.1, r[3] * sy * 0.95)
-            ..close(),
-          rayPaint,
-        );
-      }
-      canvas.restore();
 
       // 7. Halftone dot sprinkle top-left
       const tlDots = [

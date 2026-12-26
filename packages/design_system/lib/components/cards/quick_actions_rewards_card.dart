@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../tokens/glossy_theme.dart';
 
-/// Quick Actions & Rewards sidebar card for the Rewards tab matching reference design
+/// Quick Actions & Rewards sidebar card styled in glossy porcelain.
 class QuickActionsRewardsCard extends StatelessWidget {
   final VoidCallback? onSpinWheel;
   final VoidCallback? onQuizBattle;
@@ -18,7 +18,6 @@ class QuickActionsRewardsCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Glossy Section Header
         const GlossySectionHeader(
           icon: Icons.bolt_rounded,
           gradient: AppGlossyGradients.amber,
@@ -27,34 +26,28 @@ class QuickActionsRewardsCard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Action Card 1: Spin Lucky Wheel
         _buildActionTile(
           title: 'Spin Lucky Wheel',
           subtitle: 'Win up to 500 Coins today',
-          bgColor: const Color(0xFFFFFBEB),
-          borderColor: const Color(0xFFFEF3C7),
+          accentColor: const Color(0xFFF59E0B),
           iconWidget: _buildRainbowWheelIcon(),
-          chevronColor: const Color(0xFFF59E0B),
           onTap: onSpinWheel,
         ),
         const SizedBox(height: 10),
 
-        // Action Card 2: 1v1 Quiz Battle
         _buildActionTile(
           title: '1v1 Quiz Battle',
           subtitle: 'Challenge live aspirants now',
-          bgColor: const Color(0xFFF5F3FF),
-          borderColor: const Color(0xFFEDE9FE),
+          accentColor: const Color(0xFF8B5CF6),
           iconWidget: const GlossyIconPod(
             icon: Icons.sports_esports_rounded,
             gradient: AppGlossyGradients.purple,
             color: Color(0xFF8B5CF6),
-            size: 40,
-            iconSize: 21,
-            radius: 12,
-            showShadow: false,
+            size: 42,
+            iconSize: 22,
+            radius: 13,
+            showShadow: true,
           ),
-          chevronColor: const Color(0xFF8B5CF6),
           onTap: onQuizBattle,
         ),
       ],
@@ -64,30 +57,22 @@ class QuickActionsRewardsCard extends StatelessWidget {
   Widget _buildActionTile({
     required String title,
     required String subtitle,
-    required Color bgColor,
-    required Color borderColor,
+    required Color accentColor,
     required Widget iconWidget,
-    required Color chevronColor,
     required VoidCallback? onTap,
   }) {
     return Container(
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: 1.1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: accentColor,
+        borderWidth: 1.8,
+        topAlpha: 26,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -104,7 +89,7 @@ class QuickActionsRewardsCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF111A4B),
+                          color: AppGlossyColors.navyHeading,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -113,17 +98,34 @@ class QuickActionsRewardsCard extends StatelessWidget {
                         subtitle,
                         style: const TextStyle(
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF64748B),
+                          fontWeight: FontWeight.w600,
+                          color: AppGlossyColors.navyBody,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: chevronColor,
-                  size: 20,
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppGlossyGradients.glossyFromColor(accentColor),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      width: 1.1,
+                    ),
+                    boxShadow: AppGlossyShadows.glow(
+                      accentColor,
+                      blur: 6,
+                      dy: 2,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                 ),
               ],
             ),
@@ -135,10 +137,11 @@ class QuickActionsRewardsCard extends StatelessWidget {
 
   Widget _buildRainbowWheelIcon() {
     return Container(
-      width: 40,
-      height: 40,
+      width: 42,
+      height: 42,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2.0),
         gradient: const SweepGradient(
           colors: [
             Color(0xFFEF4444),
@@ -153,16 +156,16 @@ class QuickActionsRewardsCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFF59E0B).withValues(alpha: 0.3),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: const Color(0xFFF59E0B).withValues(alpha: 0.36),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Center(
         child: Container(
-          width: 16,
-          height: 16,
+          width: 18,
+          height: 18,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
             color: Colors.white,
@@ -171,7 +174,7 @@ class QuickActionsRewardsCard extends StatelessWidget {
             child: Icon(
               Icons.stars_rounded,
               color: Color(0xFFF59E0B),
-              size: 12,
+              size: 13,
             ),
           ),
         ),
