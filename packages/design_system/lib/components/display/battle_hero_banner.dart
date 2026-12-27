@@ -30,11 +30,6 @@ class BattleHeroBanner extends StatelessWidget {
       subtitle:
           'Challenge real players, show your skills\nand win exciting rewards!',
       ctaLabel: 'Start Battle',
-      badge: const GlossyHeroBadgeData(
-        label: '1V1 ARENA',
-        color: Color(0xFF6B12DB),
-        icon: Icons.flash_on_rounded,
-      ),
       imageAssetPath: imageAssetPath,
       onCtaTap: onStartBattle ?? onBannerTap,
       borderRadius: borderRadius,

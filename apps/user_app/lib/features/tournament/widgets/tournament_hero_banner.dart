@@ -153,15 +153,6 @@ class _PanoramicArtboard extends StatelessWidget {
         ),
 
         // Layer 5: Center Typography Stack (locked inside 1560×420)
-        // Floating white "MEGA CONTESTS" pill
-        const Positioned(
-          left: 334,
-          top: 20,
-          width: 288,
-          height: 55,
-          child: _MegaContestsBadge(scale: 0.86),
-        ),
-
         // 3 crisp white motion burst dashes hugging top-right corner of "Contests"
         const Positioned(
           left: 992,
@@ -377,9 +368,9 @@ class _MobileContestBanner extends StatelessWidget {
     // Vertically spread elements evenly across virtualHeight just like Home tab.
     final cardsBottom = virtualHeight * 0.085 + 12 * t;
     final cardsTop = virtualHeight - cardsBottom - 186;
-    final studentHeight = (virtualHeight * 0.96).clamp(404.0, 620.0);
+    final studentHeight = (virtualHeight * 0.98).clamp(416.0, 680.0);
     final studentWidth = studentHeight * (1297 / 1213) * 0.88;
-    final studentLeft = -42.0 - 18.0 * t;
+    final studentLeft = -92.0 - 18.0 * t;
 
     return SizedBox(
       height: bannerHeight,
@@ -440,7 +431,7 @@ class _MobileContestBanner extends StatelessWidget {
                   Positioned(
                     left: 0,
                     top: 0,
-                    width: 440 + 24 * t,
+                    width: 406 + 18 * t,
                     height: virtualHeight,
                     child: ClipRect(
                       child: ShaderMask(
@@ -453,14 +444,14 @@ class _MobileContestBanner extends StatelessWidget {
                             Colors.white,
                             Color(0x00FFFFFF),
                           ],
-                          stops: [0.0, 0.86, 1.0],
+                          stops: [0.0, 0.78, 1.0],
                         ).createShader(bounds),
                         child: Stack(
                           clipBehavior: Clip.hardEdge,
                           children: [
                             Positioned(
                               left: studentLeft,
-                              bottom: 10 + 14 * t,
+                              bottom: 24 + 14 * t,
                               width: studentWidth,
                               height: studentHeight,
                               child: IgnorePointer(
@@ -530,88 +521,90 @@ class _MobileContestBanner extends StatelessWidget {
                     ),
                   ),
 
-                  // 5. Center Copy Stack (evenly spaced across virtualHeight)
+                  // 5. Center Copy Stack cleanly balanced between student and right cards
                   Positioned(
-                    left: 336,
-                    top: 16 + 18 * t,
-                    width: 618,
-                    bottom: 24 + 34 * t,
+                    left: 382,
+                    top: 24 + 28 * t,
+                    width: 558,
+                    bottom: 34 + 34 * t,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.center,
                       child: SizedBox(
-                        width: 660,
+                        width: 558,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            // Floating white "MEGA CONTESTS" pill
-                            _MegaContestsBadge(scale: 0.86 + 0.14 * t),
-                            SizedBox(height: 14 + 20 * t),
-
                             // Bold italic "All-India Mega" + skewed hot-pink "Contests" pill
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                _HeavySegoeText(
-                                  text: 'All-India Mega ',
-                                  fontSize: 49 + 5 * t,
-                                  color: const Color(0xFF0E0A42),
-                                  letterSpacing: -0.9,
-                                  extraStroke: 1.6,
-                                ),
-                                Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    const Positioned(
-                                      right: -34,
-                                      top: -36,
-                                      child: CustomPaint(
-                                        size: Size(68, 48),
-                                        painter: _BurstDashesPainter(),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  _HeavySegoeText(
+                                    text: 'All-India Mega ',
+                                    fontSize: 49 + 8 * t,
+                                    color: const Color(0xFF0E0A42),
+                                    letterSpacing: -0.9,
+                                    extraStroke: 1.6,
+                                  ),
+                                  Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      const Positioned(
+                                        right: -34,
+                                        top: -36,
+                                        child: CustomPaint(
+                                          size: Size(68, 48),
+                                          painter: _BurstDashesPainter(),
+                                        ),
                                       ),
-                                    ),
-                                    const Positioned(
-                                      left: 6,
-                                      right: 6,
-                                      bottom: -14,
-                                      child: CustomPaint(
-                                        size: Size.fromHeight(14),
-                                        painter: _GoldBrushUnderlinePainter(),
+                                      const Positioned(
+                                        left: 6,
+                                        right: 6,
+                                        bottom: -14,
+                                        child: CustomPaint(
+                                          size: Size.fromHeight(14),
+                                          painter: _GoldBrushUnderlinePainter(),
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(
-                                      height: 80 + 10 * t,
-                                      child: _HotPinkContestsPill(
-                                        fontSize: 49 + 4 * t,
+                                      SizedBox(
+                                        height: 80 + 10 * t,
+                                        child: _HotPinkContestsPill(
+                                          fontSize: 49 + 6 * t,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 18 + 20 * t),
-
-                            // Two-line crisp bold subtitle
-                            Text(
-                              'Compete with thousands of students and\nwin coins, prizes & certificates!',
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              style: TextStyle(
-                                fontSize: 23.0 + 6.0 * t,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF161042),
-                                letterSpacing: -0.3,
-                                height: 1.24,
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                            SizedBox(height: 22 + 24 * t),
+                            SizedBox(height: 26 + 14 * t),
+
+                            // Two-line crisp bold subtitle
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Compete with thousands of students and\nwin coins, prizes & certificates!',
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                style: TextStyle(
+                                  fontSize: 24.5 + 8.5 * t,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF161042),
+                                  letterSpacing: -0.25,
+                                  height: 1.28,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 28 + 16 * t),
 
                             // Glossy 3D golden CTA button
                             SizedBox(
-                              width: 458 + 38 * t,
-                              height: 108 + 10 * t,
+                              width: 492 + 52 * t,
+                              height: 112 + 18 * t,
                               child: FittedBox(
                                 fit: BoxFit.contain,
                                 child: SizedBox(
@@ -836,58 +829,6 @@ class _MobileSceneTrophyPainter extends CustomPainter {
 // =============================================================================
 // SHARED UI COMPONENTS (Exact HTML Gradients, Skew, Shadows & Highlights)
 // =============================================================================
-class _MegaContestsBadge extends StatelessWidget {
-  final double scale;
-
-  const _MegaContestsBadge({required this.scale});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = scale;
-    return Container(
-      height: 64 * s,
-      padding: EdgeInsets.symmetric(horizontal: 20 * s),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(32 * s),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.98),
-          width: 2 * s,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6622B8).withValues(alpha: 0.16),
-            blurRadius: 18 * s,
-            offset: Offset(0, 8 * s),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.emoji_events_rounded,
-            size: 32 * s,
-            color: const Color(0xFFF5A200),
-          ),
-          SizedBox(width: 9 * s),
-          Text(
-            'MEGA CONTESTS',
-            style: TextStyle(
-              fontSize: 25.5 * s,
-              fontWeight: FontWeight.w900,
-              color: const Color(0xFF170E4A),
-              letterSpacing: -0.2 * s,
-              height: 1.0,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _HeavySegoeText extends StatelessWidget {
   final String text;
   final double fontSize;

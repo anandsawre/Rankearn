@@ -30,11 +30,6 @@ class LiveTestsHeroBanner extends StatelessWidget {
       subtitle: 'Compete in real-time and\nwin exciting rewards!',
       ctaLabel: 'Join Live Test',
       hiddenSemanticsText: 'Live Tests',
-      badge: const GlossyHeroBadgeData(
-        label: 'LIVE NOW',
-        color: Color(0xFFE11D48),
-        showGlowingDot: true,
-      ),
       imageAssetPath: imageAssetPath,
       onCtaTap: onJoinLiveTest ?? onBannerTap,
       borderRadius: borderRadius,

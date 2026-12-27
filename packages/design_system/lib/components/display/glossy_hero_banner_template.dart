@@ -494,9 +494,9 @@ class _MobileArtboard extends StatelessWidget {
 
     final cardsBottom = virtualHeight * 0.085 + 12 * t;
     final cardsTop = virtualHeight - cardsBottom - 186;
-    final studentHeight = (virtualHeight * 0.96).clamp(404.0, 620.0);
+    final studentHeight = (virtualHeight * 0.98).clamp(416.0, 680.0);
     final studentWidth = studentHeight * (1297 / 1213) * 0.88;
-    final studentLeft = -42.0 - 18.0 * t;
+    final studentLeft = -92.0 - 18.0 * t;
 
     return SizedBox(
       height: bannerHeight,
@@ -559,11 +559,11 @@ class _MobileArtboard extends StatelessWidget {
                     ),
                   ),
 
-                  // Left Student Cutout with purple contour shadow & edge fade
+                  // Left Student Cutout anchored cleanly at bottom with soft right fade
                   Positioned(
                     left: 0,
                     top: 0,
-                    width: 440 + 24 * t,
+                    width: 406 + 18 * t,
                     height: virtualHeight,
                     child: ClipRect(
                       child: ShaderMask(
@@ -576,14 +576,14 @@ class _MobileArtboard extends StatelessWidget {
                             Colors.white,
                             Color(0x00FFFFFF),
                           ],
-                          stops: [0.0, 0.86, 1.0],
+                          stops: [0.0, 0.78, 1.0],
                         ).createShader(bounds),
                         child: Stack(
                           clipBehavior: Clip.hardEdge,
                           children: [
                             Positioned(
                               left: studentLeft,
-                              bottom: 10 + 14 * t,
+                              bottom: 24 + 14 * t,
                               width: studentWidth,
                               height: studentHeight,
                               child: _StudentWithPurpleShadow(
@@ -622,17 +622,17 @@ class _MobileArtboard extends StatelessWidget {
                     ),
                   ),
 
-                  // Center copy stack evenly spaced across virtualHeight
+                  // Center copy stack cleanly balanced between student and right cards
                   Positioned(
-                    left: 336,
-                    top: 16 + 18 * t,
-                    width: 618,
-                    bottom: 24 + 34 * t,
+                    left: 382,
+                    top: 24 + 28 * t,
+                    width: 558,
+                    bottom: 34 + 34 * t,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.center,
                       child: SizedBox(
-                        width: 660,
+                        width: 558,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -640,33 +640,37 @@ class _MobileArtboard extends StatelessWidget {
                             if (config.badge != null) ...[
                               _WhiteHeroBadge(
                                 badge: config.badge!,
-                                scale: 0.90 + 0.12 * t,
+                                scale: 0.96 + 0.14 * t,
                               ),
-                              SizedBox(height: 14 + 20 * t),
+                              SizedBox(height: 14 + 12 * t),
                             ],
                             _HeadlineRow(
                               leadingText: config.leadingText,
                               pillText: config.pillText,
-                              fontSize: config.desktopHeadlineFontSize + 4 * t,
+                              fontSize:
+                                  config.desktopHeadlineFontSize + 10 * t,
                             ),
-                            SizedBox(height: 18 + 20 * t),
-                            Text(
-                              config.subtitle,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              style: TextStyle(
-                                fontSize: 23.0 + 6.0 * t,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF161042),
-                                letterSpacing: -0.3,
-                                height: 1.24,
+                            SizedBox(height: 26 + 14 * t),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                config.subtitle,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                style: TextStyle(
+                                  fontSize: 24.5 + 8.5 * t,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFF161042),
+                                  letterSpacing: -0.25,
+                                  height: 1.28,
+                                ),
                               ),
                             ),
                             if (config.showCta) ...[
-                              SizedBox(height: 22 + 24 * t),
+                              SizedBox(height: 28 + 16 * t),
                               SizedBox(
-                                width: 468 + 38 * t,
-                                height: 108 + 10 * t,
+                                width: 492 + 52 * t,
+                                height: 112 + 18 * t,
                                 child: FittedBox(
                                   fit: BoxFit.contain,
                                   child: SizedBox(
@@ -674,7 +678,8 @@ class _MobileArtboard extends StatelessWidget {
                                     height: 113,
                                     child: _GoldenHeroCtaButton(
                                       label: config.ctaLabel,
-                                      fontSize: config.desktopCtaFontSize,
+                                      fontSize:
+                                          config.desktopCtaFontSize + 4 * t,
                                       onTap: config.onCtaTap,
                                     ),
                                   ),

@@ -23,11 +23,6 @@ class DesktopWalletHeroBanner extends StatelessWidget {
       ctaLabel: 'Buy / Top-up Coins',
       showCta: onBuyCoinsTap != null,
       onCtaTap: onBuyCoinsTap,
-      badge: const GlossyHeroBadgeData(
-        label: 'WALLET & COINS',
-        color: Color(0xFF059669),
-        icon: Icons.account_balance_wallet_rounded,
-      ),
       cards: const [
         GlossyHeroFeatureCardData(
           line1: 'Add',

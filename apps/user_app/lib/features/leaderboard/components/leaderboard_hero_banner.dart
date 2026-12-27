@@ -27,11 +27,6 @@ class LeaderboardHeroBanner extends StatelessWidget {
       showCta: onExploreTap != null,
       onCtaTap: onExploreTap,
       borderRadius: borderRadius,
-      badge: const GlossyHeroBadgeData(
-        label: 'TOP RANKINGS',
-        color: Color(0xFFD97706),
-        icon: Icons.leaderboard_rounded,
-      ),
       cards: const [
         GlossyHeroFeatureCardData(
           line1: 'Weekly',
