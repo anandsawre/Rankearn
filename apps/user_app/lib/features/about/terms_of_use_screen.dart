@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:design_system/design_system.dart';
 import 'poster_layout.dart';
 
-/// Pixel-accurate Terms of Use screen matching the Rankearn brand poster design.
+/// Glossy porcelain Terms of Use screen matching the Rankearn brand poster design.
 class TermsOfUseScreen extends StatelessWidget {
   const TermsOfUseScreen({super.key});
 
@@ -12,42 +13,23 @@ class TermsOfUseScreen extends StatelessWidget {
       heroContent: _buildHero(isWide),
       bodySections: [
         const SizedBox(height: 18),
-        _buildTwoColGrid(isWide),
+        _buildResponsiveGrid(isWide),
       ],
       footerContent: Row(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  Icons.description_rounded,
-                  color: RankearnPosterScaffold.deepGreen,
-                  size: 24,
-                ),
-                Positioned(
-                  right: 4,
-                  bottom: 4,
-                  child: CircleAvatar(
-                    radius: 7,
-                    backgroundColor: Color(0xFF10B981),
-                    child: Icon(Icons.check, size: 10, color: Colors.white),
-                  ),
-                ),
-              ],
-            ),
+          const GlossyIconPod(
+            icon: Icons.verified_rounded,
+            gradient: AppGlossyGradients.emerald,
+            color: Color(0xFF10B981),
+            size: 40,
+            iconSize: 22,
+            radius: 12,
           ),
           Container(
             width: 1.2,
             height: 36,
             margin: const EdgeInsets.symmetric(horizontal: 12),
-            color: Colors.white.withAlpha(80),
+            color: Colors.white.withValues(alpha: 0.30),
           ),
           Expanded(
             child: RichText(
@@ -55,7 +37,7 @@ class TermsOfUseScreen extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 12.5,
-                  height: 1.35,
+                  height: 1.38,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
@@ -109,7 +91,7 @@ class TermsOfUseScreen extends StatelessWidget {
                 text: TextSpan(
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: isWide ? 13.5 : 12,
+                    fontSize: isWide ? 13.5 : 12.5,
                     height: 1.45,
                     color: const Color(0xFF1E293B),
                     fontWeight: FontWeight.w500,
@@ -147,18 +129,11 @@ class TermsOfUseScreen extends StatelessWidget {
         Expanded(
           flex: 7,
           child: SizedBox(
-            height: isWide ? 164 : 140,
+            height: isWide ? 168 : 138,
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Container(
-                  width: isWide ? 128 : 104,
-                  height: isWide ? 128 : 104,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: RankearnPosterScaffold.gold.withAlpha(200),
-                  ),
-                ),
+                PosterHeroGlow(size: isWide ? 152 : 124),
                 Positioned.fill(
                   child: Image.asset(
                     'assets/images/terms_hero.png',
@@ -178,13 +153,12 @@ class TermsOfUseScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTwoColGrid(bool isWide) {
+  Widget _buildResponsiveGrid(bool isWide) {
     final items = [
       (
         title: '1. Account & Eligibility',
         icon: Icons.groups_rounded,
-        iconColor: const Color(0xFF16A34A),
-        isMint: true,
+        accent: const Color(0xFF16A34A),
         bullets: null,
         body:
             'You must be at least 13 years old to use Rankearn. You are responsible for providing accurate information and keeping your account secure.',
@@ -192,8 +166,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '2. Use of the Platform',
         icon: Icons.menu_book_rounded,
-        iconColor: const Color(0xFF059669),
-        isMint: false,
+        accent: const Color(0xFF059669),
         bullets: null,
         body:
             'Rankearn is for educational and learning purposes, including tests, quizzes, practice, competitions and earning rewards. You agree to use the app only for lawful and ethical purposes.',
@@ -201,8 +174,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '3. Coins, Rewards & Withdrawals',
         icon: Icons.currency_rupee_rounded,
-        iconColor: const Color(0xFFD97706),
-        isMint: false,
+        accent: const Color(0xFFD97706),
         bullets: null,
         body:
             "You can earn coins through tests, battles, referrals and other activities. Coins can be withdrawn as real money (UPI) as per the app's withdrawal policy and minimum limit.",
@@ -210,8 +182,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '4. Prohibited Activities',
         icon: Icons.block_rounded,
-        iconColor: const Color(0xFFDC2626),
-        isMint: true,
+        accent: const Color(0xFFDC2626),
         bullets: const [
           'Using multiple or fake accounts',
           'Any kind of cheating or unfair means',
@@ -223,8 +194,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '5. Intellectual Property',
         icon: Icons.copyright_rounded,
-        iconColor: const Color(0xFF059669),
-        isMint: true,
+        accent: const Color(0xFF059669),
         bullets: null,
         body:
             'All content, design, logos, text, images and features in Rankearn are the property of Rankearn EdTech Pvt. Ltd. and are protected by applicable laws.',
@@ -232,8 +202,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '6. Data & Privacy',
         icon: Icons.verified_user_rounded,
-        iconColor: const Color(0xFF16A34A),
-        isMint: false,
+        accent: const Color(0xFF16A34A),
         bullets: null,
         body:
             'Your use of Rankearn is also governed by our Privacy Policy, which explains how we collect, use and protect your information.',
@@ -241,8 +210,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '7. Changes & Updates',
         icon: Icons.bar_chart_rounded,
-        iconColor: const Color(0xFFD97706),
-        isMint: false,
+        accent: const Color(0xFFD97706),
         bullets: null,
         body:
             'We may update or modify these Terms, features or services at any time. The updated Terms will be posted in the app with a new “Last Updated” date.',
@@ -250,8 +218,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '8. Limitation of Liability',
         icon: Icons.warning_rounded,
-        iconColor: const Color(0xFFEAB308),
-        isMint: true,
+        accent: const Color(0xFFEAB308),
         bullets: null,
         body:
             'Rankearn is provided “as is” for learning and practice. We are not liable for any direct or indirect loss, including loss of data, earnings or results, arising from the use of the app.',
@@ -259,8 +226,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '9. Account Suspension',
         icon: Icons.remove_circle_rounded,
-        iconColor: const Color(0xFFDC2626),
-        isMint: true,
+        accent: const Color(0xFFDC2626),
         bullets: null,
         body:
             'We may suspend or permanently terminate your account if you violate these Terms or engage in any fraudulent or harmful activity.',
@@ -268,8 +234,7 @@ class TermsOfUseScreen extends StatelessWidget {
       (
         title: '10. Governing Law',
         icon: Icons.handshake_rounded,
-        iconColor: const Color(0xFF16A34A),
-        isMint: false,
+        accent: const Color(0xFF16A34A),
         bullets: null,
         body:
             'These Terms are governed by the laws of India. Any disputes will be subject to the jurisdiction of the competent courts in Bihar, India.',
@@ -279,42 +244,26 @@ class TermsOfUseScreen extends StatelessWidget {
     Widget buildCard(({
       String title,
       IconData icon,
-      Color iconColor,
-      bool isMint,
+      Color accent,
       List<String>? bullets,
       String? body,
     }) item) {
-      return Container(
-        padding: EdgeInsets.all(isWide ? 16 : 9),
-        decoration: BoxDecoration(
-          color: item.isMint
-              ? RankearnPosterScaffold.mintCardBg
-              : RankearnPosterScaffold.creamCardBg,
-          borderRadius: BorderRadius.circular(isWide ? 16 : 12),
-          border: Border.all(
-            color: item.isMint
-                ? RankearnPosterScaffold.mintBorder
-                : RankearnPosterScaffold.creamBorder,
-            width: 1.1,
-          ),
-        ),
+      return PosterGlossyCard(
+        accent: item.accent,
+        radius: 18,
+        padding: EdgeInsets.all(isWide ? 16 : 14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: isWide ? 42 : 28,
-              height: isWide ? 42 : 28,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                item.icon,
-                color: item.iconColor,
-                size: isWide ? 24 : 16,
-              ),
+            GlossyIconPod(
+              icon: item.icon,
+              gradient: AppGlossyGradients.glossyFromColor(item.accent),
+              color: item.accent,
+              size: isWide ? 40 : 36,
+              iconSize: isWide ? 21 : 19,
+              radius: 12,
             ),
-            SizedBox(width: isWide ? 11 : 7),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,48 +271,49 @@ class TermsOfUseScreen extends StatelessWidget {
                   Text(
                     item.title,
                     style: TextStyle(
-                      fontFamily: 'Segoe UI',
-                      fontSize: isWide ? 14.5 : 10.5,
+                      fontFamily: 'Inter',
+                      fontSize: isWide ? 14.2 : 13.5,
                       fontWeight: FontWeight.w800,
                       color: RankearnPosterScaffold.forestText,
                       height: 1.2,
+                      letterSpacing: -0.1,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   if (item.body != null)
                     Text(
                       item.body!,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontFamily: 'Inter',
-                        fontSize: isWide ? 11.8 : 9.2,
-                        height: 1.35,
-                        color: const Color(0xFF1E293B),
+                        fontSize: 12,
+                        height: 1.42,
+                        color: Color(0xFF1E293B),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   if (item.bullets != null)
                     ...item.bullets!.map(
                       (b) => Padding(
-                        padding: const EdgeInsets.only(bottom: 2.5),
+                        padding: const EdgeInsets.only(bottom: 3.5),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Padding(
-                              padding: EdgeInsets.only(top: isWide ? 5 : 4),
-                              child: const CircleAvatar(
-                                radius: 2,
+                            const Padding(
+                              padding: EdgeInsets.only(top: 5.5),
+                              child: CircleAvatar(
+                                radius: 2.5,
                                 backgroundColor: Color(0xFFDC2626),
                               ),
                             ),
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 7),
                             Expanded(
                               child: Text(
                                 b,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontFamily: 'Inter',
-                                  fontSize: isWide ? 11.5 : 8.8,
-                                  height: 1.3,
-                                  color: const Color(0xFF1E293B),
+                                  fontSize: 12,
+                                  height: 1.36,
+                                  color: Color(0xFF1E293B),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -380,6 +330,17 @@ class TermsOfUseScreen extends StatelessWidget {
       );
     }
 
+    if (!isWide) {
+      return Column(
+        children: [
+          for (int i = 0; i < items.length; i++) ...[
+            buildCard(items[i]),
+            if (i + 1 < items.length) const SizedBox(height: 12),
+          ],
+        ],
+      );
+    }
+
     return Column(
       children: [
         for (int i = 0; i < items.length; i += 2) ...[
@@ -388,12 +349,12 @@ class TermsOfUseScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: buildCard(items[i])),
-                SizedBox(width: isWide ? 12 : 8),
+                const SizedBox(width: 14),
                 Expanded(child: buildCard(items[i + 1])),
               ],
             ),
           ),
-          if (i + 2 < items.length) SizedBox(height: isWide ? 12 : 8),
+          if (i + 2 < items.length) const SizedBox(height: 14),
         ],
       ],
     );

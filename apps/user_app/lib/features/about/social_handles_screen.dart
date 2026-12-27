@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:design_system/design_system.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'poster_layout.dart';
 
-/// Dedicated Social Handles screen matching the Rankearn poster design.
+/// Glossy porcelain Social Handles screen matching the Rankearn poster design.
 class SocialHandlesScreen extends StatelessWidget {
   const SocialHandlesScreen({super.key});
 
@@ -19,16 +20,23 @@ class SocialHandlesScreen extends StatelessWidget {
     return RankearnPosterScaffold(
       heroContent: _buildHero(isWide),
       bodySections: [
+        const SizedBox(height: 18),
+        const PosterSectionDivider(title: 'Our Official Handles'),
         const SizedBox(height: 16),
-        _buildSectionDivider('Our Official Handles'),
-        const SizedBox(height: 14),
         _buildHandlesGrid(isWide),
         const SizedBox(height: 16),
         _buildCommunityCard(isWide),
       ],
       footerContent: const Row(
         children: [
-          Icon(Icons.public_rounded, color: RankearnPosterScaffold.gold, size: 32),
+          GlossyIconPod(
+            icon: Icons.public_rounded,
+            gradient: AppGlossyGradients.amber,
+            color: Color(0xFFF59E0B),
+            size: 40,
+            iconSize: 22,
+            radius: 12,
+          ),
           SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -41,8 +49,8 @@ class SocialHandlesScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Connect with ',
                         style: TextStyle(
-                          fontFamily: 'Segoe UI',
-                          fontSize: 18,
+                          fontFamily: 'Inter',
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
@@ -50,8 +58,8 @@ class SocialHandlesScreen extends StatelessWidget {
                       TextSpan(
                         text: 'Rankearn',
                         style: TextStyle(
-                          fontFamily: 'Segoe UI',
-                          fontSize: 18,
+                          fontFamily: 'Inter',
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: RankearnPosterScaffold.gold,
                         ),
@@ -64,7 +72,7 @@ class SocialHandlesScreen extends StatelessWidget {
                   'Daily Quizzes  •  Exam Updates  •  Community Rewards',
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: 11.2,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFFECFDF5),
                   ),
@@ -79,174 +87,127 @@ class SocialHandlesScreen extends StatelessWidget {
 
   Widget _buildHero(bool isWide) {
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-        Expanded(
-          flex: 11,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const PosterHighlightedTitle(
-                prefix: 'Follow',
-                highlighted: 'Rankearn',
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Stay Connected & Updated!',
-                style: TextStyle(
-                  fontFamily: 'Segoe UI',
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F172A),
+          Expanded(
+            flex: 11,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const PosterHighlightedTitle(
+                  prefix: 'Follow',
+                  highlighted: 'Rankearn',
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text.rich(
-                TextSpan(
+                const SizedBox(height: 8),
+                const Text(
+                  'Stay Connected & Updated!',
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    fontSize: isWide ? 13.5 : 12,
-                    height: 1.45,
-                    color: const Color(0xFF1E293B),
-                    fontWeight: FontWeight.w500,
-                  ),
-                  children: const [
-                    TextSpan(
-                      text:
-                          'Join our growing student community for daily practice questions, ',
-                    ),
-                    TextSpan(
-                      text: 'live contest alerts, exam strategies,',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: RankearnPosterScaffold.forestText,
-                      ),
-                    ),
-                    TextSpan(text: ' and exciting coin giveaways.'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 6,
-          child: SizedBox(
-            height: isWide ? 156 : 132,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: isWide ? 122 : 98,
-                  height: isWide ? 122 : 98,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [
-                        RankearnPosterScaffold.gold.withAlpha(220),
-                        RankearnPosterScaffold.amber.withAlpha(180),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
                   ),
                 ),
-                Container(
-                  width: isWide ? 76 : 64,
-                  height: isWide ? 76 : 64,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(24),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
+                const SizedBox(height: 8),
+                Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: isWide ? 13.5 : 12.5,
+                      height: 1.45,
+                      color: const Color(0xFF1E293B),
+                      fontWeight: FontWeight.w500,
+                    ),
+                    children: const [
+                      TextSpan(
+                        text:
+                            'Join our growing student community for daily practice questions, ',
                       ),
+                      TextSpan(
+                        text: 'live contest alerts, exam strategies,',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: RankearnPosterScaffold.forestText,
+                        ),
+                      ),
+                      TextSpan(text: ' and exciting coin giveaways.'),
                     ],
-                  ),
-                  child: Image.asset(
-                    'assets/images/rankearn_logo.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.share_rounded,
-                      color: RankearnPosterScaffold.deepGreen,
-                      size: 32,
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  right: 10,
-                  top: 12,
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: Color(0xFFEF4444),
-                    child: Icon(
-                      Icons.play_arrow_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                ),
-                const Positioned(
-                  left: 10,
-                  bottom: 14,
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: Color(0xFF0EA5E9),
-                    child: Icon(
-                      Icons.send_rounded,
-                      color: Colors.white,
-                      size: 14,
-                    ),
                   ),
                 ),
               ],
             ),
           ),
-        ),
-      ],
-      ),
-    );
-  }
-
-  Widget _buildSectionDivider(String title) {
-    return Row(
-      children: [
-        const Expanded(
-          child: Divider(color: Color(0xFFD9E2EC), thickness: 1.2),
-        ),
-        Flexible(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 10),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEF9C3),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFFDE68A)),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Segoe UI',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: RankearnPosterScaffold.forestText,
-                ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 6,
+            child: SizedBox(
+              height: isWide ? 160 : 134,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  PosterHeroGlow(size: isWide ? 148 : 118),
+                  Container(
+                    width: isWide ? 82 : 68,
+                    height: isWide ? 82 : 68,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x24064E3B),
+                          blurRadius: 16,
+                          offset: Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Image.asset(
+                      'assets/images/rankearn_logo.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.share_rounded,
+                        color: RankearnPosterScaffold.deepGreen,
+                        size: 32,
+                      ),
+                    ),
+                  ),
+                  const Positioned(
+                    right: 10,
+                    top: 12,
+                    child: GlossyIconPod(
+                      icon: Icons.play_arrow_rounded,
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFFF6B6B), Color(0xFFDC2626)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      color: Color(0xFFEF4444),
+                      size: 32,
+                      iconSize: 19,
+                      circle: true,
+                    ),
+                  ),
+                  const Positioned(
+                    left: 10,
+                    bottom: 14,
+                    child: GlossyIconPod(
+                      icon: Icons.send_rounded,
+                      gradient: AppGlossyGradients.blue,
+                      color: Color(0xFF0EA5E9),
+                      size: 32,
+                      iconSize: 16,
+                      circle: true,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        ),
-        const Expanded(
-          child: Divider(color: Color(0xFFD9E2EC), thickness: 1.2),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -259,8 +220,6 @@ class SocialHandlesScreen extends StatelessWidget {
         desc: 'Exam strategies, live quiz walkthroughs & topper tips.',
         action: 'Subscribe',
         color: const Color(0xFFEF4444),
-        bg: const Color(0xFFFEF2F2),
-        border: const Color(0xFFFECACA),
         url: 'https://youtube.com/@rankearn',
       ),
       (
@@ -270,8 +229,6 @@ class SocialHandlesScreen extends StatelessWidget {
         desc: 'Daily study reels, motivational posts & contest alerts.',
         action: 'Follow',
         color: const Color(0xFFE1306C),
-        bg: const Color(0xFFFDF2F8),
-        border: const Color(0xFFFBCFE8),
         url: 'https://instagram.com/rankearn',
       ),
       (
@@ -281,8 +238,6 @@ class SocialHandlesScreen extends StatelessWidget {
         desc: 'Instant PDFs, current affairs & live test reminders.',
         action: 'Join Channel',
         color: const Color(0xFF0EA5E9),
-        bg: const Color(0xFFF0F9FF),
-        border: const Color(0xFFBAE6FD),
         url: 'https://t.me/rankearn',
       ),
       (
@@ -292,8 +247,6 @@ class SocialHandlesScreen extends StatelessWidget {
         desc: 'Quick exam alerts, coin drops & community polls.',
         action: 'Follow',
         color: const Color(0xFF16A34A),
-        bg: const Color(0xFFECFDF5),
-        border: const Color(0xFFA7F3D0),
         url: 'https://whatsapp.com/channel/rankearn',
       ),
       (
@@ -303,8 +256,6 @@ class SocialHandlesScreen extends StatelessWidget {
         desc: 'Platform updates, announcements & student spotlights.',
         action: 'Follow',
         color: const Color(0xFF0F172A),
-        bg: const Color(0xFFF8FAFC),
-        border: const Color(0xFFE2E8F0),
         url: 'https://x.com/rankearn',
       ),
       (
@@ -314,8 +265,6 @@ class SocialHandlesScreen extends StatelessWidget {
         desc: 'Community discussions, exam news & live events.',
         action: 'Like Page',
         color: const Color(0xFF1877F2),
-        bg: const Color(0xFFEFF6FF),
-        border: const Color(0xFFBFDBFE),
         url: 'https://facebook.com/rankearn',
       ),
     ];
@@ -328,113 +277,142 @@ class SocialHandlesScreen extends StatelessWidget {
         String desc,
         String action,
         Color color,
-        Color bg,
-        Color border,
         String url,
       }) item,
     ) {
-      return Material(
-        color: item.bg,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          onTap: () => _openUrl(item.url),
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: EdgeInsets.all(isWide ? 14 : 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: item.border, width: 1.1),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      return PosterGlossyCard(
+        accent: item.color,
+        radius: 18,
+        padding: const EdgeInsets.all(15),
+        onTap: () => _openUrl(item.url),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: isWide ? 38 : 32,
-                      height: isWide ? 38 : 32,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      alignment: Alignment.center,
-                      child: _SocialBrandIcon(
-                        platform: item.platform,
-                        size: isWide ? 24 : 20,
-                      ),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: item.color.withValues(alpha: 0.16),
+                      width: 1.2,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: 'Segoe UI',
-                              fontSize: isWide ? 14 : 11.2,
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
-                            ),
-                          ),
-                          Text(
-                            item.handle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: isWide ? 11.5 : 9.2,
-                              fontWeight: FontWeight.w700,
-                              color: item.color,
-                            ),
-                          ),
-                        ],
+                    boxShadow: [
+                      BoxShadow(
+                        color: item.color.withValues(alpha: 0.16),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  item.desc,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: isWide ? 11.5 : 9.2,
-                    height: 1.35,
-                    color: const Color(0xFF334155),
-                    fontWeight: FontWeight.w500,
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: _SocialBrandIcon(
+                    platform: item.platform,
+                    size: 24,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: item.color,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      item.action,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: isWide ? 11 : 9.5,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
                       ),
-                    ),
+                      Text(
+                        item.handle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: item.color,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 10),
+            Text(
+              item.desc,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12,
+                height: 1.38,
+                color: Color(0xFF334155),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                decoration: AppGlossyDecorations.glossyButton(
+                  color: item.color,
+                  radius: 10,
+                  blur: 8,
+                  dy: 3,
+                  borderOpacity: 0.55,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(9),
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: GlossySheenOverlay(
+                          heightFraction: 0.48,
+                          opacity: 0.30,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 6,
+                        ),
+                        child: Text(
+                          item.action,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
+      );
+    }
+
+    if (!isWide) {
+      return Column(
+        children: [
+          for (int i = 0; i < handles.length; i++) ...[
+            buildCard(handles[i]),
+            if (i + 1 < handles.length) const SizedBox(height: 12),
+          ],
+        ],
       );
     }
 
@@ -446,39 +424,43 @@ class SocialHandlesScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: buildCard(handles[i])),
-                SizedBox(width: isWide ? 12 : 8),
+                const SizedBox(width: 14),
                 Expanded(child: buildCard(handles[i + 1])),
               ],
             ),
           ),
-          if (i + 2 < handles.length) SizedBox(height: isWide ? 12 : 8),
+          if (i + 2 < handles.length) const SizedBox(height: 14),
         ],
       ],
     );
   }
 
   Widget _buildCommunityCard(bool isWide) {
-    return Container(
+    return PosterGlossyCard(
+      accent: const Color(0xFF10B981),
+      radius: 20,
       padding: EdgeInsets.symmetric(
-        horizontal: isWide ? 20 : 14,
-        vertical: isWide ? 16 : 12,
-      ),
-      decoration: BoxDecoration(
-        color: RankearnPosterScaffold.mintCardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: RankearnPosterScaffold.mintBorder, width: 1.2),
+        horizontal: isWide ? 20 : 15,
+        vertical: isWide ? 16 : 14,
       ),
       child: IntrinsicHeight(
         child: Row(
           children: [
             Container(
-              width: 50,
-              height: 50,
-              padding: const EdgeInsets.all(8),
+              width: 52,
+              height: 52,
+              padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
                 color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: RankearnPosterScaffold.mintBorder),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: Colors.white, width: 1.6),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1E064E3B),
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
               child: Image.asset(
                 'assets/images/rankearn_logo.png',
@@ -493,36 +475,34 @@ class SocialHandlesScreen extends StatelessWidget {
             Container(
               width: 1.2,
               margin: EdgeInsets.symmetric(horizontal: isWide ? 18 : 12),
-              color: const Color(0xFFBBF7D0),
+              color: const Color(0xFFA7F3D0),
             ),
             Expanded(
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Why Follow Us?',
-                      style: TextStyle(
-                        fontFamily: 'Segoe UI',
-                        fontSize: isWide ? 17 : 15,
-                        fontWeight: FontWeight.w800,
-                        color: RankearnPosterScaffold.forestText,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Why Follow Us?',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: isWide ? 16.5 : 15,
+                      fontWeight: FontWeight.w800,
+                      color: RankearnPosterScaffold.forestText,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'Get instant notifications for live mock tests, bonus coin events, weekly leaderboard winners, and free study resources.',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: isWide ? 12.5 : 11,
-                        height: 1.4,
-                        color: const Color(0xFF1E293B),
-                        fontWeight: FontWeight.w500,
-                      ),
+                  ),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'Get instant notifications for live mock tests, bonus coin events, weekly leaderboard winners, and free study resources.',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12.2,
+                      height: 1.42,
+                      color: Color(0xFF1E293B),
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -645,7 +625,7 @@ class _SocialBrandIcon extends StatelessWidget {
           child: Text(
             'f',
             style: TextStyle(
-              fontFamily: 'Segoe UI',
+              fontFamily: 'Inter',
               fontSize: size * 0.72,
               fontWeight: FontWeight.w900,
               color: Colors.white,
