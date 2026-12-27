@@ -675,27 +675,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const GlossyIconPod(
-              icon: Icons.workspace_premium_rounded,
-              gradient: AppGlossyGradients.amber,
-              color: Color(0xFFF59E0B),
-              size: 62,
-              iconSize: 34,
-              circle: true,
-              showShadow: true,
-            ),
-            const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: AppGlossyDecorations.warmAmberCard(radius: 16),
-              child: Text(
-                '• Unlimited Mock Tests & Solution Analytics\n• Free Entry to Weekly Paid Battle Tournaments\n• Gold VIP Crown Badge on Leaderboard\n• Priority 24/7 Expert Doubt Support',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: const Color(0xFF78350F),
-                  height: 1.65,
-                  fontWeight: FontWeight.w600,
-                ),
+              padding: const EdgeInsets.all(12),
+              decoration: AppGlossyDecorations.warmAmberCard(radius: 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildProPerkRow(
+                    icon: Icons.quiz_rounded,
+                    gradient: AppGlossyGradients.emerald,
+                    color: const Color(0xFF059669),
+                    text: 'Unlimited Mock Tests & Solution Analytics',
+                  ),
+                  const SizedBox(height: 8),
+                  _buildProPerkRow(
+                    icon: Icons.emoji_events_rounded,
+                    gradient: AppGlossyGradients.purple,
+                    color: const Color(0xFF7C3AED),
+                    text: 'Free Entry to Weekly Paid Battle Tournaments',
+                  ),
+                  const SizedBox(height: 8),
+                  _buildProPerkRow(
+                    icon: Icons.workspace_premium_rounded,
+                    gradient: AppGlossyGradients.amber,
+                    color: const Color(0xFFF59E0B),
+                    text: 'Gold VIP Crown Badge on Leaderboard',
+                  ),
+                  const SizedBox(height: 8),
+                  _buildProPerkRow(
+                    icon: Icons.support_agent_rounded,
+                    gradient: AppGlossyGradients.blue,
+                    color: const Color(0xFF2563EB),
+                    text: 'Priority 24/7 Expert Doubt Support',
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 18),
@@ -723,6 +737,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProPerkRow({
+    required IconData icon,
+    required LinearGradient gradient,
+    required Color color,
+    required String text,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: Colors.white, width: 1.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x10B45309),
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          GlossyIconPod(
+            icon: icon,
+            gradient: gradient,
+            color: color,
+            size: 32,
+            iconSize: 17,
+            radius: 10,
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTypography.bodyMedium.copyWith(
+                color: const Color(0xFF78350F),
+                fontWeight: FontWeight.w700,
+                height: 1.25,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

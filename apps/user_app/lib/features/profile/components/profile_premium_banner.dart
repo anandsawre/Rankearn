@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
 
 /// Premium Upgrade Banner:
-/// - Soft gold and cream gradient with decorative artwork
+/// - Soft gold and cream gradient with decorative sheen
 /// - Crown icon, "Upgrade to Premium", features description
 /// - "Upgrade Now →" CTA button with golden glow
-/// - 3D Crown illustration on the right
 class ProfilePremiumBanner extends StatelessWidget {
   final bool isPro;
   final VoidCallback onUpgrade;
@@ -97,15 +96,10 @@ class ProfilePremiumBanner extends StatelessWidget {
                         ),
                       ),
 
-                      // 3. Desktop / Standard CTA + Crown Illustration
+                      // 3. Desktop / Standard CTA
                       if (!isCompact) ...[
                         const SizedBox(width: 12),
                         _buildUpgradeButton(),
-                        const SizedBox(width: 12),
-                        _build3DCrownArt(),
-                      ] else ...[
-                        const SizedBox(width: 8),
-                        _build3DCrownArt(size: 42),
                       ],
                     ],
                   );
@@ -177,33 +171,6 @@ class ProfilePremiumBanner extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _build3DCrownArt({double size = 52}) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white.withAlpha(90),
-        border: Border.all(color: const Color(0xFFFDE68A), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x15CA8A04),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: ClipOval(
-        child: Image.asset(
-          'assets/images/premium_crown_banner.jpg',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              const Center(child: Text('👑', style: TextStyle(fontSize: 26))),
         ),
       ),
     );
