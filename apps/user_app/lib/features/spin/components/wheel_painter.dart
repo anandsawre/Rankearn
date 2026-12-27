@@ -51,16 +51,16 @@ class _SliceTheme {
   const _SliceTheme(this.fill, this.textColor, this.ringColor);
 }
 
-/// Exact 8-slice palette from the Lucky Spin Wheel HTML template.
+/// Vibrant candy-glossy 8-slice palette keeping the classic red wheel intact.
 const List<_SliceTheme> _kSliceThemes = [
-  _SliceTheme(Color(0xFF279EE8), Colors.white, Color(0xFFF4A127)),
-  _SliceTheme(Color(0xFFCC387D), Colors.white, Color(0xFFF5F5F5)),
-  _SliceTheme(Color(0xFFF7A52A), Colors.white, Color(0xFF279EE8)),
-  _SliceTheme(Color(0xFFF6F4E8), Color(0xFF0A0B0C), Color(0xFFCC387D)),
-  _SliceTheme(Color(0xFF25AA63), Colors.white, Color(0xFFF4A127)),
-  _SliceTheme(Color(0xFFE6544E), Colors.white, Color(0xFFF5F5F5)),
-  _SliceTheme(Color(0xFFF7A52A), Colors.white, Color(0xFF279EE8)),
-  _SliceTheme(Color(0xFF25AA63), Colors.white, Color(0xFFF5F5F5)),
+  _SliceTheme(Color(0xFF1D9BF0), Colors.white, Color(0xFFFFC107)),
+  _SliceTheme(Color(0xFFDF2F86), Colors.white, Color(0xFFFFFFFF)),
+  _SliceTheme(Color(0xFFFFA01C), Colors.white, Color(0xFF1D9BF0)),
+  _SliceTheme(Color(0xFFFDFBFF), Color(0xFF0A1F44), Color(0xFFDF2F86)),
+  _SliceTheme(Color(0xFF1EAE5C), Colors.white, Color(0xFFFFC107)),
+  _SliceTheme(Color(0xFFEB4A44), Colors.white, Color(0xFFFFFFFF)),
+  _SliceTheme(Color(0xFFFFA01C), Colors.white, Color(0xFF1D9BF0)),
+  _SliceTheme(Color(0xFF1EAE5C), Colors.white, Color(0xFFFFFFFF)),
 ];
 
 /// Layer 1: Ambient floor shadows, flared side shadows, red curved pedestal
@@ -296,13 +296,36 @@ class WheelSlicesPainter extends CustomPainter {
       final midAngle = (i * sectorAngle) - (math.pi / 2);
       final startAngle = midAngle - (sectorAngle / 2);
 
-      // 1. Vibrant wedge fill
+      // 1. Vibrant radial candy-gloss wedge fill (brighter center → rich rim)
+      final hsl = HSLColor.fromColor(theme.fill);
+      final bright = hsl
+          .withLightness((hsl.lightness + 0.08).clamp(0.0, 1.0))
+          .toColor();
+      final deep = hsl
+          .withLightness((hsl.lightness - 0.07).clamp(0.0, 1.0))
+          .toColor();
       canvas.drawArc(
         arcRect,
         startAngle - overdraw,
         sectorAngle + overdraw * 2,
         true,
-        Paint()..color = theme.fill,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [bright, theme.fill, deep],
+            stops: const [0.18, 0.62, 1.0],
+          ).createShader(arcRect),
+      );
+
+      // Subtle glossy white seam line separating slices crisply
+      canvas.drawLine(
+        Offset.zero,
+        Offset(
+          math.cos(startAngle) * (rDisc + s),
+          math.sin(startAngle) * (rDisc + s),
+        ),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.28)
+          ..strokeWidth = 1.4 * s,
       );
 
       // 2. Crisp thin contrasting concentric accent arc around hub
@@ -461,13 +484,44 @@ class WheelInnerShadowPainter extends CustomPainter {
           center: Alignment(-0.12, -0.36),
           radius: 1.2,
           colors: [
-            Color(0x1AFFFFFF),
-            Color(0x00FFFFFF),
+            Color(0x2EFFFFFF),
+            Color(0x0AFFFFFF),
             Color(0x0F000000),
           ],
-          stops: [0.0, 0.60, 1.0],
+          stops: [0.0, 0.56, 1.0],
         ).createShader(rect),
     );
+
+    // Crisp glossy glass-dome crescent reflection on upper half
+    canvas.save();
+    canvas.clipPath(Path()..addOval(rect));
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx - rDisc * 0.96, c.dy - rDisc * 0.08)
+        ..quadraticBezierTo(
+          c.dx - rDisc * 0.28,
+          c.dy - rDisc * 1.18,
+          c.dx + rDisc * 0.86,
+          c.dy - rDisc * 0.34,
+        )
+        ..quadraticBezierTo(
+          c.dx + rDisc * 0.08,
+          c.dy - rDisc * 0.58,
+          c.dx - rDisc * 0.96,
+          c.dy - rDisc * 0.08,
+        )
+        ..close(),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.28),
+            Colors.white.withValues(alpha: 0.04),
+          ],
+        ).createShader(rect),
+    );
+    canvas.restore();
 
     // Concave drum inner rim shadow
     canvas.drawCircle(

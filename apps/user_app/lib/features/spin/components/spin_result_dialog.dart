@@ -98,7 +98,7 @@ class SpinResultDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCoins = reward.type == SpinRewardType.coins || reward.coins > 0;
-    const themeColor = Color(0xFFF59E0B);
+    const themeColor = Color(0xFF7D22E8);
 
     return CelebrationConfettiMotion(
       particleCount: 50,
@@ -110,13 +110,13 @@ class SpinResultDialog extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 420),
           child: Container(
             decoration: AppGlossyDecorations.porcelainCard(
-              radius: 26,
+              radius: 22,
               accent: themeColor,
               borderWidth: 2.2,
               topAlpha: 34,
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               child: Stack(
                 children: [
                   const Positioned.fill(
@@ -141,50 +141,65 @@ class SpinResultDialog extends StatelessWidget {
                           size: 88,
                           isCoin: isCoins,
                           icon: isCoins ? null : Icons.card_giftcard_rounded,
-                          primaryColor: const Color(0xFFFFB800),
-                          secondaryColor: const Color(0xFFEA580C),
+                          primaryColor: const Color(0xFF9E3DF5),
+                          secondaryColor: const Color(0xFF5D11C4),
                           badgeText: null,
                         ),
                         const SizedBox(height: 12),
 
                         // Glossy Status Badge
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 4,
-                          ),
                           decoration: BoxDecoration(
-                            gradient: AppGlossyGradients.amber,
+                            gradient: AppGlossyGradients.purple,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.78),
                               width: 1.0,
                             ),
                             boxShadow: AppGlossyShadows.glow(
-                              const Color(0xFFD97706),
+                              const Color(0xFF7D22E8),
                               blur: 8,
                               dy: 2,
                             ),
                           ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.stars_rounded,
-                                size: 13,
-                                color: Color(0xFF4E2305),
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'LUCKY REWARD UNLOCKED',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFF4E2305),
-                                  letterSpacing: 0.5,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(13),
+                            child: const Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: GlossySheenOverlay(
+                                    heightFraction: 0.52,
+                                    opacity: 0.34,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 11,
+                                    vertical: 4.5,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.stars_rounded,
+                                        size: 13,
+                                        color: Colors.white,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'LUCKY REWARD UNLOCKED',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w900,
+                                          color: Colors.white,
+                                          letterSpacing: 0.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -204,13 +219,12 @@ class SpinResultDialog extends StatelessWidget {
                         // Glossy Reward Card
                         Container(
                           width: double.infinity,
-                          decoration: isCoins
-                              ? AppGlossyDecorations.warmAmberCard(radius: 18)
-                              : AppGlossyDecorations.porcelainCard(
-                                  radius: 18,
-                                  accent: reward.accentColor,
-                                  borderWidth: 1.8,
-                                ),
+                          decoration: AppGlossyDecorations.porcelainCard(
+                            radius: 18,
+                            accent: themeColor,
+                            borderWidth: 1.8,
+                            topAlpha: 22,
+                          ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(16),
                             child: Stack(
@@ -299,14 +313,85 @@ class SpinResultDialog extends StatelessWidget {
                                             ],
                                           ),
                                         )
-                                      : Center(
-                                          child: Text(
-                                            '${reward.title} ${reward.subtitle}',
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w900,
-                                              color: reward.accentColor,
-                                            ),
+                                      : FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              GlossyIconPod(
+                                                icon: switch (reward.type) {
+                                                  SpinRewardType.rankBooster =>
+                                                    Icons.rocket_launch_rounded,
+                                                  SpinRewardType.extraAttempt =>
+                                                    Icons.replay_rounded,
+                                                  SpinRewardType.surpriseGift =>
+                                                    Icons.card_giftcard_rounded,
+                                                  SpinRewardType.coins => Icons
+                                                      .monetization_on_rounded,
+                                                },
+                                                gradient:
+                                                    AppGlossyGradients.purple,
+                                                color: themeColor,
+                                                size: 32,
+                                                iconSize: 18,
+                                                circle: true,
+                                                showShadow: true,
+                                              ),
+                                              const SizedBox(width: 9),
+                                              Text(
+                                                '${reward.title} ${reward.subtitle}'
+                                                    .trim(),
+                                                style: const TextStyle(
+                                                  fontSize: 19,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: Color(0xFF5D11C4),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 9,
+                                                  vertical: 4,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  gradient: AppGlossyGradients
+                                                      .emerald,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                    color: Colors.white
+                                                        .withValues(alpha: 0.7),
+                                                    width: 1.0,
+                                                  ),
+                                                ),
+                                                child: const Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Icon(
+                                                      Icons
+                                                          .check_circle_rounded,
+                                                      size: 12,
+                                                      color: Colors.white,
+                                                    ),
+                                                    SizedBox(width: 3.5),
+                                                    Text(
+                                                      'ACTIVE',
+                                                      style: TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight:
+                                                            FontWeight.w900,
+                                                        color: Colors.white,
+                                                        letterSpacing: 0.3,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                 ),
@@ -330,7 +415,7 @@ class SpinResultDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 22),
 
-                        // Glossy Amber Pill CTA Button
+                        // Glossy Purple Pill CTA Button
                         Material(
                           color: Colors.transparent,
                           borderRadius: BorderRadius.circular(28),
@@ -344,8 +429,8 @@ class SpinResultDialog extends StatelessWidget {
                               width: double.infinity,
                               height: 54,
                               decoration: AppGlossyDecorations.glossyButton(
-                                color: const Color(0xFFD97706),
-                                gradient: AppGlossyGradients.amber,
+                                color: const Color(0xFF7D22E8),
+                                gradient: AppGlossyGradients.purple,
                                 radius: 28,
                                 blur: 14,
                                 dy: 5,
@@ -373,14 +458,14 @@ class SpinResultDialog extends StatelessWidget {
                                               fontSize: 16.5,
                                               fontWeight: FontWeight.w900,
                                               letterSpacing: 0.2,
-                                              color: Color(0xFF4E2305),
+                                              color: Colors.white,
                                             ),
                                           ),
                                           SizedBox(width: 6),
                                           Icon(
                                             Icons.arrow_forward_rounded,
                                             size: 19,
-                                            color: Color(0xFF4E2305),
+                                            color: Colors.white,
                                           ),
                                         ],
                                       ),
