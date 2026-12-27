@@ -280,9 +280,9 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
   }
 
   Widget _buildDesktopStage(BoxConstraints constraints) {
-    final wheelSize = ((constraints.maxWidth - 680) * 0.92).clamp(320.0, 420.0);
-    final promoWidth = (constraints.maxWidth * 0.28).clamp(300.0, 430.0);
-    final cardWidth = (constraints.maxWidth * 0.24).clamp(260.0, 340.0);
+    final sideWidth = (constraints.maxWidth * 0.25).clamp(270.0, 360.0);
+    final wheelSize = ((constraints.maxWidth - sideWidth * 2 - 48) * 0.92)
+        .clamp(320.0, 420.0);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -301,34 +301,42 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
               ),
               const SizedBox(height: 10),
 
-              // Main 3-column stage (Gift Promo | Purple Pedestal Wheel | You Can Win Card)
+              // Main 3-column stage (symmetric side columns so Wheel stays dead-center)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: promoWidth,
-                    child: SpinLeftPromoArtwork(width: promoWidth),
+                    width: sideWidth,
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: SpinLeftPromoArtwork(width: sideWidth),
+                    ),
                   ),
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: SpinWheel(
-                        rewards: _rewards,
-                        controller: _spinController,
-                        animation: _isSpinning ? _spinAnimation : null,
-                        currentAngle: _currentAngle,
-                        isSpinning: _isSpinning,
-                        spinsRemaining: _spinState.spinsRemaining,
-                        onSpin: _handleSpin,
-                        size: wheelSize,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: SpinWheel(
+                          rewards: _rewards,
+                          controller: _spinController,
+                          animation: _isSpinning ? _spinAnimation : null,
+                          currentAngle: _currentAngle,
+                          isSpinning: _isSpinning,
+                          spinsRemaining: _spinState.spinsRemaining,
+                          onSpin: _handleSpin,
+                          size: wheelSize,
+                        ),
                       ),
                     ),
                   ),
                   SizedBox(
-                    width: cardWidth,
-                    child: SpinYouCanWinCard(
-                      rewards: _rewards,
-                      onPillTap: _showPrizeToast,
+                    width: sideWidth,
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: SpinYouCanWinCard(
+                        rewards: _rewards,
+                        onPillTap: _showPrizeToast,
+                      ),
                     ),
                   ),
                 ],
