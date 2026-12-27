@@ -1427,6 +1427,30 @@ class _SpinLeftPromoPainter extends CustomPainter {
     // 5. Floating popping 3D star coin on right of box
     drawSpinPoppingCoin3D(canvas, 418, 258, r: 36, rotDeg: 18);
 
+    // Crisp 4-point white sparkles around coins & gift lid
+    void drawSparkle(Offset c, double r) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, -r)
+          ..lineTo(r * 0.22, -r * 0.22)
+          ..lineTo(r, 0)
+          ..lineTo(r * 0.22, r * 0.22)
+          ..lineTo(0, r)
+          ..lineTo(-r * 0.22, r * 0.22)
+          ..lineTo(-r, 0)
+          ..lineTo(-r * 0.22, -r * 0.22)
+          ..close(),
+        Paint()..color = const Color(0xFFFFFDE8),
+      );
+      canvas.restore();
+    }
+
+    drawSparkle(const Offset(442, 214), 11);
+    drawSparkle(const Offset(248, 228), 10);
+    drawSparkle(const Offset(164, 248), 8);
+
     // 6. Thick 3D rolled purple-to-magenta "Spin & Win" ribbon
     canvas.save();
     canvas.translate(268, 388);
@@ -1456,27 +1480,28 @@ class _SpinLeftPromoPainter extends CustomPainter {
       Paint()..color = const Color(0xFF480270),
     );
 
-    // Right curled tail
+    // Right symmetrical swallowtail wing (matching tailL cleanly)
     final tailR = Path()
-      ..moveTo(164, -26)
-      ..quadraticBezierTo(214, -16, 216, 20)
-      ..quadraticBezierTo(218, 46, 184, 56)
-      ..lineTo(154, 44)
+      ..moveTo(226, 4)
+      ..lineTo(162, -16)
+      ..lineTo(160, 56)
+      ..lineTo(226, 78)
+      ..lineTo(194, 38)
       ..close();
     canvas.drawPath(
       tailR,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFFB514C4), Color(0xFF6B069E)],
-        ).createShader(const Rect.fromLTRB(154, -26, 218, 56)),
+          colors: [Color(0xFF9E048C), Color(0xFFF229B0)],
+        ).createShader(const Rect.fromLTRB(160, -16, 226, 78)),
     );
     canvas.drawPath(
       Path()
-        ..moveTo(178, 46)
-        ..lineTo(154, 36)
-        ..lineTo(154, 54)
+        ..moveTo(186, 44)
+        ..lineTo(160, 34)
+        ..lineTo(160, 56)
         ..close(),
-      Paint()..color = const Color(0xFF380366),
+      Paint()..color = const Color(0xFF480270),
     );
 
     // Rolled underside lip
@@ -1542,7 +1567,7 @@ class _SpinLeftPromoPainter extends CustomPainter {
         ..lineTo(204, 2)
         ..quadraticBezierTo(0, -20, -204, 2)
         ..close(),
-      Paint()..color = Colors.white.withValues(alpha: 0.16),
+      Paint()..color = Colors.white.withValues(alpha: 0.24),
     );
     canvas.restore();
 
@@ -1553,8 +1578,8 @@ class _SpinLeftPromoPainter extends CustomPainter {
         ..quadraticBezierTo(0, -54, 178, -32),
       Paint()
         ..style = PaintingStyle.stroke
-        ..color = Colors.white.withValues(alpha: 0.58)
-        ..strokeWidth = 2.6
+        ..color = Colors.white.withValues(alpha: 0.78)
+        ..strokeWidth = 2.8
         ..strokeCap = StrokeCap.round,
     );
 
@@ -1660,8 +1685,8 @@ class _SpinLeftPromoPainter extends CustomPainter {
         ).createShader(const Rect.fromLTRB(-154, 29, 156, 44)),
     );
 
-    drawSpinLaurel(canvas, -172, 2, mirror: false);
-    drawSpinLaurel(canvas, 172, 2, mirror: true);
+    drawSpinLaurel(canvas, -192, 22, mirror: false);
+    drawSpinLaurel(canvas, 192, 22, mirror: true);
     canvas.restore();
 
     canvas.restore();
