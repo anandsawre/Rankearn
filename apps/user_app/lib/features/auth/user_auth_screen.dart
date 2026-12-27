@@ -818,62 +818,134 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
   Widget _buildDesktopFooterLinks(BuildContext context) {
     final links = [
       (
-        icon: Icons.description_outlined,
+        icon: Icons.description_rounded,
         label: 'Terms & Conditions',
         screen: const TermsOfUseScreen(),
+        gradient: AppGlossyGradients.blue,
+        color: const Color(0xFF2563EB),
       ),
       (
-        icon: Icons.shield_outlined,
+        icon: Icons.shield_rounded,
         label: 'Privacy Policy',
         screen: const PrivacyPolicyScreen(),
+        gradient: AppGlossyGradients.emerald,
+        color: const Color(0xFF10B981),
       ),
       (
-        icon: Icons.contact_mail_outlined,
+        icon: Icons.contact_mail_rounded,
         label: 'Contact Us',
         screen: const ContactUsScreen(),
+        gradient: AppGlossyGradients.amber,
+        color: const Color(0xFFF59E0B),
       ),
       (
         icon: Icons.public_rounded,
         label: 'Social Handles',
         screen: const SocialHandlesScreen(),
+        gradient: AppGlossyGradients.glossyFromColor(const Color(0xFFEC4899)),
+        color: const Color(0xFFEC4899),
       ),
       (
-        icon: Icons.info_outline_rounded,
+        icon: Icons.info_rounded,
         label: 'About Rankearn',
         screen: const AboutUsScreen(),
+        gradient: AppGlossyGradients.purple,
+        color: const Color(0xFF7C3AED),
       ),
     ];
 
     return Wrap(
       alignment: WrapAlignment.start,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 6,
-      runSpacing: 4,
-      children: links.map((item) {
-          return TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => item.screen),
+      spacing: 8,
+      runSpacing: 6,
+      children: [
+        for (int i = 0; i < links.length; i++) ...[
+          InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => links[i].screen),
             ),
-            style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF334155),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GlossyIconPod(
+                    icon: links[i].icon,
+                    gradient: links[i].gradient,
+                    color: links[i].color,
+                    size: 26,
+                    iconSize: 14,
+                    radius: 8,
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    links[i].label,
+                    style: const TextStyle(
+                      fontSize: 12.2,
+                      fontWeight: FontWeight.w700,
+                      color: AppGlossyColors.navyHeading,
+                    ),
+                  ),
+                ],
               ),
             ),
-            icon: Icon(item.icon, size: 15, color: const Color(0xFF059669)),
-            label: Text(
-              item.label,
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF1E293B),
-              ),
+          ),
+          if (i < links.length - 1)
+            Container(
+              width: 1,
+              height: 14,
+              color: const Color(0xFF7C3AED).withValues(alpha: 0.18),
             ),
-          );
-        }).toList(),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildGlossyBrandWordmark({required double fontSize}) {
+    final style = TextStyle(
+      color: Colors.white,
+      fontSize: fontSize,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -0.5,
+      fontFamily: 'Inter',
+      height: 1.05,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF28D158),
+              Color(0xFF00A83F),
+              Color(0xFF007530),
+            ],
+            stops: [0.0, 0.48, 1.0],
+          ).createShader(bounds),
+          child: Text('Rank', maxLines: 1, softWrap: false, style: style),
+        ),
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFFFC21A),
+              Color(0xFFFF7A00),
+              Color(0xFFE64A00),
+            ],
+            stops: [0.0, 0.48, 1.0],
+          ).createShader(bounds),
+          child: Text('earn', maxLines: 1, softWrap: false, style: style),
+        ),
+      ],
     );
   }
 
@@ -895,23 +967,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              RichText(
-                text: TextSpan(
-                  style: AppTypography.displaySmall.copyWith(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.5,
-                  ),
-                  children: const [
-                    TextSpan(text: 'Rank'),
-                    TextSpan(
-                      text: 'earn',
-                      style: TextStyle(color: Color(0xFF00B96B)),
-                    ),
-                  ],
-                ),
-              ),
+              _buildGlossyBrandWordmark(fontSize: 22),
               Text(
                 'Learn • Practice • Play • Earn',
                 maxLines: 1,
@@ -1072,24 +1128,40 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           const SizedBox(height: 16),
         ],
 
-        // 2. Main Large Heading with Raspberry Pink Accent
+        // 2. Main Large Glossy Heading with Clean Raspberry Pink Accent
         Text(
           isLogin ? 'Login to\nContinue Your' : 'Learn\nPractice',
           style: AppTypography.authHeroHeading.copyWith(
-            color: AppGlossyColors.navyHeading,
+            color: const Color(0xFF0D1B3E),
             fontSize: isDesktop ? 36 : 31,
-            height: 1.08,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.4,
+            height: 1.14,
           ),
         ),
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            isLogin ? 'Learning Journey' : 'Earn Rewards',
-            style: AppTypography.authHeroAccent.copyWith(
-              color: const Color(0xFFD81B60), // Raspberry Pink
-              fontSize: isDesktop ? 36 : 31,
-              height: 1.10,
+          alignment: Alignment.centerLeft,
+          child: ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFFF4088),
+                Color(0xFFD81B60),
+              ],
+            ).createShader(bounds),
+            child: Text(
+              isLogin ? 'Learning Journey' : 'Earn Rewards',
+              style: AppTypography.authHeroAccent.copyWith(
+                color: Colors.white,
+                fontSize: isDesktop ? 36 : 31,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.4,
+                height: 1.14,
+              ),
             ),
           ),
         ),
@@ -1360,30 +1432,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                     circle: true,
                   ),
                   const SizedBox(width: 8),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: 'Rank',
-                          style: AppTypography.displaySmall.copyWith(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: AppGlossyColors.navyHeading,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        const TextSpan(
-                          text: 'earn',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF00B96B),
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  _buildGlossyBrandWordmark(fontSize: 24),
                 ],
               ),
               const SizedBox(height: 6),

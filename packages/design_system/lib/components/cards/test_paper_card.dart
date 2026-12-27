@@ -61,6 +61,7 @@ class TestPaperCard extends StatelessWidget {
     final negLabel = hasNegative
         ? '-${negativeMarking % 1 == 0 ? negativeMarking.toInt() : negativeMarking} Neg'
         : 'No Neg';
+    final durationLabel = isMobile ? '$durationMinutes min' : '$durationMinutes mins';
 
     return ThemedCardBackground(
       accentColor: accent,
@@ -196,15 +197,17 @@ class TestPaperCard extends StatelessWidget {
                             '$totalQuestions Qs',
                             isMobile ? 'Questions' : 'Total Questions',
                             accent,
+                            compact: isMobile,
                           ),
-                          _buildStatDivider(accent),
+                          _buildStatDivider(accent, compact: isMobile),
                           _buildTwoLineStat(
                             Icons.timer_rounded,
-                            '$durationMinutes mins',
+                            durationLabel,
                             isMobile ? 'Duration' : 'Time Duration',
                             accent,
+                            compact: isMobile,
                           ),
-                          _buildStatDivider(accent),
+                          _buildStatDivider(accent, compact: isMobile),
                           _buildTwoLineStat(
                             hasNegative
                                 ? Icons.trending_down_rounded
@@ -212,11 +215,12 @@ class TestPaperCard extends StatelessWidget {
                             negLabel,
                             isMobile ? 'Negative' : 'Negative Marking',
                             accent,
+                            compact: isMobile,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: isMobile ? 6 : 8),
                     Container(
                       decoration: AppGlossyDecorations.glossyButton(
                         color: accent,
@@ -240,7 +244,7 @@ class TestPaperCard extends StatelessWidget {
                             ),
                             Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: isMobile ? 12 : 16,
+                                horizontal: isMobile ? 10 : 16,
                                 vertical: 9,
                               ),
                               child: Row(
@@ -286,11 +290,11 @@ class TestPaperCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatDivider(Color accent) {
+  Widget _buildStatDivider(Color accent, {bool compact = false}) {
     return Container(
       width: 1,
-      height: 26,
-      margin: const EdgeInsets.symmetric(horizontal: 6),
+      height: compact ? 30 : 26,
+      margin: EdgeInsets.symmetric(horizontal: compact ? 4 : 6),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -351,8 +355,53 @@ class TestPaperCard extends StatelessWidget {
     IconData icon,
     String value,
     String subtitle,
-    Color accent,
-  ) {
+    Color accent, {
+    bool compact = false,
+  }) {
+    if (compact) {
+      return Expanded(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 12, color: accent),
+                  const SizedBox(width: 2.5),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: AppGlossyColors.navyHeading,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 1.5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                subtitle,
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 8.8,
+                  fontWeight: FontWeight.w600,
+                  color: AppGlossyColors.navyBody,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Expanded(
       child: Row(
         mainAxisSize: MainAxisSize.min,

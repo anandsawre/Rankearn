@@ -156,32 +156,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                                     child: Text('Rankearn'),
                                   ),
                                 ),
-                                RichText(
-                                  text: const TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: 'Rank',
-                                        style: TextStyle(
-                                          color: Color(0xFF101A3A),
-                                          fontSize: 19,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: -0.4,
-                                          fontFamily: 'Inter',
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: 'earn',
-                                        style: TextStyle(
-                                          color: Color(0xFF10B981),
-                                          fontSize: 19,
-                                          fontWeight: FontWeight.w900,
-                                          letterSpacing: -0.4,
-                                          fontFamily: 'Inter',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                _buildGlossyBrandWordmark(fontSize: 22),
                                 const Text(
                                   'Learn • Practice • Earn',
                                   style: TextStyle(
@@ -340,38 +315,10 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                                         child: Text('Rankearn'),
                                       ),
                                     ),
-                                    RichText(
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      overflow: TextOverflow.clip,
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Rank',
-                                            style: TextStyle(
-                                              color: const Color(0xFF101A3A),
-                                              fontSize: isVeryCompact
-                                                  ? 14
-                                                  : (isCompact ? 16 : 18),
-                                              fontWeight: FontWeight.w900,
-                                              letterSpacing: -0.4,
-                                              fontFamily: 'Inter',
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: 'earn',
-                                            style: TextStyle(
-                                              color: const Color(0xFF10B981),
-                                              fontSize: isVeryCompact
-                                                  ? 14
-                                                  : (isCompact ? 16 : 18),
-                                              fontWeight: FontWeight.w900,
-                                              letterSpacing: -0.4,
-                                              fontFamily: 'Inter',
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                    _buildGlossyBrandWordmark(
+                                      fontSize: isVeryCompact
+                                          ? 16.5
+                                          : (isCompact ? 18.5 : 21),
                                     ),
                                     if (isTablet)
                                       const Text(
@@ -601,6 +548,52 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       return true;
     }
     return false;
+  }
+
+  Widget _buildGlossyBrandWordmark({required double fontSize}) {
+    final style = TextStyle(
+      color: Colors.white,
+      fontSize: fontSize,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -0.5,
+      fontFamily: 'Inter',
+      height: 1.05,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF28D158),
+              Color(0xFF00A83F),
+              Color(0xFF007530),
+            ],
+            stops: [0.0, 0.48, 1.0],
+          ).createShader(bounds),
+          child: Text('Rank', maxLines: 1, softWrap: false, style: style),
+        ),
+        ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFFFC21A),
+              Color(0xFFFF7A00),
+              Color(0xFFE64A00),
+            ],
+            stops: [0.0, 0.48, 1.0],
+          ).createShader(bounds),
+          child: Text('earn', maxLines: 1, softWrap: false, style: style),
+        ),
+      ],
+    );
   }
 
   Widget _buildGlossyHeaderIconButton({
