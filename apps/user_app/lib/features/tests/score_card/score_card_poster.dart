@@ -51,13 +51,6 @@ class ScoreCardData {
             ? result.studentName.trim()
             : 'Rankearn Student');
 
-    final rawId = (profile?.id.trim().isNotEmpty == true)
-        ? profile!.id.trim()
-        : result.attemptId.trim();
-    final shortId = rawId.isEmpty
-        ? 'RK00001'
-        : 'RK${rawId.replaceAll('-', '').substring(0, math.min(6, rawId.replaceAll('-', '').length)).toUpperCase()}';
-
     final photo = (profile?.profilePhotoUrl?.trim().isNotEmpty == true)
         ? profile!.profilePhotoUrl!.trim()
         : (result.studentPhotoUrl?.trim().isNotEmpty == true
@@ -87,11 +80,15 @@ class ScoreCardData {
         ? result.maxScore.toInt().toString()
         : result.maxScore.toStringAsFixed(1);
 
+    final address = (profile?.state?.trim().isNotEmpty == true)
+        ? profile!.state!.trim()
+        : 'India';
+
     return ScoreCardData(
       cardTitle: 'Score Card',
       studentName: name,
       roleLabel: 'Rankearn Learner',
-      userIdLabel: shortId,
+      userIdLabel: address,
       badgeText: badge,
       rankText: rankLabel,
       totalQuestions: totalQ,
@@ -846,7 +843,7 @@ void _paintScoreCardPill(Canvas canvas, String title) {
     alignCenterX: true,
   );
 
-  _drawGoldenBursts(canvas, 926, 224, scale: 1.15, rotDeg: 6);
+  _drawGoldenBursts(canvas, 900, 232, scale: 1.0, rotDeg: 0);
   _drawSparkle(canvas, const Offset(536, 346), 18, const Color(0xFFFFF8C4));
   _drawSparkle(canvas, const Offset(168, 286), 14, Colors.white);
 }
@@ -1016,47 +1013,48 @@ void _paintProfileSection(Canvas canvas, ScoreCardData data) {
     ),
   );
 
-  // User ID Pill
-  final idPill = RRect.fromRectAndRadius(const Rect.fromLTWH(540, 604, 446, 74), const Radius.circular(37));
-  canvas.drawRRect(
-    idPill.shift(const Offset(0, 8)),
-    Paint()
-      ..color = const Color(0x2452269E)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-  );
-  canvas.drawRRect(idPill, Paint()..color = Colors.white);
-  canvas.drawRRect(
-    idPill,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..color = const Color(0xFFE4D6FF)
-      ..strokeWidth = 2.4,
-  );
+  // Student Address (clean no-pill row aligned directly under cap + Rankearn Learner)
   canvas.save();
-  canvas.translate(604, 641);
-  canvas.drawCircle(const Offset(0, -11), 10, Paint()..color = const Color(0xFF6D28D9));
+  canvas.translate(574, 629);
+  final pinPath = Path()
+    ..moveTo(0, 20)
+    ..cubicTo(-11.5, 7, -17, -2, -17, -8.5)
+    ..cubicTo(-17, -18, -9.5, -24, 0, -24)
+    ..cubicTo(9.5, -24, 17, -18, 17, -8.5)
+    ..cubicTo(17, -2, 11.5, 7, 0, 20)
+    ..close();
   canvas.drawPath(
-    Path()
-      ..moveTo(-20, 18)
-      ..cubicTo(-20, 4, -11, 0, 0, 0)
-      ..cubicTo(11, 0, 20, 4, 20, 18)
-      ..close(),
-    Paint()..color = const Color(0xFF6D28D9),
+    pinPath,
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF9333EA), Color(0xFF5B0EC4)],
+      ).createShader(const Rect.fromLTWH(-17, -24, 34, 44)),
+  );
+  canvas.drawCircle(
+    const Offset(0, -8.5),
+    6.2,
+    Paint()..color = Colors.white,
   );
   canvas.restore();
 
-  _paintText(
-    canvas,
-    'User ID: ${data.userIdLabel}',
-    x: 638,
-    y: 642,
-    style: const TextStyle(
-      fontSize: 30,
-      fontWeight: FontWeight.w800,
-      color: Color(0xFF4C14B5),
-      letterSpacing: -0.2,
+  final addrPainter = TextPainter(
+    text: TextSpan(
+      text: data.userIdLabel,
+      style: const TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 30,
+        fontWeight: FontWeight.w700,
+        color: Color(0xFF4C14B5),
+        letterSpacing: -0.2,
+      ),
     ),
-  );
+    maxLines: 1,
+    ellipsis: '…',
+    textDirection: TextDirection.ltr,
+  )..layout(maxWidth: 364);
+  addrPainter.paint(canvas, Offset(622, 628 - addrPainter.height / 2));
 }
 
 // =============================================================================
@@ -1705,17 +1703,23 @@ void _drawGoldenBursts(
   canvas.translate(x, y);
   canvas.rotate(rotDeg * math.pi / 180);
   canvas.scale(scale);
-  for (final (dx, dy, angle, h, col) in const [
-    (0.0, -38.0, -10.0, 34.0, Color(0xFFFFBE00)),
-    (22.0, -26.0, 26.0, 34.0, Color(0xFFFFD014)),
-    (38.0, 2.0, 60.0, 30.0, Color(0xFFFFAA00)),
+  // True outward-fanning radial burst rays centered around -45° (top-right normal)
+  for (final (angleDeg, rStart, len, thickness, cStart, cEnd) in const [
+    (-76.0, 12.0, 28.0, 8.5, Color(0xFFFFD83B), Color(0xFFFFA000)),
+    (-45.0, 12.0, 38.0, 9.5, Color(0xFFFFE55C), Color(0xFFFFB000)),
+    (-14.0, 12.0, 26.0, 8.5, Color(0xFFFFD026), Color(0xFFFF9500)),
   ]) {
     canvas.save();
-    canvas.translate(dx, dy);
-    canvas.rotate(angle * math.pi / 180);
+    canvas.rotate(angleDeg * math.pi / 180);
+    final rayRect = Rect.fromLTWH(rStart, -thickness / 2, len, thickness);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, 10, h), const Radius.circular(5)),
-      Paint()..color = col,
+      RRect.fromRectAndRadius(rayRect, Radius.circular(thickness / 2)),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [cStart, cEnd],
+        ).createShader(rayRect),
     );
     canvas.restore();
   }
