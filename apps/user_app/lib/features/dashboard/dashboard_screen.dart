@@ -22,6 +22,8 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback onSpinWheel;
   final VoidCallback onOpenWallet;
   final VoidCallback? onOpenBattle;
+  final VoidCallback? onOpenRefer;
+  final VoidCallback? onOpenScoreCard;
   final void Function(String category)? onFilterSubject;
   final VoidCallback? onDailyStreakTap;
   final VoidCallback? onLeaderboardTap;
@@ -38,6 +40,8 @@ class DashboardScreen extends StatefulWidget {
     required this.onSpinWheel,
     required this.onOpenWallet,
     this.onOpenBattle,
+    this.onOpenRefer,
+    this.onOpenScoreCard,
     this.onFilterSubject,
     this.onDailyStreakTap,
     this.onLeaderboardTap,
@@ -394,8 +398,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _buildContinueLearningOnlySection(),
                       const SizedBox(height: 24),
                       _buildExploreByExamSection(),
-                      const SizedBox(height: 24),
-                      _buildPromotionalBannersSection(),
                       const SizedBox(height: 32),
                     ],
                   ),
@@ -422,6 +424,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 20),
                       _buildDesktopLeaderboardCard(),
+                      const SizedBox(height: 20),
+                      _buildPromotionalBannersSection(),
                       const SizedBox(height: 32),
                     ],
                   ),
@@ -692,31 +696,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // --- 6. Promotional Banners: Daily Challenge & Fortune Wheel ---
+  // --- 6. Promotional Banners: Daily Challenge, Fortune Wheel, Refer & Earn, Score Card ---
   Widget _buildPromotionalBannersSection() {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth > 650;
         final showFortune = _isFeatureEnabled('fortune_wheel');
+        final showRefer = _isFeatureEnabled('referral_earn');
 
-        final dailyChallengeCard = PromoBannerCard.dailyChallenge(
-          onPlay: widget.onStartTest,
-        );
-
-        if (!showFortune) {
-          return dailyChallengeCard;
-        }
-
-        final fortuneWheelCard = PromoBannerCard.fortuneWheel(
-          onSpin: widget.onSpinWheel,
-        );
+        final cards = <Widget>[
+          PromoBannerCard.dailyChallenge(
+            onPlay: widget.onStartTest,
+          ),
+          if (showFortune)
+            PromoBannerCard.fortuneWheel(
+              onSpin: widget.onSpinWheel,
+            ),
+          if (showRefer)
+            PromoBannerCard.referAndEarn(
+              onRefer: widget.onOpenRefer ?? widget.onOpenWallet,
+            ),
+          PromoBannerCard.scoreCard(
+            onDownload: widget.onOpenScoreCard ?? widget.onStartTest,
+          ),
+        ];
 
         if (isWide) {
-          return Row(
+          return Column(
             children: [
-              Expanded(child: dailyChallengeCard),
-              const SizedBox(width: 14),
-              Expanded(child: fortuneWheelCard),
+              for (int i = 0; i < cards.length; i += 2) ...[
+                Row(
+                  children: [
+                    Expanded(child: cards[i]),
+                    if (i + 1 < cards.length) ...[
+                      const SizedBox(width: 14),
+                      Expanded(child: cards[i + 1]),
+                    ] else
+                      const Spacer(),
+                  ],
+                ),
+                if (i + 2 < cards.length) const SizedBox(height: 14),
+              ],
             ],
           );
         }
@@ -724,9 +744,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            dailyChallengeCard,
-            const SizedBox(height: 12),
-            fortuneWheelCard,
+            for (int i = 0; i < cards.length; i++) ...[
+              cards[i],
+              if (i + 1 < cards.length) const SizedBox(height: 12),
+            ],
           ],
         );
       },

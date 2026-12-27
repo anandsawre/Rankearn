@@ -222,10 +222,11 @@ class AppPromoCard extends StatelessWidget {
       watermarkIcon: Icons.assignment_rounded,
       subtitle: subtitle,
       ctaLabel: 'Play Now',
+      ctaIcon: Icons.arrow_forward_rounded,
       onCtaPressed: onPlay,
       gradient: AppGlossyGradients.primaryCta,
       borderColor: Colors.white.withValues(alpha: 0.45),
-      borderRadius: 20,
+      borderRadius: 22,
       boxShadow: const [
         BoxShadow(
           color: Color(0x474D26C4),
@@ -288,9 +289,10 @@ class AppPromoCard extends StatelessWidget {
   }) {
     return AppPromoCard(
       title: 'Fortune Wheel',
-      watermarkIcon: null,
+      watermarkIcon: Icons.stars_rounded,
       subtitle: subtitle,
       ctaLabel: 'Spin Now',
+      ctaIcon: Icons.arrow_forward_rounded,
       onCtaPressed: onSpin,
       gradient: const LinearGradient(
         colors: [Color(0xFFFF2E7D), Color(0xFFE90F67), Color(0xFF9315B8)],
@@ -298,7 +300,7 @@ class AppPromoCard extends StatelessWidget {
         end: Alignment.bottomRight,
       ),
       borderColor: Colors.white.withValues(alpha: 0.45),
-      borderRadius: 20,
+      borderRadius: 22,
       boxShadow: const [
         BoxShadow(
           color: Color(0x47C70453),
@@ -318,13 +320,24 @@ class AppPromoCard extends StatelessWidget {
           borderRadius: AppRadii.borderPill,
           border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
         ),
-        child: Text(
-          badgeText,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.auto_awesome_rounded,
+              color: Color(0xFFFFE566),
+              size: 11.5,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              badgeText,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
       ),
       leading: Container(
@@ -336,7 +349,163 @@ class AppPromoCard extends StatelessWidget {
           border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
         ),
         child: const Center(
-          child: FortuneWheelVectorIcon(size: 36),
+          child: FortuneWheelVectorIcon(size: 33),
+        ),
+      ),
+    );
+  }
+
+  /// Factory preset for Refer & Earn banner
+  factory AppPromoCard.referAndEarn({
+    required VoidCallback onRefer,
+    String badgeText = 'Bonus Coins',
+    String subtitle = 'Invite friends & earn instant coins',
+  }) {
+    return AppPromoCard(
+      title: 'Refer & Earn',
+      watermarkIcon: Icons.group_add_rounded,
+      subtitle: subtitle,
+      ctaLabel: 'Refer Now',
+      ctaIcon: Icons.arrow_forward_rounded,
+      onCtaPressed: onRefer,
+      gradient: const LinearGradient(
+        colors: [Color(0xFF10B981), Color(0xFF059669), Color(0xFF0284C7)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderRadius: 22,
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x40059669),
+          blurRadius: 18,
+          offset: Offset(0, 7),
+        ),
+        BoxShadow(
+          color: Color(0x14182258),
+          blurRadius: 6,
+          offset: Offset(0, 2),
+        ),
+      ],
+      badge: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.22),
+          borderRadius: AppRadii.borderPill,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.monetization_on_rounded,
+              color: Color(0xFFFFE566),
+              size: 11.5,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              badgeText,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+      leading: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.card_giftcard_rounded,
+            color: Color(0xFFFFE566),
+            size: 26,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Factory preset for Score Card Download banner
+  factory AppPromoCard.scoreCard({
+    required VoidCallback onDownload,
+    String badgeText = 'HD PNG',
+    String subtitle = 'Preview & download your score card',
+  }) {
+    return AppPromoCard(
+      title: 'Score Card',
+      watermarkIcon: Icons.workspace_premium_rounded,
+      subtitle: subtitle,
+      ctaLabel: 'Download',
+      ctaIcon: Icons.arrow_forward_rounded,
+      onCtaPressed: onDownload,
+      gradient: const LinearGradient(
+        colors: [Color(0xFF9333EA), Color(0xFF6D28D9), Color(0xFF3730A3)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderRadius: 22,
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x475B21B6),
+          blurRadius: 18,
+          offset: Offset(0, 7),
+        ),
+        BoxShadow(
+          color: Color(0x14182258),
+          blurRadius: 6,
+          offset: Offset(0, 2),
+        ),
+      ],
+      badge: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.22),
+          borderRadius: AppRadii.borderPill,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.download_rounded,
+              color: Color(0xFFFFE566),
+              size: 11.5,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              badgeText,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+      leading: Container(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
+        ),
+        child: const Center(
+          child: Icon(
+            Icons.workspace_premium_rounded,
+            color: Color(0xFFFFE566),
+            size: 27,
+          ),
         ),
       ),
     );
@@ -479,7 +648,13 @@ class AppPromoCard extends StatelessWidget {
                   ),
                 ),
 
-              // 5. Top Glass Sheen / Highlight
+              // 5. Soft Candy-Glass Sheen Dome + Top Specular Hairline
+              const Positioned.fill(
+                child: GlossySheenOverlay(
+                  heightFraction: 0.44,
+                  opacity: 0.14,
+                ),
+              ),
               Positioned(
                 top: 0,
                 left: 0,

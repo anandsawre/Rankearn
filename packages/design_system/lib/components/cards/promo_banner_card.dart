@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
 import 'app_promo_card.dart';
 
-/// Promotional Banner for Daily Challenge and Fortune Wheel.
+/// Promotional Banner for Daily Challenge, Fortune Wheel, Refer & Earn, and Score Card.
 /// Powered by the unified [AppPromoCard] engine.
 class PromoBannerCard extends StatelessWidget {
   final String title;
@@ -15,6 +15,8 @@ class PromoBannerCard extends StatelessWidget {
   final Color ctaColor;
   final Color ctaTextColor;
   final IconData? watermarkIcon;
+  final IconData? ctaIcon;
+  final double borderRadius;
 
   const PromoBannerCard({
     super.key,
@@ -28,6 +30,8 @@ class PromoBannerCard extends StatelessWidget {
     this.ctaColor = AppColors.brandYellow,
     this.ctaTextColor = AppColors.textPrimary,
     this.watermarkIcon,
+    this.ctaIcon = Icons.arrow_forward_rounded,
+    this.borderRadius = 22,
   });
 
   factory PromoBannerCard.dailyChallenge({
@@ -51,6 +55,8 @@ class PromoBannerCard extends StatelessWidget {
       ctaColor: card.ctaColor,
       ctaTextColor: card.ctaTextColor,
       watermarkIcon: card.watermarkIcon ?? Icons.assignment_rounded,
+      ctaIcon: card.ctaIcon,
+      borderRadius: card.borderRadius,
     );
   }
 
@@ -75,6 +81,60 @@ class PromoBannerCard extends StatelessWidget {
       ctaColor: card.ctaColor,
       ctaTextColor: card.ctaTextColor,
       watermarkIcon: card.watermarkIcon,
+      ctaIcon: card.ctaIcon,
+      borderRadius: card.borderRadius,
+    );
+  }
+
+  factory PromoBannerCard.referAndEarn({
+    required VoidCallback onRefer,
+    String badgeText = 'Bonus Coins',
+    String subtitle = 'Invite friends & earn instant coins',
+  }) {
+    final card = AppPromoCard.referAndEarn(
+      onRefer: onRefer,
+      badgeText: badgeText,
+      subtitle: subtitle,
+    );
+    return PromoBannerCard(
+      title: card.title,
+      subtitle: card.subtitle,
+      ctaLabel: card.ctaLabel,
+      leadingIllustration: card.leading!,
+      gradient: card.gradient,
+      onCtaPressed: onRefer,
+      badge: card.badge,
+      ctaColor: card.ctaColor,
+      ctaTextColor: card.ctaTextColor,
+      watermarkIcon: card.watermarkIcon,
+      ctaIcon: card.ctaIcon,
+      borderRadius: card.borderRadius,
+    );
+  }
+
+  factory PromoBannerCard.scoreCard({
+    required VoidCallback onDownload,
+    String badgeText = 'HD PNG',
+    String subtitle = 'Preview & download your score card',
+  }) {
+    final card = AppPromoCard.scoreCard(
+      onDownload: onDownload,
+      badgeText: badgeText,
+      subtitle: subtitle,
+    );
+    return PromoBannerCard(
+      title: card.title,
+      subtitle: card.subtitle,
+      ctaLabel: card.ctaLabel,
+      leadingIllustration: card.leading!,
+      gradient: card.gradient,
+      onCtaPressed: onDownload,
+      badge: card.badge,
+      ctaColor: card.ctaColor,
+      ctaTextColor: card.ctaTextColor,
+      watermarkIcon: card.watermarkIcon,
+      ctaIcon: card.ctaIcon,
+      borderRadius: card.borderRadius,
     );
   }
 
@@ -91,7 +151,8 @@ class PromoBannerCard extends StatelessWidget {
       ctaColor: ctaColor,
       ctaTextColor: ctaTextColor,
       watermarkIcon: watermarkIcon,
-      ctaIcon: null,
+      ctaIcon: ctaIcon,
+      borderRadius: borderRadius,
     );
   }
 }

@@ -10,6 +10,7 @@ import 'features/battle/battle_hub_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/tests/test_series_screen.dart';
 import 'features/tests/screens/test_result_screen.dart';
+import 'features/tests/score_card/score_card_preview_modal.dart';
 import 'features/live/live_tests_screen.dart';
 import 'features/wallet/wallet_screen.dart';
 import 'features/wallet/components/buy_coins_modal.dart';
@@ -1730,6 +1731,15 @@ class _UserAppShellState extends State<UserAppShell> {
             onSpinWheel: () => _navigateToTab(UserNavTab.spin),
             onOpenWallet: () => _navigateToTab(UserNavTab.wallet),
             onOpenBattle: () => _navigateToTab(UserNavTab.battle),
+            onOpenRefer: () => _navigateToTab(UserNavTab.rewards),
+            onOpenScoreCard: () => ScoreCardPreviewModal.show(
+              context: context,
+              result: TestResultModel.sampleGeneralScienceMock(
+                studentName: _profile.name,
+                photoUrl: _profile.profilePhotoUrl,
+              ),
+              profile: _profile,
+            ),
           ),
           UserNavTab.categories => TestSeriesScreen(
             userCoins: _profile.coins,
