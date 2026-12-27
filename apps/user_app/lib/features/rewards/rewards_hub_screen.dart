@@ -493,7 +493,7 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
           children: [
             // 1. Hero Banner
             RewardsHeroBanner(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(22),
               onHowToEarn: _openHowToEarnModal,
             ),
             const SizedBox(height: 18),

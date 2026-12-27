@@ -425,7 +425,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Live Tests Hero Banner / Dynamic Carousel
-            _buildTopBanner(borderRadius: BorderRadius.circular(12)),
+            _buildTopBanner(borderRadius: BorderRadius.circular(22)),
             const SizedBox(height: 16),
 
             // 2. Real Statistics Cards (Live Count, Participants, Coins, Rank)

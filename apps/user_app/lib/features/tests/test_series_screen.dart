@@ -805,7 +805,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // 1. Tests Hero Banner / Dynamic Carousel
-                      _buildTopBanner(borderRadius: BorderRadius.circular(12)),
+                      _buildTopBanner(borderRadius: BorderRadius.circular(22)),
                       const SizedBox(height: 18),
 
                       // 2. Four User Statistics Cards
@@ -870,7 +870,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
               // 1. Tests Hero Banner / Dynamic Carousel
-              _buildTopBanner(borderRadius: BorderRadius.circular(12)),
+              _buildTopBanner(borderRadius: BorderRadius.circular(22)),
               const SizedBox(height: 18),
 
               // 2. Four User Statistics Cards

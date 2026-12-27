@@ -93,8 +93,7 @@ class GlossyHeroBannerTemplate extends StatelessWidget {
             : 1040.0;
 
         final usePanoramic = maxW >= 740;
-        final radius = borderRadius ??
-            BorderRadius.circular(usePanoramic ? 24.0 : 20.0);
+        final radius = borderRadius ?? BorderRadius.circular(22.0);
 
         return Container(
           width: double.infinity,

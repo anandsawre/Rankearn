@@ -26,7 +26,7 @@ class HeroPromoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(28);
+    final radius = borderRadius ?? BorderRadius.circular(22);
     final cornerRadius = radius.topLeft.x;
     final studentAsset = imageAssetPath ?? defaultStudentAsset;
 
@@ -38,9 +38,13 @@ class HeroPromoBanner extends StatelessWidget {
         }
 
         final isCompact = constraints.maxWidth < 420;
-        final aspectHeight = constraints.maxWidth * (556 / 1520);
+        final useContestDesktopHeight = constraints.maxWidth >= 740;
+        final aspectHeight = useContestDesktopHeight
+            ? constraints.maxWidth * (420 / 1560)
+            : constraints.maxWidth * (556 / 1520);
         // Mobile (< 420px) matches TestsHeroBanner height (174px).
-        // Tablet/Desktop (>= 420px) keeps original exact 1520 x 556 ratio.
+        // Desktop (>= 740px) matches Contest Hero Banner height (1560 x 420).
+        // Tablet (420px - 739px) keeps original 1520 x 556 ratio.
         final bannerHeight =
             isCompact && aspectHeight < 174.0 ? 174.0 : aspectHeight;
         final virtualHeight =
@@ -68,12 +72,18 @@ class HeroPromoBanner extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: radius,
-            child: _WideHeroBanner(
-              borderRadius: cornerRadius,
-              studentAsset: studentAsset,
-              virtualHeight: virtualHeight,
-              onStartLearning: onStartLearning,
-            ),
+            child: useContestDesktopHeight
+                ? _ContestHeightDesktopHeroBanner(
+                    borderRadius: cornerRadius,
+                    studentAsset: studentAsset,
+                    onStartLearning: onStartLearning,
+                  )
+                : _WideHeroBanner(
+                    borderRadius: cornerRadius,
+                    studentAsset: studentAsset,
+                    virtualHeight: virtualHeight,
+                    onStartLearning: onStartLearning,
+                  ),
           ),
         );
       },
@@ -170,6 +180,267 @@ class _StudentPortraitSlot extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ContestHeightDesktopHeroBanner extends StatelessWidget {
+  final double borderRadius;
+  final String studentAsset;
+  final VoidCallback onStartLearning;
+
+  const _ContestHeightDesktopHeroBanner({
+    required this.borderRadius,
+    required this.studentAsset,
+    required this.onStartLearning,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Exact Contest vertical height artboard (1560 × 420).
+    // Scales each locked visual group uniformly by 420 / 556 so zero elements
+    // (student PNG, book, mobile phone, crown, copy, CTA, 3 pills) ever drift.
+    const double s = 420.0 / 556.0;
+    const double girlHeight = 556.0 * 1.03 * s;
+    const double girlWidth = girlHeight * (665.0 / 720.0);
+    const double girlLeft = 204.0 * s - girlWidth * 0.50;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(
+          child: CustomPaint(
+            painter: HeroBannerBackdropPainter(borderRadius: borderRadius),
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.contain,
+          alignment: Alignment.center,
+          child: SizedBox(
+            width: 1560,
+            height: 420,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // 1. Left Student PNG — anchored flush left, slightly bigger & lifted
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  width: 454 * s,
+                  height: 420,
+                  child: ClipRect(
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (bounds) => const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Colors.white,
+                          Colors.white,
+                          Color(0x00FFFFFF),
+                        ],
+                        stops: [0.0, 0.88, 1.0],
+                      ).createShader(bounds),
+                      child: Stack(
+                        clipBehavior: Clip.hardEdge,
+                        children: [
+                          Positioned(
+                            left: girlLeft,
+                            bottom: 10,
+                            width: girlWidth,
+                            height: girlHeight,
+                            child: _StudentPortraitSlot(
+                              assetPath: studentAsset,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // 2. Center Copy Group (crown, headline, pill, desc, CTA) — locked together
+                Positioned(
+                  left: 344,
+                  top: 0,
+                  width: 720 * s,
+                  height: 420,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      width: 720,
+                      height: 556,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Positioned(
+                            left: 271,
+                            top: 5,
+                            width: 190,
+                            height: 86,
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                painter: HeroBannerCrownPainter(),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 56,
+                            top: 84,
+                            width: 624,
+                            height: 72,
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: const Text(
+                                  'Learn & Practice',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: Color(0xFF100C3B),
+                                    fontSize: 60,
+                                    fontWeight: FontWeight.w900,
+                                    fontStyle: FontStyle.italic,
+                                    letterSpacing: -1.4,
+                                    height: 1.0,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Positioned(
+                            left: 32,
+                            top: 148,
+                            width: 668,
+                            height: 116,
+                            child: _EarnRewardsPill(
+                              pillWidth: 562,
+                              pillHeight: 88,
+                              fontSize: 62,
+                              laurelSize: Size(64, 112),
+                            ),
+                          ),
+                          const Positioned(
+                            left: 68,
+                            top: 266,
+                            width: 600,
+                            child: _HeroDescription(
+                              fontSize: 28.5,
+                              fontWeight: FontWeight.w600,
+                              textAlign: TextAlign.left,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              dividerWidth: 108,
+                              dividerHeight: 6.2,
+                            ),
+                          ),
+                          Positioned(
+                            left: 66,
+                            top: 394,
+                            width: 444,
+                            height: 101,
+                            child: _GlossyGoldenCtaButton(
+                              onPressed: onStartLearning,
+                              fontSize: 38,
+                              arrowDiscSize: 67,
+                            ),
+                          ),
+                          const Positioned(
+                            left: 124,
+                            top: 465,
+                            width: 44,
+                            height: 44,
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                painter:
+                                    HeroBannerSparklePainter(warmGold: true),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // 3. Right Book + Mobile Phone Scene + 3 Feature Pills — locked together
+                Positioned(
+                  left: 980,
+                  top: 0,
+                  width: 660 * s,
+                  height: 420,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    alignment: Alignment.topLeft,
+                    child: const SizedBox(
+                      width: 660,
+                      height: 556,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            left: 140,
+                            top: 0,
+                            width: 510,
+                            height: 420,
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: Size(510, 420),
+                                painter: HeroBannerScenePainter(),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 6,
+                            top: 408,
+                            child: _DecorativeFeaturePill(
+                              width: 204,
+                              height: 86,
+                              horizontalPadding: 16,
+                              iconType: HeroBannerMiniIconType.clipboardPencil,
+                              line1: 'Practice',
+                              line2: 'Tests',
+                              fontSize: 21,
+                              iconSize: 54,
+                            ),
+                          ),
+                          Positioned(
+                            left: 224,
+                            top: 408,
+                            child: _DecorativeFeaturePill(
+                              width: 192,
+                              height: 86,
+                              horizontalPadding: 16,
+                              iconType: HeroBannerMiniIconType.coinsMini,
+                              line1: 'Win',
+                              line2: 'Coins',
+                              fontSize: 21,
+                              iconSize: 54,
+                            ),
+                          ),
+                          Positioned(
+                            left: 430,
+                            top: 408,
+                            child: _DecorativeFeaturePill(
+                              width: 204,
+                              height: 86,
+                              horizontalPadding: 16,
+                              iconType: HeroBannerMiniIconType.barChart,
+                              line1: 'Track',
+                              line2: 'Progress',
+                              fontSize: 21,
+                              iconSize: 54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1041,7 +1041,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
           children: [
             // 1. Hero Banner
             BattleHeroBanner(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(22),
               onStartBattle: () => _startMatchmaking(battleType: 'Quick Battle', entryFee: 50),
             ),
             const SizedBox(height: 18),

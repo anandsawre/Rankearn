@@ -382,7 +382,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _buildTopBanner(
-                        borderRadius: AppRadii.borderMd,
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       _buildLiveNowDashboardSection(),
                       if (_isFeatureEnabled('live_poll')) ...[
@@ -439,7 +439,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildTopBanner(
-                borderRadius: AppRadii.borderMd,
+                borderRadius: BorderRadius.circular(22),
               ),
               _buildLiveNowDashboardSection(),
               if (_isFeatureEnabled('live_poll')) ...[
