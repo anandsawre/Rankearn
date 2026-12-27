@@ -151,15 +151,13 @@ class _TestResultScreenState extends State<TestResultScreen> {
         Expanded(flex: 4, child: _buildMiddleAnalysisColumn()),
         const SizedBox(width: 16),
 
-        // Right Column: Performance Insights & Next Steps Action Cards
+        // Right Column: Performance Insights Card
         Expanded(
           flex: 3,
-          child: Column(
-            children: [
-              PerformanceInsightCard(insights: widget.result.insights),
-              const SizedBox(height: 16),
-              _buildDesktopNextStepsCard(),
-            ],
+          child: PerformanceInsightCard(
+            insights: widget.result.insights,
+            onPracticeAgain: widget.onPracticeAgain ?? _handleBack,
+            onMoreTests: widget.onMoreTests ?? _handleBack,
           ),
         ),
       ],
@@ -179,85 +177,6 @@ class _TestResultScreenState extends State<TestResultScreen> {
       case ResultAnalysisTab.rankRewards:
         return _buildRankAndRewardsCard();
     }
-  }
-
-  Widget _buildDesktopNextStepsCard() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFFFFFF), Color(0xFFFBFCFF), Color(0xFFF1F5FF)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 2.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x212C3E78),
-            blurRadius: 18,
-            offset: Offset(0, 7),
-          ),
-          BoxShadow(
-            color: Color(0x0D182258),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFFF4D6D), Color(0xFFC70453)],
-                  ),
-                  borderRadius: BorderRadius.circular(11),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x40C70453),
-                      blurRadius: 8,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.track_changes_rounded,
-                  color: Colors.white,
-                  size: 19,
-                ),
-              ),
-              const SizedBox(width: 11),
-              const Text(
-                'Next Steps',
-                style: TextStyle(
-                  color: Color(0xFF0A1F44),
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.2,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Primary: Review Answers
-          ResultActionButtons(
-            onReviewAnswers: () => _openAnswerReview(0),
-            onPracticeAgain: widget.onPracticeAgain ?? _handleBack,
-            onMoreTests: widget.onMoreTests ?? _handleBack,
-          ),
-        ],
-      ),
-    );
   }
 
   // ==========================================================================
@@ -291,12 +210,8 @@ class _TestResultScreenState extends State<TestResultScreen> {
         const SizedBox(height: 16),
 
         // Performance Insights Card
-        PerformanceInsightCard(insights: widget.result.insights),
-        const SizedBox(height: 16),
-
-        // Action Buttons
-        ResultActionButtons(
-          onReviewAnswers: () => _openAnswerReview(0),
+        PerformanceInsightCard(
+          insights: widget.result.insights,
           onPracticeAgain: widget.onPracticeAgain ?? _handleBack,
           onMoreTests: widget.onMoreTests ?? _handleBack,
         ),

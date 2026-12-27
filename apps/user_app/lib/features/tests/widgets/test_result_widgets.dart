@@ -1883,8 +1883,15 @@ class SubjectPerformanceCard extends StatelessWidget {
 // ============================================================================
 class PerformanceInsightCard extends StatelessWidget {
   final List<String> insights;
+  final VoidCallback? onPracticeAgain;
+  final VoidCallback? onMoreTests;
 
-  const PerformanceInsightCard({super.key, required this.insights});
+  const PerformanceInsightCard({
+    super.key,
+    required this.insights,
+    this.onPracticeAgain,
+    this.onMoreTests,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1981,6 +1988,14 @@ class PerformanceInsightCard extends StatelessWidget {
 
           // Frosted white insight pill rows with glossy green check badges
           ...insights.map((insight) => _buildInsightBullet(insight)),
+
+          if (onPracticeAgain != null || onMoreTests != null) ...[
+            const SizedBox(height: 8),
+            ResultSecondaryActionButtons(
+              onPracticeAgain: onPracticeAgain,
+              onMoreTests: onMoreTests,
+            ),
+          ],
         ],
       ),
     );
@@ -2048,20 +2063,22 @@ class PerformanceInsightCard extends StatelessWidget {
 // ============================================================================
 // 9. Result Action Buttons
 // ============================================================================
-class ResultActionButtons extends StatelessWidget {
-  final VoidCallback onReviewAnswers;
-  final VoidCallback onPracticeAgain;
-  final VoidCallback onMoreTests;
+class ResultSecondaryActionButtons extends StatelessWidget {
+  final VoidCallback? onPracticeAgain;
+  final VoidCallback? onMoreTests;
 
-  const ResultActionButtons({
+  const ResultSecondaryActionButtons({
     super.key,
-    required this.onReviewAnswers,
-    required this.onPracticeAgain,
-    required this.onMoreTests,
+    this.onPracticeAgain,
+    this.onMoreTests,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasPractice = onPracticeAgain != null;
+    final hasMoreTests = onMoreTests != null;
+    if (!hasPractice && !hasMoreTests) return const SizedBox.shrink();
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final stackSecondary = constraints.maxWidth < 240;
@@ -2182,113 +2199,150 @@ class ResultActionButtons extends StatelessWidget {
               ),
             );
 
-        return Column(
-          children: [
-            // Primary Glossy Gradient CTA: Review Answers
-            Container(
-              width: double.infinity,
-              height: 54,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment(-1.0, -0.4),
-                  end: Alignment(1.0, 0.4),
-                  colors: [
-                    Color(0xFF006CF2),
-                    Color(0xFF2B4AE8),
-                    Color(0xFF8621EB),
-                    Color(0xFFC70DB8),
-                  ],
-                  stops: [0.0, 0.36, 0.68, 1.0],
-                ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.42),
-                  width: 1.4,
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x4D4D26C4),
-                    blurRadius: 14,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  onTap: onReviewAnswers,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.menu_book_rounded,
-                          size: 20,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 9),
-                        const Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Review Answers',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Container(
-                          width: 26,
-                          height: 26,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x28000000),
-                                blurRadius: 5,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 16,
-                            color: Color(0xFF5C14CF),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
+        if (hasPractice && !hasMoreTests) {
+          return SizedBox(width: double.infinity, child: buildPracticeBtn());
+        }
+        if (!hasPractice && hasMoreTests) {
+          return SizedBox(width: double.infinity, child: buildMoreTestsBtn());
+        }
 
-            // Secondary Actions Row or Column
-            if (stackSecondary) ...[
+        if (stackSecondary) {
+          return Column(
+            children: [
               SizedBox(width: double.infinity, child: buildPracticeBtn()),
               const SizedBox(height: 8),
               SizedBox(width: double.infinity, child: buildMoreTestsBtn()),
-            ] else ...[
-              Row(
-                children: [
-                  Expanded(child: buildPracticeBtn()),
-                  const SizedBox(width: 12),
-                  Expanded(child: buildMoreTestsBtn()),
-                ],
-              ),
             ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: buildPracticeBtn()),
+            const SizedBox(width: 10),
+            Expanded(child: buildMoreTestsBtn()),
           ],
         );
       },
+    );
+  }
+}
+
+class ResultActionButtons extends StatelessWidget {
+  final VoidCallback onReviewAnswers;
+  final VoidCallback? onPracticeAgain;
+  final VoidCallback? onMoreTests;
+  final bool showSecondaryActions;
+
+  const ResultActionButtons({
+    super.key,
+    required this.onReviewAnswers,
+    this.onPracticeAgain,
+    this.onMoreTests,
+    this.showSecondaryActions = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasSecondary =
+        showSecondaryActions && (onPracticeAgain != null || onMoreTests != null);
+
+    return Column(
+      children: [
+        // Primary Glossy Gradient CTA: Review Answers
+        Container(
+          width: double.infinity,
+          height: 54,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment(-1.0, -0.4),
+              end: Alignment(1.0, 0.4),
+              colors: [
+                Color(0xFF006CF2),
+                Color(0xFF2B4AE8),
+                Color(0xFF8621EB),
+                Color(0xFFC70DB8),
+              ],
+              stops: [0.0, 0.36, 0.68, 1.0],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.42),
+              width: 1.4,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x4D4D26C4),
+                blurRadius: 14,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              onTap: onReviewAnswers,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.menu_book_rounded,
+                      size: 20,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 9),
+                    const Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'Review Answers',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x28000000),
+                            blurRadius: 5,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 16,
+                        color: Color(0xFF5C14CF),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (hasSecondary) ...[
+          const SizedBox(height: 12),
+          ResultSecondaryActionButtons(
+            onPracticeAgain: onPracticeAgain,
+            onMoreTests: onMoreTests,
+          ),
+        ],
+      ],
     );
   }
 }
