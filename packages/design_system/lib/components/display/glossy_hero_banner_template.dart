@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'hero_promo_banner_painter.dart';
+
 /// Data model for each of the 3 tilted 3D pastel feature cards on the right.
 class GlossyHeroFeatureCardData {
   final String line1;
@@ -357,8 +359,14 @@ class _PanoramicArtboard extends StatelessWidget {
             ),
           ),
 
-        const Positioned.fill(
-          child: CustomPaint(painter: _BackdropPainter()),
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: HeroBannerBackdropPainter(
+                borderRadius: borderRadius.topLeft.x,
+              ),
+            ),
+          ),
         ),
 
         Positioned(
@@ -370,12 +378,6 @@ class _PanoramicArtboard extends StatelessWidget {
             assetPath: studentAsset,
             blurSigma: 12,
             shadowOffset: const Offset(6, 8),
-          ),
-        ),
-
-        const Positioned.fill(
-          child: IgnorePointer(
-            child: CustomPaint(painter: _WavesPainter()),
           ),
         ),
 
@@ -516,12 +518,11 @@ class _MobileArtboard extends StatelessWidget {
               ),
             ),
 
-          const RepaintBoundary(
-            child: CustomPaint(painter: _BackdropPainter(isCompact: true)),
-          ),
-          const RepaintBoundary(
-            child: IgnorePointer(
-              child: CustomPaint(painter: _WavesPainter(isCompact: true)),
+          RepaintBoundary(
+            child: CustomPaint(
+              painter: HeroBannerBackdropPainter(
+                borderRadius: borderRadius.topLeft.x,
+              ),
             ),
           ),
 
@@ -594,16 +595,6 @@ class _MobileArtboard extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
-                  ),
-
-                  const Positioned(
-                    left: 0,
-                    bottom: 0,
-                    width: 280,
-                    height: 124,
-                    child: IgnorePointer(
-                      child: CustomPaint(painter: _CornerRibbonPainter()),
                     ),
                   ),
 
@@ -1499,354 +1490,6 @@ class _MobileCenterpiecePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MobileCenterpiecePainter oldDelegate) =>
       oldDelegate.scenePainter != scenePainter;
-}
-
-class _BackdropPainter extends CustomPainter {
-  final bool isCompact;
-
-  const _BackdropPainter({this.isCompact = false});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, w, h),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            Color(0xFFC87AFF),
-            Color(0xFFE7B8FF),
-            Color(0xFFFDFBFF),
-            Color(0xFFFFFFFF),
-            Color(0xFFEAC8FF),
-            Color(0xFFAA52FF),
-            Color(0xFF7D1CF2),
-          ],
-          stops: [0.0, 0.14, 0.30, 0.50, 0.66, 0.82, 1.0],
-        ).createShader(Rect.fromLTWH(0, 0, w, h)),
-    );
-
-    final lgCenter = Offset(w * 0.08, h * 0.18);
-    canvas.drawCircle(
-      lgCenter,
-      w * 0.36,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            const Color(0xFFC166FF).withValues(alpha: 0.72),
-            const Color(0xFFE1A8FF).withValues(alpha: 0.28),
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.54, 1.0],
-        ).createShader(Rect.fromCircle(center: lgCenter, radius: w * 0.36)),
-    );
-
-    final caCenter = Offset(w * 0.44, h * 0.40);
-    canvas.drawCircle(
-      caCenter,
-      w * 0.40,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0.92),
-            const Color(0xFFFAF5FF).withValues(alpha: 0.54),
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.56, 1.0],
-        ).createShader(Rect.fromCircle(center: caCenter, radius: w * 0.40)),
-    );
-
-    final rvCenter = Offset(w * 0.84, h * 0.32);
-    canvas.drawCircle(
-      rvCenter,
-      w * 0.34,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            const Color(0xFF9E3AFF).withValues(alpha: 0.78),
-            const Color(0xFF7C1CF0).withValues(alpha: 0.46),
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.58, 1.0],
-        ).createShader(Rect.fromCircle(center: rvCenter, radius: w * 0.34)),
-    );
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.115, 0)
-        ..lineTo(w * 0.36, 0)
-        ..quadraticBezierTo(w * 0.275, h * 0.42, w * 0.128, h)
-        ..lineTo(0, h)
-        ..quadraticBezierTo(w * 0.07, h * 0.46, w * 0.115, 0)
-        ..close(),
-      Paint()..color = Colors.white.withValues(alpha: 0.22),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.564, 0)
-        ..lineTo(w * 0.756, 0)
-        ..quadraticBezierTo(w * 0.692, h * 0.40, w * 0.59, h)
-        ..lineTo(w * 0.423, h)
-        ..quadraticBezierTo(w * 0.506, h * 0.42, w * 0.564, 0)
-        ..close(),
-      Paint()..color = Colors.white.withValues(alpha: 0.18),
-    );
-
-    final sx = w / 1560.0;
-    final sy = h / 420.0;
-
-    final sunC = isCompact
-        ? Offset(w * 0.79, h * 0.38)
-        : Offset(w * (1272 / 1560), h * (126 / 520));
-    final sunR = isCompact ? h * 0.62 : 226.0 * (h / 520);
-    canvas.drawCircle(
-      sunC,
-      sunR,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            const Color(0xFFFFF8D6).withValues(alpha: 0.92),
-            const Color(0xFFFFE4F5).withValues(alpha: 0.64),
-            const Color(0xFFD894FF).withValues(alpha: 0.28),
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.30, 0.62, 1.0],
-        ).createShader(Rect.fromCircle(center: sunC, radius: sunR)),
-    );
-
-    const tlDots = [
-      [20.0, 22.0, 4.5, 0.72],
-      [44.0, 18.0, 3.2, 0.56],
-      [70.0, 24.0, 2.5, 0.42],
-      [18.0, 46.0, 3.5, 0.60],
-      [42.0, 42.0, 4.8, 0.85],
-      [66.0, 48.0, 3.4, 0.55],
-      [90.0, 44.0, 2.2, 0.35],
-      [26.0, 72.0, 2.8, 0.50],
-      [52.0, 68.0, 4.0, 0.68],
-      [76.0, 74.0, 2.4, 0.38],
-      [34.0, 96.0, 2.2, 0.35],
-      [58.0, 94.0, 3.2, 0.52],
-    ];
-    for (final d in tlDots) {
-      canvas.drawCircle(
-        isCompact
-            ? Offset(d[0] * sx * 1.4, d[1] * sy * 1.1)
-            : Offset(d[0], d[1]),
-        isCompact ? (d[2] * sx * 1.6).clamp(1.2, 3.0) : d[2],
-        Paint()..color = Colors.white.withValues(alpha: d[3]),
-      );
-    }
-
-    for (int row = 0; row < 6; row++) {
-      for (int col = 0; col < 3; col++) {
-        final op = 0.18 + (col * 0.14) + ((row == 2 || row == 3) ? 0.16 : 0.0);
-        if (isCompact) {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromLTWH(
-                w - (24.0 - col * 7.5),
-                h * 0.20 + row * (h * 0.068),
-                3.2,
-                3.2,
-              ),
-              const Radius.circular(1.0),
-            ),
-            Paint()..color = Colors.white.withValues(alpha: op.clamp(0.0, 1.0)),
-          );
-        } else {
-          canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromLTWH(1492.0 + col * 22.0, 104.0 + row * 22.0, 7.5, 7.5),
-              const Radius.circular(2.2),
-            ),
-            Paint()..color = Colors.white.withValues(alpha: op.clamp(0.0, 1.0)),
-          );
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _BackdropPainter oldDelegate) =>
-      oldDelegate.isCompact != isCompact;
-}
-
-class _WavesPainter extends CustomPainter {
-  final bool isCompact;
-
-  const _WavesPainter({this.isCompact = false});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final sx = isCompact ? w / 1560.0 : 1.0;
-    final sy = isCompact ? h / 420.0 : 1.0;
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, 380 * sy)
-        ..quadraticBezierTo(170 * sx, 350 * sy, 340 * sx, 383 * sy)
-        ..quadraticBezierTo(520 * sx, 416 * sy, 700 * sx, 381 * sy)
-        ..quadraticBezierTo(880 * sx, 348 * sy, 1060 * sx, 385 * sy)
-        ..quadraticBezierTo(1200 * sx, 405 * sy, 1340 * sx, 374 * sy)
-        ..quadraticBezierTo(1450 * sx, 358 * sy, w, 382 * sy)
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close(),
-      Paint()..color = const Color(0xFFC084FC).withValues(alpha: 0.34),
-    );
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, 392 * sy)
-        ..quadraticBezierTo(175 * sx, 366 * sy, 355 * sx, 394 * sy)
-        ..quadraticBezierTo(535 * sx, 422 * sy, 720 * sx, 394 * sy)
-        ..quadraticBezierTo(900 * sx, 366 * sy, 1075 * sx, 397 * sy)
-        ..quadraticBezierTo(1205 * sx, 415 * sy, 1335 * sx, 386 * sy)
-        ..quadraticBezierTo(1450 * sx, 372 * sy, w, 396 * sy)
-        ..lineTo(w, h + 1)
-        ..lineTo(0, h + 1)
-        ..close(),
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [
-            Color(0xFF9E3DF5),
-            Color(0xFF8B2CF5),
-            Color(0xFFA84CFF),
-            Color(0xFF8520F2),
-            Color(0xFF6B12DB),
-          ],
-          stops: [0.0, 0.28, 0.56, 0.82, 1.0],
-        ).createShader(Rect.fromLTWH(0, 366 * sy, w, 56 * sy)),
-    );
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(290 * sx, 388 * sy)
-        ..quadraticBezierTo(480 * sx, 412 * sy, 720 * sx, 394 * sy)
-        ..quadraticBezierTo(900 * sx, 366 * sy, 1075 * sx, 397 * sy)
-        ..quadraticBezierTo(1205 * sx, 415 * sy, 1335 * sx, 386 * sy)
-        ..quadraticBezierTo(1450 * sx, 372 * sy, w, 396 * sy),
-      Paint()
-        ..color = const Color(0xFFF5D0FE).withValues(alpha: 0.62)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = isCompact ? 1.2 : 2.2,
-    );
-
-    final flareC = Offset(1322 * sx, 388 * sy);
-    final fw = isCompact ? 52.0 : 156.0;
-    final fh = isCompact ? 10.0 : 22.0;
-    canvas.drawOval(
-      Rect.fromCenter(center: flareC, width: fw, height: fh),
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            Colors.white.withValues(alpha: 0.84),
-            const Color(0xFFFFE8FF).withValues(alpha: 0.40),
-            Colors.transparent,
-          ],
-        ).createShader(Rect.fromCenter(center: flareC, width: fw, height: fh)),
-    );
-
-    if (!isCompact) {
-      _paintCornerRibbons(canvas, 0, 308, 256, 424);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _WavesPainter oldDelegate) =>
-      oldDelegate.isCompact != isCompact;
-}
-
-class _CornerRibbonPainter extends CustomPainter {
-  const _CornerRibbonPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _paintCornerRibbons(canvas, 0, 8, size.width - 24, size.height);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CornerRibbonPainter oldDelegate) => false;
-}
-
-void _paintCornerRibbons(
-  Canvas canvas,
-  double x0,
-  double topY,
-  double endX,
-  double bottomY,
-) {
-  canvas.drawPath(
-    Path()
-      ..moveTo(x0 - 6, topY)
-      ..lineTo(endX, bottomY)
-      ..lineTo(x0 - 6, bottomY)
-      ..close(),
-    Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF9333EA), Color(0xFF7E1CE8), Color(0xFF580EC4)],
-      ).createShader(Rect.fromLTRB(x0, topY, endX, bottomY)),
-  );
-  canvas.drawLine(
-    Offset(x0 - 6, topY + 2),
-    Offset(endX - 4, bottomY - 2),
-    Paint()
-      ..color = const Color(0xFFE9D5FF).withValues(alpha: 0.70)
-      ..strokeWidth = 2.0,
-  );
-  final goldTop = topY + (bottomY - topY) * 0.26;
-  final goldEnd = endX * 0.83;
-  canvas.drawPath(
-    Path()
-      ..moveTo(x0 - 6, goldTop)
-      ..lineTo(goldEnd, bottomY)
-      ..lineTo(x0 - 6, bottomY)
-      ..close(),
-    Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFFFF24A), Color(0xFFFFCF0D), Color(0xFFFF9900)],
-      ).createShader(Rect.fromLTRB(x0, goldTop, goldEnd, bottomY)),
-  );
-  canvas.drawLine(
-    Offset(x0 - 6, goldTop),
-    Offset(goldEnd - 2, bottomY - 1),
-    Paint()
-      ..color = const Color(0xFFFFF7A8).withValues(alpha: 0.88)
-      ..strokeWidth = 2.4,
-  );
-  final pinkTop = topY + (bottomY - topY) * 0.60;
-  final pinkEnd = endX * 0.46;
-  canvas.drawPath(
-    Path()
-      ..moveTo(x0 - 6, pinkTop)
-      ..lineTo(pinkEnd, bottomY)
-      ..lineTo(x0 - 6, bottomY)
-      ..close(),
-    Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFFF59AD), Color(0xFFEC177F), Color(0xFFB3055B)],
-      ).createShader(Rect.fromLTRB(x0, pinkTop, pinkEnd, bottomY)),
-  );
-  canvas.drawLine(
-    Offset(x0 - 6, pinkTop),
-    Offset(pinkEnd, bottomY - 1),
-    Paint()
-      ..color = const Color(0xFFFBCFE8).withValues(alpha: 0.82)
-      ..strokeWidth = 2.0,
-  );
 }
 
 class _BurstDashesPainter extends CustomPainter {

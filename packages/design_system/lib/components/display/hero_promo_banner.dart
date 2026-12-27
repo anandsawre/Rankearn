@@ -467,13 +467,19 @@ class _WideHeroBanner extends StatelessWidget {
     final bottomShift = extra * 0.78;
     final sceneShift = extra * 0.36;
 
-    // Scale student portrait proportionally to banner height; slightly larger
-    // on mobile (102% tall with gentle bottom bleed) for bold editorial framing.
-    final girlHeight = virtualHeight * (0.94 + 0.08 * t);
-    final girlWidth = girlHeight * (665.0 / 720.0);
-    final faceCenterX = 204.0 + 18.0 * t;
-    final girlLeft = faceCenterX - girlWidth * 0.52;
-    final girlClipWidth = 414.0 + 28.0 * t;
+    // Match Contest hero banner mobile student PNG size & position exactly
+    // (converted from 1560-space to 1520-space via ratio 1520 / 1560).
+    final girlHeight = t > 0
+        ? (virtualHeight * 0.98).clamp(406.0, 662.0)
+        : virtualHeight * 0.94;
+    final girlWidth = t > 0
+        ? girlHeight * (1297.0 / 1213.0) * 0.88
+        : girlHeight * (665.0 / 720.0);
+    final girlLeft = t > 0
+        ? (-89.6 - 17.5 * t)
+        : (204.0 - girlWidth * 0.52);
+    final girlClipWidth = t > 0 ? (396.0 + 17.5 * t) : 414.0;
+    final girlBottom = t > 0 ? (23.4 + 13.6 * t) : 0.0;
 
     return Stack(
       fit: StackFit.expand,
@@ -507,22 +513,24 @@ class _WideHeroBanner extends StatelessWidget {
                   child: ClipRect(
                     child: ShaderMask(
                       blendMode: BlendMode.dstIn,
-                      shaderCallback: (bounds) => const LinearGradient(
+                      shaderCallback: (bounds) => LinearGradient(
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
-                        colors: [
+                        colors: const [
                           Colors.white,
                           Colors.white,
                           Color(0x00FFFFFF),
                         ],
-                        stops: [0.0, 0.88, 1.0],
+                        stops: t > 0
+                            ? const [0.0, 0.78, 1.0]
+                            : const [0.0, 0.88, 1.0],
                       ).createShader(bounds),
                       child: Stack(
                         clipBehavior: Clip.hardEdge,
                         children: [
                           Positioned(
                             left: girlLeft,
-                            bottom: -18.0 * t,
+                            bottom: girlBottom,
                             width: girlWidth,
                             height: girlHeight,
                             child: _StudentPortraitSlot(
