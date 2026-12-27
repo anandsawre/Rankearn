@@ -895,6 +895,158 @@ class SpinBackdropPainter extends CustomPainter {
         ).createShader(full),
     );
 
+    final isPortrait = h > w * 1.15;
+
+    if (isPortrait) {
+      // Aspect-aware mobile/portrait layout (Auth & Spin mobile):
+      // keeps circles round, top veils subtle, and bottom waves sleek.
+      final glowCenter = Offset(w * 0.50, h * 0.42);
+      canvas.drawCircle(
+        glowCenter,
+        w * 0.78,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xC2FBF7FF),
+              Color(0x00E8D8FF),
+            ],
+            stops: [0.0, 0.55, 1.0],
+          ).createShader(Rect.fromCircle(center: glowCenter, radius: w * 0.78)),
+      );
+
+      final pinkC = Offset(w * 0.08, h * 0.28);
+      canvas.drawCircle(
+        pinkC,
+        w * 0.62,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [Color(0x99FFDEF5), Color(0x00EFE5FF)],
+          ).createShader(Rect.fromCircle(center: pinkC, radius: w * 0.62)),
+      );
+
+      final lavC = Offset(w * 0.92, h * 0.62);
+      canvas.drawCircle(
+        lavC,
+        w * 0.64,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [Color(0x99D9C0FF), Color(0x00F7F2FF)],
+          ).createShader(Rect.fromCircle(center: lavC, radius: w * 0.64)),
+      );
+
+      final topVeilH = math.min(h * 0.16, w * 0.34);
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, 0)
+          ..lineTo(w * 0.56, 0)
+          ..cubicTo(
+            w * 0.34,
+            topVeilH * 0.48,
+            w * 0.18,
+            topVeilH * 0.78,
+            0,
+            topVeilH,
+          )
+          ..close(),
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0x6CC6A2FF), Color(0x30E9DCFF), Color(0x00FFFFFF)],
+          ).createShader(Rect.fromLTWH(0, 0, w * 0.56, topVeilH)),
+      );
+
+      canvas.drawPath(
+        Path()
+          ..moveTo(w, 0)
+          ..lineTo(w * 0.50, 0)
+          ..cubicTo(
+            w * 0.70,
+            topVeilH * 0.44,
+            w * 0.86,
+            topVeilH * 0.72,
+            w,
+            topVeilH * 0.92,
+          )
+          ..close(),
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [Color(0x5CC6A2FF), Color(0x28E9DCFF), Color(0x00FFFFFF)],
+          ).createShader(Rect.fromLTWH(w * 0.50, 0, w * 0.50, topVeilH)),
+      );
+
+      // Sleek bottom multi-layer violet silk waves anchored cleanly at bottom
+      final waveH = math.min(h * 0.14, w * 0.28);
+      final baseTop = h - waveH;
+
+      canvas.drawPath(
+        Path()
+          ..moveTo(-10, baseTop + waveH * 0.16)
+          ..cubicTo(
+            w * 0.24,
+            baseTop - waveH * 0.08,
+            w * 0.52,
+            baseTop + waveH * 0.48,
+            w * 0.82,
+            baseTop + waveH * 0.24,
+          )
+          ..quadraticBezierTo(w * 0.94, baseTop + waveH * 0.12, w + 10, baseTop)
+          ..lineTo(w + 10, h + 10)
+          ..lineTo(-10, h + 10)
+          ..close(),
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0xA6D29CFF), Color(0x70B46EFF), Color(0xC79E3EFF)],
+          ).createShader(Rect.fromLTWH(0, baseTop, w, waveH)),
+      );
+
+      final frontWave = Path()
+        ..moveTo(-10, baseTop + waveH * 0.46)
+        ..cubicTo(
+          w * 0.28,
+          baseTop + waveH * 0.20,
+          w * 0.56,
+          baseTop + waveH * 0.72,
+          w + 10,
+          baseTop + waveH * 0.36,
+        )
+        ..lineTo(w + 10, h + 10)
+        ..lineTo(-10, h + 10)
+        ..close();
+      canvas.drawPath(
+        frontWave,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0x999C38FF), Color(0x5CE0C2FF), Color(0xB88B2CF5)],
+          ).createShader(Rect.fromLTWH(0, baseTop + waveH * 0.20, w, waveH)),
+      );
+
+      canvas.drawPath(
+        Path()
+          ..moveTo(-10, baseTop + waveH * 0.465)
+          ..cubicTo(
+            w * 0.28,
+            baseTop + waveH * 0.205,
+            w * 0.56,
+            baseTop + waveH * 0.725,
+            w + 10,
+            baseTop + waveH * 0.365,
+          ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = Colors.white.withValues(alpha: 0.65)
+          ..strokeWidth = 2.0,
+      );
+      return;
+    }
+
     // Center white studio glow
     canvas.drawOval(
       Rect.fromCenter(

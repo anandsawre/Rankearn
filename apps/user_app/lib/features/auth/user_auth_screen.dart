@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 import '../about/about_us_screen.dart';
@@ -10,6 +9,7 @@ import '../about/contact_us_screen.dart';
 import '../about/privacy_policy_screen.dart';
 import '../about/social_handles_screen.dart';
 import '../about/terms_of_use_screen.dart';
+import '../spin/components/spin_wheel_vector_art.dart';
 
 enum AuthScreenMode { login, signUp }
 
@@ -725,78 +725,26 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 990;
         final isTablet = constraints.maxWidth >= 640 && constraints.maxWidth < 990;
-        final statusBarBgColor =
-            isDesktop ? const Color(0xFFF7F4FF) : const Color(0xFFFAF8FF);
+        const statusBarBgColor = Color(0xFFEFE6FF);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: const SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
             statusBarIconBrightness: Brightness.dark,
             statusBarBrightness: Brightness.light,
-            systemNavigationBarColor: Color(0xFFFAF8FF),
+            systemNavigationBarColor: Color(0xFFEFE6FF),
             systemNavigationBarIconBrightness: Brightness.dark,
           ),
           child: Scaffold(
             backgroundColor: statusBarBgColor,
             body: Stack(
               children: [
-                // Background: Desktop Wave or Mobile Ambient Diffused Aura & Arcs (Fixed to Viewport)
-                if (isDesktop)
-                  const Positioned.fill(
-                    child: IgnorePointer(
-                      child: WaveBackground(
-                        glossy: true,
-                        primaryColor: Color(0xFF8B5CF6),
-                        secondaryColor: Color(0xFF6366F1),
-                        accentColor: Color(0xFFE879F9),
-                      ),
-                    ),
-                  )
-                else
-                  const Positioned.fill(
-                    child: IgnorePointer(
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          painter: _MobileCornerBlendedWavesPainter(),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                // Top-Right Corner SVG Artwork (Brand Liquid Accent)
-                Positioned(
-                  top: 0,
-                  right: 0,
+                // Background: Unified Spin Wheel pastel lavender-violet glossy backdrop
+                const Positioned.fill(
                   child: IgnorePointer(
-                    child: SvgPicture.string(
-                      _cornerSvgData,
-                      width: isDesktop
-                          ? 460.0
-                          : (isTablet
-                              ? 360.0
-                              : (constraints.maxWidth * 0.70).clamp(220.0, 290.0)),
-                      alignment: Alignment.topRight,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-
-                // Bottom-Left Corner SVG Artwork (Rotated 180° for Perfect Corner Fit)
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  child: IgnorePointer(
-                    child: RotatedBox(
-                      quarterTurns: 2,
-                      child: SvgPicture.string(
-                        _cornerSvgData,
-                        width: isDesktop
-                            ? 460.0
-                            : (isTablet
-                                ? 360.0
-                                : (constraints.maxWidth * 0.70).clamp(220.0, 290.0)),
-                        alignment: Alignment.topRight,
-                        fit: BoxFit.contain,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: SpinBackdropPainter(),
                       ),
                     ),
                   ),
@@ -2180,333 +2128,4 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
       ],
     );
   }
-}
-
-/// Inlined brand liquid corner vector artwork (100% immune to asset manifest bundling delays on Web).
-const String _cornerSvgData = r'''<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
-  <defs>
-    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F5A3FF"/>
-      <stop offset=".38" stop-color="#C084FC"/>
-      <stop offset=".75" stop-color="#8B5CF6"/>
-      <stop offset="1" stop-color="#6D28D9"/>
-    </linearGradient>
-    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#A855F7"/>
-      <stop offset=".5" stop-color="#7C3AED"/>
-      <stop offset="1" stop-color="#4C1D95"/>
-    </linearGradient>
-    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F3E8FF" stop-opacity=".82"/>
-      <stop offset=".55" stop-color="#DDD6FE" stop-opacity=".58"/>
-      <stop offset="1" stop-color="#EDE9FE" stop-opacity=".18"/>
-    </linearGradient>
-    <linearGradient id="highlight" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FDE6FF"/>
-      <stop offset=".55" stop-color="#E879F9"/>
-      <stop offset="1" stop-color="#C084FC"/>
-    </linearGradient>
-    <linearGradient id="glassSheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/>
-      <stop offset=".45" stop-color="#FFFFFF" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="specRim" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".15"/>
-      <stop offset=".45" stop-color="#FFFFFF" stop-opacity=".82"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".28"/>
-    </linearGradient>
-    <radialGradient id="glow" cx=".78" cy=".3" r=".75">
-      <stop offset="0" stop-color="#C084FC" stop-opacity=".34"/>
-      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="dot" cx=".3" cy=".25" r=".8">
-      <stop offset="0" stop-color="#F0ABFC"/>
-      <stop offset="1" stop-color="#7C3AED"/>
-    </radialGradient>
-  </defs>
-
-  <!-- Soft ambient lavender-violet glow, kept transparent outside the artwork -->
-  <path d="M760 0H1536V540C1440 510 1385 463 1320 398C1245 323 1185 282 1090 275C975 267 900 305 820 275C740 245 700 172 760 0Z"
-        fill="url(#glow)"/>
-
-  <!-- Back lime ribbon -->
-  <path d="M770 0H1536V250C1480 206 1435 190 1385 205C1320 224 1275 275 1190 286C1095 299 1018 255 960 198C900 139 845 65 770 0Z"
-        fill="url(#lime)"/>
-
-  <!-- Main upper flowing layer -->
-  <path d="M855 0H1536V180C1490 137 1450 125 1402 137C1338 154 1295 202 1220 211C1130 222 1065 185 1008 130C952 76 915 25 855 0Z"
-        fill="url(#emerald)" opacity=".95"/>
-
-  <!-- Deep emerald wave flowing down the right edge -->
-  <path d="M1060 0H1536V470C1490 438 1458 398 1435 350C1400 278 1370 225 1300 205C1225 184 1160 220 1090 250C1010 284 935 300 865 267C800 236 775 180 735 125C700 76 660 40 610 0Z"
-        fill="url(#emerald)"/>
-
-  <!-- Soft mint translucent layer under the main ribbon -->
-  <path d="M760 0C850 42 900 108 965 167C1030 226 1090 256 1175 248C1265 239 1330 192 1390 235C1450 278 1445 358 1480 405C1498 430 1518 445 1536 455V0Z"
-        fill="url(#mint)"/>
-
-  <!-- Foreground lime/emerald liquid sweep -->
-  <path d="M620 0H1536V350C1485 330 1445 300 1405 263C1350 211 1300 178 1235 188C1160 200 1100 255 1020 278C935 302 865 283 805 235C735 179 700 90 620 0Z"
-        fill="url(#lime)" opacity=".96"/>
-
-  <!-- Dark green lower ribbon -->
-  <path d="M1010 0H1536V470C1490 440 1455 395 1430 345C1390 265 1350 218 1280 210C1205 202 1145 245 1070 275C990 307 910 320 840 285C785 258 750 205 710 150C675 102 640 55 590 0Z"
-        fill="url(#emerald)" opacity=".92"/>
-
-  <!-- Fine luminous contour -->
-  <path d="M770 0C850 38 905 105 970 165C1035 225 1095 260 1180 250C1260 241 1325 195 1385 235"
-        fill="none" stroke="url(#highlight)" stroke-width="4" stroke-linecap="round" opacity=".95"/>
-
-  <!-- Glossy top glass sheen ribbon overlay -->
-  <path d="M840 0H1536V195C1480 155 1438 142 1388 158C1322 178 1280 220 1205 228C1118 238 1052 198 996 142C940 86 900 32 840 0Z"
-        fill="url(#glassSheen)"/>
-
-  <!-- Crisp white specular rim highlight strokes -->
-  <path d="M620 0C700 90 735 179 805 235C865 283 935 302 1020 278C1100 255 1160 200 1235 188C1300 178 1350 211 1405 263"
-        fill="none" stroke="url(#specRim)" stroke-width="5.5" stroke-linecap="round"/>
-  <path d="M855 0C915 25 952 76 1008 130C1065 185 1130 222 1220 211C1295 202 1338 154 1402 137"
-        fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity=".55"/>
-
-  <!-- Soft translucent lower edge -->
-  <path d="M735 0C820 60 860 130 920 190C990 260 1060 282 1145 270C1235 258 1300 225 1365 270C1430 315 1420 390 1475 450C1495 472 1515 485 1536 495"
-        fill="none" stroke="#E9D5FF" stroke-width="34" stroke-linecap="round" opacity=".28"/>
-
-  <!-- Glossy 3D dew droplets with white specular glints -->
-  <circle cx="940" cy="132" r="13" fill="url(#dot)" opacity=".92"/>
-  <circle cx="935" cy="127" r="4.2" fill="#FFFFFF" opacity=".82"/>
-  <circle cx="970" cy="170" r="7" fill="url(#dot)" opacity=".88"/>
-  <circle cx="967.5" cy="167.5" r="2.3" fill="#FFFFFF" opacity=".8"/>
-  <circle cx="1345" cy="335" r="16" fill="url(#dot)" opacity=".88"/>
-  <circle cx="1339" cy="329" r="5" fill="#FFFFFF" opacity=".82"/>
-  <circle cx="1385" cy="370" r="8" fill="url(#dot)" opacity=".82"/>
-  <circle cx="1382" cy="367" r="2.6" fill="#FFFFFF" opacity=".78"/>
-</svg>''';
-
-/// Modern blended harmonic wave background painter for mobile auth screen.
-/// Uses the exact brand lime, emerald, and mint color palette from corner.svg
-/// to create softly diffused waves and glowing crests that connect the corners seamlessly.
-class _MobileCornerBlendedWavesPainter extends CustomPainter {
-  const _MobileCornerBlendedWavesPainter();
-
-  // Light lavender-purple color tokens matching corner ribbons & HeroPromoBanner
-  static const Color _lime = Color(0xFFF0ABFC);
-  static const Color _limeBright = Color(0xFFC084FC);
-  static const Color _emerald = Color(0xFF8B5CF6);
-  static const Color _mintBright = Color(0xFFA78BFA);
-  static const Color _mintSoft = Color(0xFFF3E8FF);
-  static const Color _mintPastel = Color(0xFFDDD6FE);
-  static const Color _highlight = Color(0xFFE879F9);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // 1. Soft Light Lavender Porcelain Base Canvas
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, w, h),
-      Paint()..color = const Color(0xFFFAF8FF),
-    );
-
-    // 2. Top-Right Soft Ambient Mint Glow (Blends seamlessly with top corner SVG)
-    final topGlowRect = Rect.fromCircle(
-      center: Offset(w * 0.85, h * 0.12),
-      radius: (w * 0.65).clamp(180.0, 320.0),
-    );
-    final topGlowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          _mintSoft.withValues(alpha: 0.32),
-          _mintBright.withValues(alpha: 0.08),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.50, 1.0],
-      ).createShader(topGlowRect);
-    canvas.drawCircle(topGlowRect.center, topGlowRect.width / 2, topGlowPaint);
-
-    // 3. Bottom-Left Soft Ambient Lime Glow (Blends seamlessly with bottom corner SVG)
-    final bottomGlowRect = Rect.fromCircle(
-      center: Offset(w * 0.15, h * 0.88),
-      radius: (w * 0.65).clamp(180.0, 320.0),
-    );
-    final bottomGlowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          _lime.withValues(alpha: 0.22),
-          _emerald.withValues(alpha: 0.06),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.50, 1.0],
-      ).createShader(bottomGlowRect);
-    canvas.drawCircle(bottomGlowRect.center, bottomGlowRect.width / 2, bottomGlowPaint);
-
-    // 4. Upper Organic Blended Wave (Soft mint wash flowing diagonally from top-right)
-    final upperWave = Path();
-    upperWave.moveTo(0, h * 0.38);
-    upperWave.cubicTo(w * 0.35, h * 0.28, w * 0.65, h * 0.44, w, h * 0.20);
-    upperWave.lineTo(w, 0);
-    upperWave.lineTo(0, 0);
-    upperWave.close();
-
-    final upperShader = LinearGradient(
-      begin: Alignment.topRight,
-      end: Alignment.bottomLeft,
-      colors: [
-        _mintSoft.withValues(alpha: 0.28),
-        _mintPastel.withValues(alpha: 0.12),
-        Colors.transparent,
-      ],
-      stops: const [0.0, 0.60, 1.0],
-    ).createShader(Rect.fromLTWH(0, 0, w, h * 0.45));
-
-    canvas.drawPath(
-      upperWave,
-      Paint()
-        ..shader = upperShader
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true,
-    );
-
-    // 5. Mid-Diagonal Harmonic Liquid Wave (Translucent lime-emerald ribbon)
-    final midWave = Path();
-    midWave.moveTo(0, h * 0.68);
-    midWave.cubicTo(w * 0.30, h * 0.58, w * 0.60, h * 0.76, w, h * 0.52);
-    midWave.lineTo(w, h * 0.38);
-    midWave.cubicTo(w * 0.65, h * 0.58, w * 0.30, h * 0.44, 0, h * 0.54);
-    midWave.close();
-
-    final midShader = LinearGradient(
-      begin: Alignment.topRight,
-      end: Alignment.bottomLeft,
-      colors: [
-        _lime.withValues(alpha: 0.12),
-        _emerald.withValues(alpha: 0.08),
-        _mintBright.withValues(alpha: 0.04),
-        Colors.transparent,
-      ],
-      stops: const [0.0, 0.40, 0.70, 1.0],
-    ).createShader(Rect.fromLTWH(0, h * 0.35, w, h * 0.45));
-
-    canvas.drawPath(
-      midWave,
-      Paint()
-        ..shader = midShader
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true,
-    );
-
-    // 6. Lower Organic Blended Wave (Soft mint/lime wash rising from bottom-left)
-    final lowerWave = Path();
-    lowerWave.moveTo(0, h * 0.72);
-    lowerWave.cubicTo(w * 0.32, h * 0.84, w * 0.68, h * 0.68, w, h * 0.86);
-    lowerWave.lineTo(w, h);
-    lowerWave.lineTo(0, h);
-    lowerWave.close();
-
-    final lowerShader = LinearGradient(
-      begin: Alignment.bottomLeft,
-      end: Alignment.topRight,
-      colors: [
-        _mintBright.withValues(alpha: 0.10),
-        _limeBright.withValues(alpha: 0.06),
-        Colors.transparent,
-      ],
-      stops: const [0.0, 0.55, 1.0],
-    ).createShader(Rect.fromLTWH(0, h * 0.65, w, h * 0.35));
-
-    canvas.drawPath(
-      lowerWave,
-      Paint()
-        ..shader = lowerShader
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true,
-    );
-
-    // 7. Fine Luminous Crest Contour Ribbons + Glossy White Specular Highlights
-    final crestPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round
-      ..isAntiAlias = true;
-
-    final whiteRimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round
-      ..isAntiAlias = true;
-
-    // Upper crest line + white glossy rim
-    final crest1 = Path();
-    crest1.moveTo(0, h * 0.38);
-    crest1.cubicTo(w * 0.35, h * 0.28, w * 0.65, h * 0.44, w, h * 0.20);
-    whiteRimPaint.shader = LinearGradient(
-      begin: Alignment.topRight,
-      end: Alignment.bottomLeft,
-      colors: [
-        Colors.white.withValues(alpha: 0.85),
-        Colors.white.withValues(alpha: 0.35),
-        Colors.transparent,
-      ],
-      stops: const [0.0, 0.65, 1.0],
-    ).createShader(Rect.fromLTWH(0, h * 0.18, w, h * 0.28));
-    canvas.drawPath(crest1, whiteRimPaint);
-
-    crestPaint.shader = LinearGradient(
-      begin: Alignment.topRight,
-      end: Alignment.bottomLeft,
-      colors: [
-        _highlight.withValues(alpha: 0.38),
-        _mintBright.withValues(alpha: 0.18),
-        Colors.transparent,
-      ],
-      stops: const [0.0, 0.60, 1.0],
-    ).createShader(Rect.fromLTWH(0, h * 0.18, w, h * 0.28));
-    canvas.drawPath(crest1, crestPaint);
-
-    // Lower crest line + white glossy rim
-    final crest2 = Path();
-    crest2.moveTo(0, h * 0.72);
-    crest2.cubicTo(w * 0.32, h * 0.84, w * 0.68, h * 0.68, w, h * 0.86);
-    whiteRimPaint.shader = LinearGradient(
-      begin: Alignment.bottomLeft,
-      end: Alignment.topRight,
-      colors: [
-        Colors.white.withValues(alpha: 0.82),
-        Colors.white.withValues(alpha: 0.30),
-        Colors.transparent,
-      ],
-      stops: const [0.0, 0.65, 1.0],
-    ).createShader(Rect.fromLTWH(0, h * 0.65, w, h * 0.25));
-    canvas.drawPath(crest2, whiteRimPaint);
-
-    crestPaint.shader = LinearGradient(
-      begin: Alignment.bottomLeft,
-      end: Alignment.topRight,
-      colors: [
-        _highlight.withValues(alpha: 0.34),
-        _emerald.withValues(alpha: 0.14),
-        Colors.transparent,
-      ],
-      stops: const [0.0, 0.60, 1.0],
-    ).createShader(Rect.fromLTWH(0, h * 0.65, w, h * 0.25));
-    canvas.drawPath(crest2, crestPaint);
-
-    // Soft glass specular top wash
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, w, h * 0.32),
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.42),
-            Colors.white.withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromLTWH(0, 0, w, h * 0.32)),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
