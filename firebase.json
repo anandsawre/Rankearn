@@ -20,11 +20,29 @@
       ],
       "headers": [
         {
-          "source": "/@(index.html|flutter_bootstrap.js|flutter_service_worker.js|version.json)",
+          "source": "/@(index.html|flutter_bootstrap.js|flutter_service_worker.js|version.json|main.dart.js)",
           "headers": [
             {
               "key": "Cache-Control",
               "value": "no-cache, no-store, must-revalidate"
+            }
+          ]
+        },
+        {
+          "source": "/assets/@(assets/fonts|fonts)/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=604800, stale-while-revalidate=86400"
+            }
+          ]
+        },
+        {
+          "source": "/@(assets/assets/images|icons)/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=86400, stale-while-revalidate=3600"
             }
           ]
         }
@@ -46,11 +64,29 @@
       ],
       "headers": [
         {
-          "source": "/@(index.html|flutter_bootstrap.js|flutter_service_worker.js|version.json)",
+          "source": "/@(index.html|flutter_bootstrap.js|flutter_service_worker.js|version.json|main.dart.js)",
           "headers": [
             {
               "key": "Cache-Control",
               "value": "no-cache, no-store, must-revalidate"
+            }
+          ]
+        },
+        {
+          "source": "/assets/@(assets/fonts|fonts)/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=604800, stale-while-revalidate=86400"
+            }
+          ]
+        },
+        {
+          "source": "/@(assets/assets/images|icons)/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=86400, stale-while-revalidate=3600"
             }
           ]
         }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_core/shared_core.dart';
 import '../models/banner_model.dart';
@@ -6,8 +8,59 @@ import '../supabase/supabase_config.dart';
 class BannersRepository {
   final SupabaseClient? _client;
 
+  // Shared singleton realtime subscription so all tabs reuse ONE WebSocket
+  // stream and immediately render the latest cached banners on tab switch.
+  static StreamSubscription<List<BannerModel>>? _sharedSub;
+  static SupabaseClient? _sharedClient;
+  static final StreamController<List<BannerModel>> _sharedController =
+      StreamController<List<BannerModel>>.broadcast();
+  static List<BannerModel>? _cachedActiveBanners;
+
   BannersRepository({SupabaseClient? client})
       : _client = client ?? SupabaseConfig.clientSafe;
+
+  static List<BannerModel> _filterByMode(
+    List<BannerModel> all,
+    String? displayMode,
+  ) {
+    if (displayMode == null) return List<BannerModel>.unmodifiable(all);
+    return all.where((b) => b.displayMode == displayMode).toList();
+  }
+
+  static void _ensureSharedStream(SupabaseClient client) {
+    if (_sharedSub != null && identical(_sharedClient, client)) {
+      return;
+    }
+    _sharedSub?.cancel();
+    _sharedSub = null;
+    _sharedClient = client;
+
+    try {
+      _sharedSub = client
+          .from('app_banners')
+          .stream(primaryKey: ['id'])
+          .eq('is_active', true)
+          .order('priority', ascending: true)
+          .map((rows) => rows.map((e) => BannerModel.fromJson(e)).toList())
+          .listen(
+            (all) {
+              _cachedActiveBanners = List<BannerModel>.unmodifiable(all);
+              _sharedController.add(_cachedActiveBanners!);
+            },
+            onError: (_) {
+              // Silently swallow websocket reconnect errors (e.g. code 1006 on web)
+              // and allow a subsequent listener to re-attach cleanly.
+              _sharedSub?.cancel();
+              _sharedSub = null;
+            },
+            onDone: () {
+              _sharedSub = null;
+            },
+          );
+    } catch (_) {
+      _sharedSub = null;
+    }
+  }
 
   /// Fetches active promotional banners ordered by priority.
   Future<Result<List<BannerModel>>> getActiveBanners({String? displayMode}) async {
@@ -23,44 +76,35 @@ class BannersRepository {
           .eq('is_active', true)
           .order('priority', ascending: true);
 
-      final list = (response as List)
+      final all = (response as List)
           .map((item) => BannerModel.fromJson(item as Map<String, dynamic>))
-          .where((banner) {
-            if (displayMode == null) return true;
-            return banner.displayMode == displayMode;
-          })
           .toList();
+      _cachedActiveBanners = List<BannerModel>.unmodifiable(all);
 
-      return Success(list);
+      return Success(_filterByMode(all, displayMode));
     } catch (e) {
       return Failure('Failed to fetch banners: $e');
     }
   }
 
-  /// Streams active promotional banners in realtime (optionally filtered by displayMode).
-  Stream<List<BannerModel>> streamActiveBanners({String? displayMode}) {
+  /// Streams active promotional banners in realtime using ONE shared WebSocket
+  /// subscription across the entire app (optionally filtered by [displayMode]).
+  Stream<List<BannerModel>> streamActiveBanners({String? displayMode}) async* {
     final client = _client ?? SupabaseConfig.clientSafe;
     if (client == null) {
-      return const Stream.empty();
+      return;
     }
 
-    try {
-      return client
-          .from('app_banners')
-          .stream(primaryKey: ['id'])
-          .eq('is_active', true)
-          .order('priority', ascending: true)
-          .handleError((_) {
-            // Silently swallow websocket close/reconnect errors (e.g. code 1006 on web or unconfigured publication)
-          })
-          .map((rows) {
-            final all = rows.map((e) => BannerModel.fromJson(e)).toList();
-            if (displayMode == null) return all;
-            return all.where((b) => b.displayMode == displayMode).toList();
-          });
-    } catch (_) {
-      return const Stream.empty();
+    _ensureSharedStream(client);
+
+    final cached = _cachedActiveBanners;
+    if (cached != null) {
+      yield _filterByMode(cached, displayMode);
     }
+
+    yield* _sharedController.stream.map(
+      (all) => _filterByMode(all, displayMode),
+    );
   }
 
   /// Increments click count for attribution.

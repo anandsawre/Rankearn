@@ -86,7 +86,7 @@ class _RankearnBootstrapAppState extends State<RankearnBootstrapApp> {
 
     await Future.wait([
       initServices(),
-      Future<void>.delayed(const Duration(milliseconds: 1200)),
+      Future<void>.delayed(const Duration(milliseconds: 250)),
     ]);
 
     if (!mounted) return;
@@ -247,6 +247,12 @@ class _RankearnUserAppState extends State<RankearnUserApp> {
           (event == AuthChangeEvent.initialSession ||
            event == AuthChangeEvent.signedIn ||
            event == AuthChangeEvent.tokenRefreshed)) {
+        // Avoid redundant immediate profile fetch on cold start when bootstrap just loaded it.
+        if (event == AuthChangeEvent.initialSession &&
+            _currentUser != null &&
+            _currentUser!.id == session.user.id) {
+          return;
+        }
         final res = await _authRepository.getProfile(session.user.id);
         if (mounted) {
           if (res case Success(:final data)) {
@@ -389,6 +395,7 @@ class _UserAppShellState extends State<UserAppShell> {
   final List<UserNavTab> _tabHistory = [];
   bool _isExitDialogOpen = false;
   late UserProfile _profile;
+  DateTime? _lastProfileSyncAt;
 
   @override
   void initState() {
@@ -404,7 +411,12 @@ class _UserAppShellState extends State<UserAppShell> {
           examPreparingFor: 'Competitive Aspirant',
           createdAt: DateTime.now(),
         );
-    _syncProfileWithDatabase();
+    // Skip redundant immediate profile query if bootstrap already provided a fresh profile.
+    if (widget.initialProfile == null || widget.initialProfile!.id.isEmpty) {
+      _syncProfileWithDatabase(force: true);
+    } else {
+      _lastProfileSyncAt = DateTime.now();
+    }
     _syncPlatformConfigs();
     _loadNotifications();
     _subscribeRealtimeNotifications();
@@ -744,9 +756,16 @@ class _UserAppShellState extends State<UserAppShell> {
     } catch (_) {}
   }
 
-  Future<void> _syncProfileWithDatabase() async {
+  Future<void> _syncProfileWithDatabase({bool force = false}) async {
+    final now = DateTime.now();
+    if (!force &&
+        _lastProfileSyncAt != null &&
+        now.difference(_lastProfileSyncAt!) < const Duration(seconds: 15)) {
+      return;
+    }
     final client = SupabaseConfig.clientSafe;
     if (client == null) return;
+    _lastProfileSyncAt = now;
     try {
       final currentAuthId = client.auth.currentUser?.id;
       final targetId = (currentAuthId != null && currentAuthId.isNotEmpty)
