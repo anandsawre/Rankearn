@@ -130,32 +130,34 @@ class AboutUsScreen extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           flex: isWide ? 5 : 8,
-          child: SizedBox(
-            height: isWide ? 204 : 164,
-            child: Stack(
-              alignment: Alignment.bottomCenter,
-              children: [
-                Positioned(
-                  right: 6,
-                  bottom: 6,
-                  child: PosterHeroGlow(size: isWide ? 176 : 138),
-                ),
-                Positioned.fill(
-                  child: Image.asset(
-                    'assets/images/about_students.png',
-                    fit: BoxFit.contain,
-                    alignment: Alignment.bottomCenter,
-                    errorBuilder: (_, _, _) => const Align(
+          child: Center(
+            child: SizedBox(
+              width: isWide ? 290 : 180,
+              height: isWide ? 216 : 164,
+              child: Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  Positioned(
+                    bottom: 8,
+                    child: PosterHeroGlow(size: isWide ? 186 : 138),
+                  ),
+                  Positioned.fill(
+                    child: Image.asset(
+                      'assets/images/about_students.png',
+                      fit: BoxFit.contain,
                       alignment: Alignment.bottomCenter,
-                      child: Icon(
-                        Icons.groups_rounded,
-                        size: 92,
-                        color: RankearnPosterScaffold.deepGreen,
+                      errorBuilder: (_, _, _) => const Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Icon(
+                          Icons.groups_rounded,
+                          size: 92,
+                          color: RankearnPosterScaffold.deepGreen,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

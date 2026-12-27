@@ -128,24 +128,27 @@ class TermsOfUseScreen extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           flex: 7,
-          child: SizedBox(
-            height: isWide ? 168 : 138,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PosterHeroGlow(size: isWide ? 152 : 124),
-                Positioned.fill(
-                  child: Image.asset(
-                    'assets/images/terms_hero.png',
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.gavel_rounded,
-                      color: RankearnPosterScaffold.deepGreen,
-                      size: 64,
+          child: Center(
+            child: SizedBox(
+              width: isWide ? 240 : 150,
+              height: isWide ? 188 : 138,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  PosterHeroGlow(size: isWide ? 168 : 124),
+                  Positioned.fill(
+                    child: Image.asset(
+                      'assets/images/terms_hero.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Icon(
+                        Icons.gavel_rounded,
+                        color: RankearnPosterScaffold.deepGreen,
+                        size: 64,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -16,14 +16,16 @@ class SocialHandlesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= 680;
+    final screenW = MediaQuery.sizeOf(context).width;
+    final isWide = screenW >= 680;
+    final isDesktop = screenW >= 980;
     return RankearnPosterScaffold(
       heroContent: _buildHero(isWide),
       bodySections: [
         const SizedBox(height: 18),
         const PosterSectionDivider(title: 'Our Official Handles'),
         const SizedBox(height: 16),
-        _buildHandlesGrid(isWide),
+        _buildHandlesGrid(isWide: isWide, isDesktop: isDesktop),
         const SizedBox(height: 16),
         _buildCommunityCard(isWide),
       ],
@@ -142,67 +144,70 @@ class SocialHandlesScreen extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             flex: 6,
-            child: SizedBox(
-              height: isWide ? 160 : 134,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  PosterHeroGlow(size: isWide ? 148 : 118),
-                  Container(
-                    width: isWide ? 82 : 68,
-                    height: isWide ? 82 : 68,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: Colors.white, width: 2),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x24064E3B),
-                          blurRadius: 16,
-                          offset: Offset(0, 6),
+            child: Center(
+              child: SizedBox(
+                width: isWide ? 220 : 160,
+                height: isWide ? 160 : 134,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    PosterHeroGlow(size: isWide ? 148 : 118),
+                    Container(
+                      width: isWide ? 82 : 68,
+                      height: isWide ? 82 : 68,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x24064E3B),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Image.asset(
+                        'assets/images/rankearn_logo.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.share_rounded,
+                          color: RankearnPosterScaffold.deepGreen,
+                          size: 32,
                         ),
-                      ],
+                      ),
                     ),
-                    child: Image.asset(
-                      'assets/images/rankearn_logo.png',
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => const Icon(
-                        Icons.share_rounded,
-                        color: RankearnPosterScaffold.deepGreen,
+                    const Positioned(
+                      right: 18,
+                      top: 14,
+                      child: GlossyIconPod(
+                        icon: Icons.play_arrow_rounded,
+                        gradient: LinearGradient(
+                          colors: [Color(0xFFFF6B6B), Color(0xFFDC2626)],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        color: Color(0xFFEF4444),
                         size: 32,
+                        iconSize: 19,
+                        circle: true,
                       ),
                     ),
-                  ),
-                  const Positioned(
-                    right: 10,
-                    top: 12,
-                    child: GlossyIconPod(
-                      icon: Icons.play_arrow_rounded,
-                      gradient: LinearGradient(
-                        colors: [Color(0xFFFF6B6B), Color(0xFFDC2626)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                    const Positioned(
+                      left: 18,
+                      bottom: 14,
+                      child: GlossyIconPod(
+                        icon: Icons.send_rounded,
+                        gradient: AppGlossyGradients.blue,
+                        color: Color(0xFF0EA5E9),
+                        size: 32,
+                        iconSize: 16,
+                        circle: true,
                       ),
-                      color: Color(0xFFEF4444),
-                      size: 32,
-                      iconSize: 19,
-                      circle: true,
                     ),
-                  ),
-                  const Positioned(
-                    left: 10,
-                    bottom: 14,
-                    child: GlossyIconPod(
-                      icon: Icons.send_rounded,
-                      gradient: AppGlossyGradients.blue,
-                      color: Color(0xFF0EA5E9),
-                      size: 32,
-                      iconSize: 16,
-                      circle: true,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -211,7 +216,7 @@ class SocialHandlesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHandlesGrid(bool isWide) {
+  Widget _buildHandlesGrid({required bool isWide, required bool isDesktop}) {
     final handles = [
       (
         platform: _SocialPlatform.youtube,
@@ -402,6 +407,28 @@ class SocialHandlesScreen extends StatelessWidget {
             ),
           ],
         ),
+      );
+    }
+
+    if (isDesktop) {
+      return Column(
+        children: [
+          for (int i = 0; i < handles.length; i += 3) ...[
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: buildCard(handles[i])),
+                  const SizedBox(width: 16),
+                  Expanded(child: buildCard(handles[i + 1])),
+                  const SizedBox(width: 16),
+                  Expanded(child: buildCard(handles[i + 2])),
+                ],
+              ),
+            ),
+            if (i + 3 < handles.length) const SizedBox(height: 16),
+          ],
+        ],
       );
     }
 

@@ -216,22 +216,25 @@ class PrivacyPolicyScreen extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           flex: 6,
-          child: SizedBox(
-            height: isWide ? 160 : 132,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PosterHeroGlow(size: isWide ? 142 : 112),
-                Image.asset(
-                  'assets/images/privacy_hero.png',
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.verified_user_rounded,
-                    size: 74,
-                    color: Color(0xFF16A34A),
+          child: Center(
+            child: SizedBox(
+              width: isWide ? 240 : 140,
+              height: isWide ? 184 : 132,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  PosterHeroGlow(size: isWide ? 160 : 112),
+                  Image.asset(
+                    'assets/images/privacy_hero.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.verified_user_rounded,
+                      size: 74,
+                      color: Color(0xFF16A34A),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

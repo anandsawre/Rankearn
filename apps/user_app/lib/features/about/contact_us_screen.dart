@@ -154,22 +154,25 @@ class ContactUsScreen extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           flex: isWide ? 5 : 7,
-          child: SizedBox(
-            height: isWide ? 178 : 144,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PosterHeroGlow(size: isWide ? 154 : 120),
-                Image.asset(
-                  'assets/images/contact_hero.png',
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.support_agent_rounded,
-                    size: 84,
-                    color: RankearnPosterScaffold.deepGreen,
+          child: Center(
+            child: SizedBox(
+              width: isWide ? 250 : 150,
+              height: isWide ? 194 : 144,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  PosterHeroGlow(size: isWide ? 168 : 120),
+                  Image.asset(
+                    'assets/images/contact_hero.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.support_agent_rounded,
+                      size: 84,
+                      color: RankearnPosterScaffold.deepGreen,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

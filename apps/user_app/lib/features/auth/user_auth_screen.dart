@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:design_system/design_system.dart';
@@ -1232,9 +1233,9 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                   Expanded(
                     flex: 14,
                     child: _buildMascotArtwork(
-                      maxHeight: isDesktop ? 295 : 240,
-                      scale: isDesktop ? 1.38 : 1.15,
-                      offsetY: isDesktop ? -30.0 : -6.0,
+                      maxHeight: isDesktop ? 320 : 262,
+                      scale: isDesktop ? 1.50 : 1.24,
+                      offsetY: isDesktop ? -76.0 : -36.0,
                     ),
                   ),
                 ],
@@ -1245,7 +1246,13 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(child: _buildMascotArtwork(maxHeight: 250, scale: 1.15, offsetY: -6.0)),
+                Center(
+                  child: _buildMascotArtwork(
+                    maxHeight: 278,
+                    scale: 1.25,
+                    offsetY: -32.0,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 _buildFeaturesList(),
               ],
@@ -1361,35 +1368,68 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           offset: Offset(0, offsetY),
           child: Transform.scale(
             scale: scale,
-            child: Image.asset(
-              'assets/images/user_auth_mascot.png',
-              fit: BoxFit.contain,
+            child: Stack(
+              clipBehavior: Clip.none,
               alignment: Alignment.center,
-              errorBuilder: (context, error, stackTrace) => Container(
-                height: 240,
-                width: 220,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE4FFF0),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFF86EFAC)),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.school_rounded, color: Color(0xFF00B96B), size: 48),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Small Steps\nBig Results!',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: const Color(0xFF064E3B),
-                        fontSize: 16,
+              children: [
+                // True silhouette-hugging blurred purple drop shadow
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Transform.translate(
+                      offset: const Offset(0, 12),
+                      child: ImageFiltered(
+                        imageFilter: ui.ImageFilter.blur(
+                          sigmaX: 16,
+                          sigmaY: 16,
+                        ),
+                        child: ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            Color(0x6E7C3AED),
+                            BlendMode.srcIn,
+                          ),
+                          child: Image.asset(
+                            'assets/images/user_auth_mascot.png',
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          ),
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                // Crisp foreground mascot PNG
+                Image.asset(
+                  'assets/images/user_auth_mascot.png',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    height: 240,
+                    width: 220,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE4FFF0),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFF86EFAC)),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.school_rounded, color: Color(0xFF00B96B), size: 48),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Small Steps\nBig Results!',
+                          textAlign: TextAlign.center,
+                          style: AppTypography.titleMedium.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF064E3B),
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

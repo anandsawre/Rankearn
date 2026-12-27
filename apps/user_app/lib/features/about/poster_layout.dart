@@ -38,242 +38,238 @@ class RankearnPosterScaffold extends StatelessWidget {
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF1F7F4),
+        backgroundColor: Colors.white,
         body: LayoutBuilder(
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 680;
-            final isDesktopFramed = constraints.maxWidth >= 820;
+            final isDesktop = constraints.maxWidth >= 1024;
+            final hPad = isDesktop ? 40.0 : (isWide ? 28.0 : 16.0);
 
-            final sheetBody = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Top Curved Glossy Header + Hero
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              const Color(0xFFECFDF5),
-                              Colors.white.withValues(alpha: 0.94),
-                              Colors.white,
-                            ],
-                          ),
-                        ),
-                      ),
+            Widget constrainContent(Widget child) => Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1600),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: hPad),
+                      child: child,
                     ),
-                    SizedBox(
-                      height: (isDesktopFramed ? 12 : topPad) + 88,
-                      width: double.infinity,
-                      child: CustomPaint(painter: _PosterTopWavePainter()),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            16,
-                            (isDesktopFramed ? 12 : topPad) + 12,
-                            16,
-                            0,
-                          ),
-                          child: Row(
-                            children: [
-                              // Frosted glass back button
-                              Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.40),
-                                    width: 1.2,
-                                  ),
-                                ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  shape: const CircleBorder(),
-                                  child: InkWell(
-                                    onTap: () =>
-                                        Navigator.of(context).maybePop(),
-                                    customBorder: const CircleBorder(),
-                                    child: const Padding(
-                                      padding: EdgeInsets.all(8),
-                                      child: Icon(
-                                        Icons.arrow_back_rounded,
-                                        color: Colors.white,
-                                        size: 20,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              const GlossyIconPod(
-                                icon: Icons.emoji_events_rounded,
-                                gradient: AppGlossyGradients.amber,
-                                color: Color(0xFFF59E0B),
-                                size: 38,
-                                iconSize: 22,
-                                radius: 12,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.baseline,
-                                      textBaseline: TextBaseline.alphabetic,
-                                      children: [
-                                        const Text(
-                                          'Rank',
-                                          style: TextStyle(
-                                            fontFamily: 'Inter',
-                                            fontSize: 22,
-                                            fontWeight: FontWeight.w900,
-                                            color: Colors.white,
-                                            letterSpacing: -0.4,
-                                            height: 1.05,
-                                          ),
-                                        ),
-                                        ShaderMask(
-                                          blendMode: BlendMode.srcIn,
-                                          shaderCallback: (bounds) =>
-                                              const LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: [
-                                              Color(0xFFFFF08A),
-                                              Color(0xFFFACC15),
-                                              Color(0xFFF59E0B),
-                                            ],
-                                          ).createShader(bounds),
-                                          child: const Text(
-                                            'earn',
-                                            style: TextStyle(
-                                              fontFamily: 'Inter',
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w900,
-                                              color: Colors.white,
-                                              letterSpacing: -0.4,
-                                              height: 1.05,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const Text(
-                                      'Learn • Practice • Earn',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontFamily: 'Inter',
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFFD1FAE5),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            isWide ? 28 : 16,
-                            18,
-                            isWide ? 24 : 16,
-                            0,
-                          ),
-                          child: heroContent,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isWide ? 28 : 16,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: bodySections,
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Bottom Curved Glossy Footer
-                SizedBox(
-                  height: footerHeight,
-                  width: double.infinity,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _PosterBottomWavePainter(),
-                        ),
-                      ),
-                      Positioned(
-                        left: isWide ? 28 : 16,
-                        right: isWide ? 28 : 16,
-                        bottom: 18,
-                        child: footerContent,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
+                );
 
             return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.symmetric(
-                vertical: isDesktopFramed ? 24 : 0,
-                horizontal: isDesktopFramed ? 20 : 0,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 800),
-                  child: isDesktopFramed
-                      ? Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(26),
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2.2,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Full-width Top Curved Glossy Header + Hero
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned.fill(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      const Color(0xFFECFDF5),
+                                      Colors.white.withValues(alpha: 0.94),
+                                      Colors.white,
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1F064E3B),
-                                blurRadius: 34,
-                                offset: Offset(0, 14),
+                            SizedBox(
+                              height: topPad + (isDesktop ? 96 : 88),
+                              width: double.infinity,
+                              child: CustomPaint(
+                                painter: _PosterTopWavePainter(),
                               ),
-                              BoxShadow(
-                                color: Color(0x0F182258),
-                                blurRadius: 12,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
-                            child: sheetBody,
-                          ),
-                        )
-                      : ColoredBox(
-                          color: Colors.white,
-                          child: sheetBody,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Center(
+                                  child: ConstrainedBox(
+                                    constraints:
+                                        const BoxConstraints(maxWidth: 1600),
+                                    child: Padding(
+                                      padding: EdgeInsets.fromLTRB(
+                                        hPad,
+                                        topPad + (isDesktop ? 14 : 12),
+                                        hPad,
+                                        0,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          // Frosted glass back button
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.18),
+                                              border: Border.all(
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.40),
+                                                width: 1.2,
+                                              ),
+                                            ),
+                                            child: Material(
+                                              color: Colors.transparent,
+                                              shape: const CircleBorder(),
+                                              child: InkWell(
+                                                onTap: () =>
+                                                    Navigator.of(context)
+                                                        .maybePop(),
+                                                customBorder:
+                                                    const CircleBorder(),
+                                                child: const Padding(
+                                                  padding: EdgeInsets.all(8),
+                                                  child: Icon(
+                                                    Icons.arrow_back_rounded,
+                                                    color: Colors.white,
+                                                    size: 20,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          const GlossyIconPod(
+                                            icon: Icons.emoji_events_rounded,
+                                            gradient: AppGlossyGradients.amber,
+                                            color: Color(0xFFF59E0B),
+                                            size: 38,
+                                            iconSize: 22,
+                                            radius: 12,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .baseline,
+                                                  textBaseline:
+                                                      TextBaseline.alphabetic,
+                                                  children: [
+                                                    const Text(
+                                                      'Rank',
+                                                      style: TextStyle(
+                                                        fontFamily: 'Inter',
+                                                        fontSize: 22,
+                                                        fontWeight:
+                                                            FontWeight.w900,
+                                                        color: Colors.white,
+                                                        letterSpacing: -0.4,
+                                                        height: 1.05,
+                                                      ),
+                                                    ),
+                                                    ShaderMask(
+                                                      blendMode:
+                                                          BlendMode.srcIn,
+                                                      shaderCallback:
+                                                          (bounds) =>
+                                                              const LinearGradient(
+                                                        begin:
+                                                            Alignment.topCenter,
+                                                        end: Alignment
+                                                            .bottomCenter,
+                                                        colors: [
+                                                          Color(0xFFFFF08A),
+                                                          Color(0xFFFACC15),
+                                                          Color(0xFFF59E0B),
+                                                        ],
+                                                      ).createShader(bounds),
+                                                      child: const Text(
+                                                        'earn',
+                                                        style: TextStyle(
+                                                          fontFamily: 'Inter',
+                                                          fontSize: 22,
+                                                          fontWeight:
+                                                              FontWeight.w900,
+                                                          color: Colors.white,
+                                                          letterSpacing: -0.4,
+                                                          height: 1.05,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                const Text(
+                                                  'Learn • Practice • Earn',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontFamily: 'Inter',
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Color(0xFFD1FAE5),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    top: isDesktop ? 22 : 18,
+                                  ),
+                                  child: constrainContent(heroContent),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
+
+                        constrainContent(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: bodySections,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    // Full-width Bottom Curved Glossy Footer
+                    SizedBox(
+                      height: footerHeight,
+                      width: double.infinity,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _PosterBottomWavePainter(),
+                            ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 18,
+                            child: constrainContent(footerContent),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -359,50 +355,59 @@ class PosterSectionDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Expanded(
-          child: Divider(color: Color(0xFFD9E6DF), thickness: 1.2),
-        ),
-        Flexible(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFFBE0), Color(0xFFFEF08A)],
-              ),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white, width: 1.4),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x1FD97706),
-                  blurRadius: 8,
-                  offset: Offset(0, 3),
-                ),
-              ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxPillW = (constraints.maxWidth - 48).clamp(80.0, 460.0);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Expanded(
+              child: Divider(color: Color(0xFFD9E6DF), thickness: 1.2),
             ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: RankearnPosterScaffold.forestText,
-                  letterSpacing: -0.2,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxPillW),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFBE0), Color(0xFFFEF08A)],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white, width: 1.4),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1FD97706),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      color: RankearnPosterScaffold.forestText,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-        const Expanded(
-          child: Divider(color: Color(0xFFD9E6DF), thickness: 1.2),
-        ),
-      ],
+            const Expanded(
+              child: Divider(color: Color(0xFFD9E6DF), thickness: 1.2),
+            ),
+          ],
+        );
+      },
     );
   }
 }
