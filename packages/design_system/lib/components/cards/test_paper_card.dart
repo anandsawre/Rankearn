@@ -29,10 +29,38 @@ class TestPaperCard extends StatelessWidget {
     required this.onTap,
   });
 
+  IconData _resolveSubjectIcon() {
+    final hint = '${categoryLabel ?? ''} $title'.toLowerCase();
+    if (hint.contains('math') || hint.contains('quant') || hint.contains('algebra') || hint.contains('calc')) {
+      return Icons.calculate_rounded;
+    }
+    if (hint.contains('science') ||
+        hint.contains('physic') ||
+        hint.contains('chem') ||
+        hint.contains('bio') ||
+        hint.contains('light')) {
+      return Icons.science_rounded;
+    }
+    if (hint.contains('english') || hint.contains('grammar') || hint.contains('vocab') || hint.contains('hindi')) {
+      return Icons.menu_book_rounded;
+    }
+    if (hint.contains('history') || hint.contains('polity') || hint.contains('gk') || hint.contains('geo')) {
+      return Icons.public_rounded;
+    }
+    if (hint.contains('reason') || hint.contains('logic')) {
+      return Icons.psychology_rounded;
+    }
+    return isFree ? Icons.assignment_rounded : Icons.workspace_premium_rounded;
+  }
+
   @override
   Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 600;
     final accent = isFree ? const Color(0xFF16A34A) : const Color(0xFFD97706);
+    final hasNegative = negativeMarking > 0;
+    final negLabel = hasNegative
+        ? '-${negativeMarking % 1 == 0 ? negativeMarking.toInt() : negativeMarking} Neg'
+        : 'No Neg';
 
     return ThemedCardBackground(
       accentColor: accent,
@@ -47,7 +75,7 @@ class TestPaperCard extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned(
-            top: isFree ? -8 : -6,
+            top: isFree ? -12 : -8,
             right: -6,
             width: isMobile ? 120 : 150,
             height: 92,
@@ -75,9 +103,7 @@ class TestPaperCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   GlossyIconPod(
-                    icon: isFree
-                        ? Icons.calculate_rounded
-                        : Icons.science_rounded,
+                    icon: _resolveSubjectIcon(),
                     gradient: isFree
                         ? AppGlossyGradients.emerald
                         : AppGlossyGradients.amber,
@@ -112,9 +138,9 @@ class TestPaperCard extends StatelessWidget {
                             _buildPill(
                               icon: Icons.layers_rounded,
                               label: testMode.toUpperCase(),
-                              bgColor: accent.withValues(alpha: 0.14),
-                              fgColor: accent,
-                              iconColor: accent,
+                              bgColor: const Color(0xFFEFF6FF),
+                              fgColor: const Color(0xFF1D4ED8),
+                              iconColor: const Color(0xFF2563EB),
                             ),
                             _buildPill(
                               icon: isFree
@@ -135,9 +161,9 @@ class TestPaperCard extends StatelessWidget {
                               _buildPill(
                                 icon: Icons.school_rounded,
                                 label: categoryLabel!,
-                                bgColor: accent.withValues(alpha: 0.14),
-                                fgColor: accent,
-                                iconColor: accent,
+                                bgColor: const Color(0xFFF5F3FF),
+                                fgColor: const Color(0xFF6D28D9),
+                                iconColor: const Color(0xFF7C3AED),
                               ),
                           ],
                         ),
@@ -148,7 +174,7 @@ class TestPaperCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // Bottom White Strip: 3 Two-Line Stats + Gradient Attempt Button
+              // Bottom White Strip: 3 Two-Line Stats + Subtle Dividers + Gradient Attempt Button
               Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: isMobile ? 10 : 12,
@@ -166,20 +192,24 @@ class TestPaperCard extends StatelessWidget {
                       child: Row(
                         children: [
                           _buildTwoLineStat(
-                            Icons.assignment_outlined,
+                            Icons.assignment_rounded,
                             '$totalQuestions Qs',
                             isMobile ? 'Questions' : 'Total Questions',
                             accent,
                           ),
+                          _buildStatDivider(accent),
                           _buildTwoLineStat(
-                            Icons.timer_outlined,
+                            Icons.timer_rounded,
                             '$durationMinutes mins',
                             isMobile ? 'Duration' : 'Time Duration',
                             accent,
                           ),
+                          _buildStatDivider(accent),
                           _buildTwoLineStat(
-                            Icons.trending_up_rounded,
-                            '-${negativeMarking % 1 == 0 ? negativeMarking.toInt() : negativeMarking} Neg',
+                            hasNegative
+                                ? Icons.trending_down_rounded
+                                : Icons.verified_rounded,
+                            negLabel,
                             isMobile ? 'Negative' : 'Negative Marking',
                             accent,
                           ),
@@ -256,6 +286,25 @@ class TestPaperCard extends StatelessWidget {
     );
   }
 
+  Widget _buildStatDivider(Color accent) {
+    return Container(
+      width: 1,
+      height: 26,
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            accent.withValues(alpha: 0.0),
+            accent.withValues(alpha: 0.22),
+            accent.withValues(alpha: 0.0),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildPill({
     required IconData icon,
     required String label,
@@ -308,8 +357,28 @@ class TestPaperCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 17, color: accent),
-          const SizedBox(width: 5),
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.95),
+                  accent.withValues(alpha: 0.14),
+                ],
+              ),
+              border: Border.all(
+                color: accent.withValues(alpha: 0.18),
+                width: 1.0,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 14.5, color: accent),
+          ),
+          const SizedBox(width: 6),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
