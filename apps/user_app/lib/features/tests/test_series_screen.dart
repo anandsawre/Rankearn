@@ -818,10 +818,6 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
                       // 4. Filtered Tests Catalog List (Recommended Tests)
                       _buildFilteredCatalogSection(),
-                      const SizedBox(height: 20),
-
-                      // 7. Bottom Promotional Banners ("Create Your Own Test")
-                      _buildPromotionalBanners(isDesktop, isTablet),
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -887,10 +883,6 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
               // 5. Filtered Tests Catalog List (Recommended Tests)
               _buildFilteredCatalogSection(),
-              const SizedBox(height: 18),
-
-              // 8. Bottom Promotional Banners
-              _buildPromotionalBanners(isDesktop, isTablet),
               const SizedBox(height: 18),
 
               // 9. Today's Goal
@@ -1318,7 +1310,65 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        // Action 3: Latest Test Result (General Science)
+        // Action 3: Create Your Own Test (moved right below 1v1 Quiz Battle)
+        InkWell(
+          onTap: _showCreateYourOwnTestDialog,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 18,
+              accent: const Color(0xFF10B981),
+              topAlpha: 26,
+            ),
+            child: Row(
+              children: [
+                const GlossyIconPod(
+                  icon: Icons.edit_note_rounded,
+                  gradient: AppGlossyGradients.emerald,
+                  color: Color(0xFF10B981),
+                  size: 40,
+                  iconSize: 22,
+                  circle: true,
+                  showShadow: false,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      Text(
+                        'Create Your Own Test',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Choose topics, set questions & practice',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Color(0xFF10B981),
+                  size: 22,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        // Action 4: Latest Test Result (General Science)
         InkWell(
           onTap: () {
             if (widget.onViewLastResult != null) {
@@ -1411,38 +1461,77 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
         if (_upcomingAndLiveTests.isEmpty)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+            decoration: AppGlossyDecorations.porcelainCard(
+              radius: 22,
+              accent: const Color(0xFF2563EB),
+              borderWidth: 2.0,
+              topAlpha: 20,
             ),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.event_available_rounded,
-                  size: 36,
-                  color: Colors.blue.shade300,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'No Live or Upcoming Tests Right Now',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Positioned.fill(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.42,
+                      opacity: 0.28,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Scheduled tournaments and live contests will appear here.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade600,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 28,
+                      horizontal: 20,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF2563EB).withValues(
+                              alpha: 0.09,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: const GlossyIconPod(
+                            icon: Icons.event_available_rounded,
+                            gradient: AppGlossyGradients.blue,
+                            color: Color(0xFF2563EB),
+                            size: 52,
+                            iconSize: 27,
+                            radius: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'No Live or Upcoming Tests Right Now',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: AppGlossyColors.navyHeading,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'Scheduled tournaments and live contests will appear here.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppGlossyColors.navyBody,
+                            height: 1.35,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+                ],
+              ),
             ),
           )
         else
@@ -1592,17 +1681,6 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
           widget.onOpenLeaderboard!();
         }
       },
-    );
-  }
-
-  // --- 6. Promotional Banners ---
-  Widget _buildPromotionalBanners(bool isDesktop, bool isTablet) {
-    return TestPromoCard(
-      title: 'Create Your Own Test',
-      description: 'Choose topics, set questions and practice.',
-      ctaText: 'Create',
-      isDarkPurple: false,
-      onCtaPressed: _showCreateYourOwnTestDialog,
     );
   }
 

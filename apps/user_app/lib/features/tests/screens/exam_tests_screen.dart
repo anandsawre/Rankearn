@@ -717,57 +717,103 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
 
   // --- Exam Preparation Highlights ---
   Widget _buildExamHighlights({required bool isDesktop}) {
+    final tiles = [
+      _buildHighlightTile(
+        title: 'Start with Mock Tests',
+        desc:
+            'Simulate real exam timings, negative marking, and evaluate your percentile.',
+        icon: Icons.timer_rounded,
+        color: const Color(0xFF10B981),
+      ),
+      _buildHighlightTile(
+        title: 'Master Weak Sections',
+        desc:
+            'Take Sectional Tests to drill deep into specific subjects and concepts.',
+        icon: Icons.auto_stories_rounded,
+        color: const Color(0xFF2563EB),
+      ),
+      _buildHighlightTile(
+        title: 'Solve Official PYQs',
+        desc:
+            'Get familiar with previous year question papers and repeated question patterns.',
+        icon: Icons.history_edu_rounded,
+        color: const Color(0xFF9333EA),
+      ),
+    ];
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 22,
+        accent: const Color(0xFFF59E0B),
+        borderWidth: 2.0,
+        topAlpha: 18,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(Icons.stars_rounded, color: Color(0xFFF59E0B), size: 20),
-              SizedBox(width: 8),
-              Text(
-                'How to Prepare Effectively',
-                style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.textPrimary,
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.36, opacity: 0.24),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      GlossyIconPod(
+                        icon: Icons.stars_rounded,
+                        gradient: AppGlossyGradients.amber,
+                        color: Color(0xFFF59E0B),
+                        size: 32,
+                        iconSize: 18,
+                        radius: 10,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'How to Prepare Effectively',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: AppGlossyColors.navyHeading,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  if (isDesktop)
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: tiles[0]),
+                          const SizedBox(width: 14),
+                          Expanded(child: tiles[1]),
+                          const SizedBox(width: 14),
+                          Expanded(child: tiles[2]),
+                        ],
+                      ),
+                    )
+                  else
+                    Column(
+                      children: [
+                        tiles[0],
+                        const SizedBox(height: 12),
+                        tiles[1],
+                        const SizedBox(height: 12),
+                        tiles[2],
+                      ],
+                    ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 16,
-            runSpacing: 14,
-            children: [
-              _buildHighlightTile(
-                title: 'Start with Mock Tests',
-                desc: 'Simulate real exam timings, negative marking, and evaluate your percentile.',
-                icon: Icons.timer_outlined,
-                color: const Color(0xFF10B981),
-              ),
-              _buildHighlightTile(
-                title: 'Master Weak Sections',
-                desc: 'Take Sectional Tests to drill deep into specific subjects and concepts.',
-                icon: Icons.auto_stories_outlined,
-                color: const Color(0xFF2563EB),
-              ),
-              _buildHighlightTile(
-                title: 'Solve Official PYQs',
-                desc: 'Get familiar with previous year question papers and repeated question patterns.',
-                icon: Icons.history_edu_rounded,
-                color: const Color(0xFF9333EA),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -778,46 +824,70 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
     required IconData icon,
     required Color color,
   }) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 240, maxWidth: 360),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: AppGlossyGradients.tintedPorcelain(color, topAlpha: 22),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white, width: 1.6),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.12),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+          const BoxShadow(
+            color: Color(0x0A182258),
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: color.withAlpha(25),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: color, size: 18),
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.28),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
+                  GlossyIconPod(
+                    icon: icon,
+                    gradient: AppGlossyGradients.glossyFromColor(color),
+                    color: color,
+                    size: 38,
+                    iconSize: 19,
+                    radius: 12,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    desc,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: AppColors.textSecondary,
-                      height: 1.4,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppGlossyColors.navyHeading,
+                            letterSpacing: -0.1,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          desc,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppGlossyColors.navyBody,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
