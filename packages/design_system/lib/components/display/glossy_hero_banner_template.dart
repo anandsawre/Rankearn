@@ -492,8 +492,8 @@ class _MobileArtboard extends StatelessWidget {
     final extra = (virtualHeight - 420.0).clamp(0.0, 540.0);
     final t = (extra / 240.0).clamp(0.0, 1.0);
 
-    final cardsBottom = virtualHeight * 0.085 + 12 * t;
-    final cardsTop = virtualHeight - cardsBottom - 186;
+    final cardsBottom = virtualHeight * 0.085 + 10 * t;
+    final cardsTop = virtualHeight - cardsBottom - 244;
     final studentHeight = (virtualHeight * 0.98).clamp(416.0, 680.0);
     final studentWidth = studentHeight * (1297 / 1213) * 0.88;
     final studentLeft = -92.0 - 18.0 * t;
@@ -609,9 +609,9 @@ class _MobileArtboard extends StatelessWidget {
                   ),
 
                   Positioned(
-                    left: 995,
-                    top: (cardsTop - 340 - 20 * t).clamp(8.0, virtualHeight),
-                    width: 480,
+                    left: 976,
+                    top: (cardsTop - 328 - 10 * t).clamp(6.0, virtualHeight),
+                    width: 530,
                     height: 410,
                     child: IgnorePointer(
                       child: CustomPaint(
@@ -622,12 +622,12 @@ class _MobileArtboard extends StatelessWidget {
                     ),
                   ),
 
-                  // Center copy stack cleanly balanced between student and right cards
+                  // Center copy stack (bigger & crisp; student PNG stays put)
                   Positioned(
-                    left: 382,
-                    top: 24 + 28 * t,
+                    left: 368,
+                    top: 20 + 16 * t,
                     width: 558,
-                    bottom: 34 + 34 * t,
+                    bottom: 24 + 18 * t,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.center,
@@ -642,15 +642,15 @@ class _MobileArtboard extends StatelessWidget {
                                 badge: config.badge!,
                                 scale: 0.96 + 0.14 * t,
                               ),
-                              SizedBox(height: 14 + 12 * t),
+                              SizedBox(height: 12 + 10 * t),
                             ],
                             _HeadlineRow(
                               leadingText: config.leadingText,
                               pillText: config.pillText,
                               fontSize:
-                                  config.desktopHeadlineFontSize + 10 * t,
+                                  config.desktopHeadlineFontSize + 16 * t,
                             ),
-                            SizedBox(height: 26 + 14 * t),
+                            SizedBox(height: 20 + 10 * t),
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
@@ -658,19 +658,19 @@ class _MobileArtboard extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
                                 style: TextStyle(
-                                  fontSize: 24.5 + 8.5 * t,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 27.0 + 12.0 * t,
+                                  fontWeight: FontWeight.w800,
                                   color: const Color(0xFF161042),
                                   letterSpacing: -0.25,
-                                  height: 1.28,
+                                  height: 1.24,
                                 ),
                               ),
                             ),
                             if (config.showCta) ...[
-                              SizedBox(height: 28 + 16 * t),
+                              SizedBox(height: 22 + 12 * t),
                               SizedBox(
-                                width: 492 + 52 * t,
-                                height: 112 + 18 * t,
+                                width: 516 + 38 * t,
+                                height: 120 + 26 * t,
                                 child: FittedBox(
                                   fit: BoxFit.contain,
                                   child: SizedBox(
@@ -679,7 +679,7 @@ class _MobileArtboard extends StatelessWidget {
                                     child: _GoldenHeroCtaButton(
                                       label: config.ctaLabel,
                                       fontSize:
-                                          config.desktopCtaFontSize + 4 * t,
+                                          config.desktopCtaFontSize + 6 * t,
                                       onTap: config.onCtaTap,
                                     ),
                                   ),
@@ -696,6 +696,7 @@ class _MobileArtboard extends StatelessWidget {
                     top: cardsTop,
                     onTap: config.onCtaTap,
                     cards: config.cards,
+                    isMobile: true,
                   ),
                 ],
               ),
@@ -725,39 +726,79 @@ List<Widget> _buildFeatureCards({
   required double top,
   required List<GlossyHeroFeatureCardData> cards,
   VoidCallback? onTap,
+  bool isMobile = false,
 }) {
-  const configs = [
-    (
-      left: 970.0,
-      width: 158.0,
-      boxW: 170.0,
-      skewDeg: -5.5,
-      faceColors: [Color(0xFFFFFFFF), Color(0xFFFFEEF6), Color(0xFFFFC4DF)],
-      edgeColors: [Color(0xFFFF7AB8), Color(0xFFF22985), Color(0xFFC4085C)],
-      sqColors: [Color(0xFFFF6EB6), Color(0xFFF0147F), Color(0xFFB80458)],
-      sqStroke: Color(0xFFFFAAD4),
-    ),
-    (
-      left: 1152.0,
-      width: 158.0,
-      boxW: 170.0,
-      skewDeg: -1.4,
-      faceColors: [Color(0xFFFFFFFF), Color(0xFFEAF6FF), Color(0xFFB8DDFF)],
-      edgeColors: [Color(0xFF7EC4FF), Color(0xFF3B82F6), Color(0xFF1D4ED8)],
-      sqColors: [Color(0xFFFFE347), Color(0xFFFF9408), Color(0xFFDB5000)],
-      sqStroke: Color(0xFFFFE880),
-    ),
-    (
-      left: 1334.0,
-      width: 162.0,
-      boxW: 174.0,
-      skewDeg: 2.2,
-      faceColors: [Color(0xFFFFFEF5), Color(0xFFFFF4C4), Color(0xFFFFE082)],
-      edgeColors: [Color(0xFFFFD54F), Color(0xFFF59E0B), Color(0xFFC26200)],
-      sqColors: [Color(0xFFFFEA4D), Color(0xFFF79F00), Color(0xFFCF6400)],
-      sqStroke: Color(0xFFFFF09C),
-    ),
-  ];
+  final configs = isMobile
+      ? const [
+          (
+            left: 944.0,
+            width: 192.0,
+            height: 244.0,
+            boxW: 174.0,
+            skewDeg: -5.5,
+            faceColors: [Color(0xFFFFFFFF), Color(0xFFFFEEF6), Color(0xFFFFC4DF)],
+            edgeColors: [Color(0xFFFF7AB8), Color(0xFFF22985), Color(0xFFC4085C)],
+            sqColors: [Color(0xFFFF6EB6), Color(0xFFF0147F), Color(0xFFB80458)],
+            sqStroke: Color(0xFFFFAAD4),
+          ),
+          (
+            left: 1144.0,
+            width: 192.0,
+            height: 244.0,
+            boxW: 174.0,
+            skewDeg: -1.4,
+            faceColors: [Color(0xFFFFFFFF), Color(0xFFEAF6FF), Color(0xFFB8DDFF)],
+            edgeColors: [Color(0xFF7EC4FF), Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+            sqColors: [Color(0xFFFFE347), Color(0xFFFF9408), Color(0xFFDB5000)],
+            sqStroke: Color(0xFFFFE880),
+          ),
+          (
+            left: 1344.0,
+            width: 196.0,
+            height: 244.0,
+            boxW: 178.0,
+            skewDeg: 2.2,
+            faceColors: [Color(0xFFFFFEF5), Color(0xFFFFF4C4), Color(0xFFFFE082)],
+            edgeColors: [Color(0xFFFFD54F), Color(0xFFF59E0B), Color(0xFFC26200)],
+            sqColors: [Color(0xFFFFEA4D), Color(0xFFF79F00), Color(0xFFCF6400)],
+            sqStroke: Color(0xFFFFF09C),
+          ),
+        ]
+      : const [
+          (
+            left: 970.0,
+            width: 158.0,
+            height: 186.0,
+            boxW: 170.0,
+            skewDeg: -5.5,
+            faceColors: [Color(0xFFFFFFFF), Color(0xFFFFEEF6), Color(0xFFFFC4DF)],
+            edgeColors: [Color(0xFFFF7AB8), Color(0xFFF22985), Color(0xFFC4085C)],
+            sqColors: [Color(0xFFFF6EB6), Color(0xFFF0147F), Color(0xFFB80458)],
+            sqStroke: Color(0xFFFFAAD4),
+          ),
+          (
+            left: 1152.0,
+            width: 158.0,
+            height: 186.0,
+            boxW: 170.0,
+            skewDeg: -1.4,
+            faceColors: [Color(0xFFFFFFFF), Color(0xFFEAF6FF), Color(0xFFB8DDFF)],
+            edgeColors: [Color(0xFF7EC4FF), Color(0xFF3B82F6), Color(0xFF1D4ED8)],
+            sqColors: [Color(0xFFFFE347), Color(0xFFFF9408), Color(0xFFDB5000)],
+            sqStroke: Color(0xFFFFE880),
+          ),
+          (
+            left: 1334.0,
+            width: 162.0,
+            height: 186.0,
+            boxW: 174.0,
+            skewDeg: 2.2,
+            faceColors: [Color(0xFFFFFEF5), Color(0xFFFFF4C4), Color(0xFFFFE082)],
+            edgeColors: [Color(0xFFFFD54F), Color(0xFFF59E0B), Color(0xFFC26200)],
+            sqColors: [Color(0xFFFFEA4D), Color(0xFFF79F00), Color(0xFFCF6400)],
+            sqStroke: Color(0xFFFFF09C),
+          ),
+        ];
 
   return List.generate(3, (i) {
     final c = configs[i];
@@ -766,7 +807,7 @@ List<Widget> _buildFeatureCards({
       left: c.left,
       top: top,
       width: c.width,
-      height: 186,
+      height: c.height,
       child: FittedBox(
         fit: BoxFit.contain,
         child: SizedBox(
@@ -782,6 +823,7 @@ List<Widget> _buildFeatureCards({
             sqStroke: c.sqStroke,
             icon: item.icon,
             onTap: onTap,
+            fontSize: isMobile ? 27 : 22,
           ),
         ),
       ),
@@ -1249,6 +1291,7 @@ class _FeatureCard3D extends StatelessWidget {
   final Color sqStroke;
   final IconData icon;
   final VoidCallback? onTap;
+  final double fontSize;
 
   const _FeatureCard3D({
     required this.line1,
@@ -1260,6 +1303,7 @@ class _FeatureCard3D extends StatelessWidget {
     required this.sqStroke,
     required this.icon,
     this.onTap,
+    this.fontSize = 22,
   });
 
   @override
@@ -1369,27 +1413,33 @@ class _FeatureCard3D extends StatelessWidget {
                               alignment: Alignment.center,
                               child: Icon(icon, color: Colors.white, size: 40),
                             ),
-                            const SizedBox(height: 16),
-                            Text(
-                              line1,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF140D40),
-                                height: 1.05,
-                                letterSpacing: -0.4,
+                            const SizedBox(height: 12),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                line1,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: fontSize,
+                                  fontWeight: FontWeight.w900,
+                                  color: const Color(0xFF140D40),
+                                  height: 1.05,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
                             ),
-                            Text(
-                              line2,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF140D40),
-                                height: 1.12,
-                                letterSpacing: -0.4,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                line2,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: fontSize,
+                                  fontWeight: FontWeight.w900,
+                                  color: const Color(0xFF140D40),
+                                  height: 1.12,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
                             ),
                           ],
