@@ -217,13 +217,31 @@ class _ResultsDashboardHeroState extends State<ResultsDashboardHero>
           percentileText: _percentileText,
         ),
 
-        // 3. Center Frosted Wheel Card (x: 546 .. 1082, y: 16 .. 544)
+        // Left Vertical Separator
+        Positioned(
+          left: 531.5 * s,
+          top: 34 * s,
+          width: 3 * s,
+          height: 492 * s,
+          child: _buildVerticalSeparator(s: s),
+        ),
+
+        // 3. Center 3D Ribbon Wheel (no card wrapper, floating directly on canvas)
         Positioned(
           left: 546 * s,
           top: 16 * s,
           width: 536 * s,
           height: 528 * s,
           child: _buildCenterWheelCard(s: s, r: r),
+        ),
+
+        // Right Vertical Separator
+        Positioned(
+          left: 1094.5 * s,
+          top: 34 * s,
+          width: 3 * s,
+          height: 492 * s,
+          child: _buildVerticalSeparator(s: s),
         ),
 
         // 4. Right Column (x: 1110 .. 1598)
@@ -608,37 +626,54 @@ class _ResultsDashboardHeroState extends State<ResultsDashboardHero>
     );
   }
 
+  Widget _buildVerticalSeparator({required double s}) {
+    return Row(
+      children: [
+        Container(
+          width: 1.8 * s,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2 * s),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0x00B8C7E6),
+                Color(0xCCB4C5E6),
+                Color(0xFFB8C9E8),
+                Color(0xCCB4C5E6),
+                Color(0x00B8C7E6),
+              ],
+              stops: [0.0, 0.14, 0.5, 0.86, 1.0],
+            ),
+          ),
+        ),
+        Container(
+          width: 1.2 * s,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2 * s),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0x00FFFFFF),
+                Color(0xBFFFFFFF),
+                Color(0xD9FFFFFF),
+                Color(0xBFFFFFFF),
+                Color(0x00FFFFFF),
+              ],
+              stops: [0.0, 0.14, 0.5, 0.86, 1.0],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildCenterWheelCard({
     required double s,
     required TestResultModel r,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22 * s),
-        gradient: const RadialGradient(
-          center: Alignment(0.0, -0.72),
-          radius: 1.38,
-          colors: [
-            Color(0xFFFFF2FC),
-            Color(0xFFFFFAFE),
-            Color(0xFFFFFFFF),
-          ],
-          stops: [0.0, 0.48, 1.0],
-        ),
-        border: Border.all(color: Colors.white, width: 2.2 * s),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0x2427346D),
-            blurRadius: 24 * s,
-            offset: Offset(0, 10 * s),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20 * s),
-        child: ResultRibbonHero(result: r, embedded: true),
-      ),
-    );
+    return ResultRibbonHero(result: r, embedded: true);
   }
 
   Widget _buildDesktopRightColumn({
@@ -832,28 +867,11 @@ class _ResultsDashboardHeroState extends State<ResultsDashboardHero>
           ),
           const SizedBox(height: 12),
 
-          // Centered 6-Slice 3D Circular Ribbon Wheel (previous design)
+          // Centered 6-Slice 3D Circular Ribbon Wheel (no card wrapper)
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 360),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: Colors.white,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x1627346D),
-                      blurRadius: 16,
-                      offset: Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: ResultRibbonHero(result: r, embedded: true),
-                ),
-              ),
+              child: ResultRibbonHero(result: r, embedded: true),
             ),
           ),
           const SizedBox(height: 12),
