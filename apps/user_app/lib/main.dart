@@ -21,6 +21,7 @@ import 'features/leaderboard/leaderboard_screen.dart';
 import 'features/tournament/screens/tournament_screen.dart';
 import 'features/notifications/web_notification_helper.dart';
 import 'features/notifications/in_app_notification_dialog.dart';
+import 'features/common/exit_app_modal.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/about/about_us_screen.dart';
 import 'features/about/contact_us_screen.dart';
@@ -1539,94 +1540,7 @@ class _UserAppShellState extends State<UserAppShell> {
     if (_isExitDialogOpen || !mounted) return;
     _isExitDialogOpen = true;
     try {
-      final shouldExit = await showDialog<bool>(
-        context: context,
-        barrierDismissible: true,
-        builder: (dialogCtx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: AppRadii.borderLg),
-          backgroundColor: Colors.white,
-          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-          contentPadding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
-          actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.adminDangerLight,
-                  borderRadius: AppRadii.borderMd,
-                ),
-                child: const Icon(
-                  Icons.exit_to_app_rounded,
-                  color: AppColors.adminDanger,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'Exit Rankearn?',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: const Text(
-            'Are you sure you want to close the app?',
-            style: TextStyle(
-              fontSize: 13.5,
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          actions: [
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textSecondary,
-                      side: const BorderSide(color: AppColors.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppRadii.borderSm,
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: () => Navigator.of(dialogCtx).pop(false),
-                    child: const Text(
-                      'Stay',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.adminDanger,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppRadii.borderSm,
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: () => Navigator.of(dialogCtx).pop(true),
-                    child: const Text(
-                      'Exit App',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
+      final shouldExit = await ExitAppModal.show(context);
       if (shouldExit == true) {
         await SystemNavigator.pop();
       }
