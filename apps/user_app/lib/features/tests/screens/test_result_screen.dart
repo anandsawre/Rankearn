@@ -3,6 +3,7 @@ import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 import '../widgets/test_result_widgets.dart';
 import '../widgets/results_dashboard_hero.dart';
+import '../score_card/score_card_preview_modal.dart';
 import 'answer_review_screen.dart';
 
 /// Test Result Screen - Responsive Desktop & Mobile UI
@@ -95,6 +96,10 @@ class _TestResultScreenState extends State<TestResultScreen> {
                       result: widget.result,
                       onReviewAnswers: () => _openAnswerReview(0),
                     ),
+                    const SizedBox(height: 16),
+
+                    // 1b. Glossy Score Card Preview & HD Download Strip
+                    _buildScoreCardBanner(isDesktop: isDesktop),
                     const SizedBox(height: 16),
 
                     // 2. Interactive Analysis Navigation Tabs
@@ -476,6 +481,205 @@ class _TestResultScreenState extends State<TestResultScreen> {
             valueColor: const Color(0xFF00B96B),
           ),
         ],
+      ),
+    );
+  }
+
+  void _openScoreCardPreview() {
+    ScoreCardPreviewModal.show(
+      context: context,
+      result: widget.result,
+      profile: widget.userProfile,
+    );
+  }
+
+  Widget _buildScoreCardBanner({required bool isDesktop}) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFFFF), Color(0xFFFAF6FF), Color(0xFFF0E8FF)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x215B21B6),
+            blurRadius: 18,
+            offset: Offset(0, 7),
+          ),
+          BoxShadow(
+            color: Color(0x0D182258),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 22 : 16,
+        vertical: isDesktop ? 16 : 14,
+      ),
+      child: isDesktop
+          ? Row(
+              children: [
+                _buildScoreCardIconPod(),
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Your Rankearn Score Card is Ready!',
+                        style: TextStyle(
+                          color: Color(0xFF0E1B42),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'Preview your 9:16 portrait score card and download it in crisp 1080 × 1920 HD PNG.',
+                        style: TextStyle(
+                          color: Color(0xFF56658A),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                _buildScoreCardButton(),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _buildScoreCardIconPod(),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Your Score Card is Ready!',
+                            style: TextStyle(
+                              color: Color(0xFF0E1B42),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Preview & download in 1080 × 1920 HD PNG',
+                            style: TextStyle(
+                              color: Color(0xFF56658A),
+                              fontSize: 12.2,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: _buildScoreCardButton(),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildScoreCardIconPod() {
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF9333EA), Color(0xFF5D11C4)],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.72),
+          width: 1.5,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x456D28D9),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.workspace_premium_rounded,
+        color: Color(0xFFFFE566),
+        size: 26,
+      ),
+    );
+  }
+
+  Widget _buildScoreCardButton() {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: _openScoreCardPreview,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF8B2CF5), Color(0xFF5D11C4)],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.55),
+              width: 1.4,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x425D11C4),
+                blurRadius: 14,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.download_rounded,
+                color: Colors.white,
+                size: 19,
+              ),
+              SizedBox(width: 8),
+              Text(
+                'Score Card',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.1,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
