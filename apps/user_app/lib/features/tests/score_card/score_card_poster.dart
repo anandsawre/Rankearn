@@ -1061,10 +1061,10 @@ void _paintProfileSection(Canvas canvas, ScoreCardData data) {
 // LAYER 6: TROPHY + PURPLE LAURELS + "YOUR RANK" + 3D "1st" RIBBON
 // =============================================================================
 void _paintRankSection(Canvas canvas, String rankText) {
-  _drawPurpleLaurel(canvas, 335, 862, mirror: false);
-  _drawPurpleLaurel(canvas, 335, 862, mirror: true);
-  _drawGoldenTrophy(canvas, 335, 870, scale: 1.38);
-  _drawGoldenBursts(canvas, 444, 782, scale: 1.0, rotDeg: -8);
+  _drawPurpleLaurel(canvas, 300, 862, mirror: false);
+  _drawPurpleLaurel(canvas, 300, 862, mirror: true);
+  _drawGoldenTrophy(canvas, 300, 870, scale: 1.38);
+  _drawGoldenBursts(canvas, 409, 782, scale: 1.0, rotDeg: -8);
 
   // "Your Rank" lavender pill
   final rankPill = RRect.fromRectAndRadius(const Rect.fromLTWH(574, 766, 314, 68), const Radius.circular(34));
