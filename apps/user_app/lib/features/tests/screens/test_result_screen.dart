@@ -132,35 +132,37 @@ class _TestResultScreenState extends State<TestResultScreen> {
   // Section 4: Desktop 3-Column Responsive Analysis Grid
   // ==========================================================================
   Widget _buildDesktopMainAnalysisGrid() {
-    // When specific tabs are chosen, we still keep the balanced 3-column layout
-    // but highlight or adapt the middle/right content!
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Left Column: Question-wise Analysis (Numbered Grid 1 to 50)
-        Expanded(
-          flex: 4,
-          child: QuestionAnalysisGrid(
-            questions: widget.result.questionItems,
-            onQuestionTap: (index) => _openAnswerReview(index),
+    // Keep all 3 desktop cards aligned to the exact same crisp bottom edge
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Left Column: Question-wise Analysis (Numbered Grid 1 to 50)
+          Expanded(
+            flex: 4,
+            child: QuestionAnalysisGrid(
+              questions: widget.result.questionItems,
+              onQuestionTap: (index) => _openAnswerReview(index),
+            ),
           ),
-        ),
-        const SizedBox(width: 16),
+          const SizedBox(width: 16),
 
-        // Middle Column: Subject-wise Performance (or Tab-Specific Deep Dive)
-        Expanded(flex: 4, child: _buildMiddleAnalysisColumn()),
-        const SizedBox(width: 16),
+          // Middle Column: Subject-wise Performance (or Tab-Specific Deep Dive)
+          Expanded(flex: 4, child: _buildMiddleAnalysisColumn()),
+          const SizedBox(width: 16),
 
-        // Right Column: Performance Insights Card
-        Expanded(
-          flex: 3,
-          child: PerformanceInsightCard(
-            insights: widget.result.insights,
-            onPracticeAgain: widget.onPracticeAgain ?? _handleBack,
-            onMoreTests: widget.onMoreTests ?? _handleBack,
+          // Right Column: Performance Insights Card
+          Expanded(
+            flex: 3,
+            child: PerformanceInsightCard(
+              insights: widget.result.insights,
+              onPracticeAgain: widget.onPracticeAgain ?? _handleBack,
+              onMoreTests: widget.onMoreTests ?? _handleBack,
+              expandHeight: true,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -256,30 +258,10 @@ class _TestResultScreenState extends State<TestResultScreen> {
         children: [
           Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF1DB8FF), Color(0xFF0677E8)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x3D0677E8),
-                      blurRadius: 8,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.schedule_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
+              _buildHeaderIconPod(
+                icon: Icons.schedule_rounded,
+                colors: const [Color(0xFF2CC5FF), Color(0xFF0677E8)],
+                shadowColor: const Color(0x3D0677E8),
               ),
               const SizedBox(width: 12),
               const Expanded(
@@ -301,13 +283,35 @@ class _TestResultScreenState extends State<TestResultScreen> {
           _buildStatRow(
             'Total Exam Duration',
             '${widget.result.totalDurationSeconds ~/ 60} mins',
+            icon: Icons.timer_rounded,
+            podColors: const [Color(0xFF2CC5FF), Color(0xFF0677E8)],
+            washColor: const Color(0x80E0F2FE),
           ),
-          const Divider(height: 16, color: Color(0xFFE2ECFA)),
-          _buildStatRow('Your Total Time', widget.result.formattedTimeTaken),
-          const Divider(height: 16, color: Color(0xFFE2ECFA)),
-          _buildStatRow('Average Time / Question', '${avgTimePerQ}s'),
-          const Divider(height: 16, color: Color(0xFFE2ECFA)),
-          _buildStatRow('Pacing Rating', 'Fast & Accurate (Top 5%)'),
+          const SizedBox(height: 10),
+          _buildStatRow(
+            'Your Total Time',
+            widget.result.formattedTimeTaken,
+            icon: Icons.hourglass_bottom_rounded,
+            podColors: const [Color(0xFFC342FF), Color(0xFF771DE0)],
+            washColor: const Color(0x80F3E8FF),
+          ),
+          const SizedBox(height: 10),
+          _buildStatRow(
+            'Average Time / Question',
+            '${avgTimePerQ}s',
+            icon: Icons.speed_rounded,
+            podColors: const [Color(0xFFFFC124), Color(0xFFEE6100)],
+            washColor: const Color(0x80FFEDD5),
+          ),
+          const SizedBox(height: 10),
+          _buildStatRow(
+            'Pacing Rating',
+            'Fast & Accurate (Top 5%)',
+            icon: Icons.bolt_rounded,
+            podColors: const [Color(0xFF6CE824), Color(0xFF19960B)],
+            washColor: const Color(0x80DCFCE7),
+            valueColor: const Color(0xFF0F7A13),
+          ),
         ],
       ),
     );
@@ -342,30 +346,10 @@ class _TestResultScreenState extends State<TestResultScreen> {
         children: [
           Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFFFD524), Color(0xFFF57C08)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x40D97706),
-                      blurRadius: 8,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.emoji_events_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
+              _buildHeaderIconPod(
+                icon: Icons.emoji_events_rounded,
+                colors: const [Color(0xFFFFDE3B), Color(0xFFF57C08)],
+                shadowColor: const Color(0x40D97706),
               ),
               const SizedBox(width: 12),
               const Expanded(
@@ -384,19 +368,37 @@ class _TestResultScreenState extends State<TestResultScreen> {
           ),
           const SizedBox(height: 16),
 
-          _buildStatRow('Leaderboard Rank', widget.result.formattedRank),
-          const Divider(height: 16, color: Color(0xFFE2ECFA)),
-          _buildStatRow('Percentile Standing', 'Top 1.2% Aspirants'),
-          const Divider(height: 16, color: Color(0xFFE2ECFA)),
+          _buildStatRow(
+            'Leaderboard Rank',
+            widget.result.formattedRank,
+            icon: Icons.leaderboard_rounded,
+            podColors: const [Color(0xFFFFC124), Color(0xFFEE6100)],
+            washColor: const Color(0x80FFEDD5),
+          ),
+          const SizedBox(height: 10),
+          _buildStatRow(
+            'Percentile Standing',
+            'Top 1.2% Aspirants',
+            icon: Icons.trending_up_rounded,
+            podColors: const [Color(0xFFC342FF), Color(0xFF771DE0)],
+            washColor: const Color(0x80F3E8FF),
+          ),
+          const SizedBox(height: 10),
           _buildStatRow(
             'Class Average Score',
             '${widget.result.classAverageScore.toInt()} / ${widget.result.maxScore.toInt()}',
+            icon: Icons.groups_rounded,
+            podColors: const [Color(0xFF2CC5FF), Color(0xFF0677E8)],
+            washColor: const Color(0x80E0F2FE),
           ),
-          const Divider(height: 16, color: Color(0xFFE2ECFA)),
+          const SizedBox(height: 10),
           _buildStatRow(
             'Coins Earned For Test',
             '+${widget.result.coinsEarned} Coins',
-            valueColor: const Color(0xFF00B96B),
+            icon: Icons.monetization_on_rounded,
+            podColors: const [Color(0xFF6CE824), Color(0xFF19960B)],
+            washColor: const Color(0x80DCFCE7),
+            valueColor: const Color(0xFF0F7A13),
           ),
         ],
       ),
@@ -525,11 +527,11 @@ class _TestResultScreenState extends State<TestResultScreen> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF9333EA), Color(0xFF5D11C4)],
+          colors: [Color(0xFFA855F7), Color(0xFF7E22CE), Color(0xFF5D11C4)],
         ),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.72),
+          color: Colors.white.withValues(alpha: 0.78),
           width: 1.5,
         ),
         boxShadow: const [
@@ -540,95 +542,291 @@ class _TestResultScreenState extends State<TestResultScreen> {
           ),
         ],
       ),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.workspace_premium_rounded,
-        color: Color(0xFFFFE566),
-        size: 26,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12.5),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 20,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.42),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Icon(
+              Icons.workspace_premium_rounded,
+              color: Color(0xFFFFE566),
+              size: 26,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildScoreCardButton() {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _openScoreCardPreview,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF8B2CF5), Color(0xFF5D11C4)],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.55),
-              width: 1.4,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x425D11C4),
-                blurRadius: 14,
-                offset: Offset(0, 6),
-              ),
-            ],
+    final radius = BorderRadius.circular(16);
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF9E3BFF), Color(0xFF7A22E6), Color(0xFF5D11C4)],
+        ),
+        borderRadius: radius,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.62),
+          width: 1.4,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x425D11C4),
+            blurRadius: 14,
+            offset: Offset(0, 6),
           ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.download_rounded,
-                color: Colors.white,
-                size: 19,
-              ),
-              SizedBox(width: 8),
-              Text(
-                'Score Card',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.1,
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: _openScoreCardPreview,
+          borderRadius: radius,
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 20,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.34),
+                            Colors.white.withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.download_rounded,
+                        color: Colors.white,
+                        size: 19,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Score Card',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStatRow(String label, String value, {Color? valueColor}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xFF586B9B),
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+  Widget _buildHeaderIconPod({
+    required IconData icon,
+    required List<Color> colors,
+    required Color shadowColor,
+  }) {
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: colors,
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.68),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: shadowColor,
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 16,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.46),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Icon(icon, color: Colors.white, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatRow(
+    String label,
+    String value, {
+    required IconData icon,
+    required List<Color> podColors,
+    required Color washColor,
+    Color? valueColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: const Alignment(-0.2, 0),
+          end: Alignment.centerRight,
+          colors: [Colors.white.withValues(alpha: 0.85), washColor],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white, width: 1.4),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x121E293B),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: podColors,
+              ),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.85),
+                width: 1.3,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: podColors.last.withValues(alpha: 0.28),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2.5),
+                ),
+              ],
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  top: 2,
+                  left: 5,
+                  right: 5,
+                  height: 11,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.52),
+                            Colors.white.withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Icon(icon, color: Colors.white, size: 17.5),
+              ],
             ),
           ),
-        ),
-        const SizedBox(width: 8),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            style: TextStyle(
-              color: valueColor ?? const Color(0xFF10194F),
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+          const SizedBox(width: 11),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFF475B87),
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                style: TextStyle(
+                  color: valueColor ?? const Color(0xFF0A1F44),
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

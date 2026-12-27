@@ -1042,7 +1042,6 @@ class ResultAnalysisTabs extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
           decoration: BoxDecoration(
             gradient: isActive
                 ? const LinearGradient(
@@ -1061,7 +1060,7 @@ class ResultAnalysisTabs extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: isActive
-                  ? Colors.white.withValues(alpha: 0.45)
+                  ? Colors.white.withValues(alpha: 0.48)
                   : Colors.transparent,
               width: 1.2,
             ),
@@ -1075,24 +1074,62 @@ class ResultAnalysisTabs extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Icon(
-                  icon,
-                  size: 18,
-                  color: isActive ? Colors.white : const Color(0xFF475B87),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
-                    color: isActive ? Colors.white : const Color(0xFF334B78),
-                    letterSpacing: isActive ? 0.1 : 0.0,
+                if (isActive)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 20,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.28),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icon,
+                          size: 18,
+                          color: isActive
+                              ? Colors.white
+                              : const Color(0xFF475B87),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight:
+                                isActive ? FontWeight.w800 : FontWeight.w700,
+                            color: isActive
+                                ? Colors.white
+                                : const Color(0xFF334B78),
+                            letterSpacing: isActive ? 0.1 : 0.0,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -1264,6 +1301,10 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
                     ],
                   ),
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.68),
+                    width: 1.2,
+                  ),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x4016870A),
@@ -1272,11 +1313,38 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
                     ),
                   ],
                 ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.assignment_turned_in_rounded,
-                  color: Colors.white,
-                  size: 20,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(11),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: 16,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.48),
+                                  Colors.white.withValues(alpha: 0.0),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.assignment_turned_in_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1351,30 +1419,37 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
           ),
           const SizedBox(height: 16),
 
-          // Numbered Questions Grid (10 Columns responsive)
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth <= 0) return const SizedBox.shrink();
-              final int columns = constraints.maxWidth >= 320 ? 10 : 8;
-              final double spacing = 7.0;
-              final double totalSpacing = spacing * (columns - 1);
-              if (constraints.maxWidth <= totalSpacing) {
-                return const SizedBox.shrink();
+          // Numbered Questions Grid (10 Columns, IntrinsicHeight-safe pure Rows)
+          Builder(
+            builder: (context) {
+              const int columns = 10;
+              const double spacing = 7.0;
+              final rows = <Widget>[];
+              for (int start = 0; start < filtered.length; start += columns) {
+                final end = (start + columns).clamp(0, filtered.length);
+                final rowItems = filtered.sublist(start, end);
+                if (rows.isNotEmpty) {
+                  rows.add(const SizedBox(height: spacing));
+                }
+                rows.add(
+                  Row(
+                    children: [
+                      for (int c = 0; c < columns; c++) ...[
+                        if (c > 0) const SizedBox(width: spacing),
+                        Expanded(
+                          child: c < rowItems.length
+                              ? SizedBox(
+                                  height: 36,
+                                  child: _buildQuestionBox(rowItems[c]),
+                                )
+                              : const SizedBox(height: 36),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
               }
-              final double itemWidth =
-                  (constraints.maxWidth - totalSpacing) / columns;
-
-              return Wrap(
-                spacing: spacing,
-                runSpacing: spacing,
-                children: filtered.map((item) {
-                  return SizedBox(
-                    width: itemWidth,
-                    height: itemWidth.clamp(30.0, 38.0),
-                    child: _buildQuestionBox(item),
-                  );
-                }).toList(),
-              );
+              return Column(children: rows);
             },
           ),
           const SizedBox(height: 18),
@@ -1397,13 +1472,20 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
     Color shadowColor,
   ) {
     final isSelected = _activeFilter == key;
+    final dotColor = key == 'correct'
+        ? const Color(0xFF16A34A)
+        : key == 'incorrect'
+            ? const Color(0xFFE11D48)
+            : key == 'unattempted'
+                ? const Color(0xFF64748B)
+                : const Color(0xFF0677E8);
 
     return InkWell(
       onTap: () => setState(() => _activeFilter = key),
       borderRadius: BorderRadius.circular(20),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           gradient: isSelected
               ? LinearGradient(
@@ -1411,13 +1493,16 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
                   end: Alignment.bottomCenter,
                   colors: activeGradient,
                 )
-              : null,
-          color: isSelected ? null : const Color(0xFFF3F6FD),
+              : const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFEEF3FC)],
+                ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
-                ? Colors.white.withValues(alpha: 0.45)
-                : const Color(0xFFDCE5F8),
+                ? Colors.white.withValues(alpha: 0.52)
+                : const Color(0xFFD5E0F5),
             width: 1.1,
           ),
           boxShadow: isSelected
@@ -1428,15 +1513,37 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
                     offset: const Offset(0, 3),
                   ),
                 ]
-              : null,
+              : const [
+                  BoxShadow(
+                    color: Color(0x101E293B),
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  ),
+                ],
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF334B78),
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!isSelected && key != 'all') ...[
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : const Color(0xFF334B78),
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1449,53 +1556,79 @@ class _QuestionAnalysisGridState extends State<QuestionAnalysisGrid> {
     Color shadowColor;
 
     if (!item.isAttempted) {
-      gradientColors = const [Color(0xFFF8FAFC), Color(0xFFE8EEF8)];
-      borderColor = const Color(0xFFD5E0F0);
+      gradientColors = const [Color(0xFFF8FAFC), Color(0xFFE2E9F5)];
+      borderColor = const Color(0xFFD0DCF0);
       textColor = const Color(0xFF475569);
-      shadowColor = const Color(0x101E293B);
+      shadowColor = const Color(0x141E293B);
     } else if (item.isCorrect) {
       gradientColors = const [Color(0xFFDCFCE7), Color(0xFFBBF7D0)];
       borderColor = const Color(0xFF4ADE80);
       textColor = const Color(0xFF065F46);
-      shadowColor = const Color(0x2416A34A);
+      shadowColor = const Color(0x2816A34A);
     } else {
       gradientColors = const [Color(0xFFFFE4E6), Color(0xFFFECDD3)];
       borderColor = const Color(0xFFFB7185);
       textColor = const Color(0xFF9F1239);
-      shadowColor = const Color(0x24E11D48);
+      shadowColor = const Color(0x28E11D48);
     }
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: () => widget.onQuestionTap(item.questionNumber - 1),
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: gradientColors,
+        ),
         borderRadius: BorderRadius.circular(10),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: gradientColors,
-            ),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: borderColor, width: 1.1),
-            boxShadow: [
-              BoxShadow(
-                color: shadowColor,
-                blurRadius: 5,
-                offset: const Offset(0, 2),
-              ),
-            ],
+        border: Border.all(color: borderColor, width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: shadowColor,
+            blurRadius: 5,
+            offset: const Offset(0, 2),
           ),
-          child: Center(
-            child: Text(
-              '${item.questionNumber}',
-              style: TextStyle(
-                color: textColor,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w900,
-              ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: () => widget.onQuestionTap(item.questionNumber - 1),
+          borderRadius: BorderRadius.circular(10),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(9),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 14,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.58),
+                            Colors.white.withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Text(
+                  '${item.questionNumber}',
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 12.2,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1559,9 +1692,13 @@ class SubjectPerformanceCard extends StatelessWidget {
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF1DB8FF), Color(0xFF0677E8)],
+                          colors: [Color(0xFF2CC5FF), Color(0xFF0677E8)],
                         ),
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.68),
+                          width: 1.2,
+                        ),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x3D0677E8),
@@ -1570,11 +1707,38 @@ class SubjectPerformanceCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.bar_chart_rounded,
-                        color: Colors.white,
-                        size: 20,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(11),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              height: 16,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.46),
+                                        Colors.white.withValues(alpha: 0.0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.bar_chart_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1622,7 +1786,7 @@ class SubjectPerformanceCard extends StatelessWidget {
             child: Row(
               children: const [
                 Expanded(
-                  flex: 3,
+                  flex: 4,
                   child: Text(
                     'Subject',
                     style: TextStyle(
@@ -1632,8 +1796,9 @@ class SubjectPerformanceCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                SizedBox(width: 8),
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: Text(
                     'Correct / Total',
                     textAlign: TextAlign.center,
@@ -1644,6 +1809,7 @@ class SubjectPerformanceCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                SizedBox(width: 8),
                 Expanded(
                   flex: 2,
                   child: Text(
@@ -1687,27 +1853,45 @@ class SubjectPerformanceCard extends StatelessWidget {
     SubjectPerformance subj,
     int index,
   ) {
-    final pct = subj.accuracy.clamp(0.0, 100.0);
-    final List<Color> barColors;
-    final List<Color> pillColors;
-    final Color trackColor;
-    final Color washColor;
-    if (pct >= 70) {
-      barColors = const [Color(0xFF63DE18), Color(0xFF36B512)];
-      pillColors = const [Color(0xFF6CE824), Color(0xFF19960B)];
-      trackColor = const Color(0xFFDFF4DB);
-      washColor = const Color(0x66DCFCE7);
-    } else if (pct >= 40) {
-      barColors = const [Color(0xFFFFB814), Color(0xFFEE6100)];
-      pillColors = const [Color(0xFFFFC124), Color(0xFFD95200)];
-      trackColor = const Color(0xFFFFEDD6);
-      washColor = const Color(0x66FFEDD5);
-    } else {
-      barColors = const [Color(0xFFFF5D6C), Color(0xFFE11D48)];
-      pillColors = const [Color(0xFFFF5D6C), Color(0xFFBE123C)];
-      trackColor = const Color(0xFFFFE4E6);
-      washColor = const Color(0x66FFE4E6);
-    }
+    const palettes = [
+      (
+        bar: [Color(0xFF63DE18), Color(0xFF36B512)],
+        pill: [Color(0xFF6CE824), Color(0xFF19960B)],
+        track: Color(0xFFDFF4DB),
+        glow: Color(0x451E9B10),
+        wash: Color(0x70DCFCE7),
+        icon: Icons.science_rounded,
+      ),
+      (
+        bar: [Color(0xFF1DB8FF), Color(0xFF0677E8)],
+        pill: [Color(0xFF28CBF0), Color(0xFF037AB3)],
+        track: Color(0xFFDAF0FF),
+        glow: Color(0x450677E8),
+        wash: Color(0x70E0F2FE),
+        icon: Icons.biotech_rounded,
+      ),
+      (
+        bar: [Color(0xFFC342FF), Color(0xFF771DE0)],
+        pill: [Color(0xFFB44CFF), Color(0xFF5C0EC2)],
+        track: Color(0xFFEEE2FF),
+        glow: Color(0x45771DE0),
+        wash: Color(0x70F3E8FF),
+        icon: Icons.eco_rounded,
+      ),
+      (
+        bar: [Color(0xFFFFB814), Color(0xFFEE6100)],
+        pill: [Color(0xFFFFC124), Color(0xFFD95200)],
+        track: Color(0xFFFFEDD6),
+        glow: Color(0x45D95200),
+        wash: Color(0x78FFEDD5),
+        icon: Icons.settings_rounded,
+      ),
+    ];
+
+    final p = palettes[index % palettes.length];
+    final ratio = subj.totalQuestions > 0
+        ? (subj.correctCount / subj.totalQuestions).clamp(0.0, 1.0)
+        : 0.0;
 
     return Padding(
       padding: EdgeInsets.only(top: index > 0 ? 8 : 2),
@@ -1722,7 +1906,7 @@ class SubjectPerformanceCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: const Alignment(-0.2, 0),
                 end: Alignment.centerRight,
-                colors: [Colors.white.withValues(alpha: 0.45), washColor],
+                colors: [Colors.white.withValues(alpha: 0.55), p.wash],
               ),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: const Color(0xFFE6ECF8)),
@@ -1730,28 +1914,60 @@ class SubjectPerformanceCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             child: Row(
               children: [
-                // Subject Icon Halo & Name
+                // Matched Glossy 3D Subject Icon Pod & Name
                 Expanded(
-                  flex: 3,
+                  flex: 4,
                   child: Row(
                     children: [
                       Container(
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: subj.backgroundColor,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: p.pill,
+                          ),
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 1.5),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            width: 1.5,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: subj.color.withValues(alpha: 0.18),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
+                              color: p.glow,
+                              blurRadius: 7,
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
-                        alignment: Alignment.center,
-                        child: Icon(subj.icon, color: subj.color, size: 18),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned(
+                              top: 2,
+                              left: 5,
+                              right: 5,
+                              height: 12,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.52),
+                                        Colors.white.withValues(alpha: 0.0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Icon(p.icon, color: Colors.white, size: 18),
+                          ],
+                        ),
                       ),
                       const SizedBox(width: 9),
                       Expanded(
@@ -1768,10 +1984,11 @@ class SubjectPerformanceCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
 
-                // Correct / Total + Glossy Progress Bar
+                // Correct / Total + Glossy Progress Bar (IntrinsicHeight-safe)
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -1784,72 +2001,130 @@ class SubjectPerformanceCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 5),
-                      LayoutBuilder(
-                        builder: (context, bc) {
-                          if (bc.maxWidth <= 0) return const SizedBox.shrink();
-                          final ratio = subj.totalQuestions > 0
-                              ? (subj.correctCount / subj.totalQuestions)
-                                  .clamp(0.0, 1.0)
-                              : 0.0;
-                          final fillW =
-                              ratio > 0 ? (bc.maxWidth * ratio).clamp(8.0, bc.maxWidth) : 0.0;
-                          return Container(
-                            width: double.infinity,
-                            height: 8,
-                            alignment: Alignment.centerLeft,
-                            decoration: BoxDecoration(
-                              color: trackColor,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: fillW > 0
-                                ? Container(
-                                    width: fillW,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      gradient:
-                                          LinearGradient(colors: barColors),
-                                      borderRadius: BorderRadius.circular(8),
+                      Container(
+                        width: double.infinity,
+                        height: 9.5,
+                        alignment: Alignment.centerLeft,
+                        decoration: BoxDecoration(
+                          color: p.track,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.78),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: ratio > 0
+                            ? FractionallySizedBox(
+                                widthFactor: ratio,
+                                heightFactor: 1.0,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(colors: p.bar),
+                                    borderRadius: BorderRadius.circular(8),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: p.glow.withValues(alpha: 0.30),
+                                        blurRadius: 4,
+                                        offset: const Offset(0, 1.5),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.topCenter,
+                                    child: Container(
+                                      height: 3.5,
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                        vertical: 1,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(6),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.white
+                                                .withValues(alpha: 0.52),
+                                            Colors.white.withValues(alpha: 0.0),
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                  )
-                                : null,
-                          );
-                        },
+                                  ),
+                                ),
+                              )
+                            : null,
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
 
                 // Glossy Accuracy Pill
                 Expanded(
                   flex: 2,
                   child: Center(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: pillColors,
+                          colors: p.pill,
                         ),
                         borderRadius: BorderRadius.circular(14),
-                        boxShadow: const [
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.58),
+                          width: 1.0,
+                        ),
+                        boxShadow: [
                           BoxShadow(
-                            color: Color(0x24000000),
-                            blurRadius: 5,
-                            offset: Offset(0, 2),
+                            color: p.glow,
+                            blurRadius: 6,
+                            offset: const Offset(0, 2.5),
                           ),
                         ],
                       ),
-                      child: Text(
-                        subj.formattedAccuracy,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(13),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              height: 11,
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.44),
+                                        Colors.white.withValues(alpha: 0.0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              child: Text(
+                                subj.formattedAccuracy,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -1885,12 +2160,14 @@ class PerformanceInsightCard extends StatelessWidget {
   final List<String> insights;
   final VoidCallback? onPracticeAgain;
   final VoidCallback? onMoreTests;
+  final bool expandHeight;
 
   const PerformanceInsightCard({
     super.key,
     required this.insights,
     this.onPracticeAgain,
     this.onMoreTests,
+    this.expandHeight = false,
   });
 
   @override
@@ -1934,9 +2211,13 @@ class PerformanceInsightCard extends StatelessWidget {
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFFFFD524), Color(0xFFF57C08)],
+                          colors: [Color(0xFFFFDE3B), Color(0xFFF57C08)],
                         ),
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.72),
+                          width: 1.3,
+                        ),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x45D97706),
@@ -1945,11 +2226,36 @@ class PerformanceInsightCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.lightbulb_rounded,
-                        color: Colors.white,
-                        size: 20,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Positioned(
+                            top: 2,
+                            left: 5,
+                            right: 5,
+                            height: 13,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.56),
+                                      Colors.white.withValues(alpha: 0.0),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Icon(
+                            Icons.lightbulb_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -1990,6 +2296,7 @@ class PerformanceInsightCard extends StatelessWidget {
           ...insights.map((insight) => _buildInsightBullet(insight)),
 
           if (onPracticeAgain != null || onMoreTests != null) ...[
+            if (expandHeight) const Spacer() else const SizedBox(height: 8),
             const SizedBox(height: 8),
             ResultSecondaryActionButtons(
               onPracticeAgain: onPracticeAgain,
@@ -2079,9 +2386,7 @@ class ResultSecondaryActionButtons extends StatelessWidget {
     final hasMoreTests = onMoreTests != null;
     if (!hasPractice && !hasMoreTests) return const SizedBox.shrink();
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stackSecondary = constraints.maxWidth < 240;
+    final stackSecondary = MediaQuery.sizeOf(context).width < 340;
 
         Widget buildPracticeBtn() => Container(
               height: 46,
@@ -2223,8 +2528,6 @@ class ResultSecondaryActionButtons extends StatelessWidget {
             Expanded(child: buildMoreTestsBtn()),
           ],
         );
-      },
-    );
   }
 }
 
