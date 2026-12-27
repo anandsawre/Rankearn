@@ -164,7 +164,7 @@ class AppBottomSheet extends StatelessWidget {
                     height: 1,
                   ),
                 ),
-                const SizedBox(height: 6),
+                if (scrollable) const SizedBox(height: 6),
               ] else if (title != null) ...[
                 Padding(padding: hPad, child: _buildStandardHeader(context)),
                 const SizedBox(height: 14),
@@ -177,7 +177,7 @@ class AppBottomSheet extends StatelessWidget {
                     height: 1,
                   ),
                 ),
-                const SizedBox(height: 6),
+                if (scrollable) const SizedBox(height: 6),
               ],
 
               // 3. Scrollable or Flexible Body (padding INSIDE scroll view so BoxShadows never clip!)
@@ -199,9 +199,9 @@ class AppBottomSheet extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
                       resolvedPadding.left,
-                      8,
+                      0,
                       resolvedPadding.right,
-                      8,
+                      4,
                     ),
                     child: child,
                   ),

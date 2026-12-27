@@ -2723,45 +2723,67 @@ class _UserSupportChatSheetState extends State<_UserSupportChatSheet> {
         showCloseButton: false,
         scrollable: false,
         maxHeightRatio: 0.85,
+        glossy: true,
+        accentColor: const Color(0xFF7C3AED),
         title: 'Live Support Chat',
         subtitle: 'Rankearn Helpdesk Online',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-            color: AppColors.primarySubtle,
-            borderRadius: AppRadii.borderMd,
-          ),
-          child: const Icon(
-            Icons.support_agent_rounded,
-            color: AppColors.primary,
-            size: 20,
-          ),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.support_agent_rounded,
+          gradient: AppGlossyGradients.purple,
+          color: Color(0xFF7C3AED),
+          size: 40,
+          iconSize: 21,
+          radius: 12,
         ),
         headerTrailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: AppColors.adminSuccessLight,
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
+            ),
             borderRadius: AppRadii.borderPill,
-            border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: Colors.white,
+              width: 1.3,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x2610B981),
+                blurRadius: 7,
+                offset: Offset(0, 2.5),
+              ),
+            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 6,
-                height: 6,
+                width: 7,
+                height: 7,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.success,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF34D399), Color(0xFF059669)],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x6610B981),
+                      blurRadius: 4,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               const Text(
                 'Online',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.success,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF047857),
                 ),
               ),
             ],
@@ -2770,57 +2792,133 @@ class _UserSupportChatSheetState extends State<_UserSupportChatSheet> {
         bottomAction: Row(
           children: [
             Expanded(
-              child: TextField(
-                controller: _messageController,
-                style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary),
-                decoration: InputDecoration(
-                  hintText: 'Type your message...',
-                  hintStyle: const TextStyle(fontSize: 13, color: AppColors.textMuted),
-                  filled: true,
-                  fillColor: AppColors.surfaceMuted,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 11,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF3F6FD)],
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: AppRadii.borderPill,
-                    borderSide: const BorderSide(color: AppColors.border),
+                  borderRadius: AppRadii.borderPill,
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 1.5,
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: AppRadii.borderPill,
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: AppRadii.borderPill,
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x161E293B),
+                      blurRadius: 9,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
                 ),
-                onSubmitted: (_) => _sendMessage(),
+                child: TextField(
+                  controller: _messageController,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppGlossyColors.navyHeading,
+                  ),
+                  decoration: const InputDecoration(
+                    hintText: 'Type your message...',
+                    hintStyle: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF94A3B8),
+                    ),
+                    filled: false,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                  ),
+                  onSubmitted: (_) => _sendMessage(),
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: AppColors.primary,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.send_rounded,
-                  color: Colors.white,
-                  size: 18,
+            const SizedBox(width: 10),
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFA855F7),
+                    Color(0xFF7C3AED),
+                    Color(0xFF5B21B6),
+                  ],
                 ),
-                onPressed: _sendMessage,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.65),
+                  width: 1.4,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x4D6D28D9),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  onTap: _sendMessage,
+                  customBorder: const CircleBorder(),
+                  child: ClipOval(
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          height: 20,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.42),
+                                    Colors.white.withValues(alpha: 0.0),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.send_rounded,
+                          color: Colors.white,
+                          size: 19,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: 240,
-            maxHeight: screenHeight * 0.48,
+            minHeight: (screenHeight * 0.56) < 240.0
+                ? (screenHeight * 0.56).clamp(0.0, 240.0)
+                : 240.0,
+            maxHeight: (screenHeight * 0.56).clamp(0.0, 560.0),
           ),
           child: _isLoading
               ? const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
+                  child: CircularProgressIndicator(color: Color(0xFF7C3AED)),
                 )
               : _messages.isEmpty
                   ? Center(
@@ -2829,18 +2927,22 @@ class _UserSupportChatSheetState extends State<_UserSupportChatSheet> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.chat_bubble_outline_rounded,
-                              size: 40,
-                              color: AppColors.textMuted,
+                            const GlossyIconPod(
+                              icon: Icons.chat_bubble_rounded,
+                              gradient: AppGlossyGradients.purple,
+                              color: Color(0xFF7C3AED),
+                              size: 52,
+                              iconSize: 26,
+                              circle: true,
+                              showShadow: true,
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             Text(
                               'Hello ${widget.profile.name}! 👋',
                               style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14.5,
-                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: AppGlossyColors.navyHeading,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -2849,7 +2951,7 @@ class _UserSupportChatSheetState extends State<_UserSupportChatSheet> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12.5,
-                                color: AppColors.textSecondary,
+                                color: AppGlossyColors.navyBody,
                                 height: 1.4,
                               ),
                             ),
@@ -2858,81 +2960,134 @@ class _UserSupportChatSheetState extends State<_UserSupportChatSheet> {
                       ),
                     )
                   : ListView.builder(
-                      controller: _scrollController,
-                      reverse: true,
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, idx) {
-                        final m = _messages[_messages.length - 1 - idx];
-                        final isUser = m['isUser'] == true;
-                        return Align(
-                          alignment: isUser
-                              ? Alignment.centerRight
-                              : Alignment.centerLeft,
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            constraints: const BoxConstraints(maxWidth: 300),
-                            decoration: BoxDecoration(
-                              color: isUser
-                                  ? AppColors.success
-                                  : AppColors.adminSuccessLight,
-                              borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(16),
-                                topRight: const Radius.circular(16),
-                                bottomLeft: Radius.circular(isUser ? 16 : 4),
-                                bottomRight: Radius.circular(isUser ? 4 : 16),
-                              ),
-                              border: isUser
-                                  ? null
-                                  : Border.all(
-                                      color: AppColors.success.withValues(alpha: 0.22),
-                                    ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.04),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
+                        controller: _scrollController,
+                        reverse: true,
+                        padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+                        itemCount: _messages.length,
+                        itemBuilder: (context, idx) {
+                          final m = _messages[_messages.length - 1 - idx];
+                          final isUser = m['isUser'] == true;
+                          final bubbleRadius = BorderRadius.only(
+                            topLeft: const Radius.circular(18),
+                            topRight: const Radius.circular(18),
+                            bottomLeft: Radius.circular(isUser ? 18 : 5),
+                            bottomRight: Radius.circular(isUser ? 5 : 18),
+                          );
+                          return Align(
+                            alignment: isUser
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(vertical: 4),
+                              constraints: const BoxConstraints(maxWidth: 300),
+                              decoration: BoxDecoration(
+                                gradient: isUser
+                                    ? const LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Color(0xFF10D981),
+                                          Color(0xFF05B36E),
+                                          Color(0xFF04925A),
+                                        ],
+                                      )
+                                    : const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0xFFFFFFFF),
+                                          Color(0xFFF1F5FF),
+                                        ],
+                                      ),
+                                borderRadius: bubbleRadius,
+                                border: Border.all(
+                                  color: isUser
+                                      ? Colors.white.withValues(alpha: 0.42)
+                                      : Colors.white,
+                                  width: 1.2,
                                 ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: isUser
-                                  ? CrossAxisAlignment.end
-                                  : CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  m['text'] ?? '',
-                                  style: TextStyle(
+                                boxShadow: [
+                                  BoxShadow(
                                     color: isUser
-                                        ? Colors.white
-                                        : AppColors.textPrimary,
-                                    fontSize: 13.5,
-                                    height: 1.35,
-                                  ),
-                                ),
-                                if ((m['time'] ?? '').isNotEmpty) ...[
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    m['time'] ?? '',
-                                    style: TextStyle(
-                                      color: isUser
-                                          ? Colors.white.withValues(alpha: 0.8)
-                                          : AppColors.textSecondary,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                        ? const Color(0x33059669)
+                                        : const Color(0x141E293B),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
                                   ),
                                 ],
-                              ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: bubbleRadius,
+                                child: Stack(
+                                  children: [
+                                    if (isUser)
+                                      Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        top: 0,
+                                        height: 18,
+                                        child: IgnorePointer(
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                                colors: [
+                                                  Colors.white
+                                                      .withValues(alpha: 0.28),
+                                                  Colors.white
+                                                      .withValues(alpha: 0.0),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 9.5,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: isUser
+                                            ? CrossAxisAlignment.end
+                                            : CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            m['text'] ?? '',
+                                            style: TextStyle(
+                                              color: isUser
+                                                  ? Colors.white
+                                                  : AppGlossyColors.navyHeading,
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w600,
+                                              height: 1.35,
+                                            ),
+                                          ),
+                                          if ((m['time'] ?? '').isNotEmpty) ...[
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              m['time'] ?? '',
+                                              style: TextStyle(
+                                                color: isUser
+                                                    ? Colors.white
+                                                        .withValues(alpha: 0.85)
+                                                    : const Color(0xFF64748B),
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
+                          );
+                        },
+                      ),
         ),
       ),
     );

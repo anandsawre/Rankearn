@@ -214,60 +214,63 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
           ],
         ),
         actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFFFBEB), Color(0xFFFEF3C7)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x10F59E0B),
-                  blurRadius: 6,
-                  offset: Offset(0, 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              margin: const EdgeInsets.only(right: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFFFBEB), Color(0xFFFEF3C7)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 17,
-                  height: 17,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFFFBBF24), Color(0xFFF59E0B)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x10F59E0B),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
                   ),
-                  child: const Center(
-                    child: Text(
-                      '₹',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w900,
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 17,
+                    height: 17,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFFBBF24), Color(0xFFF59E0B)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Center(
+                      child: Text(
+                        '₹',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  '${widget.userCoins}',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFFD97706),
+                  const SizedBox(width: 5),
+                  Text(
+                    '${widget.userCoins}',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFD97706),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -293,176 +296,122 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Professional Modern Search Bar
-                  Container(
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: _searchQuery.isNotEmpty
-                            ? widget.accentColor
-                            : const Color(0xFFE2E8F0),
-                        width: 1.4,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _searchQuery.isNotEmpty
-                              ? widget.accentColor.withAlpha(25)
-                              : const Color(0x080F172A),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        // Left Accent Icon Badge
-                        Container(
-                          width: 32,
-                          height: 32,
-                          margin: const EdgeInsets.only(left: 10, right: 8),
-                          decoration: BoxDecoration(
-                            color: widget.accentColor.withAlpha(22),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.search_rounded,
-                              color: widget.accentColor,
-                              size: 18,
-                            ),
-                          ),
-                        ),
+                  // Glossy Search Bar + Subject Filter Dropdown (side by side)
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final showSubjectFilter =
+                          (widget.modeKey == 'sectional' ||
+                              widget.modeKey == 'all') &&
+                          _subjects.isNotEmpty;
+                      final isNarrow = constraints.maxWidth < 460;
 
-                        // Search Text Input
-                        Expanded(
-                          child: TextField(
-                            controller: _searchController,
-                            onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF0F172A),
-                            ),
-                            decoration: const InputDecoration(
-                              isDense: true,
-                              hintText: 'Search test papers by title, topic...',
-                              hintStyle: TextStyle(
-                                fontSize: 13,
-                                color: Color(0xFF94A3B8),
-                                fontWeight: FontWeight.w500,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(vertical: 12),
-                            ),
+                      final searchBox = Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFFFFFFFF),
+                              Color(0xFFF8FAFF),
+                              Color(0xFFEEF4FF),
+                            ],
                           ),
-                        ),
-
-                        // Clear Button
-                        if (_searchQuery.isNotEmpty)
-                          IconButton(
-                            splashRadius: 18,
-                            icon: const Icon(
-                              Icons.cancel_rounded,
-                              color: Color(0xFF94A3B8),
-                              size: 18,
-                            ),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: _searchQuery.isNotEmpty
+                                ? widget.accentColor.withValues(alpha: 0.72)
+                                : Colors.white,
+                            width: 1.6,
                           ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Subject selection (if Sectional mode)
-                  if ((widget.modeKey == 'sectional' || widget.modeKey == 'all') &&
-                      _subjects.isNotEmpty) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Filter by Subject',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        if (_selectedSubject != null)
-                          InkWell(
-                            onTap: () {
-                              setState(() {
-                                _selectedSubject = null;
-                                _selectedCategory = null;
-                                _selectedTopic = null;
-                              });
-                            },
-                            child: const Text(
-                              'Clear Subject Filter',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF2587F8),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        children: [
-                          for (final sub in _subjects) ...[
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text(sub.title),
-                                selected: _selectedSubject == sub.title,
-                                selectedColor: widget.accentColor,
-                                labelStyle: TextStyle(
-                                  color: _selectedSubject == sub.title
-                                      ? Colors.white
-                                      : AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
-                                ),
-                                onSelected: (sel) {
-                                  setState(() {
-                                    if (sel) {
-                                      _selectedSubject = sub.title;
-                                      _selectedCategory = widget.allCategories
-                                          .cast<CategoryModel?>()
-                                          .firstWhere(
-                                            (c) =>
-                                                c != null &&
-                                                c.name.toLowerCase() ==
-                                                    sub.title.toLowerCase(),
-                                            orElse: () => null,
-                                          );
-                                      _selectedTopic = null;
-                                    } else {
-                                      _selectedSubject = null;
-                                      _selectedCategory = null;
-                                      _selectedTopic = null;
-                                    }
-                                  });
-                                },
-                              ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _searchQuery.isNotEmpty
+                                  ? widget.accentColor.withValues(alpha: 0.18)
+                                  : const Color(0x181E293B),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
                             ),
                           ],
+                        ),
+                        child: Row(
+                          children: [
+                            // 3D Glossy Search Icon Pod
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8, right: 8),
+                              child: GlossyIconPod(
+                                icon: Icons.search_rounded,
+                                gradient: AppGlossyGradients.glossyFromColor(
+                                  widget.accentColor,
+                                ),
+                                color: widget.accentColor,
+                                size: 32,
+                                iconSize: 17,
+                                radius: 10,
+                              ),
+                            ),
+
+                            // Search Text Input
+                            Expanded(
+                              child: TextField(
+                                controller: _searchController,
+                                onChanged: (val) =>
+                                    setState(() => _searchQuery = val.trim()),
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  hintText: isNarrow
+                                      ? 'Search papers...'
+                                      : 'Search test papers by title, topic...',
+                                  hintStyle: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF94A3B8),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // Clear Button
+                            if (_searchQuery.isNotEmpty)
+                              IconButton(
+                                splashRadius: 18,
+                                icon: const Icon(
+                                  Icons.cancel_rounded,
+                                  color: Color(0xFF94A3B8),
+                                  size: 18,
+                                ),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _searchQuery = '');
+                                },
+                              ),
+                          ],
+                        ),
+                      );
+
+                      if (!showSubjectFilter) return searchBox;
+
+                      return Row(
+                        children: [
+                          Expanded(child: searchBox),
+                          const SizedBox(width: 10),
+                          _buildSubjectDropdown(isNarrow: isNarrow),
                         ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 18),
 
                   // Header Row with count
                   Row(
@@ -540,6 +489,83 @@ class _TestPapersListScreenState extends State<TestPapersListScreen> {
               ),
             ),
           );
+        },
+      ),
+    );
+  }
+
+  IconData _subjectIcon(String? title) {
+    final s = (title ?? '').toLowerCase();
+    if (s.contains('math')) return Icons.calculate_rounded;
+    if (s.contains('phys')) return Icons.bolt_rounded;
+    if (s.contains('chem')) return Icons.biotech_rounded;
+    if (s.contains('bio')) return Icons.eco_rounded;
+    if (s.contains('sci')) return Icons.science_rounded;
+    if (s.contains('reason')) return Icons.psychology_rounded;
+    if (s.contains('eng') || s.contains('hind')) return Icons.menu_book_rounded;
+    if (s.contains('gk') || s.contains('affair') || s.contains('hist')) {
+      return Icons.public_rounded;
+    }
+    return Icons.tune_rounded;
+  }
+
+  Widget _buildSubjectDropdown({required bool isNarrow}) {
+    const allKey = '__all_subjects__';
+    final dropdownItems = <AppDropdownItem<String>>[
+      const AppDropdownItem<String>(
+        value: allKey,
+        label: 'All Subjects',
+        icon: Icons.apps_rounded,
+      ),
+      for (final sub in _subjects)
+        AppDropdownItem<String>(
+          value: sub.title,
+          label: sub.title,
+          icon: _subjectIcon(sub.title),
+        ),
+    ];
+
+    final effectiveValue =
+        (_selectedSubject != null &&
+                dropdownItems.any((i) => i.value == _selectedSubject))
+            ? _selectedSubject!
+            : allKey;
+
+    return SizedBox(
+      width: isNarrow ? 148 : 210,
+      child: AppDropdown<String>(
+        value: effectiveValue,
+        hint: isNarrow ? 'Subject' : 'All Subjects',
+        height: 48,
+        borderRadius: BorderRadius.circular(16),
+        fillColor: Colors.white,
+        borderColor: _selectedSubject != null
+            ? widget.accentColor.withValues(alpha: 0.72)
+            : const Color(0xFFDCE5F5),
+        focusedBorderColor: widget.accentColor,
+        selectedItemColor: widget.accentColor,
+        selectedItemBackgroundColor: widget.accentColor.withValues(alpha: 0.10),
+        items: dropdownItems,
+        onChanged: (value) {
+          if (value == null) return;
+          setState(() {
+            if (value == allKey) {
+              _selectedSubject = null;
+              _selectedCategory = null;
+              _selectedTopic = null;
+            } else {
+              _selectedSubject = value;
+              _selectedCategory = widget.allCategories
+                  .cast<CategoryModel?>()
+                  .firstWhere(
+                    (c) =>
+                        c != null &&
+                        c.name.toLowerCase() == value.toLowerCase(),
+                    orElse: () => null,
+                  );
+              _selectedTopic = null;
+            }
+          });
         },
       ),
     );
