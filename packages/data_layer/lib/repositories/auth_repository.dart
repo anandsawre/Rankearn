@@ -682,11 +682,36 @@ class AuthRepository {
     }
   }
 
+  /// Download the authenticated user's current avatar bytes from Supabase Storage.
+  Future<Result<Uint8List>> downloadProfileAvatar(String userId) async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database not connected');
+    }
+    final authUserId = client.auth.currentUser?.id;
+    final targetUserId = (authUserId != null && authUserId.isNotEmpty) ? authUserId : userId;
+    if (targetUserId.isEmpty) {
+      return const Failure('Authenticated user required to load profile photo');
+    }
+
+    try {
+      final storagePath = '$targetUserId/avatar.jpg';
+      final bytes = await client.storage.from('avatars').download(storagePath);
+      if (bytes.isEmpty) {
+        return const Failure('No uploaded profile photo found');
+      }
+      return Success(bytes);
+    } catch (e) {
+      return Failure('Could not load current profile photo: $e', e);
+    }
+  }
+
   /// Compress any image to <= 20 KB JPEG and upload to Supabase Storage `avatars` bucket.
   Future<Result<AvatarUploadResult>> uploadProfileAvatar({
     required String userId,
     required Uint8List rawImageBytes,
     int maxBytes = AvatarCompressor.defaultMaxBytes,
+    AvatarCropSpec? crop,
   }) async {
     final client = _client;
     if (client == null) {
@@ -702,6 +727,7 @@ class AuthRepository {
       final compressed = await AvatarCompressor.compressToMaxBytes(
         rawImageBytes,
         maxBytes: maxBytes,
+        crop: crop,
       );
       if (compressed.length > maxBytes) {
         return Failure('Compressed image exceeds ${maxBytes ~/ 1024} KB limit');

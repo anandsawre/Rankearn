@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:design_system/design_system.dart';
@@ -8,6 +10,7 @@ import 'components/profile_streak_banner.dart';
 import 'components/profile_shortcuts_grid.dart';
 import 'components/profile_premium_banner.dart';
 import 'components/profile_settings_list.dart';
+import 'components/avatar_adjust_modal.dart';
 import 'components/profile_modals.dart';
 import '../about/about_us_screen.dart';
 import '../about/contact_us_screen.dart';
@@ -64,6 +67,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   bool _isUploadingAvatar = false;
 
+  Future<void> _uploadAdjustedAvatar(
+    Uint8List bytes,
+    AvatarCropSpec cropSpec,
+  ) async {
+    setState(() => _isUploadingAvatar = true);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Updating your profile photo...'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+
+    final res = await AuthRepository().uploadProfileAvatar(
+      userId: _currentProfile.id,
+      rawImageBytes: bytes,
+      crop: cropSpec,
+    );
+
+    if (!mounted) return;
+    setState(() => _isUploadingAvatar = false);
+
+    switch (res) {
+      case Success(data: final uploadRes):
+        _handleProfileUpdate(uploadRes.profile);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile photo updated!'),
+            backgroundColor: Color(0xFF00B96B),
+          ),
+        );
+      case Failure(message: final msg):
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            backgroundColor: Colors.red,
+          ),
+        );
+    }
+  }
+
   Future<void> _pickAndUploadAvatar() async {
     if (_isUploadingAvatar) return;
     try {
@@ -84,34 +129,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return;
       }
 
-      setState(() => _isUploadingAvatar = true);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Compressing & uploading photo (max 20 KB)...'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-
-      final res = await AuthRepository().uploadProfileAvatar(
-        userId: _currentProfile.id,
-        rawImageBytes: bytes,
+      if (!mounted) return;
+      final cropSpec = await AvatarAdjustModal.show(
+        context: context,
+        imageBytes: bytes,
       );
+      if (cropSpec == null || !mounted) return;
 
+      await _uploadAdjustedAvatar(bytes, cropSpec);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isUploadingAvatar = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Upload failed: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _adjustCurrentAvatar() async {
+    if (_isUploadingAvatar) return;
+    try {
+      setState(() => _isUploadingAvatar = true);
+      final res = await AuthRepository().downloadProfileAvatar(_currentProfile.id);
       if (!mounted) return;
       setState(() => _isUploadingAvatar = false);
 
       switch (res) {
-        case Success(data: final uploadRes):
-          _handleProfileUpdate(uploadRes.profile);
-          final kb = (uploadRes.compressedBytes / 1024).toStringAsFixed(1);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Profile photo updated ($kb KB)!'),
-              backgroundColor: const Color(0xFF00B96B),
-            ),
+        case Success(data: final bytes):
+          final cropSpec = await AvatarAdjustModal.show(
+            context: context,
+            imageBytes: bytes,
           );
+          if (cropSpec == null || !mounted) return;
+          await _uploadAdjustedAvatar(bytes, cropSpec);
         case Failure(message: final msg):
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -125,7 +178,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _isUploadingAvatar = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Upload failed: $e'),
+          content: Text('Could not load current photo: $e'),
           backgroundColor: Colors.red,
         ),
       );
@@ -159,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (ctx) => AppBottomSheet(
         title: 'Change Profile Photo',
-        subtitle: 'Auto-compressed to ≤ 20 KB for fast loading',
+        subtitle: 'Personalize your Rankearn profile',
         leadingIcon: const GlossyIconPod(
           icon: Icons.camera_alt_rounded,
           gradient: AppGlossyGradients.purple,
@@ -176,13 +229,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildSheetActionTile(
               icon: Icons.cloud_upload_rounded,
               color: const Color(0xFF2563EB),
-              title: 'Upload Photo (Gallery / Files)',
-              subtitle: 'Any size image — saved under 20 KB',
+              title: 'Upload Photo',
+              subtitle: 'Choose a photo from your device',
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndUploadAvatar();
               },
             ),
+            if ((_currentProfile.profilePhotoUrl ?? '').trim().startsWith('http')) ...[
+              const SizedBox(height: 10),
+              _buildSheetActionTile(
+                icon: Icons.crop_rounded,
+                color: const Color(0xFF059669),
+                title: 'Adjust Current Photo',
+                subtitle: 'Pan, zoom or rotate your uploaded avatar',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _adjustCurrentAvatar();
+                },
+              ),
+            ],
             const SizedBox(height: 10),
             _buildSheetActionTile(
               icon: Icons.face_rounded,
