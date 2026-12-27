@@ -418,7 +418,7 @@ void _paintBackdrop(Canvas canvas) {
   // Faint botanical laurel sprigs flanking top corners
   canvas.saveLayer(full, Paint()..color = const Color(0x57FFFFFF));
   _drawBgSprig(canvas, 126, 152, mirror: false);
-  _drawBgSprig(canvas, 954, 120, mirror: true);
+  _drawBgSprig(canvas, 972, 92, mirror: true);
   canvas.restore();
 
   // Bottom sweeping golden & violet silk ribbons
@@ -843,7 +843,7 @@ void _paintScoreCardPill(Canvas canvas, String title) {
     alignCenterX: true,
   );
 
-  _drawGoldenBursts(canvas, 900, 232, scale: 1.0, rotDeg: 0);
+  _drawGoldenBursts(canvas, 906, 240, scale: 0.95, rotDeg: 22);
   _drawSparkle(canvas, const Offset(536, 346), 18, const Color(0xFFFFF8C4));
   _drawSparkle(canvas, const Offset(168, 286), 14, Colors.white);
 }
@@ -879,7 +879,7 @@ void _paintMainGlassCard(Canvas canvas) {
   // Subtle frosted inner zone behind trophy & KPIs
   canvas.drawRRect(
     RRect.fromRectAndRadius(const Rect.fromLTWH(64, 726, 952, 880), const Radius.circular(46)),
-    Paint()..color = const Color(0x61FFFFFF),
+    Paint()..color = const Color(0x45FFFFFF),
   );
 }
 
@@ -1003,13 +1003,13 @@ void _paintProfileSection(Canvas canvas, ScoreCardData data) {
     canvas,
     data.roleLabel,
     x: 622,
-    y: 568,
+    y: 566,
     style: const TextStyle(
-      fontSize: 31.5,
+      fontFamily: 'Inter',
+      fontSize: 30,
       fontWeight: FontWeight.w700,
-      fontStyle: FontStyle.italic,
-      color: Color(0xFF180F44),
-      letterSpacing: -0.4,
+      color: Color(0xFF1F244A),
+      letterSpacing: -0.3,
     ),
   );
 
@@ -1247,6 +1247,19 @@ void _paintKpiGrid(Canvas canvas, ScoreCardData data) {
         ..color = Colors.white
         ..strokeWidth = 3.4,
     );
+    // Subtle top porcelain glass sheen inside each KPI card
+    canvas.save();
+    canvas.clipRRect(rect);
+    canvas.drawRect(
+      Rect.fromLTWH(t.x, t.y, 440, 56),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(Rect.fromLTWH(t.x, t.y, 440, 56)),
+    );
+    canvas.restore();
     _drawKpiIcon(canvas, t.kind, t.x + 80, t.y + 72);
     _paintText(
       canvas,
@@ -1281,12 +1294,34 @@ void _drawKpiIcon(Canvas canvas, String kind, double cx, double cy) {
   if (kind == 'questions') {
     final board = RRect.fromRectAndRadius(const Rect.fromLTWH(-34, -32, 68, 74), const Radius.circular(14));
     canvas.drawRRect(
+      board.shift(const Offset(0, 7)),
+      Paint()
+        ..color = const Color(0x3D6D28D9)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawRRect(
       board,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFFBD6BFF), Color(0xFF7C1CF0), Color(0xFF4E08AB)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFC87AFF), Color(0xFF7C1CF0), Color(0xFF4E08AB)],
         ).createShader(board.outerRect),
     );
+    canvas.drawRRect(
+      board,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..color = const Color(0x88FFFFFF)
+        ..strokeWidth = 2.0,
+    );
+    canvas.save();
+    canvas.clipRRect(board);
+    canvas.drawOval(
+      const Rect.fromLTWH(-42, -48, 84, 52),
+      Paint()..color = const Color(0x40FFFFFF),
+    );
+    canvas.restore();
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(-16, -42, 32, 15), const Radius.circular(6)),
       Paint()..color = const Color(0xFF9333EA),
@@ -1301,14 +1336,28 @@ void _drawKpiIcon(Canvas canvas, String kind, double cx, double cy) {
     );
   } else if (kind == 'correct') {
     canvas.drawCircle(
+      const Offset(0, 7),
+      37,
+      Paint()
+        ..color = const Color(0x3D059669)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawCircle(
       Offset.zero,
       38,
       Paint()
         ..shader = const RadialGradient(
           center: Alignment(-0.3, -0.45),
-          colors: [Color(0xFF7DFF59), Color(0xFF19BD2C), Color(0xFF057A17)],
+          colors: [Color(0xFF8CFF6A), Color(0xFF19BD2C), Color(0xFF057A17)],
         ).createShader(Rect.fromCircle(center: Offset.zero, radius: 38)),
     );
+    canvas.save();
+    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 36)));
+    canvas.drawOval(
+      const Rect.fromLTWH(-36, -42, 72, 40),
+      Paint()..color = const Color(0x45FFFFFF),
+    );
+    canvas.restore();
     canvas.drawCircle(Offset.zero, 38, Paint()..style = PaintingStyle.stroke..color = const Color(0xFFD9FFE0)..strokeWidth = 2.4);
     canvas.drawPath(
       Path()
@@ -1324,14 +1373,28 @@ void _drawKpiIcon(Canvas canvas, String kind, double cx, double cy) {
     );
   } else if (kind == 'wrong') {
     canvas.drawCircle(
+      const Offset(0, 7),
+      37,
+      Paint()
+        ..color = const Color(0x3DD91C42)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.drawCircle(
       Offset.zero,
       38,
       Paint()
         ..shader = const RadialGradient(
           center: Alignment(-0.3, -0.45),
-          colors: [Color(0xFFFF6E7F), Color(0xFFF22949), Color(0xFFB8062A)],
+          colors: [Color(0xFFFF7A8A), Color(0xFFF22949), Color(0xFFB8062A)],
         ).createShader(Rect.fromCircle(center: Offset.zero, radius: 38)),
     );
+    canvas.save();
+    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 36)));
+    canvas.drawOval(
+      const Rect.fromLTWH(-36, -42, 72, 40),
+      Paint()..color = const Color(0x42FFFFFF),
+    );
+    canvas.restore();
     canvas.drawCircle(Offset.zero, 38, Paint()..style = PaintingStyle.stroke..color = const Color(0xFFFFE0E6)..strokeWidth = 2.4);
     final xp = Paint()
       ..color = Colors.white
@@ -1340,11 +1403,25 @@ void _drawKpiIcon(Canvas canvas, String kind, double cx, double cy) {
     canvas.drawLine(const Offset(-13, -13), const Offset(13, 13), xp);
     canvas.drawLine(const Offset(13, -13), const Offset(-13, 13), xp);
   } else {
+    canvas.drawCircle(
+      const Offset(0, 7),
+      38,
+      Paint()
+        ..color = const Color(0x38D91C42)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
     canvas.drawCircle(Offset.zero, 39, Paint()..color = const Color(0xFFE81442));
     canvas.drawCircle(Offset.zero, 29, Paint()..color = Colors.white);
     canvas.drawCircle(Offset.zero, 20, Paint()..color = const Color(0xFFE81442));
     canvas.drawCircle(Offset.zero, 11, Paint()..color = Colors.white);
     canvas.drawCircle(Offset.zero, 5.5, Paint()..color = const Color(0xFFE81442));
+    canvas.save();
+    canvas.clipPath(Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 38)));
+    canvas.drawOval(
+      const Rect.fromLTWH(-38, -42, 76, 38),
+      Paint()..color = const Color(0x36FFFFFF),
+    );
+    canvas.restore();
     canvas.drawLine(
       const Offset(2, -2),
       const Offset(34, -34),
@@ -1387,6 +1464,33 @@ void _paintYourScoreBanner(Canvas canvas, ScoreCardData data) {
         colors: [Color(0xFFF5C7FF), Color(0xFFFFFFFF), Color(0xFFE0A8FF), Color(0xFFFFD966)],
       ).createShader(rect.outerRect),
   );
+
+  // Smooth curved glossy glass sheen + radial gold medal backlight
+  canvas.save();
+  canvas.clipRRect(rect);
+  canvas.drawPath(
+    Path()
+      ..moveTo(86, 1384)
+      ..lineTo(994, 1384)
+      ..lineTo(994, 1468)
+      ..quadraticBezierTo(540, 1512, 86, 1468)
+      ..close(),
+    Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x36FFFFFF), Color(0x0BFFFFFF)],
+      ).createShader(const Rect.fromLTWH(86, 1384, 908, 128)),
+  );
+  final medalGlowRect = Rect.fromCircle(center: const Offset(264, 1478), radius: 132);
+  canvas.drawOval(
+    medalGlowRect,
+    Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0x52FFE066), Color(0x1AFFB800), Color(0x00FFB800)],
+      ).createShader(medalGlowRect),
+  );
+  canvas.restore();
 
   // Left golden star medal + hot-pink swallowtail ribbons
   canvas.save();
@@ -1558,7 +1662,7 @@ void _paintFooterSection(Canvas canvas, ScoreCardData data) {
     ),
     alignCenterX: true,
   );
-  _drawGoldenBursts(canvas, 822, 1696, scale: 1.05, rotDeg: 58);
+  _drawGoldenBursts(canvas, 796, 1702, scale: 0.92, rotDeg: 46);
 
   _paintText(
     canvas,
