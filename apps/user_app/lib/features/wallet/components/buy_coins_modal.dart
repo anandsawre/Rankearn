@@ -120,6 +120,7 @@ class BuyCoinsModal extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => DraggableScrollableSheet(
+        expand: false,
         initialChildSize: 0.88,
         minChildSize: 0.5,
         maxChildSize: 0.95,
@@ -312,31 +313,6 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
                             ),
                           ),
                         ],
-                      ),
-                    ),
-                    Material(
-                      color: Colors.transparent,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => Navigator.of(context).pop(),
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 1.4,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: AppGlossyColors.navyBody,
-                          ),
-                        ),
                       ),
                     ),
                   ],

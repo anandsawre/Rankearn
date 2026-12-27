@@ -226,6 +226,8 @@ class AppBottomSheet extends StatelessWidget {
 
     return Align(
       alignment: Alignment.bottomCenter,
+      widthFactor: 1.0,
+      heightFactor: 1.0,
       child: Container(
         constraints: BoxConstraints(
           maxHeight: screenHeight * maxHeightRatio,

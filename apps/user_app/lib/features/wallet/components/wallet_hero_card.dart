@@ -250,81 +250,6 @@ class MobileWalletHeroSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Title Row with frosted glossy "How it works?" pill
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'My Wallet',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: AppGlossyColors.navyHeading,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'View your coins, earnings and history',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppGlossyColors.navyBody,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-              child: InkWell(
-                onTap: onHowItWorksTap,
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 6.5,
-                  ),
-                  decoration: AppGlossyDecorations.porcelainCard(
-                    radius: 20,
-                    borderWidth: 1.5,
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.help_outline_rounded,
-                        size: 15,
-                        color: AppColors.walletPrimaryGreen,
-                      ),
-                      SizedBox(width: 4),
-                      Text(
-                        'How it works?',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: AppGlossyColors.navyHeading,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-
         // Glossy Mint Total Coins Hero Card
         Container(
           width: double.infinity,
@@ -341,10 +266,30 @@ class MobileWalletHeroSection extends StatelessWidget {
                 const Positioned.fill(
                   child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.34),
                 ),
+                // Soft warm-gold radial halo behind the right-side coin stack
+                Positioned(
+                  right: -12,
+                  top: 10,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 138,
+                      height: 138,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            const Color(0xFFFFD54F).withValues(alpha: 0.28),
+                            const Color(0xFFFFD54F).withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       // Left side: Total Coins amount & INR value
                       Expanded(
@@ -382,32 +327,36 @@ class MobileWalletHeroSection extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 5),
-                            InkWell(
-                              onTap: onInfoTap,
-                              borderRadius: BorderRadius.circular(6),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      '≈ ₹$rupeeValue',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppGlossyColors.navyBody,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  const Icon(
-                                    Icons.info_outline_rounded,
-                                    size: 13.5,
-                                    color: AppGlossyColors.navyBody,
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 3.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.72),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.2,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x1400A86B),
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
                                   ),
                                 ],
+                              ),
+                              child: Text(
+                                '≈ ₹$rupeeValue',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0A3A2E),
+                                ),
                               ),
                             ),
                             if (onBuyCoinsTap != null) ...[
@@ -481,27 +430,53 @@ class MobileWalletHeroSection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          const SizedBox(height: 22),
                           const MobileCoinsIllustration(size: 62),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 6),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 3.5,
-                            ),
                             decoration: BoxDecoration(
                               gradient: AppGlossyGradients.amber,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.78),
-                                width: 1.0,
+                                color: Colors.white.withValues(alpha: 0.85),
+                                width: 1.2,
                               ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x38D97706),
+                                  blurRadius: 8,
+                                  offset: Offset(0, 3),
+                                ),
+                              ],
                             ),
-                            child: const Text(
-                              '1 Coin = ₹0.10',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF4E2305),
+                            child: const ClipRRect(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(9),
+                              ),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Positioned.fill(
+                                    child: GlossySheenOverlay(
+                                      heightFraction: 0.50,
+                                      opacity: 0.42,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    child: Text(
+                                      '1 Coin = ₹0.10',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w900,
+                                        color: Color(0xFF4E2305),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -529,6 +504,47 @@ class MobileWalletHeroSection extends StatelessWidget {
                         ],
                       ),
                     ],
+                  ),
+                ),
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Tooltip(
+                    message: 'How it works?',
+                    child: Material(
+                      color: Colors.transparent,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        onTap: onHowItWorksTap,
+                        customBorder: const CircleBorder(),
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFFFFFF), Color(0xFFE6F9F0)],
+                            ),
+                            border: Border.all(color: Colors.white, width: 1.5),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x2600A86B),
+                                blurRadius: 7,
+                                offset: Offset(0, 2.5),
+                              ),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.info_outline_rounded,
+                            size: 16.5,
+                            color: AppColors.walletPrimaryGreen,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],

@@ -457,7 +457,7 @@ class WalletModals {
           onTap: () => Navigator.pop(ctx),
         ),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: AppGlossyDecorations.porcelainCard(
             radius: 16,
             accent: accent,
@@ -467,26 +467,61 @@ class WalletModals {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _detailRow('Transaction ID', tx.id),
-              const Divider(height: 16, color: AppGlossyColors.divider),
+              _detailRow(
+                'Transaction ID',
+                tx.id,
+                icon: Icons.receipt_long_rounded,
+                iconGradient: AppGlossyGradients.blue,
+                iconColor: const Color(0xFF0677E8),
+              ),
+              const SizedBox(height: 8),
               _detailRow(
                 'Coins Change',
                 '${isPositive ? "+" : "-"}${tx.amount.abs()} Coins',
                 valueColor: accent,
+                icon: isPositive
+                    ? Icons.arrow_downward_rounded
+                    : Icons.arrow_upward_rounded,
+                iconGradient: isPositive
+                    ? AppGlossyGradients.emerald
+                    : AppGlossyGradients.glossyFromColor(accent),
+                iconColor: accent,
               ),
-              const Divider(height: 16, color: AppGlossyColors.divider),
+              const SizedBox(height: 8),
               _detailRow(
                 'INR Value',
                 '≈ ₹${(tx.amount.abs() * 0.10).toStringAsFixed(2)}',
+                icon: Icons.currency_rupee_rounded,
+                iconGradient: AppGlossyGradients.amber,
+                iconColor: const Color(0xFFF59E0B),
               ),
-              const Divider(height: 16, color: AppGlossyColors.divider),
-              _detailRow('Balance After', '${tx.balanceAfter} Coins'),
-              const Divider(height: 16, color: AppGlossyColors.divider),
-              _detailRow('Category', tx.category),
-              const Divider(height: 16, color: AppGlossyColors.divider),
+              const SizedBox(height: 8),
+              _detailRow(
+                'Balance After',
+                '${tx.balanceAfter} Coins',
+                icon: Icons.account_balance_wallet_rounded,
+                iconGradient: AppGlossyGradients.purple,
+                iconColor: const Color(0xFF7C3AED),
+              ),
+              const SizedBox(height: 8),
+              _detailRow(
+                'Category',
+                tx.category,
+                icon: Icons.category_rounded,
+                iconGradient: AppGlossyGradients.glossyFromColor(
+                  const Color(0xFF0891B2),
+                ),
+                iconColor: const Color(0xFF0891B2),
+              ),
+              const SizedBox(height: 8),
               _detailRow(
                 'Date & Time',
                 tx.createdAt.toLocal().toString().split('.').first,
+                icon: Icons.schedule_rounded,
+                iconGradient: AppGlossyGradients.glossyFromColor(
+                  const Color(0xFF475569),
+                ),
+                iconColor: const Color(0xFF475569),
               ),
             ],
           ),
@@ -499,32 +534,61 @@ class WalletModals {
     String label,
     String value, {
     Color? valueColor,
+    IconData? icon,
+    Gradient? iconGradient,
+    Color? iconColor,
   }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppGlossyColors.navyBody,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white, width: 1.2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D1E293B),
+            blurRadius: 4,
+            offset: Offset(0, 1.5),
           ),
-        ),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              color: valueColor ?? AppGlossyColors.navyHeading,
+        ],
+      ),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            GlossyIconPod(
+              icon: icon,
+              gradient: iconGradient ?? AppGlossyGradients.blue,
+              color: iconColor ?? const Color(0xFF0677E8),
+              size: 28,
+              iconSize: 15,
+              radius: 9,
+            ),
+            const SizedBox(width: 10),
+          ],
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppGlossyColors.navyBody,
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.2,
+                fontWeight: FontWeight.w800,
+                color: valueColor ?? AppGlossyColors.navyHeading,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
