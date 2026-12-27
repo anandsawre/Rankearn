@@ -94,6 +94,9 @@ class _TestResultScreenState extends State<TestResultScreen> {
                     // 1. 3-Column Glossy Results Dashboard Hero
                     ResultsDashboardHero(
                       result: widget.result,
+                      userPhotoUrl:
+                          widget.userProfile?.profilePhotoUrl ??
+                          widget.result.studentPhotoUrl,
                       onReviewAnswers: () => _openAnswerReview(0),
                     ),
                     const SizedBox(height: 16),

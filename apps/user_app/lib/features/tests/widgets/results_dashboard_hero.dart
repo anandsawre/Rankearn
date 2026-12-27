@@ -11,11 +11,13 @@ import 'result_ribbon_hero.dart';
 /// Desktop Right Column  : 3D Target + Purple "Topic-wise Performance" ribbon + 4 rows + Review CTA
 class ResultsDashboardHero extends StatefulWidget {
   final TestResultModel result;
+  final String? userPhotoUrl;
   final VoidCallback? onReviewAnswers;
 
   const ResultsDashboardHero({
     super.key,
     required this.result,
+    this.userPhotoUrl,
     this.onReviewAnswers,
   });
 
@@ -46,6 +48,70 @@ class _ResultsDashboardHeroState extends State<ResultsDashboardHero>
         RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
         (m) => '${m[1]},',
       );
+
+  String? get _resolvedPhotoUrl {
+    final override = widget.userPhotoUrl?.trim();
+    if (override != null && override.isNotEmpty) return override;
+    final fromResult = widget.result.studentPhotoUrl?.trim();
+    if (fromResult != null && fromResult.isNotEmpty) return fromResult;
+    return null;
+  }
+
+  Widget _buildRankAvatarBadge({required double size}) {
+    final photoUrl = _resolvedPhotoUrl;
+    if (photoUrl == null) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: const CustomPaint(painter: _RankMedallionPainter()),
+      );
+    }
+
+    final borderW = (size * 0.058).clamp(2.2, 4.5);
+    final innerGap = (size * 0.036).clamp(1.4, 2.8);
+
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(borderW),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFFFF59D),
+            Color(0xFFFFCA1A),
+            Color(0xFFF59E00),
+            Color(0xFFC96A00),
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0x3D92400E),
+            blurRadius: size * 0.16,
+            offset: Offset(0, size * 0.06),
+          ),
+        ],
+      ),
+      child: Container(
+        padding: EdgeInsets.all(innerGap),
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+        ),
+        child: ClipOval(
+          child: Image.network(
+            photoUrl,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) =>
+                const CustomPaint(painter: _RankMedallionPainter()),
+          ),
+        ),
+      ),
+    );
+  }
 
   String get _percentileText {
     final r = widget.result;
@@ -261,11 +327,7 @@ class _ResultsDashboardHeroState extends State<ResultsDashboardHero>
               padding: EdgeInsets.symmetric(horizontal: 20 * s),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: 72 * s,
-                    height: 72 * s,
-                    child: const CustomPaint(painter: _RankMedallionPainter()),
-                  ),
+                  _buildRankAvatarBadge(size: 72 * s),
                   SizedBox(width: 18 * s),
                   Expanded(
                     child: Column(
@@ -803,11 +865,7 @@ class _ResultsDashboardHeroState extends State<ResultsDashboardHero>
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               child: Row(
                 children: [
-                  const SizedBox(
-                    width: 44,
-                    height: 44,
-                    child: CustomPaint(painter: _RankMedallionPainter()),
-                  ),
+                  _buildRankAvatarBadge(size: 44),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -1449,38 +1507,39 @@ class _ReviewAnswersCta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(28 * scale),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(28 * scale),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28 * scale),
-            gradient: const LinearGradient(
-              begin: Alignment(-1.0, -0.4),
-              end: Alignment(1.0, 0.4),
-              colors: [
-                Color(0xFF006CF2),
-                Color(0xFF2B4AE8),
-                Color(0xFF8621EB),
-                Color(0xFFC70DB8),
-              ],
-              stops: [0.0, 0.36, 0.68, 1.0],
-            ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.45),
-              width: 1.6 * scale,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0x574D26C4),
-                blurRadius: 18 * scale,
-                offset: Offset(0, 8 * scale),
-              ),
-            ],
+    final radius = BorderRadius.circular(28 * scale);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: const LinearGradient(
+          begin: Alignment(-1.0, -0.4),
+          end: Alignment(1.0, 0.4),
+          colors: [
+            Color(0xFF006CF2),
+            Color(0xFF2B4AE8),
+            Color(0xFF8621EB),
+            Color(0xFFC70DB8),
+          ],
+          stops: [0.0, 0.36, 0.68, 1.0],
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.45),
+          width: 1.6 * scale,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0x574D26C4),
+            blurRadius: 18 * scale,
+            offset: Offset(0, 8 * scale),
           ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 24 * scale),
             child: Row(

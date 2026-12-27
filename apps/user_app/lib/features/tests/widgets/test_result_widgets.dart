@@ -2066,41 +2066,41 @@ class ResultActionButtons extends StatelessWidget {
       builder: (context, constraints) {
         final stackSecondary = constraints.maxWidth < 240;
 
-        Widget buildPracticeBtn() => SizedBox(
+        Widget buildPracticeBtn() => Container(
               height: 46,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFF10B981),
+                  width: 1.3,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1F10B981),
+                    blurRadius: 7,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
               child: Material(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   onTap: onPracticeAgain,
                   borderRadius: BorderRadius.circular(14),
-                  child: Ink(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: const Color(0xFF10B981),
-                        width: 1.3,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x1F10B981),
-                          blurRadius: 7,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
                     child: Center(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
+                          children: [
                             Icon(
                               Icons.sync_rounded,
                               size: 18,
@@ -2124,41 +2124,41 @@ class ResultActionButtons extends StatelessWidget {
               ),
             );
 
-        Widget buildMoreTestsBtn() => SizedBox(
+        Widget buildMoreTestsBtn() => Container(
               height: 46,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFF5F3FF), Color(0xFFEDE9FE)],
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFF7C3AED),
+                  width: 1.3,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1F7C3AED),
+                    blurRadius: 7,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
               child: Material(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   onTap: onMoreTests,
                   borderRadius: BorderRadius.circular(14),
-                  child: Ink(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFF5F3FF), Color(0xFFEDE9FE)],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: const Color(0xFF7C3AED),
-                        width: 1.3,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x1F7C3AED),
-                          blurRadius: 7,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
                     child: Center(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
+                          children: [
                             Icon(
                               Icons.description_rounded,
                               size: 18,
@@ -2185,42 +2185,42 @@ class ResultActionButtons extends StatelessWidget {
         return Column(
           children: [
             // Primary Glossy Gradient CTA: Review Answers
-            SizedBox(
+            Container(
               width: double.infinity,
               height: 54,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment(-1.0, -0.4),
+                  end: Alignment(1.0, 0.4),
+                  colors: [
+                    Color(0xFF006CF2),
+                    Color(0xFF2B4AE8),
+                    Color(0xFF8621EB),
+                    Color(0xFFC70DB8),
+                  ],
+                  stops: [0.0, 0.36, 0.68, 1.0],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.42),
+                  width: 1.4,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x4D4D26C4),
+                    blurRadius: 14,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
               child: Material(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(16),
                 child: InkWell(
                   onTap: onReviewAnswers,
                   borderRadius: BorderRadius.circular(16),
-                  child: Ink(
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment(-1.0, -0.4),
-                        end: Alignment(1.0, 0.4),
-                        colors: [
-                          Color(0xFF006CF2),
-                          Color(0xFF2B4AE8),
-                          Color(0xFF8621EB),
-                          Color(0xFFC70DB8),
-                        ],
-                        stops: [0.0, 0.36, 0.68, 1.0],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.42),
-                        width: 1.4,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x4D4D26C4),
-                          blurRadius: 14,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
-                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

@@ -554,23 +554,23 @@ class AppPromoCard extends StatelessWidget {
                   const SizedBox(width: 8),
 
                   // 3. Glossy CTA Action Button
-                  Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
-                      onTap: onCtaPressed,
+                  Container(
+                    decoration: AppGlossyDecorations.glossyButton(
+                      color: ctaColor,
+                      gradient: ctaGradient,
+                      radius: 20,
+                      blur: 10,
+                      dy: 3,
+                      borderOpacity: 0.65,
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
-                      child: ClipRRect(
+                      child: InkWell(
+                        onTap: onCtaPressed,
                         borderRadius: BorderRadius.circular(20),
-                        child: Container(
-                          decoration: AppGlossyDecorations.glossyButton(
-                            color: ctaColor,
-                            gradient: ctaGradient,
-                            radius: 20,
-                            blur: 10,
-                            dy: 3,
-                            borderOpacity: 0.65,
-                          ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(19),
                           child: Stack(
                             children: [
                               const Positioned.fill(

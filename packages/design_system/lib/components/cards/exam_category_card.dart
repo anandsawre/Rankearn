@@ -307,14 +307,14 @@ class ExamCategoryCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: palette.waveDark.withValues(alpha: 0.18),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+            color: palette.waveDark.withValues(alpha: 0.12),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
           const BoxShadow(
-            color: Color(0x0F182258),
-            blurRadius: 8,
-            offset: Offset(0, 3),
+            color: Color(0x0A182258),
+            blurRadius: 6,
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -567,22 +567,22 @@ class ExamCategoryCard extends StatelessWidget {
                       const SizedBox(height: 12),
 
                       // 4. Glossy CTA Button
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          height: 40,
-                          decoration: AppGlossyDecorations.glossyButton(
-                            color: palette.ctaEnd,
-                            gradient: LinearGradient(
-                              colors: [palette.ctaStart, palette.ctaEnd],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                            radius: 14,
-                            blur: 12,
-                            dy: 4,
-                            borderOpacity: 0.55,
+                      Container(
+                        height: 40,
+                        decoration: AppGlossyDecorations.glossyButton(
+                          color: palette.ctaEnd,
+                          gradient: LinearGradient(
+                            colors: [palette.ctaStart, palette.ctaEnd],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                           ),
+                          radius: 14,
+                          blur: 8,
+                          dy: 3,
+                          borderOpacity: 0.45,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
                           child: Stack(
                             alignment: Alignment.center,
                             children: [

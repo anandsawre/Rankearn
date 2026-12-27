@@ -693,7 +693,9 @@ class _ExamTestsScreenState extends State<ExamTestsScreen> {
 
     return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 18),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

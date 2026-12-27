@@ -996,23 +996,23 @@ class AppHeroBanner extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (ctaLabel != null) ...[
-                                    Material(
-                                      color: Colors.transparent,
-                                      borderRadius: AppRadii.borderPill,
-                                      child: InkWell(
-                                        onTap: onCtaPressed,
+                                    Container(
+                                      decoration:
+                                          AppGlossyDecorations.glossyButton(
+                                        color: ctaColor,
+                                        radius: 999,
+                                        blur: 12,
+                                        dy: 4,
+                                        borderOpacity: 0.65,
+                                      ),
+                                      child: Material(
+                                        color: Colors.transparent,
                                         borderRadius: AppRadii.borderPill,
-                                        child: ClipRRect(
+                                        child: InkWell(
+                                          onTap: onCtaPressed,
                                           borderRadius: AppRadii.borderPill,
-                                          child: Container(
-                                            decoration: AppGlossyDecorations
-                                                .glossyButton(
-                                              color: ctaColor,
-                                              radius: 999,
-                                              blur: 12,
-                                              dy: 4,
-                                              borderOpacity: 0.65,
-                                            ),
+                                          child: ClipRRect(
+                                            borderRadius: AppRadii.borderPill,
                                             child: Stack(
                                               children: [
                                                 const Positioned.fill(
