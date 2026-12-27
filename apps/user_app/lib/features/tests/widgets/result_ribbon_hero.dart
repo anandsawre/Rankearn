@@ -1593,73 +1593,105 @@ class _RibbonHubArtPainter extends CustomPainter {
       canvas.scale(-1, 1);
     }
 
+    // Smooth elliptical wreath curve framing the trophy handles cleanly
+    const cx = 500.0;
+    const cy = 362.0;
+    const rx = 114.0;
+    const ry = 80.0;
+    const startDeg = 122.0;
+    const endDeg = 200.0;
+
+    Offset ptAt(double deg) {
+      final t = deg * math.pi / 180;
+      return Offset(cx + rx * math.cos(t), cy + ry * math.sin(t));
+    }
+
+    double tangentRot(double deg) {
+      final t = deg * math.pi / 180;
+      // Tangent moving upward along the branch (increasing theta)
+      final dx = -rx * math.sin(t);
+      final dy = ry * math.cos(t);
+      // Leaf shape points toward (0, -1) at angle 0
+      return math.atan2(dy, dx) + math.pi / 2;
+    }
+
+    final stem = Path();
+    final p0 = ptAt(startDeg);
+    stem.moveTo(p0.dx, p0.dy);
+    for (double d = startDeg + 4; d <= endDeg; d += 4) {
+      final p = ptAt(d);
+      stem.lineTo(p.dx, p.dy);
+    }
     canvas.drawPath(
-      Path()
-        ..moveTo(442, 430)
-        ..cubicTo(402, 418, 384, 392, 391, 348),
+      stem,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.2
+        ..strokeWidth = 3.4
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFD99200),
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xFFD98A00),
     );
 
+    // Sculpted teardrop laurel leaf pointing upward along -Y
     final leafShape = Path()
       ..moveTo(0, 0)
-      ..cubicTo(-6, -8, -5, -18, 0, -24)
-      ..cubicTo(5, -18, 6, -8, 0, 0)
+      ..cubicTo(-7.2, -7.5, -6.5, -17.5, 0, -24.5)
+      ..cubicTo(6.5, -17.5, 7.2, -7.5, 0, 0)
       ..close();
 
-    final leafPaint = Paint()
+    final outerPaint = Paint()
       ..shader = const LinearGradient(
-        begin: Alignment.bottomLeft,
-        end: Alignment.topRight,
-        colors: [Color(0xFFDE9200), Color(0xFFFFC114), Color(0xFFFFE042)],
-      ).createShader(const Rect.fromLTWH(-6, -24, 12, 24));
+        begin: Alignment.bottomCenter,
+        end: Alignment.topCenter,
+        colors: [Color(0xFFD98200), Color(0xFFFBBF24), Color(0xFFFFE761)],
+      ).createShader(const Rect.fromLTWH(-7.5, -25, 15, 25));
 
-    const leaves = [
-      (432.0, 426.0, -125.0, 1.05),
-      (421.0, 420.0, -65.0, 0.92),
-      (412.0, 412.0, -138.0, 1.08),
-      (404.0, 403.0, -72.0, 0.95),
-      (397.0, 393.0, -152.0, 1.04),
-      (393.0, 382.0, -82.0, 0.92),
-      (390.0, 371.0, -162.0, 0.96),
-      (390.0, 359.0, -96.0, 0.88),
-      (391.0, 348.0, -118.0, 0.82),
+    final innerPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.bottomCenter,
+        end: Alignment.topCenter,
+        colors: [Color(0xFFEA9800), Color(0xFFFFCE26), Color(0xFFFFF08A)],
+      ).createShader(const Rect.fromLTWH(-7.5, -25, 15, 25));
+
+    // 6 balanced, upward-flowing leaf pairs tapering gently toward the top
+    const pairs = [
+      (128.0, 1.06),
+      (142.0, 1.04),
+      (156.0, 0.99),
+      (170.0, 0.92),
+      (184.0, 0.84),
+      (196.0, 0.72),
     ];
 
-    for (final (x, y, a, sc) in leaves) {
+    for (final (deg, sc) in pairs) {
+      final pos = ptAt(deg);
+      final baseRot = tangentRot(deg);
+
+      // Outer leaf fanning gently outward & upward
       canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(a * math.pi / 180);
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(baseRot - 0.50);
       canvas.scale(sc, sc);
-      canvas.drawPath(leafShape, leafPaint);
+      canvas.drawPath(leafShape, outerPaint);
+      canvas.restore();
+
+      // Inner leaf fanning gently inward & upward
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(baseRot + 0.44);
+      canvas.scale(sc * 0.88, sc * 0.88);
+      canvas.drawPath(leafShape, innerPaint);
       canvas.restore();
     }
 
-    final innerLeafShape = Path()
-      ..moveTo(0, 0)
-      ..cubicTo(-5.5, -7, -4.5, -16, 0, -21)
-      ..cubicTo(4.5, -16, 5.5, -7, 0, 0)
-      ..close();
-    final innerLeafPaint = Paint()..color = const Color(0xFFFFCB18);
-
-    const innerLeaves = [
-      (428.0, 422.0, -25.0, 0.82),
-      (410.0, 405.0, -18.0, 0.86),
-      (398.0, 387.0, -8.0, 0.84),
-      (392.0, 368.0, 2.0, 0.78),
-    ];
-
-    for (final (x, y, a, sc) in innerLeaves) {
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(a * math.pi / 180);
-      canvas.scale(sc, sc);
-      canvas.drawPath(innerLeafShape, innerLeafPaint);
-      canvas.restore();
-    }
+    // Crisp crown tip leaf terminating the arc cleanly
+    final tipPos = ptAt(endDeg);
+    canvas.save();
+    canvas.translate(tipPos.dx, tipPos.dy);
+    canvas.rotate(tangentRot(endDeg) - 0.06);
+    canvas.scale(0.80, 0.86);
+    canvas.drawPath(leafShape, innerPaint);
+    canvas.restore();
 
     canvas.restore();
   }
