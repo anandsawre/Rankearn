@@ -533,10 +533,10 @@ class _ResultsDashboardHeroState extends State<ResultsDashboardHero>
                     ),
                   ),
                 ),
-                Container(
-                  width: 2 * s,
+                SizedBox(
+                  width: 3 * s,
                   height: 62 * s,
-                  color: const Color(0xFFDCE3F2),
+                  child: _buildVerticalSeparator(s: s),
                 ),
                 Expanded(
                   child: Padding(
@@ -1216,8 +1216,15 @@ class _PastelKpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hsl = HSLColor.fromColor(iconBg);
+    final lightPod =
+        hsl.withLightness((hsl.lightness + 0.16).clamp(0.0, 0.88)).toColor();
+    final darkPod =
+        hsl.withLightness((hsl.lightness - 0.10).clamp(0.12, 1.0)).toColor();
+    final valueColor =
+        hsl.withLightness((hsl.lightness - 0.24).clamp(0.10, 0.34)).toColor();
+
     return Container(
-      padding: EdgeInsets.all(10 * s),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20 * s),
         gradient: LinearGradient(
@@ -1232,63 +1239,147 @@ class _PastelKpiCard extends StatelessWidget {
             blurRadius: 12 * s,
             offset: Offset(0, 5 * s),
           ),
+          BoxShadow(
+            color: iconBg.withValues(alpha: 0.14),
+            blurRadius: 10 * s,
+            offset: Offset(0, 4 * s),
+          ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 30 * s,
-                height: 30 * s,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: circleBadge ? BoxShape.circle : BoxShape.rectangle,
-                  borderRadius:
-                      circleBadge ? null : BorderRadius.circular(9 * s),
-                ),
-                alignment: Alignment.center,
-                child: Icon(icon, color: Colors.white, size: 19 * s),
-              ),
-              SizedBox(width: 7 * s),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    style: TextStyle(
-                      color: const Color(0xFF0C2046),
-                      fontSize: 14.5 * s,
-                      fontWeight: FontWeight.w800,
-                      height: 1.08,
-                      fontFamily: 'Inter',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18 * s),
+        child: Stack(
+          children: [
+            // Soft upper candy-glass sheen
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 46 * s,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.62),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
-          Expanded(
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  value,
-                  style: TextStyle(
-                    color: const Color(0xFF0A1F44),
-                    fontSize: 38 * s,
-                    fontWeight: FontWeight.w900,
-                    height: 1.0,
-                    fontFamily: 'Inter',
+            ),
+            Padding(
+              padding: EdgeInsets.all(10 * s),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 34 * s,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 32 * s,
+                          height: 32 * s,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [lightPod, iconBg, darkPod],
+                            ),
+                            shape: circleBadge
+                                ? BoxShape.circle
+                                : BoxShape.rectangle,
+                            borderRadius: circleBadge
+                                ? null
+                                : BorderRadius.circular(9.5 * s),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              width: 1.2 * s,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: iconBg.withValues(alpha: 0.36),
+                                blurRadius: 7 * s,
+                                offset: Offset(0, 3 * s),
+                              ),
+                            ],
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                top: 2 * s,
+                                left: 4 * s,
+                                right: 4 * s,
+                                height: 11 * s,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8 * s),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.55),
+                                        Colors.white.withValues(alpha: 0.0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Icon(icon, color: Colors.white, size: 18.5 * s),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 7 * s),
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                label,
+                                maxLines: 2,
+                                style: TextStyle(
+                                  color: const Color(0xFF0C2046),
+                                  fontSize: 14.5 * s,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.06,
+                                  fontFamily: 'Inter',
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          value,
+                          style: TextStyle(
+                            color: valueColor,
+                            fontSize: 38 * s,
+                            fontWeight: FontWeight.w900,
+                            height: 1.0,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1303,19 +1394,20 @@ class _GlossyRankDeltaPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUp = delta > 0;
+    final radius = BorderRadius.circular(24 * scale);
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 18 * scale,
-        vertical: 9 * scale,
-      ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24 * scale),
+        borderRadius: radius,
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isUp
               ? const [Color(0xFF6CE824), Color(0xFF32BF11), Color(0xFF19960B)]
               : const [Color(0xFFFB7185), Color(0xFFE11D48), Color(0xFFBE123C)],
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.55),
+          width: 1.2 * scale,
         ),
         boxShadow: [
           BoxShadow(
@@ -1325,14 +1417,48 @@ class _GlossyRankDeltaPill extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
-        '${isUp ? '▲ +' : '▼ '}$delta',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 22 * scale,
-          fontWeight: FontWeight.w900,
-          fontFamily: 'Inter',
-          height: 1.0,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 18 * scale,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.44),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: 18 * scale,
+                vertical: 9 * scale,
+              ),
+              child: Text(
+                '${isUp ? '▲ +' : '▼ '}$delta',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22 * scale,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'Inter',
+                  height: 1.0,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1357,37 +1483,33 @@ class _TopicProgressRow extends StatelessWidget {
         bar: [Color(0xFF63DE18), Color(0xFF36B512)],
         badge: [Color(0xFF6CE824), Color(0xFF19960B)],
         track: Color(0xFFDFF4DB),
-        halo: Color(0xFFE4EFFF),
+        glow: Color(0x4D1E9B10),
         wash: Color(0x94DCFCE7),
         icon: Icons.science_rounded,
-        iconColor: Color(0xFF1864EB),
       ),
       (
         bar: [Color(0xFF1DB8FF), Color(0xFF0677E8)],
         badge: [Color(0xFF28CBF0), Color(0xFF037AB3)],
         track: Color(0xFFDAF0FF),
-        halo: Color(0xFFF0E6FF),
+        glow: Color(0x4D0677E8),
         wash: Color(0x9EE0F2FE),
         icon: Icons.biotech_rounded,
-        iconColor: Color(0xFF7E22CE),
       ),
       (
         bar: [Color(0xFFC342FF), Color(0xFF771DE0)],
         badge: [Color(0xFFB44CFF), Color(0xFF5C0EC2)],
         track: Color(0xFFEEE2FF),
-        halo: Color(0xFFE5F9E2),
+        glow: Color(0x4D771DE0),
         wash: Color(0x9EF3E8FF),
         icon: Icons.eco_rounded,
-        iconColor: Color(0xFF1F9D17),
       ),
       (
         bar: [Color(0xFFFFB814), Color(0xFFEE6100)],
         badge: [Color(0xFFFFC124), Color(0xFFD95200)],
         track: Color(0xFFFFEDD6),
-        halo: Color(0xFFFFF0D6),
+        glow: Color(0x4DD95200),
         wash: Color(0xADFFEDD5),
         icon: Icons.settings_rounded,
-        iconColor: Color(0xFFEA580C),
       ),
     ];
 
@@ -1409,12 +1531,49 @@ class _TopicProgressRow extends StatelessWidget {
             width: 44 * scale,
             height: 44 * scale,
             decoration: BoxDecoration(
-              color: p.halo,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: p.badge,
+              ),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 1.5 * scale),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.85),
+                width: 1.6 * scale,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: p.glow,
+                  blurRadius: 8 * scale,
+                  offset: Offset(0, 3 * scale),
+                ),
+              ],
             ),
-            alignment: Alignment.center,
-            child: Icon(p.icon, color: p.iconColor, size: 24 * scale),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  top: 2.5 * scale,
+                  left: 6 * scale,
+                  right: 6 * scale,
+                  height: 16 * scale,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12 * scale),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.56),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Icon(p.icon, color: Colors.white, size: 22.5 * scale),
+              ],
+            ),
           ),
           SizedBox(width: 12 * scale),
           Expanded(
@@ -1457,20 +1616,53 @@ class _TopicProgressRow extends StatelessWidget {
                         : 0.0;
                     return Container(
                       width: double.infinity,
-                      height: 13.5 * scale,
+                      height: 14 * scale,
                       alignment: Alignment.centerLeft,
                       decoration: BoxDecoration(
                         color: p.track,
                         borderRadius: BorderRadius.circular(10 * scale),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.75),
+                          width: 0.9 * scale,
+                        ),
                       ),
                       child: barW > 0
                           ? Container(
                               width: barW.clamp(0.0, bc.maxWidth),
-                              height: 13.5 * scale,
+                              height: 14 * scale,
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(colors: p.bar),
                                 borderRadius:
                                     BorderRadius.circular(10 * scale),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: p.glow.withValues(alpha: 0.25),
+                                    blurRadius: 5 * scale,
+                                    offset: Offset(0, 2 * scale),
+                                  ),
+                                ],
+                              ),
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: Container(
+                                  height: 5.5 * scale,
+                                  margin: EdgeInsets.symmetric(
+                                    horizontal: 2 * scale,
+                                    vertical: 1.2 * scale,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.circular(8 * scale),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.50),
+                                        Colors.white.withValues(alpha: 0.0),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                             )
                           : null,
@@ -1484,7 +1676,6 @@ class _TopicProgressRow extends StatelessWidget {
           Container(
             width: 80 * scale,
             height: 40 * scale,
-            alignment: Alignment.center,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
@@ -1492,22 +1683,54 @@ class _TopicProgressRow extends StatelessWidget {
                 colors: p.badge,
               ),
               borderRadius: BorderRadius.circular(20 * scale),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.55),
+                width: 1.2 * scale,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0x33000000),
-                  blurRadius: 7 * scale,
-                  offset: Offset(0, 3 * scale),
+                  color: p.glow,
+                  blurRadius: 8 * scale,
+                  offset: Offset(0, 3.5 * scale),
                 ),
               ],
             ),
-            child: Text(
-              '${pct.round()}%',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 19.5 * scale,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'Inter',
-                height: 1.0,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20 * scale),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 18 * scale,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.44),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${pct.round()}%',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 19.5 * scale,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'Inter',
+                      height: 1.0,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1558,68 +1781,100 @@ class _ReviewAnswersCta extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24 * scale),
-            child: Row(
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
               children: [
-                Icon(
-                  Icons.menu_book_rounded,
-                  color: Colors.white,
-                  size: 40 * scale,
+                // Upper candy-glass dome sheen
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 44 * scale,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.28),
+                            Colors.white.withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                SizedBox(width: 16 * scale),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24 * scale),
+                  child: Row(
                     children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Review Your Answers',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 23.5 * scale,
-                            fontWeight: FontWeight.w800,
-                            fontFamily: 'Inter',
-                            height: 1.1,
+                      Icon(
+                        Icons.menu_book_rounded,
+                        color: Colors.white,
+                        size: 40 * scale,
+                      ),
+                      SizedBox(width: 16 * scale),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Review Your Answers',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 23.5 * scale,
+                                  fontWeight: FontWeight.w800,
+                                  fontFamily: 'Inter',
+                                  height: 1.1,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Check solutions & detailed explanations',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                fontSize: 13.5 * scale,
+                                fontWeight: FontWeight.w500,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 12 * scale),
+                      Container(
+                        width: 50 * scale,
+                        height: 50 * scale,
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFFFFFFF), Color(0xFFF3EEFF)],
                           ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
                         ),
-                      ),
-                      Text(
-                        'Check solutions & detailed explanations',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontSize: 13.5 * scale,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: 'Inter',
+                        child: Icon(
+                          Icons.arrow_forward_rounded,
+                          color: const Color(0xFF5C14CF),
+                          size: 28 * scale,
                         ),
                       ),
                     ],
-                  ),
-                ),
-                SizedBox(width: 12 * scale),
-                Container(
-                  width: 50 * scale,
-                  height: 50 * scale,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    color: const Color(0xFF5C14CF),
-                    size: 28 * scale,
                   ),
                 ),
               ],
