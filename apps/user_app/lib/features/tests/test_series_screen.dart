@@ -517,161 +517,519 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     String selectedSubject = 'General Science';
     int questionCount = 25;
     String difficulty = 'Medium';
+    final isMobile = MediaQuery.sizeOf(context).width < 650;
 
-    showDialog(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+    const subjects = [
+      (name: 'General Science', icon: Icons.science_rounded),
+      (name: 'Mathematics', icon: Icons.calculate_rounded),
+      (name: 'Reasoning', icon: Icons.psychology_rounded),
+      (name: 'Current Affairs', icon: Icons.public_rounded),
+      (name: 'Chemistry', icon: Icons.biotech_rounded),
+      (name: 'Biology', icon: Icons.eco_rounded),
+    ];
+
+    Widget buildSectionLabel(String title, IconData icon, Color accent) {
+      return Row(
+        children: [
+          GlossyIconPod(
+            icon: icon,
+            gradient: AppGlossyGradients.glossyFromColor(accent),
+            color: accent,
+            size: 24,
+            iconSize: 13.5,
+            radius: 7.5,
+            showShadow: false,
           ),
-          title: Row(
-            children: const [
-              Icon(Icons.add_task_rounded, color: Color(0xFF10B981)),
-              SizedBox(width: 8),
-              Text(
-                'Create Your Own Test',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
-              ),
-            ],
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Customize questions, topics, and duration to target your weak areas.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Select Subject:',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children:
-                      [
-                        'General Science',
-                        'Mathematics',
-                        'Reasoning',
-                        'Current Affairs',
-                        'Chemistry',
-                        'Biology',
-                      ].map((s) {
-                        final isSel = selectedSubject == s;
-                        return ChoiceChip(
-                          label: Text(s),
-                          selected: isSel,
-                          selectedColor: const Color(0xFF10B981),
-                          labelStyle: TextStyle(
-                            color: isSel ? Colors.white : AppColors.textPrimary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          onSelected: (val) {
-                            if (val) setDialogState(() => selectedSubject = s);
-                          },
-                        );
-                      }).toList(),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Number of Questions:',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [10, 25, 50].map((count) {
-                    final isSel = questionCount == count;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        label: Text('$count Qs'),
-                        selected: isSel,
-                        selectedColor: const Color(0xFF10B981),
-                        labelStyle: TextStyle(
-                          color: isSel ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11,
-                        ),
-                        onSelected: (_) =>
-                            setDialogState(() => questionCount = count),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Difficulty Level:',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: ['Easy', 'Medium', 'Hard'].map((diff) {
-                    final isSel = difficulty == diff;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: FilterChip(
-                        label: Text(diff),
-                        selected: isSel,
-                        selectedColor: const Color(0xFF10B981),
-                        labelStyle: TextStyle(
-                          color: isSel ? Colors.white : AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11,
-                        ),
-                        onSelected: (_) =>
-                            setDialogState(() => difficulty = diff),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+              color: AppGlossyColors.navyHeading,
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF10B981),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+        ],
+      );
+    }
+
+    Widget buildGlossyChip({
+      required String label,
+      required bool isSelected,
+      required Color accent,
+      required VoidCallback onTap,
+      IconData? icon,
+    }) {
+      final radius = BorderRadius.circular(14);
+      final chipContent = ClipRRect(
+        borderRadius: BorderRadius.circular(12.5),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.48,
+                opacity: isSelected ? 0.34 : 0.24,
               ),
-              onPressed: () {
-                Navigator.pop(ctx);
-                final customTest = TestModel(
-                  id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
-                  title: 'Custom Practice: $selectedSubject ($difficulty)',
-                  categoryId: selectedSubject,
-                  durationMinutes: (questionCount * 1.2).toInt(),
-                  totalQuestions: questionCount,
-                  negativeMarking: 0.25,
-                  isProOnly: false,
-                  unlockPriceCoins: 0,
-                  testMode: 'practice',
-                );
-                widget.onStartTest(customTest);
-              },
-              child: const Text(
-                'Generate & Start Test',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9.5),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(
+                        icon,
+                        size: 14.5,
+                        color: isSelected ? Colors.white : accent,
+                      ),
+                      const SizedBox(width: 5),
+                    ] else if (isSelected) ...[
+                      const Icon(
+                        Icons.check_rounded,
+                        size: 14.5,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        color: isSelected
+                            ? Colors.white
+                            : AppGlossyColors.navyHeading,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
+        ),
+      );
+
+      return Container(
+        decoration: isSelected
+            ? AppGlossyDecorations.glossyButton(
+                color: accent,
+                gradient: AppGlossyGradients.glossyFromColor(accent),
+                radius: 14,
+                blur: 10,
+                dy: 3,
+                borderOpacity: 0.62,
+              )
+            : BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFF3F7F5)],
+                ),
+                borderRadius: radius,
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.22),
+                  width: 1.2,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x0F182258),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: chipContent,
+          ),
+        ),
+      );
+    }
+
+    Color difficultyColor(String d) => switch (d) {
+          'Easy' => const Color(0xFF10B981),
+          'Hard' => const Color(0xFFEF4444),
+          _ => const Color(0xFFF59E0B),
+        };
+
+    IconData difficultyIcon(String d) => switch (d) {
+          'Easy' => Icons.spa_rounded,
+          'Hard' => Icons.local_fire_department_rounded,
+          _ => Icons.bolt_rounded,
+        };
+
+    Widget buildBody(BuildContext ctx, StateSetter setModalState,
+        {required bool asSheet}) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (asSheet)
+            Center(
+              child: Container(
+                width: 44,
+                height: 4.5,
+                margin: const EdgeInsets.only(top: 10, bottom: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFCBD5E1),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+          // Header
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, asSheet ? 10 : 18, 20, 12),
+            child: Row(
+              children: [
+                const GlossyIconPod(
+                  icon: Icons.add_task_rounded,
+                  gradient: AppGlossyGradients.emerald,
+                  color: Color(0xFF10B981),
+                  size: 42,
+                  iconSize: 22,
+                  radius: 13,
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Create Your Own Test',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17.5,
+                          color: AppGlossyColors.navyHeading,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Customize subject, questions & difficulty.',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppGlossyColors.navyBody,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(
+            height: 1,
+            color: const Color(0xFF10B981).withValues(alpha: 0.14),
+          ),
+
+          // Scrollable Form Controls
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  buildSectionLabel(
+                    'Select Subject',
+                    Icons.menu_book_rounded,
+                    const Color(0xFF10B981),
+                  ),
+                  const SizedBox(height: 10),
+                  // Balanced 2x3 or 3x2 grid (no orphan chip, no truncation!)
+                  for (int i = 0; i < subjects.length; i += (asSheet ? 2 : 3)) ...[
+                    Row(
+                      children: [
+                        for (int j = 0; j < (asSheet ? 2 : 3); j++) ...[
+                          Expanded(
+                            child: buildGlossyChip(
+                              label: subjects[i + j].name,
+                              icon: subjects[i + j].icon,
+                              isSelected:
+                                  selectedSubject == subjects[i + j].name,
+                              accent: const Color(0xFF10B981),
+                              onTap: () => setModalState(
+                                () => selectedSubject = subjects[i + j].name,
+                              ),
+                            ),
+                          ),
+                          if (j < (asSheet ? 1 : 2)) const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
+                    if (i + (asSheet ? 2 : 3) < subjects.length)
+                      const SizedBox(height: 8),
+                  ],
+                  const SizedBox(height: 18),
+
+                  buildSectionLabel(
+                    'Number of Questions',
+                    Icons.format_list_numbered_rounded,
+                    const Color(0xFF2563EB),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      for (int i = 0; i < 3; i++) ...[
+                        Expanded(
+                          child: buildGlossyChip(
+                            label: '${const [10, 25, 50][i]} Qs',
+                            icon: Icons.quiz_rounded,
+                            isSelected:
+                                questionCount == const [10, 25, 50][i],
+                            accent: const Color(0xFF10B981),
+                            onTap: () => setModalState(
+                              () => questionCount = const [10, 25, 50][i],
+                            ),
+                          ),
+                        ),
+                        if (i < 2) const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+
+                  buildSectionLabel(
+                    'Difficulty Level',
+                    Icons.speed_rounded,
+                    const Color(0xFFF59E0B),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      for (int i = 0; i < 3; i++) ...[
+                        Expanded(
+                          child: buildGlossyChip(
+                            label: const ['Easy', 'Medium', 'Hard'][i],
+                            icon: difficultyIcon(
+                              const ['Easy', 'Medium', 'Hard'][i],
+                            ),
+                            isSelected:
+                                difficulty == const ['Easy', 'Medium', 'Hard'][i],
+                            accent: difficultyColor(
+                              const ['Easy', 'Medium', 'Hard'][i],
+                            ),
+                            onTap: () => setModalState(
+                              () =>
+                                  difficulty = const ['Easy', 'Medium', 'Hard'][i],
+                            ),
+                          ),
+                        ),
+                        if (i < 2) const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Glossy Footer Actions
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 46,
+                    decoration: BoxDecoration(
+                      gradient: AppGlossyGradients.porcelainSurface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.white, width: 1.6),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x182C3E78),
+                          blurRadius: 8,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        onTap: () => Navigator.pop(ctx),
+                        borderRadius: BorderRadius.circular(14),
+                        child: const Center(
+                          child: Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppGlossyColors.navyHeading,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: Container(
+                    height: 46,
+                    decoration: AppGlossyDecorations.glossyButton(
+                      color: const Color(0xFF10B981),
+                      gradient: AppGlossyGradients.emerald,
+                      radius: 14,
+                      blur: 12,
+                      dy: 4,
+                      borderOpacity: 0.65,
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          final customTest = TestModel(
+                            id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
+                            title:
+                                'Custom Practice: $selectedSubject ($difficulty)',
+                            categoryId: selectedSubject,
+                            durationMinutes: (questionCount * 1.2).toInt(),
+                            totalQuestions: questionCount,
+                            negativeMarking: 0.25,
+                            isProOnly: false,
+                            unlockPriceCoins: 0,
+                            testMode: 'practice',
+                          );
+                          widget.onStartTest(customTest);
+                        },
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
+                          child: const Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned.fill(
+                                child: GlossySheenOverlay(
+                                  heightFraction: 0.48,
+                                  opacity: 0.32,
+                                ),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'Generate & Start Test',
+                                    style: TextStyle(
+                                      fontFamily: 'Inter',
+                                      color: Colors.white,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (isMobile) {
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        enableDrag: true,
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: 0.56),
+        builder: (ctx) => StatefulBuilder(
+          builder: (context, setModalState) => Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFF6FCF9),
+                  Color(0xFFE9F8F1),
+                ],
+              ),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+              border: Border(
+                top: BorderSide(color: Colors.white, width: 2.0),
+                left: BorderSide(color: Colors.white, width: 1.5),
+                right: BorderSide(color: Colors.white, width: 1.5),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x28064E3B),
+                  blurRadius: 26,
+                  offset: Offset(0, -6),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              top: false,
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(24)),
+                child: buildBody(ctx, setModalState, asSheet: true),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.56),
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setModalState) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 540),
+            child: Container(
+              decoration: AppGlossyDecorations.porcelainCard(
+                radius: 24,
+                accent: const Color(0xFF10B981),
+                borderWidth: 2.0,
+                topAlpha: 22,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: buildBody(ctx, setModalState, asSheet: false),
+              ),
+            ),
+          ),
         ),
       ),
     );
