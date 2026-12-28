@@ -214,10 +214,34 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
         Container(
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 18),
-          decoration: AppGlossyDecorations.porcelainCard(
-            radius: 22,
-            accent: const Color(0xFF7C3AED),
-            topAlpha: 22,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFFFFFFF),
+                Color(0xFFF8F1FF),
+                Color(0xFFEEE2FF),
+              ],
+              stops: [0.0, 0.54, 1.0],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: Colors.white,
+              width: 2.0,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x247C3AED),
+                blurRadius: 18,
+                offset: Offset(0, 7),
+              ),
+              BoxShadow(
+                color: Color(0x120F172A),
+                blurRadius: 6,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
@@ -226,39 +250,73 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                 const Positioned.fill(
                   child: WaveBackground(
                     primaryColor: Color(0xFF7C3AED),
-                    secondaryColor: Color(0xFFA855F7),
-                    accentColor: Color(0xFFD8B4FE),
-                    intensity: 1.1,
+                    secondaryColor: Color(0xFFC026D3),
+                    accentColor: Color(0xFFF0ABFC),
+                    intensity: 1.25,
                   ),
                 ),
-                // 1. Soft Halo Glow in Top Right
+                // Soft upper candy-glass dome sheen
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: GlossySheenOverlay(
+                      heightFraction: 0.44,
+                      opacity: 0.44,
+                    ),
+                  ),
+                ),
+                // 1. Soft Orchid Halo Glow in Top Right
                 Positioned(
-                  top: -25,
-                  right: -25,
+                  top: -36,
+                  right: -28,
                   child: IgnorePointer(
                     child: Container(
-                      width: 90,
-                      height: 90,
+                      width: 140,
+                      height: 140,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF7C3AED).withAlpha(20),
+                        gradient: RadialGradient(
+                          colors: [
+                            const Color(0xFFA855F7).withValues(alpha: 0.24),
+                            const Color(0xFFA855F7).withValues(alpha: 0.0),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-                // 2. Concentric Arc Ring in Top Right
+                // 1b. Subtle Crimson-Rose Halo behind Bottom-Right LIVE POLL badge
                 Positioned(
-                  top: -35,
-                  right: -35,
+                  right: -18,
+                  bottom: -24,
                   child: IgnorePointer(
                     child: Container(
-                      width: 110,
-                      height: 110,
+                      width: 118,
+                      height: 118,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            const Color(0xFFE11D48).withValues(alpha: 0.16),
+                            const Color(0xFFE11D48).withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // 2. Concentric Glossy Arc Ring in Top Right
+                Positioned(
+                  top: -38,
+                  right: -38,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 120,
+                      height: 120,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFF7C3AED).withAlpha(18),
-                          width: 1.0,
+                          color: Colors.white.withValues(alpha: 0.65),
+                          width: 1.4,
                         ),
                       ),
                     ),
@@ -266,13 +324,13 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                 ),
                 // 3. Dot-Matrix Tech Grid in Top Right
                 Positioned(
-                  right: 28,
-                  top: 10,
+                  right: 26,
+                  top: 12,
                   child: IgnorePointer(
                     child: CustomPaint(
-                      size: const Size(40, 24),
+                      size: const Size(44, 26),
                       painter: _PollMiniDotPainter(
-                        color: const Color(0xFF7C3AED).withAlpha(35),
+                        color: const Color(0xFF7C3AED).withAlpha(48),
                       ),
                     ),
                   ),
@@ -309,156 +367,341 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                     final accentColor = _optionColors[index % _optionColors.length];
 
                     if (hasVoted) {
-                      // VOTED STATE: Progress bar with percentage and checkmark
+                      // VOTED STATE: Glossy porcelain card + rounded glossy progress fill
+                      final rowColor =
+                          isSelected ? const Color(0xFF7C3AED) : accentColor;
+                      final rowGradient =
+                          AppGlossyGradients.glossyFromColor(rowColor);
+                      final barRatio =
+                          pct > 0 ? (pct / 100.0).clamp(0.06, 1.0) : 0.0;
+
                       return Container(
-                        height: 48,
+                        height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: AppRadii.borderMd,
-                          border: Border.all(
-                            color: isSelected ? const Color(0xFF7C3AED) : const Color(0xFFE2E8F0),
-                            width: isSelected ? 1.5 : 1.0,
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFFFFFFF), Color(0xFFF6F8FE)],
                           ),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isSelected
+                                ? const Color(0xFF7C3AED).withValues(alpha: 0.78)
+                                : Colors.white,
+                            width: isSelected ? 1.6 : 1.4,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: isSelected
+                                  ? const Color(0x287C3AED)
+                                  : const Color(0x121E293B),
+                              blurRadius: isSelected ? 10 : 6,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Stack(
-                          alignment: Alignment.centerLeft,
-                          children: [
-                            // Animated percentage progress fill
-                            Positioned.fill(
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: FractionallySizedBox(
-                                  widthFactor: pct > 0 ? (pct / 100.0).clamp(0.0, 1.0) : 0.0,
-                                  heightFactor: 1.0,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? const Color(0xFF7C3AED).withAlpha(35)
-                                          : accentColor.withAlpha(25),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12.6),
+                          child: Stack(
+                            alignment: Alignment.centerLeft,
+                            children: [
+                              // Rounded glossy progress fill
+                              if (barRatio > 0)
+                                Positioned.fill(
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FractionallySizedBox(
+                                      widthFactor: barRatio,
+                                      heightFactor: 1.0,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              rowColor.withValues(
+                                                alpha: isSelected ? 0.24 : 0.16,
+                                              ),
+                                              rowColor.withValues(
+                                                alpha: isSelected ? 0.14 : 0.09,
+                                              ),
+                                            ],
+                                          ),
+                                          border: Border(
+                                            right: BorderSide(
+                                              color: rowColor.withValues(
+                                                alpha: isSelected ? 0.30 : 0.18,
+                                              ),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Align(
+                                          alignment: Alignment.topCenter,
+                                          child: Container(
+                                            height: 16,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  const BorderRadius.vertical(
+                                                top: Radius.circular(12),
+                                              ),
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                                colors: [
+                                                  Colors.white.withValues(
+                                                    alpha: 0.42,
+                                                  ),
+                                                  Colors.white.withValues(
+                                                    alpha: 0.0,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
 
-                            // Content Row (Vertically centered)
-                            Positioned.fill(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    // Letter Badge
-                                    Container(
-                                      width: 26,
-                                      height: 26,
-                                      decoration: BoxDecoration(
-                                        color: isSelected ? const Color(0xFF7C3AED) : accentColor.withAlpha(40),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: Text(
-                                        opt.label,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w900,
-                                          color: isSelected ? Colors.white : accentColor,
+                              // Content Row
+                              Positioned.fill(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      // 3D Glossy Letter Pod
+                                      Container(
+                                        width: 28,
+                                        height: 28,
+                                        decoration: BoxDecoration(
+                                          gradient: rowGradient,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.85,
+                                            ),
+                                            width: 1.3,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: rowColor.withValues(
+                                                alpha: 0.32,
+                                              ),
+                                              blurRadius: 6,
+                                              offset: const Offset(0, 2.5),
+                                            ),
+                                          ],
+                                        ),
+                                        child: ClipOval(
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            children: [
+                                              const Positioned.fill(
+                                                child: GlossySheenOverlay(
+                                                  heightFraction: 0.48,
+                                                  opacity: 0.40,
+                                                ),
+                                              ),
+                                              Text(
+                                                opt.label,
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 12),
+                                      const SizedBox(width: 11),
 
-                                    // Text
-                                    Expanded(
-                                      child: Text(
-                                        opt.text,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                          color: AppColors.textPrimary,
+                                      // Option Text
+                                      Expanded(
+                                        child: Text(
+                                          opt.text,
+                                          style: TextStyle(
+                                            fontSize: 13.8,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w800
+                                                : FontWeight.w700,
+                                            color: AppGlossyColors.navyHeading,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                    ),
+                                      const SizedBox(width: 8),
 
-                                    // Percentage
-                                    Text(
-                                      '$pct%',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w800,
-                                        color: isSelected ? const Color(0xFF7C3AED) : AppColors.textPrimary,
+                                      // Glossy Percentage Pill
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          gradient: isSelected
+                                              ? AppGlossyGradients.purple
+                                              : LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: [
+                                                    Colors.white,
+                                                    rowColor.withValues(
+                                                      alpha: 0.12,
+                                                    ),
+                                                  ],
+                                                ),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: isSelected
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.55,
+                                                  )
+                                                : Colors.white,
+                                            width: 1.1,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: isSelected
+                                                  ? const Color(0x337C3AED)
+                                                  : const Color(0x0D0F172A),
+                                              blurRadius: 5,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Text(
+                                          '$pct%',
+                                          style: TextStyle(
+                                            fontSize: 12.2,
+                                            fontWeight: FontWeight.w900,
+                                            color: isSelected
+                                                ? Colors.white
+                                                : AppGlossyColors.navyHeading,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       );
                     }
 
-                    // NOT VOTED STATE: Interactive vote button
-                    return InkWell(
-                      onTap: (_isVoting || isTimeUp) ? null : () => _castVote(index),
-                      borderRadius: AppRadii.borderMd,
-                      child: Container(
-                        height: 48,
-                        alignment: Alignment.centerLeft,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: AppRadii.borderMd,
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                    // NOT VOTED STATE: Glossy porcelain interactive vote card
+                    return Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFFFFFF), Color(0xFFF3F6FF)],
                         ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            // Letter Badge
-                            Container(
-                              width: 26,
-                              height: 26,
-                              decoration: BoxDecoration(
-                                color: accentColor.withAlpha(25),
-                                shape: BoxShape.circle,
-                                border: Border.all(color: accentColor.withAlpha(60)),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                opt.label,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w900,
-                                  color: accentColor,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x141E293B),
+                            blurRadius: 7,
+                            offset: Offset(0, 2.5),
+                          ),
+                        ],
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          onTap: (_isVoting || isTimeUp)
+                              ? null
+                              : () => _castVote(index),
+                          borderRadius: BorderRadius.circular(14),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                // 3D Glossy Letter Pod
+                                Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    gradient: AppGlossyGradients
+                                        .glossyFromColor(accentColor),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.85),
+                                      width: 1.3,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:
+                                            accentColor.withValues(alpha: 0.28),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipOval(
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        const Positioned.fill(
+                                          child: GlossySheenOverlay(
+                                            heightFraction: 0.48,
+                                            opacity: 0.40,
+                                          ),
+                                        ),
+                                        Text(
+                                          opt.label,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w900,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
+                                const SizedBox(width: 11),
 
-                            // Option text
-                            Expanded(
-                              child: Text(
-                                opt.text,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimary,
+                                // Option text
+                                Expanded(
+                                  child: Text(
+                                    opt.text,
+                                    style: const TextStyle(
+                                      fontSize: 13.8,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppGlossyColors.navyHeading,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
 
-                            // Tap to vote icon
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 13,
-                              color: AppColors.textSecondary.withAlpha(120),
+                                // Tap to vote chevron
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  size: 13,
+                                  color: accentColor.withValues(alpha: 0.72),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     );
@@ -470,7 +713,11 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                 // Footer Row: Total votes count + LIVE Badge + Time Left
                 Row(
                   children: [
-                    const Icon(Icons.people_alt_rounded, size: 14, color: AppColors.textSecondary),
+                    const Icon(
+                      Icons.people_alt_rounded,
+                      size: 14.5,
+                      color: AppGlossyColors.navyBody,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -479,31 +726,49 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          color: AppGlossyColors.navyBody,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    // Countdown Timer Badge
+                    // Glossy Porcelain Countdown Timer Badge
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4.5,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFFFFFF), Color(0xFFEEF3FC)],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.white, width: 1.3),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x141E293B),
+                            blurRadius: 5,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.timer_outlined, size: 12.5, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.timer_outlined,
+                            size: 12.5,
+                            color: Color(0xFF7C3AED),
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             _formatTimer(_remainingSeconds),
                             style: const TextStyle(
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w800,
+                              color: AppGlossyColors.navyHeading,
                             ),
                           ),
                         ],
