@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../buttons/app_view_all_button.dart';
 
 /// Standardized, reusable section header with title, optional leading icon,
@@ -53,8 +53,15 @@ class AppSectionHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, color: iconColor, size: 20),
-                const SizedBox(width: 8),
+                GlossyIconPod(
+                  icon: icon!,
+                  gradient: AppGlossyGradients.glossyFromColor(iconColor),
+                  color: iconColor,
+                  size: 30,
+                  iconSize: 16,
+                  radius: 9,
+                ),
+                const SizedBox(width: 9),
               ],
               Flexible(
                 child: Text(
@@ -64,7 +71,7 @@ class AppSectionHeader extends StatelessWidget {
                       const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
+                        color: AppGlossyColors.navyHeading,
                         letterSpacing: -0.2,
                       ),
                   maxLines: 1,

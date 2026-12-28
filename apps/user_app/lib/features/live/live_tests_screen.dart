@@ -507,33 +507,13 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
     required Color iconColor,
     VoidCallback? onViewAll,
   }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: iconColor, size: 20),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: Color(0xFF0F172A),
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.2,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (onViewAll != null) AppViewAllButton(onTap: onViewAll),
-      ],
+    return GlossySectionHeader(
+      icon: icon,
+      gradient: AppGlossyGradients.glossyFromColor(iconColor),
+      accentColor: iconColor,
+      title: title,
+      actionLabel: onViewAll != null ? 'View All' : null,
+      onAction: onViewAll,
     );
   }
 

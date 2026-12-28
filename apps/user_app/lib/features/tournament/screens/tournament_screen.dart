@@ -506,35 +506,13 @@ class _TournamentScreenState extends State<TournamentScreen> {
         if (_selectedFilter == 'all' && _activeShortcut != 'my') ...[
           // Section A: Running Contests (hidden when empty)
           if (running.isNotEmpty) ...[
-            Row(
-              children: [
-                const GlossyIconPod(
-                  icon: Icons.play_arrow_rounded,
-                  gradient: AppGlossyGradients.purple,
-                  color: AppColors.brandPurple,
-                  size: 28,
-                  iconSize: 17,
-                  circle: true,
-                  showShadow: false,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                const Expanded(
-                  child: Text(
-                    'Running Contests',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w900,
-                      color: AppGlossyColors.navyHeading,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                AppViewAllButton(
-                  onTap: () => setState(() => _selectedFilter = 'running'),
-                ),
-              ],
+            GlossySectionHeader(
+              icon: Icons.play_arrow_rounded,
+              gradient: AppGlossyGradients.purple,
+              accentColor: AppColors.brandPurple,
+              title: 'Running Contests',
+              actionLabel: 'View All',
+              onAction: () => setState(() => _selectedFilter = 'running'),
             ),
             const SizedBox(height: 12),
 
@@ -566,35 +544,13 @@ class _TournamentScreenState extends State<TournamentScreen> {
           ],
 
           // Section B: Upcoming Contests
-          Row(
-            children: [
-              const GlossyIconPod(
-                icon: Icons.calendar_month_rounded,
-                gradient: AppGlossyGradients.purple,
-                color: AppColors.brandPurple,
-                size: 28,
-                iconSize: 15,
-                circle: true,
-                showShadow: false,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              const Expanded(
-                child: Text(
-                  'Upcoming Contests',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w900,
-                    color: AppGlossyColors.navyHeading,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              AppViewAllButton(
-                onTap: () => setState(() => _selectedFilter = 'upcoming'),
-              ),
-            ],
+          GlossySectionHeader(
+            icon: Icons.calendar_month_rounded,
+            gradient: AppGlossyGradients.purple,
+            accentColor: AppColors.brandPurple,
+            title: 'Upcoming Contests',
+            actionLabel: 'View All',
+            onAction: () => setState(() => _selectedFilter = 'upcoming'),
           ),
           const SizedBox(height: 12),
 
@@ -660,35 +616,13 @@ class _TournamentScreenState extends State<TournamentScreen> {
             const SizedBox(height: 22),
 
             // Section C: Completed Contests
-            Row(
-              children: [
-                const GlossyIconPod(
-                  icon: Icons.check_circle_outline_rounded,
-                  gradient: AppGlossyGradients.blue,
-                  color: Color(0xFF64748B),
-                  size: 28,
-                  iconSize: 15,
-                  circle: true,
-                  showShadow: false,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                const Expanded(
-                  child: Text(
-                    'Completed Contests',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w900,
-                      color: AppGlossyColors.navyHeading,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                AppViewAllButton(
-                  onTap: () => setState(() => _selectedFilter = 'completed'),
-                ),
-              ],
+            GlossySectionHeader(
+              icon: Icons.check_circle_outline_rounded,
+              gradient: AppGlossyGradients.blue,
+              accentColor: const Color(0xFF2587F8),
+              title: 'Completed Contests',
+              actionLabel: 'View All',
+              onAction: () => setState(() => _selectedFilter = 'completed'),
             ),
             const SizedBox(height: 12),
 
