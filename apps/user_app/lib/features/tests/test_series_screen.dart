@@ -1936,10 +1936,10 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                     LiveContestCard(
                       title: t.title,
                       tagline: t.isTournament
-                          ? '🏆 Prize Tournament Challenge!'
+                          ? 'Prize Tournament Challenge!'
                           : (t.categoryId != null && t.categoryId!.isNotEmpty
-                              ? '🎙️ Live Quiz • ${t.categoryId}'
-                              : '🎙️ Live Quiz Show'),
+                              ? 'Live Quiz • ${t.categoryId}'
+                              : 'Live Quiz Show'),
                       icon: t.isTournament
                           ? Icons.emoji_events_rounded
                           : Icons.podcasts_rounded,
@@ -1968,10 +1968,10 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                       startsAt: _formatShortDate(t.scheduledStartTime),
                       isLive: isLive,
                       statusLabel: effectiveStatusLabel,
-                      // Orange theme for upcoming tests, Red theme for live tests
-                      accentColor: isLive ? null : const Color(0xFFEA580C),
-                      accentLightColor: isLive ? null : const Color(0xFFFFF7ED),
-                      accentBorderColor: isLive ? null : const Color(0xFFFFEDD5),
+                      // Golden-amber Play Again theme for upcoming tests, Red theme for live tests
+                      accentColor: isLive ? null : const Color(0xFFF57C08),
+                      accentLightColor: isLive ? null : const Color(0xFFFFFBEB),
+                      accentBorderColor: isLive ? null : const Color(0xFFFDE68A),
                       primaryButtonLabel: buttonLabel,
                       primaryButtonLeadingIcon: buttonLeadingIcon,
                       onJoin: () {
@@ -1984,7 +1984,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                                 content: Text(
                                   'You are already registered for ${t.title}! Starts at ${_formatShortDate(t.scheduledStartTime)}.',
                                 ),
-                                backgroundColor: const Color(0xFFEA580C),
+                                backgroundColor: const Color(0xFFF57C08),
                               ),
                             );
                           } else {
@@ -1998,7 +1998,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                             content: Text('${t.title} link copied! Share with friends.'),
                             backgroundColor: isLive
                                 ? const Color(0xFFE5252A)
-                                : const Color(0xFFEA580C),
+                                : const Color(0xFFF57C08),
                           ),
                         );
                       },

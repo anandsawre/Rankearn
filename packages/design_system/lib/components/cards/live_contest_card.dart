@@ -4,7 +4,6 @@ import 'test_card_decoration_painters.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/icons.dart';
 import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
 import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
 import '../../tokens/glossy_theme.dart';
@@ -67,9 +66,6 @@ class LiveContestCard extends StatelessWidget {
     final effectiveAccentLight =
         accentLightColor ??
         (isLive ? AppColors.liveRedLight : AppColors.infoBlueLight);
-    final effectiveAccentBorder =
-        accentBorderColor ??
-        (isLive ? AppColors.liveRedBorder : AppColors.infoBlueBorder);
     final effectiveIcon =
         icon ?? (isLive ? AppIcons.live : Icons.emoji_events_rounded);
     final effectiveStatus = statusLabel ?? (isLive ? 'LIVE NOW' : 'UPCOMING');
@@ -88,22 +84,98 @@ class LiveContestCard extends StatelessWidget {
                 color: Colors.white,
               ));
 
+    final isAmberTone = effectiveAccent == const Color(0xFFF57C08);
+    final effectiveAccentGradient = isAmberTone
+        ? AppGlossyGradients.amber
+        : AppGlossyGradients.glossyFromColor(effectiveAccent);
+
     return Container(
       width: double.infinity,
-      decoration: AppGlossyDecorations.porcelainCard(
-        radius: 22,
-        accent: effectiveAccent,
-        topAlpha: 22,
+      decoration: BoxDecoration(
+        gradient: isAmberTone
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFFF8E6),
+                  Color(0xFFFFEDC2),
+                ],
+                stops: [0.0, 0.54, 1.0],
+              )
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFFFFFFFF),
+                  Color.alphaBlend(
+                    effectiveAccent.withAlpha(14),
+                    Colors.white,
+                  ),
+                  Color.alphaBlend(
+                    effectiveAccent.withAlpha(28),
+                    Colors.white,
+                  ),
+                ],
+                stops: const [0.0, 0.56, 1.0],
+              ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: Colors.white,
+          width: 2.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: effectiveAccent.withValues(alpha: 0.16),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+          const BoxShadow(
+            color: Color(0x140F172A),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // 1. Right Vector Illustration Background (Test list waves in Red or Blue, NO Coins)
+          // 1. Upper Candy-Glass Dome Sheen across the card
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: GlossySheenOverlay(
+                heightFraction: 0.44,
+                opacity: 0.42,
+              ),
+            ),
+          ),
+
+          // 2. Soft Radial Accent Glow Bloom (Top-Right / Center Balance)
           Positioned(
-            top: 0,
-            right: 0,
-            bottom: 0,
-            width: 220,
+            top: -38,
+            right: -28,
+            child: IgnorePointer(
+              child: Container(
+                width: 170,
+                height: 170,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      (isAmberTone
+                              ? const Color(0xFFFFD524)
+                              : effectiveAccent)
+                          .withValues(alpha: 0.24),
+                      effectiveAccent.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // 3. Full-Card Flowing Glossy Vector Waves
+          Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
                 painter: ThemedWaveCardDecorationPainter(
@@ -114,13 +186,16 @@ class LiveContestCard extends StatelessWidget {
             ),
           ),
 
-          // 2. Top-Left Curved Diagonal Corner Accent
+          // 4. Top-Left Curved Diagonal Glossy Corner Accent
           Positioned(
             top: 0,
             left: 0,
             child: CustomPaint(
-              size: const Size(110, 110),
-              painter: _CornerAccentPainter(color: effectiveAccent),
+              size: const Size(112, 112),
+              painter: _CornerAccentPainter(
+                color: effectiveAccent,
+                gradient: effectiveAccentGradient,
+              ),
             ),
           ),
 
@@ -135,24 +210,41 @@ class LiveContestCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Floating White Circle with Theme Signal / Trophy Icon
+                    // 3D Glossy Accent Circle Pod with Signal / Trophy Icon
                     Container(
-                      width: 46,
-                      height: 46,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.surface,
+                        gradient: effectiveAccentGradient,
                         border: Border.all(
-                          color: AppColors.borderSubtle,
-                          width: 1.5,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          width: 2.0,
                         ),
-                        boxShadow: AppShadows.subtle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: effectiveAccent.withValues(alpha: 0.34),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                      child: Center(
-                        child: Icon(
-                          effectiveIcon,
-                          color: effectiveAccent,
-                          size: 24,
+                      child: ClipOval(
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            const Positioned.fill(
+                              child: GlossySheenOverlay(
+                                heightFraction: 0.48,
+                                opacity: 0.38,
+                              ),
+                            ),
+                            Icon(
+                              effectiveIcon,
+                              color: Colors.white,
+                              size: 24,
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -253,171 +345,245 @@ class LiveContestCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                // Middle Stats Container: Prize Pool | Entry Fee | Ends / Starts In
+                // Middle Stats Container: Glossy Porcelain (Prize Pool | Entry Fee | Ends / Starts In)
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.md,
-                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceSubtle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.96),
+                        Color.lerp(
+                          Colors.white,
+                          effectiveAccent,
+                          0.06,
+                        )!,
+                      ],
+                    ),
                     borderRadius: AppRadii.borderLg,
                     border: Border.all(
-                      color: AppColors.borderSubtle,
-                      width: 1.2,
+                      color: Colors.white,
+                      width: 1.6,
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      // Column 1: PRIZE POOL
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              'PRIZE POOL',
-                              style: AppTypography.microTag.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 22,
-                                    height: 22,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: effectiveAccent,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        '₹',
-                                        style: AppTypography.microTag.copyWith(
-                                          color: AppColors.textOnPrimary,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.xs),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        prizePool,
-                                        style: AppTypography.metricValue
-                                            .copyWith(
-                                              fontSize: 20,
-                                              color: effectiveAccent,
-                                              height: 1.0,
-                                            ),
-                                      ),
-                                      Text(
-                                        'COINS',
-                                        style: AppTypography.microTag.copyWith(
-                                          fontSize: 8,
-                                          color: effectiveAccent,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: effectiveAccent.withValues(alpha: 0.12),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
-
-                      // Divider 1
-                      Container(width: 1, height: 36, color: AppColors.border),
-
-                      // Column 2: ENTRY FEE
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              'ENTRY FEE',
-                              style: AppTypography.microTag.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Column(
-                              children: [
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    entryFee,
-                                    style: AppTypography.metricValue.copyWith(
-                                      fontSize: 20,
-                                      color: AppColors.surfaceDark,
-                                      height: 1.0,
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  entryFee == 'FREE' ? 'ENTRY' : 'COINS',
-                                  style: AppTypography.microTag.copyWith(
-                                    fontSize: 8,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // Divider 2
-                      Container(width: 1, height: 36, color: AppColors.border),
-
-                      // Column 3: ENDS IN / STARTS IN
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              effectiveCountdownLabel,
-                              style: AppTypography.microTag.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                effectiveCountdown,
-                                style: AppTypography.metricValue.copyWith(
-                                  fontSize: 17,
-                                  color: effectiveAccent,
-                                  height: 1.1,
-                                ),
-                              ),
-                            ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                'HRS  MINS  SECS',
-                                style: AppTypography.microTag.copyWith(
-                                  fontSize: 8,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      const BoxShadow(
+                        color: Color(0x0D0F172A),
+                        blurRadius: 5,
+                        offset: Offset(0, 2),
                       ),
                     ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14.5),
+                    child: Stack(
+                      children: [
+                        const Positioned.fill(
+                          child: GlossySheenOverlay(
+                            heightFraction: 0.42,
+                            opacity: 0.40,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: AppSpacing.md,
+                          ),
+                          child: Row(
+                            children: [
+                              // Column 1: PRIZE POOL
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      'PRIZE POOL',
+                                      style: AppTypography.microTag.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            width: 24,
+                                            height: 24,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: effectiveAccentGradient,
+                                              border: Border.all(
+                                                color: Colors.white.withValues(
+                                                  alpha: 0.72,
+                                                ),
+                                                width: 1.2,
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: effectiveAccent
+                                                      .withValues(alpha: 0.34),
+                                                  blurRadius: 6,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: ClipOval(
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  const Positioned.fill(
+                                                    child: GlossySheenOverlay(
+                                                      heightFraction: 0.48,
+                                                      opacity: 0.42,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    '₹',
+                                                    style: AppTypography
+                                                        .microTag
+                                                        .copyWith(
+                                                          color: AppColors
+                                                              .textOnPrimary,
+                                                          fontSize: 12.5,
+                                                          fontWeight:
+                                                              FontWeight.w900,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: AppSpacing.xs),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                prizePool,
+                                                style: AppTypography.metricValue
+                                                    .copyWith(
+                                                      fontSize: 20,
+                                                      color: effectiveAccent,
+                                                      height: 1.0,
+                                                    ),
+                                              ),
+                                              Text(
+                                                'COINS',
+                                                style: AppTypography.microTag
+                                                    .copyWith(
+                                                      fontSize: 8,
+                                                      color: effectiveAccent,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // Beveled Fading Divider 1
+                              _buildStatDivider(effectiveAccent),
+
+                              // Column 2: ENTRY FEE
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      'ENTRY FEE',
+                                      style: AppTypography.microTag.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Column(
+                                      children: [
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            entryFee,
+                                            style: AppTypography.metricValue
+                                                .copyWith(
+                                                  fontSize: 20,
+                                                  color: AppColors.surfaceDark,
+                                                  height: 1.0,
+                                                ),
+                                          ),
+                                        ),
+                                        Text(
+                                          entryFee == 'FREE'
+                                              ? 'ENTRY'
+                                              : 'COINS',
+                                          style: AppTypography.microTag
+                                              .copyWith(
+                                                fontSize: 8,
+                                                color: AppColors.textSecondary,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // Beveled Fading Divider 2
+                              _buildStatDivider(effectiveAccent),
+
+                              // Column 3: ENDS IN / STARTS IN
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      effectiveCountdownLabel,
+                                      style: AppTypography.microTag.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        effectiveCountdown,
+                                        style: AppTypography.metricValue
+                                            .copyWith(
+                                              fontSize: 17,
+                                              color: effectiveAccent,
+                                              height: 1.1,
+                                            ),
+                                      ),
+                                    ),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'HRS  MINS  SECS',
+                                        style: AppTypography.microTag.copyWith(
+                                          fontSize: 8,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -431,17 +597,32 @@ class LiveContestCard extends StatelessWidget {
                       child: Row(
                         children: [
                           Container(
-                            width: 28,
-                            height: 28,
-                            decoration: const BoxDecoration(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.surfaceMuted,
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0xFFFFFFFF), Color(0xFFEEF4FF)],
+                              ),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.4,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: effectiveAccent.withValues(alpha: 0.14),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Icon(
                                 AppIcons.calendar,
-                                color: AppColors.textSecondary,
-                                size: 15,
+                                color: effectiveAccent,
+                                size: 15.5,
                               ),
                             ),
                           ),
@@ -473,34 +654,79 @@ class LiveContestCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.xs),
 
-                    // Status Badge (LIVE NOW / UPCOMING)
+                    // Glossy Status Badge (LIVE NOW / UPCOMING)
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
                         decoration: BoxDecoration(
-                          color: effectiveAccentLight,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white,
+                              effectiveAccentLight,
+                            ],
+                          ),
                           borderRadius: AppRadii.borderPill,
                           border: Border.all(
-                            color: effectiveAccentBorder,
-                            width: 1,
+                            color: Colors.white,
+                            width: 1.4,
                           ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.circle, color: effectiveAccent, size: 6),
-                            const SizedBox(width: AppSpacing.xs),
-                            Text(
-                              effectiveStatus,
-                              style: AppTypography.microTag.copyWith(
-                                color: effectiveAccent,
-                              ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: effectiveAccent.withValues(alpha: 0.18),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2.5),
                             ),
                           ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: AppRadii.borderPill,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              const Positioned.fill(
+                                child: GlossySheenOverlay(
+                                  heightFraction: 0.48,
+                                  opacity: 0.42,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: effectiveAccent,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: effectiveAccent
+                                                .withValues(alpha: 0.55),
+                                            blurRadius: 5,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      effectiveStatus,
+                                      style: AppTypography.microTag.copyWith(
+                                        color: effectiveAccent,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -517,9 +743,11 @@ class LiveContestCard extends StatelessWidget {
                       child: AppButton(
                         label: effectivePrimaryLabel,
                         size: AppButtonSize.medium,
+                        height: 44,
                         leadingIcon: effectivePrimaryIcon,
                         backgroundColor: effectiveAccent,
                         foregroundColor: AppColors.textOnPrimary,
+                        gradient: isAmberTone ? AppGlossyGradients.amber : null,
                         borderRadius: BorderRadius.circular(12),
                         glossy: true,
                         onPressed: onJoin,
@@ -527,22 +755,10 @@ class LiveContestCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
 
-                    // Share Button
+                    // Crisp Glossy Porcelain Share Button
                     Expanded(
                       flex: 7,
-                      child: AppButton(
-                        label: 'SHARE',
-                        size: AppButtonSize.medium,
-                        variant: AppButtonVariant.secondary,
-                        leadingIcon: const Icon(
-                          AppIcons.share,
-                          color: AppGlossyColors.navyBody,
-                          size: 15,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        glossy: true,
-                        onPressed: onShare,
-                      ),
+                      child: _buildGlossyShareButton(onShare),
                     ),
                   ],
                 ),
@@ -554,62 +770,159 @@ class LiveContestCard extends StatelessWidget {
     );
   }
 
+  Widget _buildStatDivider(Color accent) {
+    return Container(
+      width: 1.4,
+      height: 38,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(2),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            accent.withValues(alpha: 0.0),
+            const Color(0xFFD5DFEE),
+            const Color(0xFFD5DFEE),
+            accent.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.2, 0.8, 1.0],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlossyShareButton(VoidCallback? onTap) {
+    final radius = BorderRadius.circular(12);
+    return Container(
+      height: 44,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0xFFEEF4FF)],
+        ),
+        borderRadius: radius,
+        border: Border.all(
+          color: const Color(0xFFDCE5F5),
+          width: 1.3,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x141E293B),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(11),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.48,
+                    opacity: 0.44,
+                  ),
+                ),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      AppIcons.share,
+                      color: AppGlossyColors.navyHeading,
+                      size: 15,
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'SHARE',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: AppGlossyColors.navyHeading,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildMetaPill({
     required IconData icon,
     required Color accentColor,
     required String label,
   }) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: accentColor, size: 14),
-        const SizedBox(width: AppSpacing.xs),
-        Flexible(
-          child: Text(
-            label,
-            style: AppTypography.labelLarge.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.92),
+            Color.lerp(Colors.white, accentColor, 0.05)!,
+          ],
         ),
-      ],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white,
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accentColor.withValues(alpha: 0.12),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: accentColor, size: 13.5),
+          const SizedBox(width: 4.5),
+          Flexible(
+            child: Text(
+              label,
+              style: AppTypography.labelLarge.copyWith(
+                color: AppGlossyColors.navyHeading,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// CustomPainter for drawing the soft curved top-left accent flourish
+/// CustomPainter for drawing a sculpted 3D glossy top-left corner ribbon.
 class _CornerAccentPainter extends CustomPainter {
   final Color color;
+  final LinearGradient? gradient;
 
-  const _CornerAccentPainter({required this.color});
+  const _CornerAccentPainter({
+    required this.color,
+    this.gradient,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 1. Soft shadow / glow behind ribbon
-    final shadowPaint = Paint()
-      ..color = color.withAlpha(45)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-    final shadowPath = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width + 4, 0)
-      ..quadraticBezierTo(size.width * 0.40, size.height * 0.25, 0, size.height + 4)
-      ..close();
-    canvas.drawPath(shadowPath, shadowPaint);
-
-    // 2. Main Ribbon
-    final paint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          color,
-          color.withAlpha(220),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..style = PaintingStyle.fill;
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
 
     final path = Path()
       ..moveTo(0, 0)
@@ -617,26 +930,145 @@ class _CornerAccentPainter extends CustomPainter {
       ..quadraticBezierTo(size.width * 0.35, size.height * 0.20, 0, size.height)
       ..close();
 
-    canvas.drawPath(path, paint);
-
-    // 3. Delicate inner highlight arc
-    final highlightPaint = Paint()
-      ..color = Colors.white.withAlpha(55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
-    final highlightPath = Path()
-      ..moveTo(size.width * 0.15, 0)
+    // 1. Soft tinted drop shadow / glow behind the ribbon curve
+    final shadowPath = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width + 5, 0)
       ..quadraticBezierTo(
-        size.width * 0.35,
+        size.width * 0.40,
+        size.height * 0.26,
+        0,
+        size.height + 5,
+      )
+      ..close();
+    canvas.drawPath(
+      shadowPath,
+      Paint()
+        ..color = color.withAlpha(72)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+    );
+
+    // 2. Rich multi-stop glossy gradient fill
+    final fillShader = (gradient != null
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: gradient!.colors,
+              )
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  HSLColor.fromColor(color)
+                      .withLightness(
+                        (HSLColor.fromColor(color).lightness + 0.14)
+                            .clamp(0.0, 0.90),
+                      )
+                      .toColor(),
+                  color,
+                  HSLColor.fromColor(color)
+                      .withLightness(
+                        (HSLColor.fromColor(color).lightness - 0.10)
+                            .clamp(0.08, 1.0),
+                      )
+                      .toColor(),
+                ],
+              ))
+        .createShader(rect);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = fillShader
+        ..style = PaintingStyle.fill,
+    );
+
+    // 3. Clipped candy-glass diagonal sheen & specular dome glow
+    canvas.save();
+    canvas.clipPath(path);
+
+    // Top-left specular radial bloom
+    canvas.drawCircle(
+      Offset(size.width * 0.14, size.height * 0.14),
+      size.width * 0.42,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withAlpha(135),
+            Colors.white.withAlpha(0),
+          ],
+        ).createShader(rect),
+    );
+
+    // Swept glass reflection band
+    final sheenPath = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width * 0.72, 0)
+      ..quadraticBezierTo(
+        size.width * 0.24,
+        size.height * 0.18,
+        0,
+        size.height * 0.64,
+      )
+      ..close();
+    canvas.drawPath(
+      sheenPath,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withAlpha(95),
+            Colors.white.withAlpha(16),
+          ],
+        ).createShader(rect),
+    );
+
+    // Crisp inner specular arc
+    final innerArc = Path()
+      ..moveTo(size.width * 0.14, 0)
+      ..quadraticBezierTo(
+        size.width * 0.34,
         size.height * 0.16,
         0,
-        size.height * 0.75,
+        size.height * 0.76,
       );
-    canvas.drawPath(highlightPath, highlightPaint);
+    canvas.drawPath(
+      innerArc,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            Colors.white.withAlpha(15),
+            Colors.white.withAlpha(150),
+            Colors.white.withAlpha(20),
+          ],
+        ).createShader(rect)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
+    );
+
+    canvas.restore();
+
+    // 4. Crisp outer curved rim highlight
+    final rimPath = Path()
+      ..moveTo(size.width * 0.96, 0)
+      ..quadraticBezierTo(
+        size.width * 0.35,
+        size.height * 0.20,
+        0,
+        size.height * 0.96,
+      );
+    canvas.drawPath(
+      rimPath,
+      Paint()
+        ..color = Colors.white.withAlpha(110)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
   }
 
   @override
   bool shouldRepaint(covariant _CornerAccentPainter oldDelegate) =>
-      oldDelegate.color != color;
+      oldDelegate.color != color || oldDelegate.gradient != gradient;
 }
