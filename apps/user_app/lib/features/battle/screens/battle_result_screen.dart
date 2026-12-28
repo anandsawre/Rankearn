@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:design_system/design_system.dart';
@@ -39,6 +40,46 @@ class BattleResultScreen extends StatelessWidget {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
+              final isWide = !AppBreakpoints.isMobile(constraints.maxWidth);
+              final horizontalPad =
+                  AppSpacing.horizontalPagePadding(context) * 2;
+              const sideBySideGap = 16.0;
+              final sideCardWidth =
+                  (constraints.maxWidth - horizontalPad - sideBySideGap) / 2;
+              final vsNaturalHeight = sideCardWidth / (1156.0 / 446.0);
+              final vsVisibleHeight =
+                  vsNaturalHeight * ((446.0 - 28.0) / 446.0);
+              final rewardCardHeight = math.max(132.0, vsVisibleHeight);
+
+              final comparisonCard = BattleResultComparisonCard(
+                maxWidth: isWide ? double.infinity : 740,
+                winnerName: result.isVictory
+                    ? result.playerName
+                    : result.opponentName,
+                winnerScore: result.isVictory
+                    ? result.playerScore
+                    : result.opponentScore,
+                winnerAvatar: result.isVictory
+                    ? result.playerAvatarUrl
+                    : result.opponentAvatarUrl,
+                loserName: result.isVictory
+                    ? result.opponentName
+                    : result.playerName,
+                loserScore: result.isVictory
+                    ? result.opponentScore
+                    : result.playerScore,
+                loserAvatar: result.isVictory
+                    ? result.opponentAvatarUrl
+                    : result.playerAvatarUrl,
+                isWinnerCurrentUser: result.isVictory,
+              );
+
+              final rewardCard = BattleRewardSummaryCard(
+                coinsWon: result.coinsWon,
+                isVictory: result.isVictory,
+                isDraw: result.isDraw,
+              );
+
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: AppSpacing.pagePadding(context, top: 12, bottom: 16),
@@ -63,24 +104,27 @@ class BattleResultScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
 
-                        // 4. Player Comparison Card (Side by side with VS)
-                        BattleResultComparisonCard(
-                          winnerName: result.isVictory ? result.playerName : result.opponentName,
-                          winnerScore: result.isVictory ? result.playerScore : result.opponentScore,
-                          winnerAvatar: result.isVictory ? result.playerAvatarUrl : result.opponentAvatarUrl,
-                          loserName: result.isVictory ? result.opponentName : result.playerName,
-                          loserScore: result.isVictory ? result.opponentScore : result.playerScore,
-                          loserAvatar: result.isVictory ? result.opponentAvatarUrl : result.playerAvatarUrl,
-                          isWinnerCurrentUser: result.isVictory,
-                        ),
-                        const SizedBox(height: 16),
-
-                        // 5. Reward Summary Card (+100 Coins with Coin Stack)
-                        BattleRewardSummaryCard(
-                          coinsWon: result.coinsWon,
-                          isVictory: result.isVictory,
-                          isDraw: result.isDraw,
-                        ),
+                        // 4 & 5. Player Comparison + Reward Summary
+                        // Side-by-side on Tablet & Desktop; stacked on Mobile.
+                        if (isWide)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(child: comparisonCard),
+                              const SizedBox(width: sideBySideGap),
+                              Expanded(
+                                child: SizedBox(
+                                  height: rewardCardHeight,
+                                  child: rewardCard,
+                                ),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          comparisonCard,
+                          const SizedBox(height: 16),
+                          rewardCard,
+                        ],
                         const SizedBox(height: 20),
 
                         // 6. Action Buttons: Return to Hub & Play Again

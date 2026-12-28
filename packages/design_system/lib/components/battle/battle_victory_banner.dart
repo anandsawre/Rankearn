@@ -23,7 +23,9 @@ class _VictoryBannerState extends State<VictoryBanner>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 3),
+      // 4s cycle with exact symmetry multiples (sunburst: 1 ray-pair = 2π/8,
+      // bobbing: 1 sine cycle, confetti: 1–2 full wraps) for a seamless loop.
+      duration: const Duration(seconds: 4),
     )..repeat();
   }
 
@@ -76,10 +78,12 @@ class _VictoryBannerState extends State<VictoryBanner>
               clipBehavior: Clip.none,
               children: [
                 // 1. Soft Sunburst Rays / Background Glow
+                // Rotates exactly 1 symmetry step (2π / 8 = 45°) per loop so
+                // the 8 alternating rays wrap seamlessly with zero jump.
                 CustomPaint(
                   size: const Size(double.infinity, 224),
                   painter: _SunburstPainter(
-                    rotation: t * 2 * math.pi * 0.08,
+                    rotation: t * (2 * math.pi / 8),
                     color: accentColor,
                   ),
                 ),
@@ -246,12 +250,16 @@ class _ConfettiPainter extends CustomPainter {
 
     for (int i = 0; i < 28; i++) {
       final baseX = random.nextDouble() * size.width;
-      final startY = random.nextDouble() * 200;
-      final speed = 1.0 + (random.nextDouble() * 1.5);
-      final currentY = (startY + (progress * 180 * speed)) % 214;
+      final startY = random.nextDouble() * 214.0;
+      // Exact integer wraps per loop so particles never jump at t = 1 -> 0
+      final wraps = 1 + (i % 2);
+      final currentY = (startY + (progress * 214.0 * wraps)) % 214.0;
       final color = colors[i % colors.length];
+      final edgeFade =
+          (currentY / 20.0).clamp(0.0, 1.0) *
+          ((214.0 - currentY) / 20.0).clamp(0.0, 1.0);
 
-      final paint = Paint()..color = color.withValues(alpha: 0.8);
+      final paint = Paint()..color = color.withValues(alpha: 0.8 * edgeFade);
 
       canvas.save();
       canvas.translate(baseX, currentY);

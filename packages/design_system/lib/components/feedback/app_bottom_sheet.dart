@@ -85,7 +85,10 @@ class AppBottomSheet extends StatelessWidget {
     this.accentColor,
   });
 
-  /// Opens the bottom sheet with standard modal configuration and dismiss gestures.
+  static const double dialogBreakpoint = 650.0;
+
+  /// Opens as a slide-up bottom sheet on mobile (`< 650px`) and as a centered
+  /// glossy pop-up dialog on tablet/desktop (`>= 650px`).
   static Future<T?> show<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -95,6 +98,45 @@ class AppBottomSheet extends StatelessWidget {
     bool useRootNavigator = true,
     Color? barrierColor,
   }) {
+    final isDesktopOrTablet =
+        MediaQuery.sizeOf(context).width >= dialogBreakpoint;
+
+    if (isDesktopOrTablet) {
+      return showGeneralDialog<T>(
+        context: context,
+        useRootNavigator: useRootNavigator,
+        barrierDismissible: isDismissible,
+        barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: barrierColor ?? AppColors.bottomSheetBarrier,
+        transitionDuration: const Duration(milliseconds: 220),
+        pageBuilder: (dialogCtx, animation, secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: Material(
+                type: MaterialType.transparency,
+                child: builder(dialogCtx),
+              ),
+            ),
+          );
+        },
+        transitionBuilder: (dialogCtx, animation, secondaryAnimation, child) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.95, end: 1.0).animate(curved),
+              child: child,
+            ),
+          );
+        },
+      );
+    }
+
     return showModalBottomSheet<T>(
       context: context,
       useRootNavigator: useRootNavigator,
@@ -110,29 +152,38 @@ class AppBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenSize = MediaQuery.sizeOf(context);
+    final screenHeight = screenSize.height;
+    final isDialogMode = screenSize.width >= dialogBreakpoint;
     final resolvedPadding = (contentPadding ?? AppSpacing.bottomSheetPadding)
         .resolve(Directionality.of(context));
     final hPad = EdgeInsets.only(
       left: resolvedPadding.left,
       right: resolvedPadding.right,
     );
+    final effectiveRadius = isDialogMode
+        ? BorderRadius.circular(24)
+        : AppRadii.bottomSheet;
+    final effectiveMaxWidth = isDialogMode
+        ? maxWidth.clamp(0.0, 560.0)
+        : maxWidth;
 
     final sheetBody = Material(
       type: MaterialType.transparency,
       child: SafeArea(
         top: false,
+        bottom: !isDialogMode,
         child: Padding(
           padding: EdgeInsets.only(
-            top: resolvedPadding.top,
-            bottom: resolvedPadding.bottom,
+            top: isDialogMode ? 20 : resolvedPadding.top,
+            bottom: isDialogMode ? 20 : resolvedPadding.bottom,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Top Drag Handle Pill
-              if (showDragHandle) ...[
+              // 1. Top Drag Handle Pill (mobile bottom sheet only)
+              if (showDragHandle && !isDialogMode) ...[
                 Padding(
                   padding: hPad,
                   child: Center(
@@ -166,7 +217,13 @@ class AppBottomSheet extends StatelessWidget {
                 ),
                 if (scrollable) const SizedBox(height: 6),
               ] else if (title != null) ...[
-                Padding(padding: hPad, child: _buildStandardHeader(context)),
+                Padding(
+                  padding: hPad,
+                  child: _buildStandardHeader(
+                    context,
+                    isDialogMode: isDialogMode,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 Padding(
                   padding: hPad,
@@ -225,13 +282,13 @@ class AppBottomSheet extends StatelessWidget {
     );
 
     return Align(
-      alignment: Alignment.bottomCenter,
+      alignment: isDialogMode ? Alignment.center : Alignment.bottomCenter,
       widthFactor: 1.0,
       heightFactor: 1.0,
       child: Container(
         constraints: BoxConstraints(
           maxHeight: screenHeight * maxHeightRatio,
-          maxWidth: maxWidth,
+          maxWidth: effectiveMaxWidth,
         ),
         decoration: glossy
             ? BoxDecoration(
@@ -241,22 +298,26 @@ class AppBottomSheet extends StatelessWidget {
                         topAlpha: 16,
                       )
                     : AppGlossyGradients.porcelainSurface,
-                borderRadius: AppRadii.bottomSheet,
-                border: const Border(
-                  top: BorderSide(color: Colors.white, width: 2.0),
-                  left: BorderSide(color: Colors.white, width: 1.5),
-                  right: BorderSide(color: Colors.white, width: 1.5),
-                ),
-                boxShadow: AppShadows.bottomSheet,
+                borderRadius: effectiveRadius,
+                border: isDialogMode
+                    ? Border.all(color: Colors.white, width: 1.8)
+                    : const Border(
+                        top: BorderSide(color: Colors.white, width: 2.0),
+                        left: BorderSide(color: Colors.white, width: 1.5),
+                        right: BorderSide(color: Colors.white, width: 1.5),
+                      ),
+                boxShadow: isDialogMode
+                    ? AppGlossyShadows.porcelainCard
+                    : AppShadows.bottomSheet,
               )
-            : const BoxDecoration(
+            : BoxDecoration(
                 color: AppColors.bottomSheetBg,
-                borderRadius: AppRadii.bottomSheet,
+                borderRadius: effectiveRadius,
                 boxShadow: AppShadows.bottomSheet,
               ),
         child: glossy
             ? ClipRRect(
-                borderRadius: AppRadii.bottomSheet,
+                borderRadius: effectiveRadius,
                 child: Stack(
                   children: [
                     const Positioned.fill(
@@ -274,7 +335,10 @@ class AppBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildStandardHeader(BuildContext context) {
+  Widget _buildStandardHeader(
+    BuildContext context, {
+    bool isDialogMode = false,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -318,13 +382,35 @@ class AppBottomSheet extends StatelessWidget {
           const SizedBox(width: 10),
           headerTrailing!,
         ],
-        if (showCloseButton) ...[
-          const SizedBox(width: 6),
-          IconButton(
-            onPressed: onClose ?? () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.close_rounded),
-            color: AppColors.textSecondary,
-            splashRadius: 20,
+        if (showCloseButton || isDialogMode) ...[
+          const SizedBox(width: 8),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: glossy
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : const Color(0xFFF1F5F9),
+              border: Border.all(
+                color: glossy
+                    ? AppGlossyColors.divider
+                    : const Color(0xFFE2E8F0),
+                width: 1.0,
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onClose ?? () => Navigator.of(context).pop(),
+                child: const Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
           ),
         ],
       ],

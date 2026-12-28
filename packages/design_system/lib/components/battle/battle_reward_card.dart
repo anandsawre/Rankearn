@@ -60,6 +60,7 @@ class BattleResultComparisonCard extends StatelessWidget {
   final int loserScore;
   final String? loserAvatar;
   final bool isWinnerCurrentUser;
+  final double maxWidth;
 
   const BattleResultComparisonCard({
     super.key,
@@ -70,6 +71,7 @@ class BattleResultComparisonCard extends StatelessWidget {
     required this.loserScore,
     this.loserAvatar,
     this.isWinnerCurrentUser = true,
+    this.maxWidth = 740,
   });
 
   @override
@@ -79,7 +81,7 @@ class BattleResultComparisonCard extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 740),
+        constraints: BoxConstraints(maxWidth: maxWidth),
         child: AspectRatio(
           aspectRatio: virtualW / virtualH,
           child: FittedBox(
@@ -271,147 +273,189 @@ class BattleRewardSummaryCard extends StatelessWidget {
         ? 'Great job! Keep playing to climb the ranks.'
         : 'Review answers and challenge another player.';
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x284E63A3),
-            blurRadius: 18,
-            offset: Offset(0, 7),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            // Matching VS-style porcelain shell, silk waves & double glass rim
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _RewardVsShellPainter(isVictory: isVictory),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth.isFinite ? constraints.maxWidth : 400.0;
+        final h = constraints.hasBoundedHeight ? constraints.maxHeight : 0.0;
+        final canExpand = h == 0 || h >= 165.0;
+        final t = canExpand ? ((w - 360.0) / 240.0).clamp(0.0, 1.0) : 0.0;
+
+        final medallionSize = 68.0 + (44.0 * t); // 68 mobile → 112 desktop
+        final hPad = 18.0 + (18.0 * t);
+        final vPadTop = 18.0 + (6.0 * t);
+        final vPadBottom = 22.0 + (8.0 * t);
+        final gap = 14.0 + (16.0 * t);
+        final badgeFontSize = 13.5 + (2.5 * t); // 13.5 → 16.0
+        final coinsFontSize = 27.0 + (12.0 * t); // 27.0 → 39.0
+        final tipFontSize = 10.5 + (2.0 * t); // 10.5 → 12.5
+        final tipIconSize = 18.0 + (4.0 * t); // 18.0 → 22.0
+        final tipPadH = 12.0 + (4.0 * t);
+        final tipPadV = 4.0 + (2.0 * t);
+
+        final cardRadius = (h > 0 ? h * (64.0 / 418.0) : 24.0).clamp(24.0, 38.0);
+
+        return Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(cardRadius),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x284E63A3),
+                blurRadius: 18,
+                offset: Offset(0, 7),
               ),
-            ),
-
-            // Content
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // 3D Metallic Gold Medallion (exact VS bezel language)
-                  _RewardGoldMedallion(isVictory: isVictory),
-                  const SizedBox(width: 14),
-
-                  // Reward Heading, Coin Amount & Porcelain Tip Pill
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          badgeText,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppGlossyColors.navyBody,
-                            letterSpacing: -0.1,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            coinsText,
-                            style: TextStyle(
-                              fontSize: 27,
-                              fontWeight: FontWeight.w900,
-                              color: accentColor,
-                              letterSpacing: -0.5,
-                              shadows: [
-                                Shadow(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 7),
-
-                        // Porcelain Tip Pill (same double-rim glass look as VS score pill)
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0xFFFFFFFF),
-                                Color(0xFFF6F8FF),
-                                Color(0xFFEEE8FF),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 1.6,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1E243269),
-                                blurRadius: 8,
-                                offset: Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              GlossyIconPod(
-                                icon: isVictory
-                                    ? Icons.star_rounded
-                                    : Icons.lightbulb_rounded,
-                                gradient: isVictory
-                                    ? AppGlossyGradients.emerald
-                                    : AppGlossyGradients.amber,
-                                color: isVictory
-                                    ? const Color(0xFF16A34A)
-                                    : const Color(0xFFF59E0B),
-                                size: 18,
-                                iconSize: 11,
-                                circle: true,
-                                showShadow: false,
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  tipText,
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppGlossyColors.navyHeading,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(cardRadius),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Matching VS-style porcelain shell, silk waves & double glass rim
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _RewardVsShellPainter(
+                      isVictory: isVictory,
+                      radius: cardRadius,
                     ),
                   ),
-                ],
-              ),
+                ),
+
+                // Content — unified centered centerpiece on desktop, compact row on mobile
+                Padding(
+                  padding: EdgeInsets.fromLTRB(hPad, vPadTop, hPad, vPadBottom),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // 3D Metallic Gold Coin Medallion (scales boldly on desktop)
+                      _RewardGoldMedallion(
+                        isVictory: isVictory,
+                        size: medallionSize,
+                      ),
+                      SizedBox(width: gap),
+
+                      // Reward Heading, Coin Amount & Porcelain Tip Pill
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              badgeText,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: badgeFontSize,
+                                fontWeight: FontWeight.w800,
+                                color: AppGlossyColors.navyBody,
+                                letterSpacing: -0.1,
+                              ),
+                            ),
+                            SizedBox(height: 2.0 + (2.0 * t)),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                coinsText,
+                                style: TextStyle(
+                                  fontSize: coinsFontSize,
+                                  fontWeight: FontWeight.w900,
+                                  color: accentColor,
+                                  letterSpacing: -0.6,
+                                  height: 1.08,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.white.withValues(alpha: 0.92),
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1.5),
+                                    ),
+                                    Shadow(
+                                      color: accentColor.withValues(alpha: 0.16),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 7.0 + (5.0 * t)),
+
+                            // Porcelain Tip Pill (same double-rim glass look as VS score pill)
+                            Container(
+                              padding: EdgeInsets.fromLTRB(
+                                6.0 + (2.0 * t),
+                                tipPadV,
+                                tipPadH,
+                                tipPadV,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFFFFFFFF),
+                                    Color(0xFFF6F8FF),
+                                    Color(0xFFEEE8FF),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.6,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x1E243269),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  GlossyIconPod(
+                                    icon: isVictory
+                                        ? Icons.star_rounded
+                                        : Icons.lightbulb_rounded,
+                                    gradient: isVictory
+                                        ? AppGlossyGradients.emerald
+                                        : AppGlossyGradients.amber,
+                                    color: isVictory
+                                        ? const Color(0xFF16A34A)
+                                        : const Color(0xFFF59E0B),
+                                    size: tipIconSize,
+                                    iconSize: tipIconSize * 0.62,
+                                    circle: true,
+                                    showShadow: false,
+                                  ),
+                                  SizedBox(width: 6.0 + (2.0 * t)),
+                                  Flexible(
+                                    child: Text(
+                                      tipText,
+                                      style: TextStyle(
+                                        fontSize: tipFontSize,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppGlossyColors.navyHeading,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -419,58 +463,217 @@ class BattleRewardSummaryCard extends StatelessWidget {
 /// 3D Metallic Gold Coin Medallion matching BattleVersusCard bezel styling
 class _RewardGoldMedallion extends StatelessWidget {
   final bool isVictory;
+  final double size;
 
-  const _RewardGoldMedallion({required this.isVictory});
+  const _RewardGoldMedallion({
+    required this.isVictory,
+    this.size = 68,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 68,
-      height: 68,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment(-0.8, -1.0),
-          end: Alignment(0.8, 1.0),
-          colors: [
-            Color(0xFFFFF7AB),
-            Color(0xFFFFCB1A),
-            Color(0xFFFFE878),
-            Color(0xFFDF8C00),
-            Color(0xFFA85600),
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x3D223269),
-            blurRadius: 12,
-            offset: Offset(0, 5),
+    final outerBezelPad = (size * 0.062).clamp(3.5, 6.5);
+    final innerRingPad = (size * 0.045).clamp(2.5, 4.5);
+    final innerCoinSize = size - (outerBezelPad * 2) - (innerRingPad * 2);
+    final iconSize = innerCoinSize * 0.58;
+    final haloSize = size * 1.32;
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          // Soft ambient golden halo behind the coin
+          OverflowBox(
+            maxWidth: haloSize,
+            maxHeight: haloSize,
+            child: IgnorePointer(
+              child: Container(
+                width: haloSize,
+                height: haloSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFFFFD54F).withValues(alpha: 0.36),
+                      const Color(0xFFFFB300).withValues(alpha: 0.10),
+                      const Color(0xFFFFB300).withValues(alpha: 0.0),
+                    ],
+                    stops: const [0.0, 0.52, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Main 3D metallic gold coin bezel
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment(-0.85, -1.0),
+                end: Alignment(0.85, 1.0),
+                colors: [
+                  Color(0xFFFFF8B5),
+                  Color(0xFFFFCE26),
+                  Color(0xFFFFEA7A),
+                  Color(0xFFDF8B00),
+                  Color(0xFFA25200),
+                ],
+                stops: [0.0, 0.25, 0.5, 0.78, 1.0],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFD97706).withValues(alpha: 0.28),
+                  blurRadius: size * 0.20,
+                  offset: Offset(0, size * 0.09),
+                ),
+                const BoxShadow(
+                  color: Color(0x28223269),
+                  blurRadius: 12,
+                  offset: Offset(0, 5),
+                ),
+              ],
+            ),
+            padding: EdgeInsets.all(outerBezelPad),
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(
+                  color: const Color(0xFFFFF7B8),
+                  width: 1.2,
+                ),
+              ),
+              padding: EdgeInsets.all(innerRingPad),
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFFFDE4D),
+                      Color(0xFFFFAB00),
+                      Color(0xFFE07300),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.55),
+                    width: 1.2,
+                  ),
+                ),
+                child: ClipOval(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Glossy top-half dome sheen
+                      const Positioned.fill(
+                        child: GlossySheenOverlay(
+                          heightFraction: 0.48,
+                          opacity: 0.52,
+                        ),
+                      ),
+                      // Inner stamped coin rim
+                      Container(
+                        margin: EdgeInsets.all(innerCoinSize * 0.10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.42),
+                            width: 1.2,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        Icons.monetization_on_rounded,
+                        color: Colors.white,
+                        size: iconSize,
+                        shadows: const [
+                          Shadow(
+                            color: Color(0x5592400E),
+                            blurRadius: 5,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Delicate top-right sparkle glint
+          Positioned(
+            top: -size * 0.04,
+            right: size * 0.04,
+            child: IgnorePointer(
+              child: CustomPaint(
+                size: Size.square(size * 0.18),
+                painter: const _CoinSparklePainter(),
+              ),
+            ),
+          ),
+          // Subtle bottom-left micro glint
+          Positioned(
+            bottom: size * 0.08,
+            left: -size * 0.05,
+            child: IgnorePointer(
+              child: CustomPaint(
+                size: Size.square(size * 0.12),
+                painter: const _CoinSparklePainter(alpha: 0.72),
+              ),
+            ),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(4),
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-          border: Border.all(
-            color: const Color(0xFFFFF7B8),
-            width: 1.0,
-          ),
-        ),
-        padding: const EdgeInsets.all(3),
-        child: const GlossyIconPod(
-          icon: Icons.account_balance_rounded,
-          gradient: AppGlossyGradients.amber,
-          color: Color(0xFFF59E0B),
-          size: 52,
-          iconSize: 27,
-          circle: true,
-          showShadow: false,
-        ),
-      ),
     );
   }
+}
+
+class _CoinSparklePainter extends CustomPainter {
+  final double alpha;
+
+  const _CoinSparklePainter({this.alpha = 0.95});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final r = size.width / 2;
+    final inner = r * 0.24;
+
+    final path = Path()
+      ..moveTo(cx, cy - r)
+      ..quadraticBezierTo(cx + inner, cy - inner, cx + r, cy)
+      ..quadraticBezierTo(cx + inner, cy + inner, cx, cy + r)
+      ..quadraticBezierTo(cx - inner, cy + inner, cx - r, cy)
+      ..quadraticBezierTo(cx - inner, cy - inner, cx, cy - r)
+      ..close();
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white.withValues(alpha: alpha)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFFFD54F).withValues(alpha: alpha * 0.7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _CoinSparklePainter oldDelegate) =>
+      oldDelegate.alpha != alpha;
 }
 
 // =============================================================================
@@ -729,28 +932,36 @@ class _ResultVsShellPainter extends CustomPainter {
 // =============================================================================
 class _RewardVsShellPainter extends CustomPainter {
   final bool isVictory;
+  final double radius;
 
-  const _RewardVsShellPainter({required this.isVictory});
+  const _RewardVsShellPainter({
+    required this.isVictory,
+    this.radius = 24.0,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final rect = Rect.fromLTWH(0, 0, w, h);
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(24));
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
 
     final leftTint =
         isVictory ? const Color(0xFFC7F7E1) : const Color(0xFFE6DCFF);
     final rightTint =
         isVictory ? const Color(0xFFFFEDC2) : const Color(0xFFFFE5F2);
-    final leftWaveA =
-        isVictory ? const Color(0xFF34D399) : const Color(0xFF9F67FF);
-    final leftWaveB =
-        isVictory ? const Color(0xFF059669) : const Color(0xFF5B21B6);
-    final rightWaveA =
-        isVictory ? const Color(0xFFFBBF24) : const Color(0xFFFF59B0);
-    final rightWaveB =
-        isVictory ? const Color(0xFFD97706) : const Color(0xFFBE185D);
+    final leftWaveLight =
+        isVictory ? const Color(0xFF4ADE80) : const Color(0xFFB388FF);
+    final leftWaveMid =
+        isVictory ? const Color(0xFF10B981) : const Color(0xFF7C3AED);
+    final leftWaveDark =
+        isVictory ? const Color(0xFF047857) : const Color(0xFF4C1D95);
+    final rightWaveLight =
+        isVictory ? const Color(0xFFFCD34D) : const Color(0xFFFF59B0);
+    final rightWaveMid =
+        isVictory ? const Color(0xFFF59E0B) : const Color(0xFFDC0D70);
+    final rightWaveDark =
+        isVictory ? const Color(0xFFB45309) : const Color(0xFF8C0246);
     final rimLeft =
         isVictory ? const Color(0xFF10B981) : const Color(0xFF7C3AED);
     final rimRight =
@@ -761,8 +972,8 @@ class _RewardVsShellPainter extends CustomPainter {
       rect,
       Paint()
         ..shader = LinearGradient(
-          begin: const Alignment(-1.0, -0.3),
-          end: const Alignment(1.0, 0.3),
+          begin: const Alignment(-1.0, -0.35),
+          end: const Alignment(1.0, 0.25),
           colors: [leftTint, const Color(0xFFFCFDFF), rightTint],
           stops: const [0.0, 0.48, 1.0],
         ).createShader(rect),
@@ -771,101 +982,209 @@ class _RewardVsShellPainter extends CustomPainter {
     // Top-center radiant white glass glow
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(w * 0.5, h * 0.14),
-        width: w * 0.88,
-        height: h * 0.9,
+        center: Offset(w * 0.5, h * 0.16),
+        width: w * 0.84,
+        height: h * 0.84,
       ),
       Paint()
         ..shader = RadialGradient(
           colors: [
             Colors.white.withValues(alpha: 0.92),
-            Colors.white.withValues(alpha: 0.2),
+            Colors.white.withValues(alpha: 0.22),
             Colors.white.withValues(alpha: 0.0),
           ],
           stops: const [0.0, 0.62, 1.0],
         ).createShader(rect),
     );
 
-    // Top glass highlight line
+    // Top glass highlight streak
     canvas.drawLine(
-      Offset(28, 3.5),
-      Offset(w - 28, 3.5),
+      Offset(radius * 1.15, 4.0),
+      Offset(w - radius * 1.15, 4.0),
       Paint()
         ..color = Colors.white.withValues(alpha: 0.88)
         ..strokeWidth = 2.0
         ..strokeCap = StrokeCap.round,
     );
 
-    // Bottom-left gold + primary silk wave
-    final lg = Path()
-      ..moveTo(0, h - 34)
-      ..cubicTo(w * 0.14, h - 18, w * 0.30, h - 8, w * 0.46, h)
+    // Proportional 3-layer silk corner waves matching _ResultVsShellPainter
+    final goldH = h * (132.0 / 418.0);
+    final waveAH = h * (98.0 / 418.0);
+    final waveBH = h * (54.0 / 418.0);
+    final strokeW = (h * (3.0 / 418.0)).clamp(1.3, 2.2);
+
+    // ---- Bottom-Left Gold & Primary Silk Waves ----
+    final leftGold = Path()
+      ..moveTo(0, h - goldH)
+      ..cubicTo(
+        w * (130.0 / 1116.0),
+        h - goldH * (76.0 / 132.0),
+        w * (300.0 / 1116.0),
+        h - goldH * (34.0 / 132.0),
+        w * 0.47,
+        h,
+      )
       ..lineTo(0, h)
       ..close();
     canvas.drawPath(
-      lg,
+      leftGold,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFFE67E00), Color(0xFFFFD43B)],
-        ).createShader(Rect.fromLTWH(0, h - 34, w * 0.46, 34)),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFE67E00),
+            Color(0xFFFFBB08),
+            Color(0xFFFFE55C),
+            Color(0xFFF7AA00),
+          ],
+        ).createShader(Rect.fromLTWH(0, h - goldH, w * 0.48, goldH)),
     );
 
-    final lw = Path()
-      ..moveTo(0, h - 24)
-      ..cubicTo(w * 0.12, h - 12, w * 0.26, h - 4, w * 0.40, h)
+    final leftWaveA = Path()
+      ..moveTo(0, h - waveAH)
+      ..cubicTo(
+        w * (116.0 / 1116.0),
+        h - waveAH * (52.0 / 98.0),
+        w * (276.0 / 1116.0),
+        h - waveAH * (20.0 / 98.0),
+        w * 0.42,
+        h,
+      )
       ..lineTo(0, h)
       ..close();
     canvas.drawPath(
-      lw,
+      leftWaveA,
       Paint()
         ..shader = LinearGradient(
-          colors: [leftWaveA, leftWaveB],
-        ).createShader(Rect.fromLTWH(0, h - 24, w * 0.40, 24)),
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [leftWaveLight, leftWaveMid, leftWaveDark],
+        ).createShader(Rect.fromLTWH(0, h - waveAH, w * 0.43, waveAH)),
     );
+
+    final leftWaveB = Path()
+      ..moveTo(0, h - waveBH)
+      ..cubicTo(
+        w * (98.0 / 1116.0),
+        h - waveBH * (26.0 / 54.0),
+        w * (220.0 / 1116.0),
+        h - waveBH * (6.0 / 54.0),
+        w * 0.34,
+        h,
+      )
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(
+      leftWaveB,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [leftWaveMid, leftWaveDark],
+        ).createShader(Rect.fromLTWH(0, h - waveBH, w * 0.35, waveBH)),
+    );
+
     canvas.drawPath(
       Path()
-        ..moveTo(0, h - 24)
-        ..cubicTo(w * 0.12, h - 12, w * 0.26, h - 4, w * 0.40, h),
+        ..moveTo(0, h - waveAH)
+        ..cubicTo(
+          w * (116.0 / 1116.0),
+          h - waveAH * (52.0 / 98.0),
+          w * (276.0 / 1116.0),
+          h - waveAH * (20.0 / 98.0),
+          w * 0.42,
+          h,
+        ),
       Paint()
         ..color = Colors.white.withValues(alpha: 0.72)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
+        ..strokeWidth = strokeW,
     );
 
-    // Bottom-right mirrored gold + secondary silk wave
-    final rg = Path()
-      ..moveTo(w, h - 34)
-      ..cubicTo(w * 0.86, h - 18, w * 0.70, h - 8, w * 0.54, h)
+    // ---- Bottom-Right Gold & Secondary Silk Waves ----
+    final rightGold = Path()
+      ..moveTo(w, h - goldH)
+      ..cubicTo(
+        w - w * (130.0 / 1116.0),
+        h - goldH * (76.0 / 132.0),
+        w - w * (300.0 / 1116.0),
+        h - goldH * (34.0 / 132.0),
+        w * 0.53,
+        h,
+      )
       ..lineTo(w, h)
       ..close();
     canvas.drawPath(
-      rg,
+      rightGold,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFFFFD43B), Color(0xFFE67E00)],
-        ).createShader(Rect.fromLTWH(w * 0.54, h - 34, w * 0.46, 34)),
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            Color(0xFFE67E00),
+            Color(0xFFFFBB08),
+            Color(0xFFFFE55C),
+            Color(0xFFF7AA00),
+          ],
+        ).createShader(Rect.fromLTWH(w * 0.52, h - goldH, w * 0.48, goldH)),
     );
 
-    final rw = Path()
-      ..moveTo(w, h - 24)
-      ..cubicTo(w * 0.88, h - 12, w * 0.74, h - 4, w * 0.60, h)
+    final rightWaveA = Path()
+      ..moveTo(w, h - waveAH)
+      ..cubicTo(
+        w - w * (116.0 / 1116.0),
+        h - waveAH * (52.0 / 98.0),
+        w - w * (276.0 / 1116.0),
+        h - waveAH * (20.0 / 98.0),
+        w * 0.58,
+        h,
+      )
       ..lineTo(w, h)
       ..close();
     canvas.drawPath(
-      rw,
+      rightWaveA,
       Paint()
         ..shader = LinearGradient(
-          colors: [rightWaveA, rightWaveB],
-        ).createShader(Rect.fromLTWH(w * 0.60, h - 24, w * 0.40, 24)),
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [rightWaveLight, rightWaveMid, rightWaveDark],
+        ).createShader(Rect.fromLTWH(w * 0.57, h - waveAH, w * 0.43, waveAH)),
     );
+
+    final rightWaveB = Path()
+      ..moveTo(w, h - waveBH)
+      ..cubicTo(
+        w - w * (98.0 / 1116.0),
+        h - waveBH * (26.0 / 54.0),
+        w - w * (220.0 / 1116.0),
+        h - waveBH * (6.0 / 54.0),
+        w * 0.66,
+        h,
+      )
+      ..lineTo(w, h)
+      ..close();
+    canvas.drawPath(
+      rightWaveB,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [rightWaveMid, rightWaveDark],
+        ).createShader(Rect.fromLTWH(w * 0.65, h - waveBH, w * 0.35, waveBH)),
+    );
+
     canvas.drawPath(
       Path()
-        ..moveTo(w, h - 24)
-        ..cubicTo(w * 0.88, h - 12, w * 0.74, h - 4, w * 0.60, h),
+        ..moveTo(w, h - waveAH)
+        ..cubicTo(
+          w - w * (116.0 / 1116.0),
+          h - waveAH * (52.0 / 98.0),
+          w - w * (276.0 / 1116.0),
+          h - waveAH * (20.0 / 98.0),
+          w * 0.58,
+          h,
+        ),
       Paint()
         ..color = Colors.white.withValues(alpha: 0.72)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
+        ..strokeWidth = strokeW,
     );
 
     // Double glossy rim matching VS card
@@ -880,17 +1199,17 @@ class _RewardVsShellPainter extends CustomPainter {
         ..strokeWidth = 3.2,
     );
     canvas.drawRRect(
-      rrect.deflate(2.5),
+      rrect.deflate(2.6),
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.88)
+        ..color = Colors.white.withValues(alpha: 0.90)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
+        ..strokeWidth = 1.5,
     );
   }
 
   @override
   bool shouldRepaint(covariant _RewardVsShellPainter oldDelegate) =>
-      oldDelegate.isVictory != isVictory;
+      oldDelegate.isVictory != isVictory || oldDelegate.radius != radius;
 }
 
 // =============================================================================

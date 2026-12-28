@@ -25,7 +25,10 @@ class _MatchmakingRadarState extends State<MatchmakingRadar>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 4),
+      // 32s full cycle lets every orbiting element complete exact integer
+      // revolutions (avatars: ±2, dots: ±1, ripples: 8, glow: 16) so the
+      // loop wraps seamlessly with zero snap-back or pause.
+      duration: const Duration(seconds: 32),
     )..repeat();
   }
 
@@ -58,10 +61,11 @@ class _MatchmakingRadarState extends State<MatchmakingRadar>
               ),
 
               // 2. Six Orbiting Player Avatars on circumference
+              // Exactly ±2 revolutions per 32s (= ±0.25 rev / 4s, same speed)
               ...List.generate(6, (index) {
                 final baseAngle = (index * 60) * (math.pi / 180);
                 final currentAngle =
-                    baseAngle + (angle * (index % 2 == 0 ? 0.25 : -0.25));
+                    baseAngle + (angle * (index % 2 == 0 ? 2 : -2));
                 final radius = (s * 0.42);
 
                 final x = radius * math.cos(currentAngle);
@@ -89,7 +93,7 @@ class _MatchmakingRadarState extends State<MatchmakingRadar>
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.battleGreen.withAlpha(
-                        (48 + 26 * math.sin(angle * 2)).toInt(),
+                        (48 + 26 * math.sin(angle * 16)).round().clamp(0, 255),
                       ),
                       blurRadius: 22,
                       spreadRadius: 4,
@@ -200,12 +204,15 @@ class _RadarBackgroundPainter extends CustomPainter {
     canvas.drawCircle(center, maxRadius * 0.70, ringPaint);
     canvas.drawCircle(center, maxRadius * 0.95, ringPaint);
 
-    // 2. Draw expanding radar ripple waves
+    // 2. Draw expanding radar ripple waves (8 cycles / 32s = 1 every 2s staggered)
     for (int i = 0; i < 2; i++) {
-      final waveProgress = (progress + (i * 0.5)) % 1.0;
+      final waveProgress = ((progress * 8.0) + (i * 0.5)) % 1.0;
       final waveRadius =
           (maxRadius * 0.35) + (waveProgress * (maxRadius * 0.65));
-      final waveAlpha = ((1.0 - waveProgress) * 70).toInt().clamp(0, 255);
+      // Smooth fade-in and fade-out so waves never pop abruptly
+      final fadeIn = (waveProgress / 0.14).clamp(0.0, 1.0);
+      final fadeOut = (1.0 - waveProgress).clamp(0.0, 1.0);
+      final waveAlpha = (fadeIn * fadeOut * 82).round().clamp(0, 255);
 
       final wavePaint = Paint()
         ..color = AppColors.battleGreen.withAlpha(waveAlpha)
@@ -216,6 +223,7 @@ class _RadarBackgroundPainter extends CustomPainter {
     }
 
     // 3. Draw small glowing green dots along the concentric rings
+    // Exactly ±1 revolution per 32s for seamless looping with parallax vs avatars
     final dotPaint = Paint()
       ..color = const Color(0xFF00C975)
       ..style = PaintingStyle.fill;
@@ -224,7 +232,7 @@ class _RadarBackgroundPainter extends CustomPainter {
     for (int i = 0; i < dotAngles.length; i++) {
       final r = maxRadius * (i % 2 == 0 ? 0.70 : 0.45);
       final a =
-          dotAngles[i] + (progress * 2 * math.pi * (i % 2 == 0 ? 0.15 : -0.15));
+          dotAngles[i] + (progress * 2 * math.pi * (i % 2 == 0 ? 1 : -1));
       final dotCenter = Offset(
         center.dx + r * math.cos(a),
         center.dy + r * math.sin(a),
