@@ -1873,6 +1873,27 @@ class _SingleGoldCoinPainter extends CustomPainter {
   bool shouldRepaint(covariant _SingleGoldCoinPainter oldDelegate) => false;
 }
 
+/// Reusable 3D dual tilted gold coins icon shared across mission & reward tiles.
+class DualTiltedCoinsIcon extends StatelessWidget {
+  final double width;
+  final double height;
+
+  const DualTiltedCoinsIcon({
+    super.key,
+    this.width = 34,
+    this.height = 24,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: const CustomPaint(painter: _DualTiltedCoinsPainter()),
+    );
+  }
+}
+
 class _DualTiltedCoinsPainter extends CustomPainter {
   const _DualTiltedCoinsPainter();
 
