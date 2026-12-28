@@ -698,17 +698,15 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       builder: (ctx) => AppBottomSheet(
         title: 'Battle Leaderboard',
         subtitle: 'Top quiz battle champions ranked by coins',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(
-            Icons.emoji_events_rounded,
-            color: Color(0xFFF59E0B),
-            size: 20,
-          ),
+        glossy: true,
+        accentColor: const Color(0xFFF59E0B),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.emoji_events_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 40,
+          iconSize: 21,
+          radius: 12,
         ),
         showCloseButton: false,
         maxHeightRatio: 0.78,
@@ -726,14 +724,16 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
             : ListView.separated(
                 shrinkWrap: true,
                 physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(4, 10, 4, 18),
                 itemCount: _topPlayers.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
+                separatorBuilder: (context, index) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final p = _topPlayers[index];
                   return BattlePlayerCard(
                     rank: p.rank,
                     name: p.name,
                     score: p.score,
+                    avatarUrl: p.avatarUrl,
                   );
                 },
               ),
