@@ -1333,112 +1333,252 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
 
   // --- Battle History Section ---
   Widget _buildHistorySection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const AppSectionHeader(
-          title: 'Recent Battle History',
-          icon: Icons.history_rounded,
-          iconColor: Color(0xFF8B5CF6),
-        ),
-        const SizedBox(height: 12),
-        if (_history.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(
-              child: Text(
-                'No battles played yet. Start your first 1v1 battle now!',
-                style: TextStyle(color: Color(0xFF566797), fontWeight: FontWeight.w600),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const GlossySectionHeader(
+            icon: Icons.history_rounded,
+            gradient: AppGlossyGradients.purple,
+            accentColor: Color(0xFF7C3AED),
+            title: 'Recent Battle History',
+          ),
+          const SizedBox(height: 12),
+          if (_history.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+              decoration: AppGlossyDecorations.porcelainCard(
+                radius: 20,
+                accent: const Color(0xFF7C3AED),
+                topAlpha: 14,
               ),
-            ),
-          )
-        else
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: _history.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final h = _history[index];
-              final isWon = h.result == 'Won';
+              child: const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GlossyIconPod(
+                    icon: Icons.sports_esports_rounded,
+                    gradient: AppGlossyGradients.purple,
+                    color: Color(0xFF7C3AED),
+                    size: 48,
+                    iconSize: 24,
+                    circle: true,
+                    showShadow: true,
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'No battles played yet',
+                    style: TextStyle(
+                      color: AppGlossyColors.navyHeading,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Start your first 1v1 battle now!',
+                    style: TextStyle(
+                      color: AppGlossyColors.navyBody,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(top: 2, bottom: 8),
+              itemCount: _history.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final h = _history[index];
+                final isWon = h.result == 'Won';
+                final isDraw = !isWon &&
+                    (h.result.toLowerCase() == 'draw' ||
+                        h.myScore == h.opponentScore);
 
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2EAF8), width: 1.1),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isWon ? const Color(0xFFECFDF5) : const Color(0xFFFFF1F2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Icon(
-                          isWon ? Icons.emoji_events_rounded : Icons.close_rounded,
-                          color: isWon ? const Color(0xFF10B981) : const Color(0xFFF43F5E),
-                          size: 20,
+                final Color accent = isWon
+                    ? const Color(0xFF10B981)
+                    : isDraw
+                        ? const Color(0xFFF59E0B)
+                        : const Color(0xFFE11D48);
+                final LinearGradient podGradient = isWon
+                    ? AppGlossyGradients.emerald
+                    : isDraw
+                        ? AppGlossyGradients.amber
+                        : AppGlossyGradients.crimson;
+                final IconData statusIcon = isWon
+                    ? Icons.emoji_events_rounded
+                    : isDraw
+                        ? Icons.handshake_rounded
+                        : Icons.close_rounded;
+                final Color pillText = isWon
+                    ? const Color(0xFF047857)
+                    : isDraw
+                        ? const Color(0xFFB45309)
+                        : const Color(0xFFBE123C);
+                final List<Color> pillColors = isWon
+                    ? const [Color(0xFFECFDF5), Color(0xFFD1FAE5)]
+                    : isDraw
+                        ? const [Color(0xFFFFFBEB), Color(0xFFFEF3C7)]
+                        : const [Color(0xFFFFF1F2), Color(0xFFFFE4E6)];
+                final String coinLabel = isWon
+                    ? '+${h.coinsDelta} Coins'
+                    : isDraw
+                        ? '${h.coinsDelta} Coins'
+                        : '${h.coinsDelta} Coins';
+
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        const Color(0xFFFFFFFF),
+                        Color.alphaBlend(
+                          accent.withAlpha(isWon ? 14 : 16),
+                          Colors.white,
                         ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'vs ${h.opponentName}',
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF111A4B),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${h.battleType} • ${h.dateString}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF566797),
-                            ),
-                          ),
-                        ],
-                      ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Colors.white,
+                      width: 1.6,
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    boxShadow: [
+                      BoxShadow(
+                        color: accent.withValues(alpha: 0.12),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                      const BoxShadow(
+                        color: Color(0x0D0F172A),
+                        blurRadius: 4,
+                        offset: Offset(0, 1.5),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16.4),
+                    child: Stack(
                       children: [
-                        Text(
-                          '${h.myScore} - ${h.opponentScore}',
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF111A4B),
+                        const Positioned.fill(
+                          child: IgnorePointer(
+                            child: GlossySheenOverlay(
+                              heightFraction: 0.44,
+                              opacity: 0.36,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          isWon ? '+${h.coinsDelta} Coins' : '${h.coinsDelta} Coins',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: isWon ? const Color(0xFF10B981) : const Color(0xFFF43F5E),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 11,
+                          ),
+                          child: Row(
+                            children: [
+                              GlossyIconPod(
+                                icon: statusIcon,
+                                gradient: podGradient,
+                                color: accent,
+                                size: 42,
+                                iconSize: 21,
+                                circle: true,
+                                showShadow: true,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'vs ${h.opponentName}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 13.8,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppGlossyColors.navyHeading,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      '${h.battleType} • ${h.dateString}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11.2,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppGlossyColors.navyBody,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '${h.myScore} - ${h.opponentScore}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w900,
+                                      color: AppGlossyColors.navyHeading,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: pillColors,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 1.1,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: accent.withValues(alpha: 0.14),
+                                          blurRadius: 4,
+                                          offset: const Offset(0, 1.5),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Text(
+                                      coinLabel,
+                                      style: TextStyle(
+                                        fontSize: 10.8,
+                                        fontWeight: FontWeight.w900,
+                                        color: pillText,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
-      ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 }
