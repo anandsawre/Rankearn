@@ -215,16 +215,7 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 18),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFFFFFFF),
-                Color(0xFFF8F1FF),
-                Color(0xFFEEE2FF),
-              ],
-              stops: [0.0, 0.54, 1.0],
-            ),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: Colors.white,
@@ -248,91 +239,9 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
             child: Stack(
               children: [
                 const Positioned.fill(
-                  child: WaveBackground(
-                    primaryColor: Color(0xFF7C3AED),
-                    secondaryColor: Color(0xFFC026D3),
-                    accentColor: Color(0xFFF0ABFC),
-                    intensity: 1.25,
-                  ),
-                ),
-                // Soft upper candy-glass dome sheen
-                const Positioned.fill(
-                  child: IgnorePointer(
-                    child: GlossySheenOverlay(
-                      heightFraction: 0.44,
-                      opacity: 0.44,
-                    ),
-                  ),
-                ),
-                // 1. Soft Orchid Halo Glow in Top Right
-                Positioned(
-                  top: -36,
-                  right: -28,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 140,
-                      height: 140,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            const Color(0xFFA855F7).withValues(alpha: 0.24),
-                            const Color(0xFFA855F7).withValues(alpha: 0.0),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // 1b. Subtle Crimson-Rose Halo behind Bottom-Right LIVE POLL badge
-                Positioned(
-                  right: -18,
-                  bottom: -24,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 118,
-                      height: 118,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            const Color(0xFFE11D48).withValues(alpha: 0.16),
-                            const Color(0xFFE11D48).withValues(alpha: 0.0),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // 2. Concentric Glossy Arc Ring in Top Right
-                Positioned(
-                  top: -38,
-                  right: -38,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          width: 1.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // 3. Dot-Matrix Tech Grid in Top Right
-                Positioned(
-                  right: 26,
-                  top: 12,
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      size: const Size(44, 26),
-                      painter: _PollMiniDotPainter(
-                        color: const Color(0xFF7C3AED).withAlpha(48),
-                      ),
-                    ),
+                  child: GlossyCardAmbientBackdrop(
+                    accent: Color(0xFF7C3AED),
+                    secondaryColor: Color(0xFFD8B4FE),
                   ),
                 ),
                 Padding(
@@ -899,35 +808,4 @@ class _DotWavePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DotWavePainter oldDelegate) =>
       oldDelegate.progress != progress;
-}
-
-class _PollMiniDotPainter extends CustomPainter {
-  final Color color;
-
-  const _PollMiniDotPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const spacing = 8.0;
-    const dotRadius = 1.0;
-    const cols = 5;
-    const rows = 3;
-    final dotPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        canvas.drawCircle(
-          Offset(c * spacing, r * spacing),
-          dotRadius,
-          dotPaint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PollMiniDotPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

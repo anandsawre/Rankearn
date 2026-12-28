@@ -101,6 +101,7 @@ export 'components/cards/auth_stats_card.dart';
 export 'components/cards/hero_stats_card.dart';
 export 'components/display/auth_security_notice.dart';
 export 'components/display/wave_background.dart';
+export 'components/display/glossy_card_ambient_backdrop.dart';
 export 'components/display/auth_background_waves.dart';
 
 // 1v1 Battle Arena Components

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../tokens/glossy_theme.dart';
+import '../display/glossy_card_ambient_backdrop.dart';
 
 /// LiveTestCard for the "Live Now" section in the Live Tests Tab,
 /// styled to match [UpcomingLiveTestCard].
@@ -49,17 +50,9 @@ class LiveTestCard extends StatelessWidget {
 
   Widget _buildBackground() {
     return Positioned.fill(
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: _TopRightBlendedBlobPainter(color: _accent),
-            ),
-          ),
-          const Positioned.fill(
-            child: GlossySheenOverlay(heightFraction: 0.36, opacity: 0.36),
-          ),
-        ],
+      child: GlossyCardAmbientBackdrop(
+        accent: _accent,
+        secondaryColor: const Color(0xFFFFB4C4),
       ),
     );
   }
@@ -82,7 +75,7 @@ class LiveTestCard extends StatelessWidget {
 
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
-      gradient: AppGlossyGradients.tintedPorcelain(_accent, topAlpha: 18),
+      color: Colors.white,
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: Colors.white, width: 2.0),
       boxShadow: AppGlossyShadows.accentedCard(_accent),
@@ -736,79 +729,6 @@ class _LiveDotWavePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _LiveDotWavePainter oldDelegate) =>
       oldDelegate.progress != progress;
-}
-
-class _TopRightBlendedBlobPainter extends CustomPainter {
-  final Color color;
-
-  const _TopRightBlendedBlobPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // 1. Soft radial blended blob at top-right corner
-    final blobCenter = Offset(w * 0.92, h * 0.14);
-    final blobRadius = (w * 0.30).clamp(64.0, 120.0);
-    final blobRect = Rect.fromCircle(center: blobCenter, radius: blobRadius);
-    final blobPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          color.withValues(alpha: 0.11),
-          color.withValues(alpha: 0.045),
-          color.withValues(alpha: 0.0),
-        ],
-        stops: const [0.0, 0.55, 1.0],
-      ).createShader(blobRect);
-    canvas.drawCircle(blobCenter, blobRadius, blobPaint);
-
-    // 2. Organic glossy curved corner ribbon shape
-    final organicPath = Path()
-      ..moveTo(w * 0.72, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, h * 0.48)
-      ..cubicTo(w * 0.86, h * 0.42, w * 0.76, h * 0.22, w * 0.72, 0)
-      ..close();
-    final organicPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        colors: [
-          color.withValues(alpha: 0.08),
-          color.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromLTWH(w * 0.72, 0, w * 0.28, h * 0.48));
-    canvas.drawPath(organicPath, organicPaint);
-
-    // 3. Subtle concentric highlight arc
-    final arcPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.46)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    canvas.drawCircle(Offset(w * 0.96, h * 0.06), (w * 0.18).clamp(54.0, 108.0), arcPaint);
-
-    // 4. Subtle dot matrix in top-right corner
-    final dotPaint = Paint()..color = color.withValues(alpha: 0.14);
-    const cols = 4;
-    const rows = 3;
-    const spacing = 9.0;
-    final startX = w - 16 - (cols - 1) * spacing;
-    const startY = 14.0;
-    for (int r = 0; r < rows; r++) {
-      for (int c = 0; c < cols; c++) {
-        canvas.drawCircle(
-          Offset(startX + c * spacing, startY + r * spacing),
-          1.4,
-          dotPaint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TopRightBlendedBlobPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 class _LiveEndsInTimer extends StatefulWidget {

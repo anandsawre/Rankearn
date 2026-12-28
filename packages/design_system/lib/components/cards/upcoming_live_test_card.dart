@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../display/wave_background.dart';
+import '../display/glossy_card_ambient_backdrop.dart';
 import '../../tokens/glossy_theme.dart';
 
 /// UpcomingLiveTestCard:
@@ -139,10 +139,7 @@ class _UpcomingLiveTestCardState extends State<UpcomingLiveTestCard> {
 
   BoxDecoration _cardDecoration({bool isCompact = false}) {
     return BoxDecoration(
-      gradient: AppGlossyGradients.tintedPorcelain(
-        _cardAccentColor,
-        topAlpha: _isGoldenTone ? 28 : 20,
-      ),
+      color: Colors.white,
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: Colors.white, width: 2.0),
       boxShadow: AppGlossyShadows.accentedCard(_cardAccentColor),
@@ -158,22 +155,11 @@ class _UpcomingLiveTestCardState extends State<UpcomingLiveTestCard> {
 
   Widget _buildWaveBackground() {
     return Positioned.fill(
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: WaveBackground(
-              primaryColor: _cardAccentColor,
-              secondaryColor: _isGoldenTone
-                  ? const Color(0xFFFFD524)
-                  : Color.lerp(_cardAccentColor, const Color(0xFFF59E0B), 0.45)!,
-              accentColor: Color.lerp(_cardAccentColor, Colors.white, 0.45)!,
-              intensity: 1.05,
-            ),
-          ),
-          const Positioned.fill(
-            child: GlossySheenOverlay(heightFraction: 0.34, opacity: 0.32),
-          ),
-        ],
+      child: GlossyCardAmbientBackdrop(
+        accent: _cardAccentColor,
+        secondaryColor: _isGoldenTone
+            ? const Color(0xFFFFD524)
+            : Color.lerp(_cardAccentColor, Colors.white, 0.55),
       ),
     );
   }
