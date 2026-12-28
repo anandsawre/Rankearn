@@ -434,6 +434,8 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
           top: false,
           child: LayoutBuilder(
             builder: (context, constraints) {
+              final isWide = !AppBreakpoints.isMobile(constraints.maxWidth);
+
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: AppSpacing.pagePadding(context, top: 14, bottom: 14),
@@ -461,46 +463,62 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
 
                         if (_isWaitingForOpponent)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: AppRadii.borderLg,
-                              border: Border.all(color: AppColors.battleBorder),
-                              boxShadow: AppShadows.subtle,
+                            decoration: AppGlossyDecorations.porcelainCard(
+                              radius: 20,
+                              borderWidth: 1.8,
                             ),
-                            child: Column(
-                              children: [
-                                const SizedBox(
-                                  width: 34,
-                                  height: 34,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 3,
-                                    color: Color(0xFF00B96B),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(18),
+                              child: Stack(
+                                children: [
+                                  const Positioned.fill(
+                                    child: GlossySheenOverlay(
+                                      heightFraction: 0.42,
+                                      opacity: 0.36,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Waiting for ${_session.opponent.name} to finish...',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.battleNavy,
-                                    fontFamily: 'Inter',
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                      vertical: 28,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        const SizedBox(
+                                          width: 34,
+                                          height: 34,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 3,
+                                            color: Color(0xFF00B96B),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          'Waiting for ${_session.opponent.name} to finish...',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppGlossyColors.navyHeading,
+                                            fontFamily: 'Inter',
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Your Score: $_playerScore pts • Auto-resolving in ${_waitSecondsRemaining}s',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppGlossyColors.navyBody,
+                                            fontFamily: 'Inter',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Your Score: $_playerScore pts • Auto-resolving in ${_waitSecondsRemaining}s',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.battleSecondaryText,
-                                    fontFamily: 'Inter',
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           )
                         else ...[
@@ -516,34 +534,87 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
                         ),
                         const SizedBox(height: 18),
 
-                        // 3. Four Vertically Stacked Answer Option Tiles (A, B, C, D)
+                        // 3. Four Answer Option Tiles (2x2 Grid on Tablet/Desktop, stacked on Mobile)
                         ...() {
-                          final displayOptions = currentQ.getDisplayOptions(_isHindi);
-                          return List.generate(displayOptions.length, (index) {
+                          final displayOptions =
+                              currentQ.getDisplayOptions(_isHindi);
+                          AnswerOptionTile buildTile(
+                            int index, {
+                            double bottomSpacing = 12.0,
+                          }) {
                             const letters = ['A', 'B', 'C', 'D'];
-                            final letter = index < letters.length ? letters[index] : '$index';
+                            final letter = index < letters.length
+                                ? letters[index]
+                                : '$index';
                             final text = displayOptions[index];
 
-                          AnswerTileState tileState = AnswerTileState.defaultState;
-                          if (_isAnswerLocked) {
-                            if (index == currentQ.correctAnswer) {
-                              tileState = AnswerTileState.correct;
-                            } else if (index == _selectedOption) {
-                              tileState = AnswerTileState.incorrect;
-                            } else {
-                              tileState = AnswerTileState.disabled;
+                            AnswerTileState tileState =
+                                AnswerTileState.defaultState;
+                            if (_isAnswerLocked) {
+                              if (index == currentQ.correctAnswer) {
+                                tileState = AnswerTileState.correct;
+                              } else if (index == _selectedOption) {
+                                tileState = AnswerTileState.incorrect;
+                              } else {
+                                tileState = AnswerTileState.disabled;
+                              }
+                            } else if (_selectedOption == index) {
+                              tileState = AnswerTileState.selected;
                             }
-                          } else if (_selectedOption == index) {
-                            tileState = AnswerTileState.selected;
+
+                            return AnswerOptionTile(
+                              letter: letter,
+                              text: text,
+                              state: tileState,
+                              bottomSpacing: bottomSpacing,
+                              onTap: () => _onOptionSelected(index),
+                            );
                           }
 
-                          return AnswerOptionTile(
-                            letter: letter,
-                            text: text,
-                            state: tileState,
-                            onTap: () => _onOptionSelected(index),
+                          if (isWide) {
+                            final rows = <Widget>[];
+                            for (int i = 0; i < displayOptions.length; i += 2) {
+                              final hasRight = i + 1 < displayOptions.length;
+                              rows.add(
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: i + 2 < displayOptions.length
+                                        ? 12.0
+                                        : 0.0,
+                                  ),
+                                  child: IntrinsicHeight(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Expanded(
+                                          child: buildTile(
+                                            i,
+                                            bottomSpacing: 0.0,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: hasRight
+                                              ? buildTile(
+                                                  i + 1,
+                                                  bottomSpacing: 0.0,
+                                                )
+                                              : const SizedBox.shrink(),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                            return rows;
+                          }
+
+                          return List.generate(
+                            displayOptions.length,
+                            (index) => buildTile(index),
                           );
-                        });
                         }(),
                         ],
                         const SizedBox(height: 16),

@@ -17,6 +17,7 @@ class AnswerOptionTile extends StatelessWidget {
   final String text;
   final AnswerTileState state;
   final VoidCallback? onTap;
+  final double bottomSpacing;
 
   const AnswerOptionTile({
     super.key,
@@ -24,6 +25,7 @@ class AnswerOptionTile extends StatelessWidget {
     required this.text,
     this.state = AnswerTileState.defaultState,
     this.onTap,
+    this.bottomSpacing = 12.0,
   });
 
   @override
@@ -49,13 +51,35 @@ class AnswerOptionTile extends StatelessWidget {
             border: Border.all(color: accent, width: 2.0),
             boxShadow: AppGlossyShadows.accentedCard(accent),
           )
-        : AppGlossyDecorations.porcelainCard(
-            radius: 18,
-            borderWidth: 1.6,
+        : BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFFFFFFF),
+                Color(0xFFF7FAFF),
+                Color(0xFFEEF4FF),
+              ],
+              stops: [0.0, 0.58, 1.0],
+            ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white, width: 1.8),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1E2563EB),
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+              BoxShadow(
+                color: Color(0x0E1E3A8A),
+                blurRadius: 3,
+                offset: Offset(0, 1),
+              ),
+            ],
           );
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+      padding: EdgeInsets.only(bottom: bottomSpacing),
       child: Opacity(
         opacity: isDisabled ? 0.62 : 1.0,
         child: Material(
@@ -64,8 +88,10 @@ class AnswerOptionTile extends StatelessWidget {
           child: InkWell(
             onTap: isDisabled ? null : onTap,
             borderRadius: BorderRadius.circular(18),
+            hoverColor: const Color(0xFF0677E8).withValues(alpha: 0.05),
+            splashColor: const Color(0xFF0677E8).withValues(alpha: 0.10),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 62.0),
+              constraints: const BoxConstraints(minHeight: 64.0),
               decoration: tileDecoration,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
@@ -74,14 +100,30 @@ class AnswerOptionTile extends StatelessWidget {
                   children: [
                     const Positioned.fill(
                       child: GlossySheenOverlay(
-                        heightFraction: 0.42,
-                        opacity: 0.34,
+                        heightFraction: 0.46,
+                        opacity: 0.46,
                       ),
                     ),
+                    // Crisp inner hairline rim on default porcelain tiles
+                    if (accent == null)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: const Color(0xFF60A5FA)
+                                    .withValues(alpha: 0.22),
+                                width: 1.0,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
-                        vertical: 10,
+                        vertical: 11,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -101,33 +143,53 @@ class AnswerOptionTile extends StatelessWidget {
                                           end: Alignment.bottomCenter,
                                           colors: [
                                             Color(0xFFFFFFFF),
-                                            Color(0xFFEAF0FA),
+                                            Color(0xFFE3EEFF),
                                           ],
                                         )),
                               border: Border.all(
                                 color: (isPositive || isIncorrect)
-                                    ? Colors.white.withValues(alpha: 0.72)
-                                    : AppGlossyColors.divider,
-                                width: 1.3,
+                                    ? Colors.white.withValues(alpha: 0.78)
+                                    : const Color(0xFF93C5FD)
+                                        .withValues(alpha: 0.65),
+                                width: 1.4,
                               ),
                               boxShadow: (isPositive || isIncorrect)
                                   ? AppGlossyShadows.glow(
                                       accent!,
-                                      blur: 7,
+                                      blur: 8,
                                       dy: 2,
                                     )
-                                  : null,
+                                  : const [
+                                      BoxShadow(
+                                        color: Color(0x1F2563EB),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
                             ),
                             alignment: Alignment.center,
-                            child: Text(
-                              letter,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w900,
-                                color: (isPositive || isIncorrect)
-                                    ? Colors.white
-                                    : AppGlossyColors.navyHeading,
-                                fontFamily: 'Inter',
+                            child: ClipOval(
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  const Positioned.fill(
+                                    child: GlossySheenOverlay(
+                                      heightFraction: 0.48,
+                                      opacity: 0.44,
+                                    ),
+                                  ),
+                                  Text(
+                                    letter,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w900,
+                                      color: (isPositive || isIncorrect)
+                                          ? Colors.white
+                                          : const Color(0xFF1D4ED8),
+                                      fontFamily: 'Inter',
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -153,6 +215,7 @@ class AnswerOptionTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
+                          const SizedBox(width: 10),
 
                           // 3. Right Glossy Radio / Status Indicator
                           _buildRadioIndicator(
