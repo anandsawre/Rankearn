@@ -16,118 +16,207 @@ class ProfileModals {
     required ValueChanged<UserProfile> onSave,
   }) {
     final nameCtrl = TextEditingController(text: profile.name);
-    final phoneCtrl = TextEditingController(
-      text: profile.phone ?? '+91 98765 43210',
-    );
-    final stateCtrl = TextEditingController(
-      text: profile.state ?? 'Patna, Bihar',
-    );
+    final phoneCtrl = TextEditingController(text: profile.phone ?? '');
+    final stateCtrl = TextEditingController(text: profile.state ?? '');
     final examCtrl = TextEditingController(
-      text: profile.examPreparingFor ?? 'Student',
+      text: profile.examPreparingFor ?? '',
     );
+
+    Widget buildFieldPod(IconData icon, Color accent, LinearGradient gradient) {
+      return Center(
+        widthFactor: 1.0,
+        heightFactor: 1.0,
+        child: GlossyIconPod(
+          icon: icon,
+          gradient: gradient,
+          color: accent,
+          size: 28,
+          iconSize: 15,
+          radius: 8,
+          showShadow: false,
+        ),
+      );
+    }
+
+    bool isSaving = false;
 
     AppBottomSheet.show(
       context: context,
       builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          ),
-          child: AppBottomSheet(
-            title: 'Edit Profile',
-            subtitle: 'Update your display name, contact & target exam',
-            leadingIcon: const GlossyIconPod(
-              icon: Icons.person_rounded,
-              gradient: AppGlossyGradients.emerald,
-              color: Color(0xFF10B981),
-              size: 40,
-              iconSize: 21,
-              radius: 12,
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom,
             ),
-            glossy: true,
-            accentColor: const Color(0xFF10B981),
-            showCloseButton: false,
-            bottomAction: _glossyCtaButton(
-              label: 'Save Changes',
-              gradient: AppGlossyGradients.emerald,
-              glowColor: const Color(0xFF19960B),
-              onTap: () {
-                final updated = profile.copyWith(
-                  name: nameCtrl.text.trim().isNotEmpty
-                      ? nameCtrl.text.trim()
-                      : profile.name,
-                  phone: phoneCtrl.text.trim(),
-                  state: stateCtrl.text.trim(),
-                  examPreparingFor: examCtrl.text.trim(),
-                );
-                onSave(updated);
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Profile updated successfully!'),
-                    backgroundColor: AppColors.brandGreen,
-                    duration: Duration(seconds: 2),
+            child: AppBottomSheet(
+              title: 'Edit Profile',
+              subtitle: 'Update your display name, contact & target exam',
+              leadingIcon: const GlossyIconPod(
+                icon: Icons.person_rounded,
+                gradient: AppGlossyGradients.emerald,
+                color: Color(0xFF10B981),
+                size: 40,
+                iconSize: 21,
+                radius: 12,
+              ),
+              glossy: true,
+              accentColor: const Color(0xFF10B981),
+              showCloseButton: false,
+              bottomAction: Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 46,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: AppGlossyGradients.porcelainSurface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: const Color(0xFFD6DFEE),
+                            width: 1.2,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x142C3E78),
+                              blurRadius: 10,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: isSaving ? null : () => Navigator.pop(ctx),
+                            child: const Center(
+                              child: Text(
+                                'Cancel',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13.5,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                );
-              },
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  label: 'Full Name',
-                  controller: nameCtrl,
-                  prefixIcon: const Icon(
-                    Icons.person_rounded,
-                    size: 20,
-                    color: Color(0xFF2563EB),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      height: 46,
+                      child: _glossyCtaButton(
+                        label: isSaving ? 'Saving...' : 'Save Changes',
+                        gradient: AppGlossyGradients.emerald,
+                        glowColor: const Color(0xFF19960B),
+                        onTap: () async {
+                          if (isSaving) return;
+                          final trimmedName = nameCtrl.text.trim().isNotEmpty
+                              ? nameCtrl.text.trim()
+                              : profile.name;
+                          final trimmedPhone = phoneCtrl.text.trim();
+                          final trimmedState = stateCtrl.text.trim();
+                          final trimmedExam = examCtrl.text.trim();
+
+                          setSheetState(() => isSaving = true);
+                          final res = await AuthRepository().updateProfile(
+                            userId: profile.id,
+                            name: trimmedName,
+                            phone: trimmedPhone,
+                            state: trimmedState,
+                            examPreparingFor: trimmedExam,
+                          );
+
+                          if (!ctx.mounted) return;
+                          if (res is Success<UserProfile>) {
+                            onSave(res.data);
+                            Navigator.pop(ctx);
+                            if (context.mounted) {
+                              AppToast.success(
+                                context,
+                                'Profile updated successfully!',
+                              );
+                            }
+                          } else if (res is Failure<UserProfile>) {
+                            setSheetState(() => isSaving = false);
+                            if (context.mounted) {
+                              AppToast.error(context, res.message);
+                            }
+                          }
+                        },
+                      ),
+                    ),
                   ),
-                  glossy: true,
-                  focusedBorderColor: const Color(0xFF2563EB),
-                  cursorColor: const Color(0xFF2563EB),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2, bottom: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppTextField(
+                      label: 'Full Name',
+                      hintText: 'Enter your full name',
+                      controller: nameCtrl,
+                      prefixIcon: buildFieldPod(
+                        Icons.person_rounded,
+                        const Color(0xFF2563EB),
+                        AppGlossyGradients.blue,
+                      ),
+                      glossy: true,
+                      focusedBorderColor: const Color(0xFF2563EB),
+                      cursorColor: const Color(0xFF2563EB),
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Phone Number',
+                      hintText: 'Enter phone number',
+                      controller: phoneCtrl,
+                      prefixIcon: buildFieldPod(
+                        Icons.phone_rounded,
+                        const Color(0xFF10B981),
+                        AppGlossyGradients.emerald,
+                      ),
+                      keyboardType: TextInputType.phone,
+                      glossy: true,
+                      focusedBorderColor: const Color(0xFF10B981),
+                      cursorColor: const Color(0xFF10B981),
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Location / State',
+                      hintText: 'e.g. Patna, Bihar',
+                      controller: stateCtrl,
+                      prefixIcon: buildFieldPod(
+                        Icons.location_on_rounded,
+                        const Color(0xFFF59E0B),
+                        AppGlossyGradients.amber,
+                      ),
+                      glossy: true,
+                      focusedBorderColor: const Color(0xFFF59E0B),
+                      cursorColor: const Color(0xFFF59E0B),
+                    ),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      label: 'Target Exam / Role',
+                      hintText: 'e.g. SSC, BPSC, Student',
+                      controller: examCtrl,
+                      prefixIcon: buildFieldPod(
+                        Icons.school_rounded,
+                        const Color(0xFF7C3AED),
+                        AppGlossyGradients.purple,
+                      ),
+                      glossy: true,
+                      focusedBorderColor: const Color(0xFF7C3AED),
+                      cursorColor: const Color(0xFF7C3AED),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Phone Number',
-                  controller: phoneCtrl,
-                  prefixIcon: const Icon(
-                    Icons.phone_rounded,
-                    size: 20,
-                    color: Color(0xFF10B981),
-                  ),
-                  keyboardType: TextInputType.phone,
-                  glossy: true,
-                  focusedBorderColor: const Color(0xFF10B981),
-                  cursorColor: const Color(0xFF10B981),
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Location / State',
-                  controller: stateCtrl,
-                  prefixIcon: const Icon(
-                    Icons.location_on_rounded,
-                    size: 20,
-                    color: Color(0xFFF59E0B),
-                  ),
-                  glossy: true,
-                  focusedBorderColor: const Color(0xFFF59E0B),
-                  cursorColor: const Color(0xFFF59E0B),
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  label: 'Target Exam / Role',
-                  controller: examCtrl,
-                  prefixIcon: const Icon(
-                    Icons.school_rounded,
-                    size: 20,
-                    color: Color(0xFF7C3AED),
-                  ),
-                  glossy: true,
-                  focusedBorderColor: const Color(0xFF7C3AED),
-                  cursorColor: const Color(0xFF7C3AED),
-                ),
-              ],
+              ),
             ),
           ),
         );
