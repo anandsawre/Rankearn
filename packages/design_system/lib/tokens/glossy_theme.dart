@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../components/buttons/app_view_all_button.dart';
 
 /// Opt-in glossy porcelain visual tokens & reusable helpers matching the
 /// Rankearn Results Dashboard visual language.
@@ -364,51 +365,9 @@ class GlossySectionHeader extends StatelessWidget {
         ),
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(width: 8),
-          Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              onTap: onAction,
-              borderRadius: BorderRadius.circular(14),
-              child: Ink(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: accentColor.withValues(alpha: 0.28),
-                    width: 1.1,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4.5,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        actionLabel!,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: accentColor,
-                        ),
-                      ),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 15,
-                        color: accentColor,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          AppViewAllButton(
+            label: actionLabel!,
+            onTap: onAction!,
           ),
         ],
       ],

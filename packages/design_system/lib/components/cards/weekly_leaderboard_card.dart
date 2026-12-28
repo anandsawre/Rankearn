@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../buttons/app_view_all_button.dart';
 import '../../tokens/glossy_theme.dart';
 
 /// Individual leaderboard entry row matching the Top Performers reference design
@@ -364,55 +365,7 @@ class WeeklyLeaderboardCard extends StatelessWidget {
                     ),
                     if (onViewAll != null) ...[
                       const SizedBox(width: 8),
-                      Material(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          onTap: onViewAll,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Ink(
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FF)],
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: const Color(
-                                  0xFF2587F8,
-                                ).withValues(alpha: 0.28),
-                                width: 1.1,
-                              ),
-                            ),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4.5,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'View All',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF2587F8),
-                                    ),
-                                  ),
-                                  SizedBox(width: 3),
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 13.5,
-                                    color: Color(0xFF2587F8),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      AppViewAllButton(onTap: onViewAll!),
                     ],
                   ],
                 ),

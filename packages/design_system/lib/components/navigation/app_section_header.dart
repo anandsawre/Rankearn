@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../buttons/app_view_all_button.dart';
 
 /// Standardized, reusable section header with title, optional leading icon,
 /// and optional "View All" action link.
@@ -78,23 +79,10 @@ class AppSectionHeader extends StatelessWidget {
         if (trailing != null)
           trailing!
         else if (onAction != null && actionLabel != null)
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onAction,
-              borderRadius: BorderRadius.circular(6),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-                child: Text(
-                  actionLabel!,
-                  style: TextStyle(
-                    color: actionColor,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
+          AppViewAllButton(
+            label: actionLabel!,
+            color: actionColor,
+            onTap: onAction!,
           ),
       ],
     );

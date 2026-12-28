@@ -531,43 +531,8 @@ class _TournamentScreenState extends State<TournamentScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                InkWell(
+                AppViewAllButton(
                   onTap: () => setState(() => _selectedFilter = 'running'),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4.5,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: AppColors.brandPurple.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'View All',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF6D28D9),
-                          ),
-                        ),
-                        SizedBox(width: 2),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 12.5,
-                          color: Color(0xFF6D28D9),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -626,43 +591,8 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              InkWell(
+              AppViewAllButton(
                 onTap: () => setState(() => _selectedFilter = 'upcoming'),
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4.5,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: AppColors.brandPurple.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'View All',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF6D28D9),
-                        ),
-                      ),
-                      SizedBox(width: 2),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 12.5,
-                        color: Color(0xFF6D28D9),
-                      ),
-                    ],
-                  ),
-                ),
               ),
             ],
           ),
@@ -755,43 +685,8 @@ class _TournamentScreenState extends State<TournamentScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                InkWell(
+                AppViewAllButton(
                   onTap: () => setState(() => _selectedFilter = 'completed'),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4.5,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFFFFFFF), Color(0xFFEDE9FE)],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: AppColors.brandPurple.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'View All',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF6D28D9),
-                          ),
-                        ),
-                        SizedBox(width: 2),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 12.5,
-                          color: Color(0xFF6D28D9),
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
               ],
             ),

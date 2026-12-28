@@ -17,6 +17,7 @@ export 'theme/app_theme.dart';
 
 // Components
 export 'components/buttons/app_button.dart';
+export 'components/buttons/app_view_all_button.dart';
 export 'components/cards/app_card.dart';
 export 'components/cards/quick_actions_card.dart';
 export 'components/cards/app_metric_card.dart';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../buttons/app_view_all_button.dart';
 import '../../tokens/glossy_theme.dart';
 
 /// Top Battle Rewards Card matching the 1v1 Quiz Battle desktop reference design
@@ -86,36 +87,7 @@ class BattleTopRewardsCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onViewAll != null)
-                InkWell(
-                  onTap: onViewAll,
-                  borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Text(
-                          'View All',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF2587F8),
-                          ),
-                        ),
-                        SizedBox(width: 2),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 16,
-                          color: Color(0xFF2587F8),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              if (onViewAll != null) AppViewAllButton(onTap: onViewAll!),
             ],
           ),
           const SizedBox(height: 14),

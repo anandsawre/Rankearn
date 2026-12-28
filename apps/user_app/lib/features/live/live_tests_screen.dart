@@ -532,31 +532,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
             ],
           ),
         ),
-        if (onViewAll != null)
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onViewAll,
-              borderRadius: BorderRadius.circular(6),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                child: Row(
-                  children: const [
-                    Text(
-                      'View All',
-                      style: TextStyle(
-                        color: Color(0xFF6366F1),
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Icon(Icons.arrow_forward_rounded, color: Color(0xFF6366F1), size: 14),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        if (onViewAll != null) AppViewAllButton(onTap: onViewAll),
       ],
     );
   }

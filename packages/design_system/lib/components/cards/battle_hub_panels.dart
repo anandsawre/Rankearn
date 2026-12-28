@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../buttons/app_view_all_button.dart';
 
 /// Data model passed into [BattleTopPlayersPanel] for each ranked player card.
 class BattleTopPlayerItem {
@@ -107,7 +108,7 @@ class BattleTopPlayersPanel extends StatelessWidget {
                       ),
                       if (onViewAll != null) ...[
                         const SizedBox(width: 8),
-                        _PurpleViewAllButton(onTap: onViewAll!),
+                        AppViewAllButton(onTap: onViewAll!),
                       ],
                     ],
                   ),
@@ -593,7 +594,11 @@ class BattleDailyMissionsPanel extends StatelessWidget {
                       ),
                       if (onViewAll != null) ...[
                         const SizedBox(width: 8),
-                        _PurpleViewAllButton(onTap: onViewAll!),
+                        AppViewAllButton(
+                          onTap: onViewAll!,
+                          filled: true,
+                          color: const Color(0xFF871CF0),
+                        ),
                       ],
                     ],
                   ),
@@ -1092,90 +1097,6 @@ class _GlossyMissionCard extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PurpleViewAllButton extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _PurpleViewAllButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFB44CFF), Color(0xFF871CF0), Color(0xFF6010D6)],
-            ),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: Colors.white, width: 1.6),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x361E1B4B),
-                blurRadius: 8,
-                offset: Offset(0, 3),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 15,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.34),
-                          Colors.white.withValues(alpha: 0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'View All',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        color: Colors.white,
-                        size: 14,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
