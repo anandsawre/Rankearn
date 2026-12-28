@@ -284,115 +284,19 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
   }
 
   void _openLeaderboardsDialog() {
-    showDialog(
+    AppLeaderboardSheet.show(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Row(
-            children: const [
-              Icon(Icons.emoji_events_rounded, color: Color(0xFFFFB800), size: 24),
-              SizedBox(width: 8),
-              Text('Live Leaderboards', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
-            ],
-          ),
-          content: _leaderboardUsers.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Icon(Icons.emoji_events_outlined, size: 40, color: AppColors.textMuted),
-                      SizedBox(height: 12),
-                      Text(
-                        'No leaderboard rankings yet',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Rankings will appear as learners participate in live contests.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                )
-              : SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _leaderboardUsers.take(10).map((u) {
-                      final rank = _leaderboardUsers.indexOf(u) + 1;
-                      final isUser = u['id'] == widget.userId;
-                      final name = isUser
-                          ? '${u['name'] ?? 'Candidate'} (You)'
-                          : (u['name']?.toString() ?? (u['email'] != null ? u['email'].toString().split('@').first : 'Learner'));
-                      return Column(
-                        children: [
-                          _buildLeaderboardRow(
-                            rank,
-                            name,
-                            '${u['coins'] ?? 0} Coins',
-                            isUser,
-                          ),
-                          if (rank < _leaderboardUsers.length.clamp(0, 10))
-                            const Divider(height: 12),
-                        ],
-                      );
-                    }).toList(),
-                  ),
-                ),
-          actions: [
-            AppButton(
-              label: 'Close',
-              size: AppButtonSize.small,
-              variant: AppButtonVariant.primary,
-              glossy: true,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildLeaderboardRow(int rank, String name, String coins, bool isUser) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: rank == 1
-                  ? const Color(0xFFFFD633)
-                  : (rank == 2 ? const Color(0xFFCBD5E1) : (rank == 3 ? const Color(0xFFFED7AA) : const Color(0xFFF1F5F9))),
-            ),
-            child: Center(
-              child: Text(
-                '$rank',
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: Color(0xFF0F172A)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              name,
-              style: TextStyle(
-                fontWeight: isUser ? FontWeight.w900 : FontWeight.w700,
-                color: isUser ? AppColors.brandPurple : const Color(0xFF0F172A),
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Text(
-            coins,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF64748B)),
-          ),
-        ],
+      title: 'Live Leaderboards',
+      subtitle: 'Top live learners ranked by coins',
+      entries: AppLeaderboardEntry.listFromMaps(
+        _leaderboardUsers,
+        currentUserId: widget.userId,
+        fallbackName: 'Candidate',
+        limit: 10,
       ),
+      emptyTitle: 'No leaderboard rankings yet',
+      emptySubtitle:
+          'Rankings will appear as learners participate in live contests.',
     );
   }
 

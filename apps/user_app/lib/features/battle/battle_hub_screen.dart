@@ -693,51 +693,22 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
 
   // --- Leaderboard Modal (Tokenized AppBottomSheet) ---
   void _openLeaderboardModal() {
-    AppBottomSheet.show(
+    AppLeaderboardSheet.show(
       context: context,
-      builder: (ctx) => AppBottomSheet(
-        title: 'Battle Leaderboard',
-        subtitle: 'Top quiz battle champions ranked by coins',
-        glossy: true,
-        accentColor: const Color(0xFFF59E0B),
-        leadingIcon: const GlossyIconPod(
-          icon: Icons.emoji_events_rounded,
-          gradient: AppGlossyGradients.amber,
-          color: Color(0xFFF59E0B),
-          size: 40,
-          iconSize: 21,
-          radius: 12,
-        ),
-        showCloseButton: false,
-        maxHeightRatio: 0.78,
-        scrollable: false,
-        child: _topPlayers.isEmpty
-            ? const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
-                child: Center(
-                  child: Text(
-                    'No leaderboard data available yet.',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
-                ),
-              )
-            : ListView.separated(
-                shrinkWrap: true,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(4, 10, 4, 18),
-                itemCount: _topPlayers.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final p = _topPlayers[index];
-                  return BattlePlayerCard(
-                    rank: p.rank,
-                    name: p.name,
-                    score: p.score,
-                    avatarUrl: p.avatarUrl,
-                  );
-                },
-              ),
-      ),
+      title: 'Battle Leaderboard',
+      subtitle: 'Top quiz battle champions ranked by coins',
+      entries: _topPlayers
+          .map(
+            (p) => AppLeaderboardEntry(
+              rank: p.rank,
+              name: p.name,
+              score: p.score,
+              avatarUrl: p.avatarUrl,
+            ),
+          )
+          .toList(),
+      emptyTitle: 'No leaderboard data available yet',
+      emptySubtitle: 'Rankings will appear as players win quiz battles.',
     );
   }
 
