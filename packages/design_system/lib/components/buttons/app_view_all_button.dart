@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../tokens/glossy_theme.dart';
 
 /// Shared glossy "View All" action pill used across Rankearn tabs & cards.
 ///
@@ -21,6 +20,22 @@ class AppViewAllButton extends StatelessWidget {
     this.filled = false,
   });
 
+  static LinearGradient _glossyFromColor(Color base) {
+    final hsl = HSLColor.fromColor(base);
+    final lighter = hsl
+        .withLightness((hsl.lightness + 0.10).clamp(0.0, 0.90))
+        .withSaturation((hsl.saturation + 0.06).clamp(0.0, 1.0))
+        .toColor();
+    final darker = hsl
+        .withLightness((hsl.lightness - 0.10).clamp(0.08, 1.0))
+        .toColor();
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [lighter, base, darker],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final fgColor = filled ? Colors.white : color;
@@ -31,7 +46,7 @@ class AppViewAllButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: filled
-            ? AppGlossyGradients.glossyFromColor(color)
+            ? _glossyFromColor(color)
             : LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
