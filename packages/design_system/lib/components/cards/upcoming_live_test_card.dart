@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../display/wave_background.dart';
 import '../../tokens/glossy_theme.dart';
 
 /// UpcomingLiveTestCard:
-/// Calendar Date Tile | Title, Badges & Metadata | Starts in Countdown | Notify Me CTA
-class UpcomingLiveTestCard extends StatelessWidget {
+/// Calendar Date Tile | Title, Badges & Metadata | Status | Live Starts-in Timer | Notify Me CTA
+class UpcomingLiveTestCard extends StatefulWidget {
   final String day;
   final String month;
   final String title;
@@ -15,6 +16,7 @@ class UpcomingLiveTestCard extends StatelessWidget {
   final int entryFeeCoins;
   final int prizePoolCoins;
   final String startsIn;
+  final DateTime? scheduledStartTime;
   final bool isNotified;
   final VoidCallback? onToggleNotification;
 
@@ -30,9 +32,86 @@ class UpcomingLiveTestCard extends StatelessWidget {
     this.entryFeeCoins = 0,
     this.prizePoolCoins = 0,
     required this.startsIn,
+    this.scheduledStartTime,
     this.isNotified = false,
     this.onToggleNotification,
   });
+
+  @override
+  State<UpcomingLiveTestCard> createState() => _UpcomingLiveTestCardState();
+}
+
+class _UpcomingLiveTestCardState extends State<UpcomingLiveTestCard> {
+  Timer? _countdownTimer;
+  String _formattedCountdown = '';
+
+  String get day => widget.day;
+  String get month => widget.month;
+  String get title => widget.title;
+  String get typeBadge => widget.typeBadge;
+  Color? get typeBadgeColor => widget.typeBadgeColor;
+  int get questionsCount => widget.questionsCount;
+  int get durationMinutes => widget.durationMinutes;
+  int get entryFeeCoins => widget.entryFeeCoins;
+  int get prizePoolCoins => widget.prizePoolCoins;
+  bool get isNotified => widget.isNotified;
+  VoidCallback? get onToggleNotification => widget.onToggleNotification;
+  String get startsIn =>
+      widget.scheduledStartTime != null ? _formattedCountdown : widget.startsIn;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant UpcomingLiveTestCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.scheduledStartTime != widget.scheduledStartTime) {
+      _syncTimer();
+    }
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  void _syncTimer() {
+    _countdownTimer?.cancel();
+    final target = widget.scheduledStartTime;
+    if (target == null) {
+      _formattedCountdown = widget.startsIn;
+      return;
+    }
+    _formattedCountdown = _formatDuration(target.difference(DateTime.now()));
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final diff = target.difference(DateTime.now());
+      final next = _formatDuration(diff);
+      if (next != _formattedCountdown) {
+        setState(() => _formattedCountdown = next);
+      }
+      if (diff.isNegative) {
+        _countdownTimer?.cancel();
+      }
+    });
+  }
+
+  String _formatDuration(Duration diff) {
+    if (diff.isNegative) return 'Live Now';
+    final days = diff.inDays;
+    final hours = diff.inHours % 24;
+    final minutes = diff.inMinutes % 60;
+    final seconds = diff.inSeconds % 60;
+    final hh = hours.toString().padLeft(2, '0');
+    final mm = minutes.toString().padLeft(2, '0');
+    final ss = seconds.toString().padLeft(2, '0');
+    if (days > 0) return '${days}d $hh:$mm:$ss';
+    return '$hh:$mm:$ss';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,24 +123,57 @@ class UpcomingLiveTestCard extends StatelessWidget {
     );
   }
 
-  Color get _accent => typeBadgeColor ?? const Color(0xFF2563EB);
+  Color get _accent => typeBadgeColor ?? const Color(0xFFF59E0B);
+
+  bool get _isGoldenTone =>
+      typeBadgeColor == null ||
+      _accent == const Color(0xFFF59E0B) ||
+      _accent == const Color(0xFFEA580C);
+
+  LinearGradient get _accentGradient => _isGoldenTone
+      ? AppGlossyGradients.amber
+      : AppGlossyGradients.glossyFromColor(_accent);
+
+  Color get _cardAccentColor =>
+      _isGoldenTone ? const Color(0xFFF59E0B) : _accent;
 
   BoxDecoration _cardDecoration({bool isCompact = false}) {
     return BoxDecoration(
-      gradient: AppGlossyGradients.tintedPorcelain(_accent, topAlpha: 20),
+      gradient: AppGlossyGradients.tintedPorcelain(
+        _cardAccentColor,
+        topAlpha: _isGoldenTone ? 28 : 20,
+      ),
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: Colors.white, width: 2.0),
-      boxShadow: AppGlossyShadows.accentedCard(_accent),
+      boxShadow: AppGlossyShadows.accentedCard(_cardAccentColor),
+    );
+  }
+
+  String _formatCoins(int count) {
+    return count.toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]},',
     );
   }
 
   Widget _buildWaveBackground() {
     return Positioned.fill(
-      child: WaveBackground(
-        primaryColor: _accent,
-        secondaryColor: Color.lerp(_accent, const Color(0xFFF59E0B), 0.45)!,
-        accentColor: Color.lerp(_accent, Colors.white, 0.45)!,
-        intensity: 1.05,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: WaveBackground(
+              primaryColor: _cardAccentColor,
+              secondaryColor: _isGoldenTone
+                  ? const Color(0xFFFFD524)
+                  : Color.lerp(_cardAccentColor, const Color(0xFFF59E0B), 0.45)!,
+              accentColor: Color.lerp(_cardAccentColor, Colors.white, 0.45)!,
+              intensity: 1.05,
+            ),
+          ),
+          const Positioned.fill(
+            child: GlossySheenOverlay(heightFraction: 0.34, opacity: 0.32),
+          ),
+        ],
       ),
     );
   }
@@ -91,21 +203,21 @@ class UpcomingLiveTestCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
+                            color: AppGlossyColors.navyHeading,
                             letterSpacing: -0.2,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 6),
-                        _buildBadgesRow(),
-                        const SizedBox(height: 7),
-                        _buildMetadataRow(),
+                        _buildInfoGrid(rowGap: 7),
                       ],
                     ),
                   ),
                   const SizedBox(width: 16),
-                  Container(width: 1, height: 46, color: const Color(0xFFE2E8F0)),
+                  _buildStatusBlock(),
+                  const SizedBox(width: 18),
+                  Container(width: 1, height: 46, color: AppGlossyColors.divider),
                   const SizedBox(width: 18),
                   _buildCountdownBlock(),
                   const SizedBox(width: 20),
@@ -151,7 +263,7 @@ class UpcomingLiveTestCard extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFF0F172A),
+                                      color: AppGlossyColors.navyHeading,
                                       letterSpacing: -0.2,
                                     ),
                                     maxLines: 1,
@@ -163,9 +275,7 @@ class UpcomingLiveTestCard extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 6),
-                            _buildCoinsRow(),
-                            const SizedBox(height: 6),
-                            _buildMetadataRow(),
+                            _buildInfoGrid(rowGap: 6),
                           ],
                         ),
                       ),
@@ -175,9 +285,19 @@ class UpcomingLiveTestCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0), width: 0.8),
+                      gradient: AppGlossyGradients.porcelainSurface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        width: 1.2,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x142C3E78),
+                          blurRadius: 10,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
@@ -198,81 +318,106 @@ class UpcomingLiveTestCard extends StatelessWidget {
     );
   }
 
-  /// Calendar-style Date Tile with colored top month ribbon and crisp day number
+  /// Calendar-style Date Tile with edge-to-edge glossy month ribbon and smooth corners
   Widget _buildDateTile({bool isCompact = false}) {
     final width = isCompact ? 54.0 : 60.0;
-    final accent = typeBadgeColor ?? const Color(0xFF2563EB);
+    const radius = Radius.circular(13);
 
     return Container(
       width: width,
-      decoration: AppGlossyDecorations.porcelainCard(
-        radius: 14,
-        accent: accent,
-        borderWidth: 1.4,
-        topAlpha: 18,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: isCompact ? 3 : 4),
-                decoration: BoxDecoration(
-                  gradient: AppGlossyGradients.glossyFromColor(accent),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  month.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: isCompact ? 9.5 : 10,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-              const Positioned.fill(
-                child: GlossySheenOverlay(heightFraction: 0.50, opacity: 0.30),
-              ),
-            ],
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(radius),
+        boxShadow: [
+          BoxShadow(
+            color: _cardAccentColor.withValues(alpha: 0.20),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: isCompact ? 6 : 7),
-            child: Text(
-              day,
-              style: TextStyle(
-                fontSize: isCompact ? 19 : 21,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF0F172A),
-                height: 1.05,
-              ),
-            ),
+          const BoxShadow(
+            color: Color(0x0F0A1F44),
+            blurRadius: 4,
+            offset: Offset(0, 1.5),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(radius),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: isCompact ? 3.5 : 4.5),
+                  decoration: BoxDecoration(
+                    gradient: _accentGradient,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    month.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: isCompact ? 9.5 : 10,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+                const Positioned.fill(
+                  child: GlossySheenOverlay(heightFraction: 0.50, opacity: 0.28),
+                ),
+              ],
+            ),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: isCompact ? 6 : 7),
+              color: Colors.white,
+              alignment: Alignment.center,
+              child: Text(
+                day,
+                style: TextStyle(
+                  fontSize: isCompact ? 19 : 21,
+                  fontWeight: FontWeight.w900,
+                  color: AppGlossyColors.navyHeading,
+                  height: 1.05,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildUpcomingPill() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: const Color(0xFFFED7AA), width: 0.8),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0xFFFFF3C7)],
+        ),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: const Color(0xFFFCD34D), width: 1.0),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x24F59E0B),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: const [
-          Icon(Icons.circle, color: Color(0xFFEA580C), size: 6),
+          Icon(Icons.circle, color: Color(0xFFF59E0B), size: 6),
           SizedBox(width: 4),
           Text(
             'UPCOMING',
             style: TextStyle(
-              color: Color(0xFFC2410C),
+              color: Color(0xFFB45309),
               fontSize: 9.5,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.3,
@@ -283,54 +428,66 @@ class UpcomingLiveTestCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCoinsRow() {
+  /// Perfectly column-aligned 2x2 grid so left & right items snap vertically.
+  Widget _buildInfoGrid({required double rowGap}) {
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Table(
+        defaultColumnWidth: const IntrinsicColumnWidth(),
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         children: [
-          _buildEntryPill(),
-          if (prizePoolCoins > 0) ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 7),
-              child: Text(
-                '•',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFCBD5E1),
-                ),
-              ),
-            ),
-            _buildRewardPill(),
-          ],
+          TableRow(
+            children: [
+              _buildEntryPill(),
+              const SizedBox(width: 16),
+              if (prizePoolCoins > 0)
+                _buildRewardPill()
+              else
+                const SizedBox.shrink(),
+            ],
+          ),
+          TableRow(
+            children: [
+              SizedBox(height: rowGap),
+              SizedBox(height: rowGap),
+              SizedBox(height: rowGap),
+            ],
+          ),
+          TableRow(
+            children: [
+              _buildQuestionsItem(),
+              const SizedBox(width: 16),
+              _buildDurationItem(),
+            ],
+          ),
         ],
       ),
     );
   }
 
   Widget _buildEntryPill() {
-    final color = entryFeeCoins > 0
-        ? const Color(0xFF1D4ED8)
-        : const Color(0xFF059669);
+    final isPaid = entryFeeCoins > 0;
+    final color = isPaid ? const Color(0xFF1D4ED8) : const Color(0xFF059669);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          entryFeeCoins > 0
-              ? Icons.monetization_on_rounded
-              : Icons.verified_rounded,
-          size: 13,
+        GlossyIconPod(
+          icon: isPaid ? Icons.attach_money_rounded : Icons.verified_rounded,
+          gradient: isPaid ? AppGlossyGradients.blue : AppGlossyGradients.emerald,
           color: color,
+          size: 19,
+          iconSize: 11.5,
+          circle: true,
+          showShadow: false,
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 5.5),
         Text(
-          entryFeeCoins > 0 ? 'Entry: $entryFeeCoins Coins' : 'Free Entry',
+          isPaid ? 'Entry: ${_formatCoins(entryFeeCoins)} Coins' : 'Free Entry',
           style: TextStyle(
             color: color,
-            fontSize: 11,
+            fontSize: 11.2,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.1,
           ),
@@ -344,17 +501,21 @@ class UpcomingLiveTestCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
-          Icons.emoji_events_rounded,
-          size: 13,
-          color: color,
+        const GlossyIconPod(
+          icon: Icons.emoji_events_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 19,
+          iconSize: 11.5,
+          circle: true,
+          showShadow: false,
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 5.5),
         Text(
-          'Win $prizePoolCoins Coins',
+          'Win ${_formatCoins(prizePoolCoins)} Coins',
           style: const TextStyle(
             color: color,
-            fontSize: 11,
+            fontSize: 11.2,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.1,
           ),
@@ -363,69 +524,99 @@ class UpcomingLiveTestCard extends StatelessWidget {
     );
   }
 
-  Widget _buildBadgesRow() {
-    return Wrap(
-      spacing: 6,
-      runSpacing: 4,
+  Widget _buildQuestionsItem() {
+    const questionsColor = Color(0xFFE11D48);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        _buildUpcomingPill(),
-        _buildEntryPill(),
-        if (prizePoolCoins > 0) _buildRewardPill(),
+        const GlossyIconPod(
+          icon: Icons.assignment_rounded,
+          gradient: AppGlossyGradients.crimson,
+          color: questionsColor,
+          size: 19,
+          iconSize: 11.5,
+          circle: true,
+          showShadow: false,
+        ),
+        const SizedBox(width: 5.5),
+        Text(
+          '$questionsCount Questions',
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: questionsColor,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildMetadataRow() {
-    const questionsColor = Color(0xFFE11D48);
+  Widget _buildDurationItem() {
     const durationColor = Color(0xFF0D9488);
-
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.assignment_outlined,
-            size: 13.5,
-            color: questionsColor,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            '$questionsCount Questions',
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: questionsColor,
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 7),
-            child: Text(
-              '•',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFFCBD5E1),
-              ),
-            ),
-          ),
-          const Icon(
-            Icons.timer_outlined,
-            size: 13.5,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlossyIconPod(
+          icon: Icons.timer_rounded,
+          gradient: AppGlossyGradients.glossyFromColor(durationColor),
+          color: durationColor,
+          size: 19,
+          iconSize: 11.5,
+          circle: true,
+          showShadow: false,
+        ),
+        const SizedBox(width: 5.5),
+        Text(
+          '$durationMinutes Minutes',
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
             color: durationColor,
           ),
-          const SizedBox(width: 4),
-          Text(
-            '$durationMinutes Minutes',
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: durationColor,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatusBlock() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlossyIconPod(
+              icon: Icons.radio_button_checked_rounded,
+              gradient: _accentGradient,
+              color: _cardAccentColor,
+              size: 18,
+              iconSize: 10.5,
+              circle: true,
+              showShadow: false,
             ),
+            const SizedBox(width: 5.5),
+            const Text(
+              'Status',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF64748B),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        const Text(
+          'Upcoming',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: AppGlossyColors.navyHeading,
+            letterSpacing: -0.2,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -437,12 +628,16 @@ class UpcomingLiveTestCard extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: const [
-            Icon(
-              Icons.hourglass_top_rounded,
-              size: 12.5,
-              color: Color(0xFF64748B),
+            GlossyIconPod(
+              icon: Icons.hourglass_top_rounded,
+              gradient: AppGlossyGradients.blue,
+              color: Color(0xFF0677E8),
+              size: 18,
+              iconSize: 10.5,
+              circle: true,
+              showShadow: false,
             ),
-            SizedBox(width: 4),
+            SizedBox(width: 5.5),
             Text(
               'Starts in',
               style: TextStyle(
@@ -459,8 +654,9 @@ class UpcomingLiveTestCard extends StatelessWidget {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF0F172A),
-            letterSpacing: -0.2,
+            color: AppGlossyColors.navyHeading,
+            letterSpacing: 0.2,
+            fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -471,19 +667,15 @@ class UpcomingLiveTestCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: _accent.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            Icons.hourglass_top_rounded,
-            size: 14,
-            color: _accent,
-          ),
+        GlossyIconPod(
+          icon: Icons.hourglass_top_rounded,
+          gradient: _accentGradient,
+          color: _cardAccentColor,
+          size: 30,
+          iconSize: 15,
+          radius: 9,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 9),
         Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -494,7 +686,7 @@ class UpcomingLiveTestCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF64748B),
+                  color: AppGlossyColors.navyBody,
                 ),
               ),
               Text(
@@ -502,8 +694,9 @@ class UpcomingLiveTestCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF0F172A),
-                  letterSpacing: -0.2,
+                  color: AppGlossyColors.navyHeading,
+                  letterSpacing: 0.2,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -518,27 +711,48 @@ class UpcomingLiveTestCard extends StatelessWidget {
   Widget _buildNotifyButton({bool isCompact = false}) {
     final fgColor = isNotified ? const Color(0xFF047857) : Colors.white;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onToggleNotification,
-        borderRadius: BorderRadius.circular(12),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          decoration: isNotified
-              ? AppGlossyDecorations.porcelainCard(
-                  radius: 12,
-                  accent: const Color(0xFF10B981),
-                  borderWidth: 1.4,
-                  topAlpha: 34,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: isNotified
+          ? AppGlossyDecorations.porcelainCard(
+              radius: 12,
+              accent: const Color(0xFF10B981),
+              borderWidth: 1.4,
+              topAlpha: 34,
+            )
+          : _isGoldenTone
+              ? BoxDecoration(
+                  gradient: AppGlossyGradients.amber,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.62),
+                    width: 1.2,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x52F57C08),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 4,
+                      offset: Offset(0, 1.5),
+                    ),
+                  ],
                 )
               : AppGlossyDecorations.glossyButton(
-                  color: _accent,
+                  color: _cardAccentColor,
                   radius: 12,
                   blur: 8,
                   dy: 3,
                   borderOpacity: 0.62,
                 ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onToggleNotification,
+          borderRadius: BorderRadius.circular(12),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(11),
             child: Stack(
