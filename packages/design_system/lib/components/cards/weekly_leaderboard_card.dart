@@ -370,13 +370,8 @@ class WeeklyLeaderboardCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Divider(
-                height: 1,
-                thickness: 0.9,
-                color: AppGlossyColors.divider,
-              ),
 
-              // User list rows & dividers
+              // User list rows
               if (topUsers.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
@@ -406,12 +401,6 @@ class WeeklyLeaderboardCard extends StatelessWidget {
                     isCurrentUser: topUsers[i]['isCurrentUser'] as bool? ?? false,
                     onTap: () => onUserTap?.call(topUsers[i]),
                   ),
-                  if (i < topUsers.length - 1)
-                    const Divider(
-                      height: 1,
-                      thickness: 0.9,
-                      color: AppGlossyColors.divider,
-                    ),
                 ],
             ],
           ),
