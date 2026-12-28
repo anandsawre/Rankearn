@@ -1035,104 +1035,289 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     );
   }
 
+  String _formatCoinCount(int value) {
+    final isNegative = value < 0;
+    final digits = value.abs().toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      final posFromRight = digits.length - i;
+      if (i > 0 && posFromRight % 3 == 0) buf.write(',');
+      buf.write(digits[i]);
+    }
+    return isNegative ? '-$buf' : buf.toString();
+  }
+
   void _showPurchaseDialog(TestModel test) {
+    final price = test.unlockPriceCoins;
+    final balance = widget.userCoins;
+    final balanceAfter = balance - price;
+    final hasEnough = balanceAfter >= 0;
+
     AppBottomSheet.show(
       context: context,
       builder: (ctx) => AppBottomSheet(
         title: 'Unlock Test Series',
         subtitle: test.title,
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFBEB),
-            borderRadius: AppRadii.borderMd,
-            border: Border.all(
-              color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
-            ),
-          ),
-          child: const Icon(
-            Icons.lock_open_rounded,
-            color: Color(0xFFF59E0B),
-            size: 20,
-          ),
+        glossy: true,
+        accentColor: const Color(0xFFF59E0B),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.lock_open_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 40,
+          iconSize: 21,
+          radius: 12,
         ),
         showCloseButton: false,
         bottomAction: Row(
           children: [
             Expanded(
-              child: AppButton(
-                label: 'Cancel',
-                variant: AppButtonVariant.outlined,
-                fullWidth: true,
-                foregroundColor: const Color(0xFF475569),
-                borderColor: const Color(0xFFCBD5E1),
-                borderRadius: AppRadii.borderMd,
-                onPressed: () => Navigator.pop(ctx),
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  gradient: AppGlossyGradients.porcelainSurface,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: const Color(0xFFD6DFEE),
+                    width: 1.2,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x142C3E78),
+                      blurRadius: 10,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(13),
+                    onTap: () => Navigator.pop(ctx),
+                    child: const Center(
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                          color: AppGlossyColors.navyHeading,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               flex: 2,
-              child: AppButton(
-                label: 'Unlock & Start',
-                variant: AppButtonVariant.primary,
-                fullWidth: true,
-                backgroundColor: const Color(0xFFF59E0B),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFBBF24), Color(0xFFD97706)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+              child: Container(
+                height: 44,
+                decoration: BoxDecoration(
+                  gradient: AppGlossyGradients.amber,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    width: 1.1,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x52F57C08),
+                      blurRadius: 14,
+                      offset: Offset(0, 5),
+                    ),
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      blurRadius: 4,
+                      offset: Offset(0, 1.5),
+                    ),
+                  ],
                 ),
-                foregroundColor: Colors.white,
-                borderRadius: AppRadii.borderMd,
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  widget.onStartTest(test);
-                },
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(13),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      widget.onStartTest(test);
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Stack(
+                        children: [
+                          const Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 20,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0x59FFFFFF),
+                                      Color(0x00FFFFFF),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Center(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.lock_open_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                                SizedBox(width: 7),
+                                Text(
+                                  'Unlock & Start',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 13.5,
+                                    color: Colors.white,
+                                    letterSpacing: 0.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
-                borderRadius: AppRadii.borderMd,
-                border: Border.all(color: const Color(0xFFFDE68A)),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              gradient: AppGlossyGradients.porcelainSurface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.94),
+                width: 1.4,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Price to Unlock:',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
+              boxShadow: AppGlossyShadows.porcelainCard,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildUnlockSummaryRow(
+                  icon: Icons.monetization_on_rounded,
+                  accent: const Color(0xFFF59E0B),
+                  gradient: AppGlossyGradients.amber,
+                  label: 'Price to Unlock',
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: AppGlossyGradients.warmAmberSurface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: const Color(0xFFFDE68A),
+                        width: 1.1,
+                      ),
+                    ),
+                    child: Text(
+                      '${_formatCoinCount(price)} Coins',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        color: Color(0xFFB45309),
+                      ),
                     ),
                   ),
-                  Text(
-                    '${test.unlockPriceCoins} Coins',
-                    style: AppTypography.titleMedium.copyWith(
+                ),
+                const Divider(height: 1, color: AppGlossyColors.divider),
+                _buildUnlockSummaryRow(
+                  icon: Icons.account_balance_wallet_rounded,
+                  accent: const Color(0xFF16A34A),
+                  gradient: AppGlossyGradients.emerald,
+                  label: 'Your Wallet',
+                  trailing: Text(
+                    '${_formatCoinCount(balance)} Coins',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: Color(0xFF047857),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, color: AppGlossyColors.divider),
+                _buildUnlockSummaryRow(
+                  icon: Icons.receipt_long_rounded,
+                  accent: hasEnough
+                      ? const Color(0xFF64748B)
+                      : const Color(0xFFE11D48),
+                  gradient: hasEnough
+                      ? AppGlossyGradients.glossyFromColor(
+                          const Color(0xFF64748B),
+                        )
+                      : AppGlossyGradients.crimson,
+                  label: 'Balance After',
+                  trailing: Text(
+                    '${_formatCoinCount(balanceAfter)} Coins',
+                    style: TextStyle(
                       fontWeight: FontWeight.w900,
-                      color: const Color(0xFFD97706),
+                      fontSize: 13.5,
+                      color: hasEnough
+                          ? AppGlossyColors.navyHeading
+                          : const Color(0xFFE11D48),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              'Your current balance: ${widget.userCoins} Coins',
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildUnlockSummaryRow({
+    required IconData icon,
+    required Color accent,
+    required LinearGradient gradient,
+    required String label,
+    required Widget trailing,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          GlossyIconPod(
+            icon: icon,
+            gradient: gradient,
+            color: accent,
+            size: 32,
+            iconSize: 16,
+            radius: 10,
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13.2,
+                color: AppGlossyColors.navyHeading,
+              ),
+            ),
+          ),
+          trailing,
+        ],
       ),
     );
   }

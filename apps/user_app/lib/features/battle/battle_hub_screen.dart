@@ -868,44 +868,128 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       builder: (ctx) => AppBottomSheet(
         title: '1v1 Battle Rewards',
         subtitle: 'Win coins, badges, passes & verified certificates',
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: AppRadii.borderMd,
-          ),
-          child: const Icon(
-            Icons.military_tech_rounded,
-            color: Color(0xFFF59E0B),
-            size: 20,
-          ),
+        glossy: true,
+        accentColor: const Color(0xFFF59E0B),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.military_tech_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: Color(0xFFF59E0B),
+          size: 40,
+          iconSize: 21,
+          radius: 12,
         ),
         showCloseButton: false,
-        child: const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.monetization_on_rounded, color: Color(0xFFF59E0B)),
-              title: Text('Instant Coins', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('Earn 50 to 100+ coins on each 1v1 battle victory!'),
-            ),
-            ListTile(
-              leading: Icon(Icons.emoji_events_rounded, color: Color(0xFFEAB308)),
-              title: Text('Rank Badges', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('Climb divisions from Bronze up to Grandmaster.'),
-            ),
-            ListTile(
-              leading: Icon(Icons.card_giftcard_rounded, color: Color(0xFF8B5CF6)),
-              title: Text('Exciting Prizes & Passes', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('Top performers receive special gifts and tournament entries.'),
-            ),
-            ListTile(
-              leading: Icon(Icons.workspace_premium_rounded, color: Color(0xFF2587F8)),
-              title: Text('Verified Certificates', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('Showcase verified Rankearn academic competition skill.'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildGlossyRewardCard(
+                icon: Icons.monetization_on_rounded,
+                accent: const Color(0xFFF59E0B),
+                gradient: AppGlossyGradients.amber,
+                title: 'Instant Coins',
+                subtitle: 'Earn 50 to 100+ coins on each 1v1 battle victory!',
+              ),
+              const SizedBox(height: 10),
+              _buildGlossyRewardCard(
+                icon: Icons.emoji_events_rounded,
+                accent: const Color(0xFFEA580C),
+                gradient: AppGlossyGradients.glossyFromColor(const Color(0xFFEAB308)),
+                title: 'Rank Badges',
+                subtitle: 'Climb divisions from Bronze up to Grandmaster.',
+              ),
+              const SizedBox(height: 10),
+              _buildGlossyRewardCard(
+                icon: Icons.card_giftcard_rounded,
+                accent: const Color(0xFF7D22E8),
+                gradient: AppGlossyGradients.purple,
+                title: 'Exciting Prizes & Passes',
+                subtitle: 'Top performers receive special gifts and tournament entries.',
+              ),
+              const SizedBox(height: 10),
+              _buildGlossyRewardCard(
+                icon: Icons.workspace_premium_rounded,
+                accent: const Color(0xFF0677E8),
+                gradient: AppGlossyGradients.blue,
+                title: 'Verified Certificates',
+                subtitle: 'Showcase verified Rankearn academic competition skill.',
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildGlossyRewardCard({
+    required IconData icon,
+    required Color accent,
+    required LinearGradient gradient,
+    required String title,
+    required String subtitle,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: AppGlossyGradients.tintedPorcelain(accent, topAlpha: 20),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.92),
+          width: 1.4,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.10),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+          const BoxShadow(
+            color: Color(0x0D182258),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          GlossyIconPod(
+            icon: icon,
+            gradient: gradient,
+            color: accent,
+            size: 40,
+            iconSize: 20,
+            radius: 12,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: AppGlossyColors.navyHeading,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12.2,
+                    fontWeight: FontWeight.w500,
+                    color: AppGlossyColors.navyBody,
+                    height: 1.32,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
