@@ -31,36 +31,38 @@ class BattleRepository {
       final authId = client.auth.currentUser?.id;
       final targetId = (userId != null && userId.isNotEmpty) ? userId : (authId ?? '');
 
-      int battlesPlayed = 0;
-      int yourWins = 0;
-
-      if (targetId.isNotEmpty) {
-        battlesPlayed = await client
-            .from('battles')
-            .count(CountOption.exact)
-            .or('creator_id.eq.$targetId,opponent_id.eq.$targetId')
-            .eq('status', 'completed');
-
-        yourWins = await client
-            .from('battles')
-            .count(CountOption.exact)
-            .eq('winner_id', targetId)
-            .eq('status', 'completed');
-      } else {
-        battlesPlayed = await client
-            .from('battles')
-            .count(CountOption.exact)
-            .eq('status', 'completed');
-      }
-
       final activeCutoff = DateTime.now()
           .toUtc()
           .subtract(const Duration(minutes: 30))
           .toIso8601String();
-      final activeProfiles = await client
-          .from('profiles')
-          .count(CountOption.exact)
-          .gte('updated_at', activeCutoff);
+
+      final futures = <Future<int>>[
+        targetId.isNotEmpty
+            ? client
+                .from('battles')
+                .count(CountOption.exact)
+                .or('creator_id.eq.$targetId,opponent_id.eq.$targetId')
+                .eq('status', 'completed')
+            : client
+                .from('battles')
+                .count(CountOption.exact)
+                .eq('status', 'completed'),
+        client
+            .from('profiles')
+            .count(CountOption.exact)
+            .gte('updated_at', activeCutoff),
+        if (targetId.isNotEmpty)
+          client
+              .from('battles')
+              .count(CountOption.exact)
+              .eq('winner_id', targetId)
+              .eq('status', 'completed'),
+      ];
+
+      final counts = await Future.wait<int>(futures);
+      final battlesPlayed = counts[0];
+      final activeProfiles = counts[1];
+      final yourWins = targetId.isNotEmpty ? counts[2] : 0;
 
       final playersOnline = activeProfiles > 0 ? activeProfiles : 1;
       final winRate = battlesPlayed > 0
@@ -75,7 +77,7 @@ class BattleRepository {
       ));
     } catch (_) {
       return const Success(BattleStatsModel(
-        playersOnline: 1,
+        playersOnline: 0,
         battlesPlayed: 0,
         yourWins: 0,
         winRatePercent: 0,
@@ -137,21 +139,37 @@ class BattleRepository {
     bool friendBattleToday = false;
     final claimedIds = <String>{};
 
+    Map<String, dynamic> settings = const {};
     if (client != null && targetId.isNotEmpty) {
       try {
         final nowLocal = DateTime.now();
         final startOfDayUtc = DateTime(nowLocal.year, nowLocal.month, nowLocal.day)
             .toUtc()
             .toIso8601String();
+        final dayKey = _todayKey();
+        final refKeys = [
+          'mission_bm_01_$dayKey',
+          'mission_bm_02_$dayKey',
+          'mission_bm_03_$dayKey',
+          'mission_bm_04_$dayKey',
+        ];
 
-        final rows = await client
-            .from('battles')
-            .select('creator_id, opponent_id, winner_id, creator_score, opponent_score, room_code')
-            .or('creator_id.eq.$targetId,opponent_id.eq.$targetId')
-            .eq('status', 'completed')
-            .gte('created_at', startOfDayUtc);
+        final results = await Future.wait<dynamic>([
+          client
+              .from('battles')
+              .select('creator_id, opponent_id, winner_id, creator_score, opponent_score, room_code')
+              .or('creator_id.eq.$targetId,opponent_id.eq.$targetId')
+              .eq('status', 'completed')
+              .gte('created_at', startOfDayUtc),
+          client
+              .from('wallet_transactions')
+              .select('reference_id')
+              .eq('user_id', targetId)
+              .inFilter('reference_id', refKeys),
+          getBattleSettings(),
+        ]);
 
-        for (final r in (rows as List)) {
+        for (final r in (results[0] as List)) {
           playedToday++;
           final cid = r['creator_id']?.toString() ?? '';
           final isCreator = cid == targetId;
@@ -165,28 +183,19 @@ class BattleRepository {
           }
         }
 
-        final dayKey = _todayKey();
-        final refKeys = [
-          'mission_bm_01_$dayKey',
-          'mission_bm_02_$dayKey',
-          'mission_bm_03_$dayKey',
-          'mission_bm_04_$dayKey',
-        ];
-        final txRows = await client
-            .from('wallet_transactions')
-            .select('reference_id')
-            .eq('user_id', targetId)
-            .inFilter('reference_id', refKeys);
-        for (final tx in (txRows as List)) {
+        for (final tx in (results[1] as List)) {
           final ref = tx['reference_id']?.toString() ?? '';
           for (final id in ['bm_01', 'bm_02', 'bm_03', 'bm_04']) {
             if (ref == 'mission_${id}_$dayKey') claimedIds.add(id);
           }
         }
-      } catch (_) {}
+        settings = results[2] as Map<String, dynamic>;
+      } catch (_) {
+        settings = await getBattleSettings();
+      }
+    } else {
+      settings = await getBattleSettings();
     }
-
-    final settings = await getBattleSettings();
     final rawMissions = settings['dailyMissions'];
     final defaultDefs = <Map<String, dynamic>>[
       {'id': 'bm_01', 'title': 'Play 3 Battles', 'iconKey': 'swords', 'targetProgress': 3, 'rewardCoins': 100, 'isActive': true},

@@ -42,21 +42,27 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
   void initState() {
     super.initState();
     _stats = RewardSummaryStatsModel(
-      myCoins: widget.userCoins > 0 ? widget.userCoins : 1250,
-      dailyStreakDays: 7,
-      myRank: 1256,
-      totalEarned: widget.profile.totalEarned > 0 ? widget.profile.totalEarned : 12500,
+      myCoins: widget.userCoins,
+      dailyStreakDays: 0,
+      myRank: 0,
+      totalEarned: widget.profile.totalEarned,
     );
     _loadRewardsData();
   }
 
   Future<void> _loadRewardsData() async {
-    final statsRes = await _repository.getRewardStats(
-      userCoins: widget.userCoins,
-      totalEarned: widget.profile.totalEarned,
-    );
-    final dailyRes = await _repository.getDailyTasks();
-    final weeklyRes = await _repository.getWeeklyTasks();
+    final results = await Future.wait<dynamic>([
+      _repository.getRewardStats(
+        userCoins: widget.userCoins,
+        totalEarned: widget.profile.totalEarned,
+      ),
+      _repository.getDailyTasks(),
+      _repository.getWeeklyTasks(),
+    ]);
+
+    final statsRes = results[0];
+    final dailyRes = results[1];
+    final weeklyRes = results[2];
 
     if (!mounted) return;
     setState(() {

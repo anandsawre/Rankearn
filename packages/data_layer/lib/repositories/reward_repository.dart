@@ -8,12 +8,11 @@ class RewardRepository {
     required int userCoins,
     required int totalEarned,
   }) async {
-    // In production, syncs with Supabase profile and streak records
     return Success(RewardSummaryStatsModel(
-      myCoins: userCoins > 0 ? userCoins : 1250,
-      dailyStreakDays: 7,
-      myRank: 1256,
-      totalEarned: totalEarned > 0 ? totalEarned : 12500,
+      myCoins: userCoins,
+      dailyStreakDays: 0,
+      myRank: 0,
+      totalEarned: totalEarned,
     ));
   }
 

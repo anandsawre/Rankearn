@@ -10,6 +10,16 @@ import 'tests_repository.dart';
 class ContestsRepository {
   final SupabaseClient? _explicitClient;
 
+  // Lightweight zero-timer TTL caches (checked only on call — never polls in background).
+  static const Duration _cacheTtl = Duration(seconds: 60);
+  static ({DateTime at, List<TestModel> data})? _liveTestsCache;
+  static final Map<int, ({DateTime at, List<Map<String, dynamic>> data})> _leaderboardCache = {};
+
+  static void invalidateCaches() {
+    _liveTestsCache = null;
+    _leaderboardCache.clear();
+  }
+
   ContestsRepository({SupabaseClient? client}) : _explicitClient = client;
 
   SupabaseClient? get _client => _explicitClient ?? SupabaseConfig.clientSafe;
@@ -39,10 +49,19 @@ class ContestsRepository {
   }
 
   /// Fetch Live and Scheduled Upcoming Tests (strictly live tests, excludes pure tournaments)
-  Future<Result<List<TestModel>>> getLiveAndUpcomingTests() async {
+  Future<Result<List<TestModel>>> getLiveAndUpcomingTests({
+    bool forceRefresh = false,
+  }) async {
     final client = _client;
     if (client == null) {
       return const Success([]);
+    }
+    final cached = _liveTestsCache;
+    if (!forceRefresh &&
+        _explicitClient == null &&
+        cached != null &&
+        DateTime.now().difference(cached.at) < _cacheTtl) {
+      return Success(cached.data);
     }
     try {
       final data = await client
@@ -57,6 +76,9 @@ class ContestsRepository {
       final list = allList
           .where((t) => (!t.isTournament || t.testMode == 'live' || t.testMode == 'live_quiz') && t.testMode != 'tournament')
           .toList();
+      if (_explicitClient == null) {
+        _liveTestsCache = (at: DateTime.now(), data: list);
+      }
       return Success(list);
     } catch (e) {
       return Failure('Error fetching live tests: $e', e);
@@ -64,9 +86,19 @@ class ContestsRepository {
   }
 
   /// Fetch Top Leaderboard Candidates
-  Future<Result<List<Map<String, dynamic>>>> getLeaderboardUsers({int limit = 10}) async {
+  Future<Result<List<Map<String, dynamic>>>> getLeaderboardUsers({
+    int limit = 10,
+    bool forceRefresh = false,
+  }) async {
     final client = _client;
     if (client == null) return const Success([]);
+    final cached = _leaderboardCache[limit];
+    if (!forceRefresh &&
+        _explicitClient == null &&
+        cached != null &&
+        DateTime.now().difference(cached.at) < _cacheTtl) {
+      return Success(cached.data);
+    }
     try {
       final data = await client
           .from('profiles')
@@ -75,6 +107,9 @@ class ContestsRepository {
           .limit(limit);
 
       final list = (data as List).map((m) => Map<String, dynamic>.from(m as Map)).toList();
+      if (_explicitClient == null) {
+        _leaderboardCache[limit] = (at: DateTime.now(), data: list);
+      }
       return Success(list);
     } catch (e) {
       return Failure('Error fetching leaderboard: $e', e);

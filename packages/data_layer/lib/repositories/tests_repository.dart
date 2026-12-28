@@ -10,6 +10,18 @@ import '../supabase/supabase_config.dart';
 class TestsRepository {
   final SupabaseClient? _explicitClient;
 
+  // Lightweight zero-timer TTL caches (checked only on call — never polls in background).
+  static const Duration _cacheTtl = Duration(seconds: 60);
+  static final Map<String, ({DateTime at, List<CategoryModel> data})> _categoriesCache = {};
+  static ({DateTime at, List<ExamCategoryModel> data})? _examCategoriesCache;
+  static final Map<String, ({DateTime at, List<TestModel> data})> _testsCache = {};
+
+  static void invalidateCaches() {
+    _categoriesCache.clear();
+    _examCategoriesCache = null;
+    _testsCache.clear();
+  }
+
   TestsRepository({SupabaseClient? client}) : _explicitClient = client;
 
   SupabaseClient? get _client => _explicitClient ?? SupabaseConfig.clientSafe;
@@ -18,10 +30,19 @@ class TestsRepository {
   Future<Result<List<CategoryModel>>> getCategories({
     String? examCategoryId,
     bool onlyActive = true,
+    bool forceRefresh = false,
   }) async {
     final client = _client;
     if (client == null) {
       return const Success([]);
+    }
+    final cacheKey = '${examCategoryId ?? 'all'}|$onlyActive';
+    final cached = _categoriesCache[cacheKey];
+    if (!forceRefresh &&
+        _explicitClient == null &&
+        cached != null &&
+        DateTime.now().difference(cached.at) < _cacheTtl) {
+      return Success(cached.data);
     }
     try {
       var query = client.from('categories').select();
@@ -35,6 +56,9 @@ class TestsRepository {
       final categories = (data as List)
           .map((m) => CategoryModel.fromMap(m as Map<String, dynamic>))
           .toList();
+      if (_explicitClient == null) {
+        _categoriesCache[cacheKey] = (at: DateTime.now(), data: categories);
+      }
       return Success(categories);
     } catch (e) {
       return Failure('Error fetching categories: $e', e);
@@ -66,24 +90,43 @@ class TestsRepository {
   }
 
   /// Fetch All Exam Categories as Typed Models with test counts
-  Future<Result<List<ExamCategoryModel>>> getExamCategoryList() async {
+  Future<Result<List<ExamCategoryModel>>> getExamCategoryList({
+    bool forceRefresh = false,
+  }) async {
     final client = _client;
     if (client == null) {
       return const Success([]);
     }
+    final cached = _examCategoriesCache;
+    if (!forceRefresh &&
+        _explicitClient == null &&
+        cached != null &&
+        DateTime.now().difference(cached.at) < _cacheTtl) {
+      return Success(cached.data);
+    }
     try {
-      final data = await client
-          .from('exam_categories')
-          .select()
-          .order('display_order', ascending: true);
+      final results = await Future.wait<dynamic>([
+        client
+            .from('exam_categories')
+            .select()
+            .order('display_order', ascending: true),
+        client
+            .from('categories')
+            .select('id, name, exam_category_id'),
+        client
+            .from('tests')
+            .select('exam_category_id, category_id, test_mode, status, is_tournament')
+            .neq('status', 'archived')
+            .eq('is_tournament', false),
+      ]);
 
-      // Fetch categories to resolve exam_category_id for tests linked via category_id
-      final catsData = await client
-          .from('categories')
-          .select('id, name, exam_category_id');
+      final data = results[0] as List;
+      final catsData = results[1] as List;
+      final testsData = results[2] as List;
+
       final catExamById = <String, String>{};
       final catExamByName = <String, String>{};
-      for (final c in (catsData as List)) {
+      for (final c in catsData) {
         final exId = c['exam_category_id']?.toString() ?? '';
         if (exId.isEmpty) continue;
         final cId = c['id']?.toString() ?? '';
@@ -92,18 +135,11 @@ class TestsRepository {
         if (cName.isNotEmpty) catExamByName[cName] = exId;
       }
 
-      // Fetch real non-tournament test counts grouped by resolved exam_category_id and test_mode
-      final testsData = await client
-          .from('tests')
-          .select('exam_category_id, category_id, test_mode, status, is_tournament')
-          .neq('status', 'archived')
-          .eq('is_tournament', false);
-
       final mockCounts = <String, int>{};
       final sectionalCounts = <String, int>{};
       final totalCounts = <String, int>{};
 
-      for (final t in (testsData as List)) {
+      for (final t in testsData) {
         var examId = t['exam_category_id']?.toString() ?? '';
         if (examId.isEmpty) {
           final catId = t['category_id']?.toString() ?? '';
@@ -124,7 +160,7 @@ class TestsRepository {
         }
       }
 
-      final list = (data as List).map((m) {
+      final list = data.map((m) {
         final id = m['id']?.toString() ?? '';
         return ExamCategoryModel.fromMap(m as Map<String, dynamic>).copyWith(
           totalTests: totalCounts[id] ?? 0,
@@ -133,6 +169,9 @@ class TestsRepository {
         );
       }).toList();
 
+      if (_explicitClient == null) {
+        _examCategoriesCache = (at: DateTime.now(), data: list);
+      }
       return Success(list);
     } catch (e) {
       return Failure('Error fetching exam categories: $e', e);
@@ -199,10 +238,20 @@ class TestsRepository {
     String? testMode,
     bool? isTournament,
     String? searchQuery,
+    bool forceRefresh = false,
   }) async {
     final client = _client;
     if (client == null) {
       return const Success([]);
+    }
+    final isCacheable = searchQuery == null || searchQuery.trim().isEmpty;
+    final cacheKey =
+        '${examCategoryId ?? 'all'}|${categoryId ?? 'all'}|${testMode ?? ''}|${isTournament ?? ''}';
+    if (isCacheable && !forceRefresh && _explicitClient == null) {
+      final cached = _testsCache[cacheKey];
+      if (cached != null && DateTime.now().difference(cached.at) < _cacheTtl) {
+        return Success(cached.data);
+      }
     }
     try {
       var query = client.from('tests').select().eq('status', 'published');
@@ -237,6 +286,9 @@ class TestsRepository {
                 !t.id.startsWith('lq-') &&
                 (t.scheduledStartTime == null || t.isPast))
             .toList();
+      }
+      if (isCacheable && _explicitClient == null) {
+        _testsCache[cacheKey] = (at: DateTime.now(), data: tests);
       }
       return Success(tests);
     } catch (e) {

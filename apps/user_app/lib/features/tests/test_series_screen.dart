@@ -133,7 +133,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
+      if (mounted && TickerMode.valuesOf(context).enabled) {
         setState(() {});
       }
     });
@@ -210,13 +210,24 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
   Future<void> _loadTests() async {
     final testsRepo = TestsRepository();
-    final res = await testsRepo.getTests(isTournament: false);
-    final catRes = await testsRepo.getCategories();
-    final examRes = await testsRepo.getExamCategoryList();
-    final liveRes = await ContestsRepository().getLiveAndUpcomingTests();
-    final registered = await ContestsRepository()
-        .getUserRegisteredTournamentIds(widget.userId ?? '');
-    final stats = await testsRepo.getUserStats(widget.userId ?? '');
+    final contestsRepo = ContestsRepository();
+    final userId = widget.userId ?? '';
+
+    final results = await Future.wait<dynamic>([
+      testsRepo.getTests(isTournament: false),
+      testsRepo.getCategories(),
+      testsRepo.getExamCategoryList(),
+      contestsRepo.getLiveAndUpcomingTests(),
+      contestsRepo.getUserRegisteredTournamentIds(userId),
+      testsRepo.getUserStats(userId),
+    ]);
+
+    final res = results[0];
+    final catRes = results[1];
+    final examRes = results[2];
+    final liveRes = results[3];
+    final registered = results[4] as Set<String>;
+    final stats = results[5] as Map<String, dynamic>;
 
     if (!mounted) return;
     setState(() {

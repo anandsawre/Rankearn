@@ -105,15 +105,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _loadDashboardData() async {
-    final testsRes = await TestsRepository().getTests();
-    final liveRes = await ContestsRepository().getLiveAndUpcomingTests();
-    final catRes = await TestsRepository().getCategories();
-    final examRes = await TestsRepository().getExamCategoryList();
-    final bannersRes = await BannersRepository().getActiveBanners(displayMode: 'home_carousel');
-    final stats = await TestsRepository().getUserStats(widget.profile.id);
-    final lbRes = await ContestsRepository().getLeaderboardUsers(limit: 8);
-    final incomplete =
-        await IncompleteTestsRepository().getLatestIncompleteTest();
+    final testsRepo = TestsRepository();
+    final contestsRepo = ContestsRepository();
+    final bannersRepo = BannersRepository();
+
+    final results = await Future.wait<dynamic>([
+      testsRepo.getTests(),
+      contestsRepo.getLiveAndUpcomingTests(),
+      testsRepo.getCategories(),
+      testsRepo.getExamCategoryList(),
+      bannersRepo.getActiveBanners(displayMode: 'home_carousel'),
+      testsRepo.getUserStats(widget.profile.id),
+      contestsRepo.getLeaderboardUsers(limit: 8),
+      IncompleteTestsRepository().getLatestIncompleteTest(),
+    ]);
+
+    final testsRes = results[0];
+    final liveRes = results[1];
+    final catRes = results[2];
+    final examRes = results[3];
+    final bannersRes = results[4];
+    final stats = results[5] as Map<String, dynamic>;
+    final lbRes = results[6];
+    final incomplete = results[7] as IncompleteTestModel?;
 
     if (!mounted) return;
     setState(() {

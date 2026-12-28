@@ -43,11 +43,20 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   }
 
   Future<void> _loadBattleData() async {
-    final statsRes = await _repository.getBattleStats(userId: widget.profile.id);
-    final playersRes = await _repository.getTopPlayers();
-    final missionsRes = await _repository.getDailyMissions(userId: widget.profile.id);
-    final historyRes = await _repository.getBattleHistory(userId: widget.profile.id);
-    final openRes = await _repository.getOpenBattles(userId: widget.profile.id);
+    final userId = widget.profile.id;
+    final results = await Future.wait<dynamic>([
+      _repository.getBattleStats(userId: userId),
+      _repository.getTopPlayers(),
+      _repository.getDailyMissions(userId: userId),
+      _repository.getBattleHistory(userId: userId),
+      _repository.getOpenBattles(userId: userId),
+    ]);
+
+    final statsRes = results[0];
+    final playersRes = results[1];
+    final missionsRes = results[2];
+    final historyRes = results[3];
+    final openRes = results[4];
 
     if (!mounted) return;
     setState(() {
@@ -1006,7 +1015,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
         ),
         const SizedBox(height: 10),
         TodayGoalCard(
-          completed: 3,
+          completed: _stats.battlesPlayed.clamp(0, 5),
           target: 5,
           unitLabel: 'Battles',
           subtitle: 'Complete 5 battles today to earn 50 coins!',

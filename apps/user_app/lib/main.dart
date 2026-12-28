@@ -392,7 +392,27 @@ class UserAppShell extends StatefulWidget {
 class _UserAppShellState extends State<UserAppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   UserNavTab _activeTab = UserNavTab.home;
+  final Set<UserNavTab> _mountedTabs = <UserNavTab>{UserNavTab.home};
   final List<UserNavTab> _tabHistory = [];
+
+  static const List<UserNavTab> _keepAliveTabs = [
+    UserNavTab.home,
+    UserNavTab.tests,
+    UserNavTab.live,
+    UserNavTab.leaderboard,
+    UserNavTab.battle,
+    UserNavTab.tournament,
+    UserNavTab.rewards,
+    UserNavTab.spin,
+    UserNavTab.wallet,
+    UserNavTab.profile,
+  ];
+
+  UserNavTab _canonicalTab(UserNavTab tab) => switch (tab) {
+    UserNavTab.categories => UserNavTab.tests,
+    UserNavTab.earn => UserNavTab.live,
+    _ => tab,
+  };
   bool _isExitDialogOpen = false;
   late UserProfile _profile;
   DateTime? _lastProfileSyncAt;
@@ -1638,7 +1658,35 @@ class _UserAppShellState extends State<UserAppShell> {
             Expanded(
               child: SafeArea(
                 top: false,
-                child: switch (_activeTab) {
+                child: Builder(
+                  builder: (context) {
+                    final activeCanonical = _canonicalTab(_activeTab);
+                    _mountedTabs.add(activeCanonical);
+                    final activeIndex = _keepAliveTabs.indexOf(activeCanonical);
+                    return IndexedStack(
+                      index: activeIndex >= 0 ? activeIndex : 0,
+                      children: [
+                        for (final tab in _keepAliveTabs)
+                          _mountedTabs.contains(tab)
+                              ? KeyedSubtree(
+                                  key: ValueKey<UserNavTab>(tab),
+                                  child: _buildTabScreen(tab),
+                                )
+                              : const SizedBox.shrink(),
+                      ],
+                    );
+                  },
+                ),
+              ),
+      ),
+    ],
+  ),
+),
+),
+);
+}
+
+  Widget _buildTabScreen(UserNavTab tab) => switch (tab) {
           UserNavTab.home => DashboardScreen(
             profile: _profile,
             featureFlags: _featureFlags,
@@ -1674,27 +1722,7 @@ class _UserAppShellState extends State<UserAppShell> {
               profile: _profile,
             ),
           ),
-          UserNavTab.categories => TestSeriesScreen(
-            userCoins: _profile.coins,
-            userId: _profile.id,
-            onStartTest: (test) => _startQuiz(test),
-            initialTests: widget.initialTests,
-            onOpenBattle: () => setState(() => _activeTab = UserNavTab.battle),
-            onSpinWheel: () => setState(() => _activeTab = UserNavTab.spin),
-            onOpenLive: () => setState(() => _activeTab = UserNavTab.live),
-            onOpenWallet: () => setState(() => _activeTab = UserNavTab.wallet),
-            onCoinDeducted: (fee) {
-              setState(() {
-                _profile = _profile.copyWith(
-                  coins: (_profile.coins - fee).clamp(0, 999999999),
-                );
-              });
-            },
-            onOpenLeaderboard: () =>
-                setState(() => _activeTab = UserNavTab.leaderboard),
-            onViewLastResult: _openTestResult,
-          ),
-          UserNavTab.tests => TestSeriesScreen(
+          UserNavTab.categories || UserNavTab.tests => TestSeriesScreen(
             userCoins: _profile.coins,
             userId: _profile.id,
             onStartTest: (test) => _startQuiz(test),
@@ -1809,15 +1837,7 @@ class _UserAppShellState extends State<UserAppShell> {
             onOpenFeedback: _openFeedbackDialog,
             onNavigateToTab: _navigateToTab,
           ),
-        },
-              ),
-      ),
-    ],
-  ),
-),
-),
-);
-}
+        };
 
   // --- Slide-out Navigation Drawer with centralized glossy porcelain styling ---
   Widget _buildDrawer() {

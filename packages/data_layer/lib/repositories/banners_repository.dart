@@ -15,6 +15,8 @@ class BannersRepository {
   static final StreamController<List<BannerModel>> _sharedController =
       StreamController<List<BannerModel>>.broadcast();
   static List<BannerModel>? _cachedActiveBanners;
+  static DateTime? _cachedAt;
+  static const Duration _cacheTtl = Duration(seconds: 60);
 
   BannersRepository({SupabaseClient? client})
       : _client = client ?? SupabaseConfig.clientSafe;
@@ -63,10 +65,22 @@ class BannersRepository {
   }
 
   /// Fetches active promotional banners ordered by priority.
-  Future<Result<List<BannerModel>>> getActiveBanners({String? displayMode}) async {
+  Future<Result<List<BannerModel>>> getActiveBanners({
+    String? displayMode,
+    bool forceRefresh = false,
+  }) async {
     final client = _client ?? SupabaseConfig.clientSafe;
     if (client == null) {
       return const Failure('Supabase client is not available');
+    }
+
+    final cached = _cachedActiveBanners;
+    final cachedAt = _cachedAt;
+    if (!forceRefresh &&
+        cached != null &&
+        cachedAt != null &&
+        DateTime.now().difference(cachedAt) < _cacheTtl) {
+      return Success(_filterByMode(cached, displayMode));
     }
 
     try {
@@ -80,6 +94,7 @@ class BannersRepository {
           .map((item) => BannerModel.fromJson(item as Map<String, dynamic>))
           .toList();
       _cachedActiveBanners = List<BannerModel>.unmodifiable(all);
+      _cachedAt = DateTime.now();
 
       return Success(_filterByMode(all, displayMode));
     } catch (e) {

@@ -32,72 +32,80 @@ class LeaderboardService {
     if (client == null) return [];
 
     try {
-      final rows = await client
-          .from('profiles')
-          .select('id, name, state, coins, total_earned, profile_photo_url')
-          .order('coins', ascending: false)
-          .limit(100);
+      final activeCutoffSince = period != LeaderboardPeriod.allTime
+          ? DateTime.now()
+                .toUtc()
+                .subtract(
+                  Duration(days: period == LeaderboardPeriod.weekly ? 7 : 30),
+                )
+                .toIso8601String()
+          : null;
 
-      final profiles = (rows as List)
+      // Run all independent leaderboard reads in parallel with isolated fallbacks.
+      final results = await Future.wait<dynamic>([
+        client
+            .from('profiles')
+            .select('id, name, state, coins, total_earned, profile_photo_url')
+            .order('coins', ascending: false)
+            .limit(100),
+        client
+            .from('attempts')
+            .select('user_id, accuracy, score')
+            .limit(1000)
+            .then<List<dynamic>>((v) => v as List<dynamic>)
+            .catchError((Object e) {
+              debugPrint('LeaderboardService attempts aggregation error: $e');
+              return <dynamic>[];
+            }),
+        if (activeCutoffSince != null)
+          client
+              .from('wallet_transactions')
+              .select('user_id, amount, type')
+              .gte('created_at', activeCutoffSince)
+              .limit(1000)
+              .then<List<dynamic>>((v) => v as List<dynamic>)
+              .catchError((_) => <dynamic>[]),
+      ]);
+
+      final profiles = (results[0] as List)
           .map((m) => Map<String, dynamic>.from(m as Map))
           .toList();
 
       if (profiles.isEmpty) return [];
 
       // Best-effort aggregation of test counts & win rate (accuracy) from attempts.
-      // Gracefully skipped if RLS limits reading other users' attempts.
       final attemptsCount = <String, int>{};
       final accuracySum = <String, double>{};
       final accuracyCount = <String, int>{};
-      try {
-        final attemptRows = await client
-            .from('attempts')
-            .select('user_id, accuracy, score')
-            .limit(1000);
-        for (final raw in (attemptRows as List)) {
-          final m = Map<String, dynamic>.from(raw as Map);
-          final uid = m['user_id']?.toString();
-          if (uid == null || uid.isEmpty) continue;
-          attemptsCount[uid] = (attemptsCount[uid] ?? 0) + 1;
-          final acc = (m['accuracy'] as num?)?.toDouble();
-          if (acc != null) {
-            accuracySum[uid] = (accuracySum[uid] ?? 0) + acc;
-            accuracyCount[uid] = (accuracyCount[uid] ?? 0) + 1;
-          }
+      for (final raw in (results[1] as List)) {
+        final m = Map<String, dynamic>.from(raw as Map);
+        final uid = m['user_id']?.toString();
+        if (uid == null || uid.isEmpty) continue;
+        attemptsCount[uid] = (attemptsCount[uid] ?? 0) + 1;
+        final acc = (m['accuracy'] as num?)?.toDouble();
+        if (acc != null) {
+          accuracySum[uid] = (accuracySum[uid] ?? 0) + acc;
+          accuracyCount[uid] = (accuracyCount[uid] ?? 0) + 1;
         }
-      } catch (e) {
-        debugPrint('LeaderboardService attempts aggregation error: $e');
       }
 
       // Optional period coin earnings from wallet_transactions for Weekly / Monthly.
       Map<String, int>? periodCoins;
-      if (period != LeaderboardPeriod.allTime) {
-        final days = period == LeaderboardPeriod.weekly ? 7 : 30;
-        final since = DateTime.now()
-            .toUtc()
-            .subtract(Duration(days: days))
-            .toIso8601String();
-        try {
-          final txRows = await client
-              .from('wallet_transactions')
-              .select('user_id, amount, type')
-              .gte('created_at', since)
-              .limit(1000);
-          final map = <String, int>{};
-          for (final raw in (txRows as List)) {
-            final m = Map<String, dynamic>.from(raw as Map);
-            final uid = m['user_id']?.toString();
-            final amt = (m['amount'] as num?)?.toInt() ?? 0;
-            final type = m['type']?.toString() ?? '';
-            if (uid == null || uid.isEmpty) continue;
-            if (amt > 0 || type == 'earn') {
-              map[uid] = (map[uid] ?? 0) + amt.abs();
-            }
+      if (activeCutoffSince != null && results.length > 2) {
+        final map = <String, int>{};
+        for (final raw in (results[2] as List)) {
+          final m = Map<String, dynamic>.from(raw as Map);
+          final uid = m['user_id']?.toString();
+          final amt = (m['amount'] as num?)?.toInt() ?? 0;
+          final type = m['type']?.toString() ?? '';
+          if (uid == null || uid.isEmpty) continue;
+          if (amt > 0 || type == 'earn') {
+            map[uid] = (map[uid] ?? 0) + amt.abs();
           }
-          if (map.length > 1) {
-            periodCoins = map;
-          }
-        } catch (_) {}
+        }
+        if (map.length > 1) {
+          periodCoins = map;
+        }
       }
 
       final normalizedState = currentUserState
