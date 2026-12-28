@@ -20,13 +20,10 @@ class PersonalRankSummary extends StatelessWidget {
   });
 
   String _formatCoins(int amount) {
-    if (amount >= 1000) {
-      final s = amount.toString();
-      final lastThree = s.substring(s.length - 3);
-      final otherNumbers = s.substring(0, s.length - 3);
-      return otherNumbers.isNotEmpty ? '$otherNumbers,$lastThree' : lastThree;
-    }
-    return amount.toString();
+    return amount.toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]},',
+    );
   }
 
   @override
@@ -165,10 +162,10 @@ class PersonalRankSummary extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 14),
 
-                    // Far Right: Magenta > Arrow Button
-                    _buildArrowButton(size: 42),
+                    // Far Right: Glossy 3D Raspberry-Pink Rank Tile
+                    _buildRaspberryRankTile(compact: false),
                   ],
                 ),
               ),
@@ -218,8 +215,8 @@ class PersonalRankSummary extends StatelessWidget {
                         ),
                         const SizedBox(width: 24),
                         Expanded(child: _buildIdentityBlock(compact: true)),
-                        const SizedBox(width: 8),
-                        _buildArrowButton(size: 38),
+                        const SizedBox(width: 10),
+                        _buildRaspberryRankTile(compact: true),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -350,92 +347,113 @@ class PersonalRankSummary extends StatelessWidget {
     );
   }
 
+  Widget _buildRaspberryRankTile({required bool compact}) {
+    final width = compact ? 60.0 : 68.0;
+    final height = compact ? 70.0 : 78.0;
+
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFFF5D9E),
+            Color(0xFFE8148C),
+            Color(0xFFA6025C),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFFFF9AD0),
+          width: 1.4,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x42A6025C),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(13.5),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: compact ? 28 : 32,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.36),
+                      Colors.white.withValues(alpha: 0.0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.emoji_events_rounded,
+                  color: const Color(0xFFFFE57F),
+                  size: compact ? 18 : 21,
+                  shadows: const [
+                    Shadow(
+                      color: Color(0x40000000),
+                      blurRadius: 4,
+                      offset: Offset(0, 1.5),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      '#${userEntry.rank}',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: compact ? 16 : 18,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.4,
+                        height: 1.05,
+                      ),
+                    ),
+                  ),
+                ),
+                Text(
+                  'Rank',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.94),
+                    fontSize: compact ? 9.5 : 10,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildIdentityBlock({required bool compact}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // "Your Rank" lavender pill + skewed magenta #N badge
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: EdgeInsets.fromLTRB(
-                  compact ? 10 : 12,
-                  compact ? 3 : 4,
-                  compact ? 6 : 8,
-                  compact ? 3 : 4,
-                ),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFE8D8FF), Color(0xFFF5E6FF)],
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Your Rank',
-                      style: TextStyle(
-                        fontSize: compact ? 11 : 12.5,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF3A0CA3),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Transform(
-                      transform: Matrix4.skewX(-0.17),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: compact ? 8 : 10,
-                          vertical: compact ? 1.5 : 2,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFFE8148C),
-                              Color(0xFFC40472),
-                              Color(0xFF9E025A),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: const Color(0xFFFF9AD0),
-                            width: 1.1,
-                          ),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x389E025A),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          '#${userEntry.rank}',
-                          style: TextStyle(
-                            fontSize: compact ? 12.5 : 14,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: compact ? 5 : 6),
-
         // Name + Blue Verified Seal
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -473,33 +491,140 @@ class PersonalRankSummary extends StatelessWidget {
             ],
           ],
         ),
-        // Location Pin + State (only shown when real state is set)
-        if (userEntry.state.isNotEmpty) ...[
-          const SizedBox(height: 3),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.location_on_rounded,
-                size: compact ? 13 : 14.5,
-                color: const Color(0xFF64748B),
+        // Real Tier Badge + Level + Optional State Chips (fills empty space cleanly)
+        SizedBox(height: compact ? 6 : 7),
+        Wrap(
+          spacing: 6,
+          runSpacing: 5,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            // Badge Tier Pill (Legend / Master / Expert / Pro / Advanced)
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 7.5 : 8.5,
+                vertical: compact ? 2.5 : 3,
               ),
-              const SizedBox(width: 3),
-              Flexible(
-                child: Text(
-                  userEntry.state,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: compact ? 11.5 : 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF525E75),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white,
+                    userEntry.badgeBgColor,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: userEntry.badgeColor.withValues(alpha: 0.32),
+                  width: 1.0,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: userEntry.badgeColor.withValues(alpha: 0.14),
+                    blurRadius: 5,
+                    offset: const Offset(0, 1.5),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    userEntry.badgeIcon,
+                    size: compact ? 11.5 : 12.5,
+                    color: userEntry.badgeColor,
+                  ),
+                  const SizedBox(width: 3.5),
+                  Text(
+                    userEntry.badgeLabel,
+                    style: TextStyle(
+                      fontSize: compact ? 10.5 : 11,
+                      fontWeight: FontWeight.w800,
+                      color: userEntry.badgeColor,
+                      height: 1.05,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Level Pill
+            if (userEntry.level > 0)
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 7.5 : 8.5,
+                  vertical: compact ? 2.5 : 3,
+                ),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFEEF2FF)],
+                  ),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: const Color(0xFF4F46E5).withValues(alpha: 0.25),
+                    width: 1.0,
                   ),
                 ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.bolt_rounded,
+                      size: compact ? 11.5 : 12.5,
+                      color: const Color(0xFF4F46E5),
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      'Lv. ${userEntry.level}',
+                      style: TextStyle(
+                        fontSize: compact ? 10.5 : 11,
+                        fontWeight: FontWeight.w800,
+                        color: const Color(0xFF3730A3),
+                        height: 1.05,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ],
+            // Location Pin + State (only shown when real state is set)
+            if (userEntry.state.isNotEmpty)
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 7 : 8,
+                  vertical: compact ? 2.5 : 3,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: const Color(0xFFD8D0EC),
+                    width: 0.9,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.location_on_rounded,
+                      size: compact ? 11.5 : 12.5,
+                      color: const Color(0xFF64748B),
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      userEntry.state,
+                      style: TextStyle(
+                        fontSize: compact ? 10.5 : 11,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF475569),
+                        height: 1.05,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -602,44 +727,6 @@ class PersonalRankSummary extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildArrowButton({required double size}) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x362B125C),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFEB1E8C),
-              Color(0xFFC40472),
-              Color(0xFF8F0252),
-            ],
-          ),
-        ),
-        child: Icon(
-          Icons.chevron_right_rounded,
-          color: Colors.white,
-          size: size * 0.68,
-        ),
       ),
     );
   }
@@ -821,6 +908,79 @@ class _RankCardSurfacePainter extends CustomPainter {
         ).createShader(Rect.fromLTWH(w * 0.68, h * 0.63, w * 0.32, h * 0.37)),
     );
 
+    // 5b. Subtle glossy ambient bg design: arcs, faded dot matrix & sparkles
+    final arcCenter = Offset(w * 0.92, h * 0.08);
+    for (final spec in [
+      (r: (w * 0.14).clamp(48.0, 92.0), a: 0.10),
+      (r: (w * 0.23).clamp(80.0, 148.0), a: 0.065),
+      (r: (w * 0.32).clamp(112.0, 206.0), a: 0.038),
+    ]) {
+      canvas.drawCircle(
+        arcCenter,
+        spec.r,
+        Paint()
+          ..color = const Color(0xFF7C3AED).withValues(alpha: spec.a)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1,
+      );
+    }
+
+    // Soft silk aurora sweep across upper-right background
+    final silkPath = Path()
+      ..moveTo(w * 0.38, 0)
+      ..cubicTo(w * 0.56, h * 0.24, w * 0.74, h * 0.12, w, h * 0.34)
+      ..lineTo(w, 0)
+      ..close();
+    canvas.drawPath(
+      silkPath,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [
+            const Color(0xFFA855F7).withValues(alpha: 0.09),
+            const Color(0xFFE879F9).withValues(alpha: 0.045),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(w * 0.38, 0, w * 0.62, h * 0.36)),
+    );
+
+    // Subtle faded 5x3 dot matrix in top-right margin
+    const dCols = 5;
+    const dRows = 3;
+    const dSpacing = 9.0;
+    final dStartX = w - 22 - (dCols - 1) * dSpacing;
+    const dStartY = 16.0;
+    for (var r = 0; r < dRows; r++) {
+      for (var c = 0; c < dCols; c++) {
+        final fx = (c + 1) / dCols;
+        final fy = 1.0 - (r / (dRows + 0.5));
+        final alpha = (0.18 * fx * fy).clamp(0.03, 0.18);
+        canvas.drawCircle(
+          Offset(dStartX + c * dSpacing, dStartY + r * dSpacing),
+          1.35,
+          Paint()..color = const Color(0xFF7C3AED).withValues(alpha: alpha),
+        );
+      }
+    }
+
+    // Crisp micro-diamond sparkles in open negative space
+    void drawSparkle(Offset c, double s, Color color) {
+      final p = Path()
+        ..moveTo(c.dx, c.dy - s)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx + s, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + s)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx - s, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - s)
+        ..close();
+      canvas.drawPath(p, Paint()..color = color);
+    }
+
+    drawSparkle(Offset(w * 0.62, h * 0.18), 4.2, const Color(0xFF9333EA).withValues(alpha: 0.18));
+    drawSparkle(Offset(w * 0.72, h * 0.36), 2.8, const Color(0xFFE8148C).withValues(alpha: 0.18));
+    drawSparkle(Offset(w * 0.34, h * 0.16), 3.0, const Color(0xFFF59E0B).withValues(alpha: 0.22));
+    drawSparkle(Offset(w * 0.54, h * 0.44), 2.6, Colors.white.withValues(alpha: 0.78));
+
     // 6. Crisp white double outer frame border
     final outerFrame = RRect.fromRectAndRadius(
       rect.deflate(2.5),
@@ -957,85 +1117,7 @@ class _CrownedLaurelAvatarPainter extends CustomPainter {
       return;
     }
 
-    // 4. Floating golden crown with center purple jewel
-    canvas.save();
-    canvas.translate(cx, 46);
-    final crown = Path()
-      ..moveTo(-34, 18)
-      ..lineTo(-42, -11)
-      ..lineTo(-14, 3)
-      ..lineTo(0, -24)
-      ..lineTo(14, 3)
-      ..lineTo(42, -11)
-      ..lineTo(34, 18)
-      ..quadraticBezierTo(0, 24, -34, 18)
-      ..close();
-    canvas.drawPath(
-      crown.shift(const Offset(0, 4)),
-      Paint()
-        ..color = const Color(0xFF2B125C).withValues(alpha: 0.22)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-    );
-    canvas.drawPath(
-      crown,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFFFF8A8),
-            Color(0xFFFFD924),
-            Color(0xFFF5A200),
-            Color(0xFFC46000),
-          ],
-        ).createShader(const Rect.fromLTRB(-44, -26, 44, 24)),
-    );
-    canvas.drawPath(
-      crown,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = const Color(0xFFB85C00)
-        ..strokeWidth = 1.4
-        ..strokeJoin = StrokeJoin.round,
-    );
-    // Crown band
-    canvas.drawPath(
-      Path()
-        ..moveTo(-34, 15)
-        ..quadraticBezierTo(0, 22, 34, 15)
-        ..lineTo(32, 23)
-        ..quadraticBezierTo(0, 29, -32, 23)
-        ..close(),
-      Paint()..color = const Color(0xFFFFBE00),
-    );
-    // Purple teardrop jewel
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, -5)
-        ..lineTo(5.5, 4)
-        ..lineTo(0, 12)
-        ..lineTo(-5.5, 4)
-        ..close(),
-      Paint()..color = const Color(0xFF7C1CF0),
-    );
-    for (final tip in const [
-      (Offset(-42, -12), 4.5),
-      (Offset(0, -25), 5.5),
-      (Offset(42, -12), 4.5),
-    ]) {
-      canvas.drawCircle(tip.$1, tip.$2, Paint()..color = const Color(0xFFFFF39C));
-      canvas.drawCircle(
-        tip.$1,
-        tip.$2,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..color = const Color(0xFFB85C00)
-          ..strokeWidth = 0.9,
-      );
-    }
-    canvas.restore();
-
-    // 5. Folded purple #N swallowtail ribbon at bottom
+    // 4. Folded purple #N swallowtail ribbon at bottom
     canvas.save();
     canvas.translate(cx, 198);
     canvas.drawPath(
