@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../tokens/glossy_theme.dart';
-import '../display/wave_background.dart';
 
 /// LiveTestCard for the "Live Now" section in the Live Tests Tab,
 /// styled to match [UpcomingLiveTestCard].
@@ -53,60 +52,12 @@ class LiveTestCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.alphaBlend(_accent.withAlpha(42), Colors.white),
-                    Color.alphaBlend(_accent.withAlpha(20), Colors.white),
-                    Color.alphaBlend(
-                      const Color(0xFFFFB4C4).withAlpha(40),
-                      Colors.white,
-                    ),
-                  ],
-                  stops: const [0.0, 0.52, 1.0],
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: WaveBackground(
-              primaryColor: _accent,
-              secondaryColor:
-                  Color.lerp(_accent, const Color(0xFFFF5D6C), 0.45)!,
-              accentColor: const Color(0xFFFFD6DF),
-              intensity: 1.35,
-            ),
-          ),
-          Positioned.fill(
             child: CustomPaint(
               painter: _TopRightBlendedBlobPainter(color: _accent),
             ),
           ),
-          // Soft bottom-left radial halo glow for depth
-          Positioned(
-            left: -34,
-            bottom: -36,
-            child: IgnorePointer(
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      _accent.withValues(alpha: 0.16),
-                      _accent.withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
           const Positioned.fill(
-            child: GlossySheenOverlay(heightFraction: 0.42, opacity: 0.44),
+            child: GlossySheenOverlay(heightFraction: 0.36, opacity: 0.36),
           ),
         ],
       ),
@@ -131,29 +82,10 @@ class LiveTestCard extends StatelessWidget {
 
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color.alphaBlend(_accent.withAlpha(34), Colors.white),
-          Color.alphaBlend(_accent.withAlpha(18), Colors.white),
-          const Color(0xFFFFF5F7),
-        ],
-      ),
+      gradient: AppGlossyGradients.tintedPorcelain(_accent, topAlpha: 18),
       borderRadius: BorderRadius.circular(22),
       border: Border.all(color: Colors.white, width: 2.0),
-      boxShadow: [
-        BoxShadow(
-          color: _accent.withValues(alpha: 0.18),
-          blurRadius: 18,
-          offset: const Offset(0, 7),
-        ),
-        const BoxShadow(
-          color: Color(0x0D182258),
-          blurRadius: 6,
-          offset: Offset(0, 2),
-        ),
-      ],
+      boxShadow: AppGlossyShadows.accentedCard(_accent),
     );
   }
 
@@ -818,47 +750,46 @@ class _TopRightBlendedBlobPainter extends CustomPainter {
 
     // 1. Soft radial blended blob at top-right corner
     final blobCenter = Offset(w * 0.92, h * 0.14);
-    final blobRadius = (w * 0.34).clamp(72.0, 140.0);
+    final blobRadius = (w * 0.30).clamp(64.0, 120.0);
     final blobRect = Rect.fromCircle(center: blobCenter, radius: blobRadius);
     final blobPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          color.withValues(alpha: 0.24),
           color.withValues(alpha: 0.11),
+          color.withValues(alpha: 0.045),
           color.withValues(alpha: 0.0),
         ],
-        stops: const [0.0, 0.52, 1.0],
+        stops: const [0.0, 0.55, 1.0],
       ).createShader(blobRect);
     canvas.drawCircle(blobCenter, blobRadius, blobPaint);
 
     // 2. Organic glossy curved corner ribbon shape
     final organicPath = Path()
-      ..moveTo(w * 0.68, 0)
+      ..moveTo(w * 0.72, 0)
       ..lineTo(w, 0)
-      ..lineTo(w, h * 0.56)
-      ..cubicTo(w * 0.85, h * 0.48, w * 0.74, h * 0.25, w * 0.68, 0)
+      ..lineTo(w, h * 0.48)
+      ..cubicTo(w * 0.86, h * 0.42, w * 0.76, h * 0.22, w * 0.72, 0)
       ..close();
     final organicPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
         colors: [
-          color.withValues(alpha: 0.18),
-          const Color(0xFFFFD6DF).withValues(alpha: 0.10),
+          color.withValues(alpha: 0.08),
           color.withValues(alpha: 0.0),
         ],
-      ).createShader(Rect.fromLTWH(w * 0.68, 0, w * 0.32, h * 0.56));
+      ).createShader(Rect.fromLTWH(w * 0.72, 0, w * 0.28, h * 0.48));
     canvas.drawPath(organicPath, organicPaint);
 
     // 3. Subtle concentric highlight arc
     final arcPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.50)
+      ..color = Colors.white.withValues(alpha: 0.46)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
+      ..strokeWidth = 1.2;
     canvas.drawCircle(Offset(w * 0.96, h * 0.06), (w * 0.18).clamp(54.0, 108.0), arcPaint);
 
     // 4. Subtle dot matrix in top-right corner
-    final dotPaint = Paint()..color = color.withValues(alpha: 0.24);
+    final dotPaint = Paint()..color = color.withValues(alpha: 0.14);
     const cols = 4;
     const rows = 3;
     const spacing = 9.0;
