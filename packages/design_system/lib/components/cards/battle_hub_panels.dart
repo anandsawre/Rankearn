@@ -592,14 +592,6 @@ class BattleDailyMissionsPanel extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      if (onViewAll != null) ...[
-                        const SizedBox(width: 8),
-                        AppViewAllButton(
-                          onTap: onViewAll!,
-                          filled: true,
-                          color: const Color(0xFF871CF0),
-                        ),
-                      ],
                     ],
                   ),
                   const SizedBox(height: 16),
