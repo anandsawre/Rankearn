@@ -607,13 +607,16 @@ class _UpcomingLiveTestCardState extends State<UpcomingLiveTestCard> {
           ],
         ),
         const SizedBox(height: 2),
-        const Text(
-          'Upcoming',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: AppGlossyColors.navyHeading,
-            letterSpacing: -0.2,
+        const Padding(
+          padding: EdgeInsets.only(left: 23.5),
+          child: Text(
+            'Upcoming',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: AppGlossyColors.navyHeading,
+              letterSpacing: -0.2,
+            ),
           ),
         ),
       ],
@@ -649,14 +652,17 @@ class _UpcomingLiveTestCardState extends State<UpcomingLiveTestCard> {
           ],
         ),
         const SizedBox(height: 2),
-        Text(
-          startsIn,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: AppGlossyColors.navyHeading,
-            letterSpacing: 0.2,
-            fontFeatures: [FontFeature.tabularFigures()],
+        Padding(
+          padding: const EdgeInsets.only(left: 23.5),
+          child: Text(
+            startsIn,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: AppGlossyColors.navyHeading,
+              letterSpacing: 0.2,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],
