@@ -227,6 +227,66 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isDesktop = constraints.maxWidth >= 768;
+            if (isDesktop) {
+              final compactDesktop = constraints.maxHeight < 740;
+              final radarSize = (constraints.maxHeight - 410).clamp(175.0, 280.0);
+              final vPad = compactDesktop ? 8.0 : 16.0;
+
+              return Padding(
+                padding: AppSpacing.pagePadding(context, top: vPad, bottom: vPad),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: (constraints.maxWidth - 40).clamp(520.0, 880.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          MatchmakingRadar(size: radarSize),
+                          SizedBox(height: compactDesktop ? 6 : 18),
+                          Text(
+                            'Finding Opponent...',
+                            style: TextStyle(
+                              fontSize: compactDesktop ? 20 : 22,
+                              fontWeight: FontWeight.w900,
+                              color: AppGlossyColors.navyHeading,
+                              letterSpacing: -0.3,
+                              fontFamily: 'Inter',
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          const Text(
+                            'Looking for a player near your skill level',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppGlossyColors.navyBody,
+                              fontFamily: 'Inter',
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(height: compactDesktop ? 10 : 20),
+                          const MatchmakingFairCardsRow(),
+                          SizedBox(height: compactDesktop ? 10 : 16),
+                          const BattleTipBanner(),
+                          SizedBox(height: compactDesktop ? 10 : 18),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 340.0),
+                            child: BattleSecondaryButton(
+                              label: 'Cancel',
+                              isSoftTint: true,
+                              onPressed: _cancelMatchmaking,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }
 
             return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -234,54 +294,52 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                      // 1. Central Radar Visualization
-                      const SizedBox(height: 10),
-                      MatchmakingRadar(
-                        size: isDesktop ? 300 : 260,
-                      ),
-                      const SizedBox(height: 22),
+                  // 1. Central Radar Visualization
+                  const SizedBox(height: 10),
+                  const MatchmakingRadar(size: 260),
+                  const SizedBox(height: 22),
 
-                      // 2. Search Status Heading & Subtitle
-                      const Text(
-                        'Finding Opponent...',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          color: AppGlossyColors.navyHeading,
-                          letterSpacing: -0.3,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Looking for a player near your skill level',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppGlossyColors.navyBody,
-                          fontFamily: 'Inter',
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 24),
-
-                      // 3. Fair Match 3 Cards Row
-                      const MatchmakingFairCardsRow(),
-                      const SizedBox(height: 20),
-
-                      // 4. "Did you know?" Banner Card
-                      const BattleTipBanner(),
-                      const SizedBox(height: 24),
-
-                      // 5. Full-width Soft Mint Cancel Button
-                      BattleSecondaryButton(
-                        label: 'Cancel',
-                        isSoftTint: true,
-                        onPressed: _cancelMatchmaking,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
+                  // 2. Search Status Heading & Subtitle
+                  const Text(
+                    'Finding Opponent...',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: AppGlossyColors.navyHeading,
+                      letterSpacing: -0.3,
+                      fontFamily: 'Inter',
+                    ),
                   ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Looking for a player near your skill level',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppGlossyColors.navyBody,
+                      fontFamily: 'Inter',
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+
+                  // 3. Fair Match 3 Cards Row
+                  const MatchmakingFairCardsRow(),
+                  const SizedBox(height: 20),
+
+                  // 4. "Did you know?" Banner Card
+                  const BattleTipBanner(),
+                  const SizedBox(height: 24),
+
+                  // 5. Full-width Soft Mint Cancel Button
+                  BattleSecondaryButton(
+                    label: 'Cancel',
+                    isSoftTint: true,
+                    onPressed: _cancelMatchmaking,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
             );
           },
         ),
