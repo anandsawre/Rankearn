@@ -45,6 +45,10 @@ class PushNotificationService {
     enableVibration: true,
   );
 
+  /// Public Web Push VAPID key (Firebase Console -> Cloud Messaging -> Web Push certificates).
+  static const String _webVapidKey =
+      'BLWRWaUwEZaCEChXuZQlbs64mDqm_HGV4NSp216Tce9s4ac65zwR3jaITKbGKmGKxi8ReYvbtj30w5Z6Os1YrVI';
+
   static bool _isInitialized = false;
   static String? _cachedFcmToken;
   static void Function(Map<String, dynamic> data)? _onTapCallback;
@@ -124,13 +128,21 @@ class PushNotificationService {
         );
       }
 
-      // 6. Obtain FCM Device Token (mobile only; web requires firebase-messaging-sw.js + VAPID key)
+      // 6. Obtain FCM Device Token (mobile + web via public VAPID key + firebase-messaging-sw.js)
       if (!kIsWeb) {
         try {
           _cachedFcmToken = await messaging.getToken();
           debugPrint('FCM Device Token: $_cachedFcmToken');
         } catch (e) {
           debugPrint('FCM getToken error: $e');
+        }
+      } else if (settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional) {
+        try {
+          _cachedFcmToken = await messaging.getToken(vapidKey: _webVapidKey);
+          debugPrint('FCM Web Token acquired: ${_cachedFcmToken != null && _cachedFcmToken!.isNotEmpty}');
+        } catch (e) {
+          debugPrint('FCM web getToken error: $e');
         }
       }
 
@@ -257,13 +269,15 @@ class PushNotificationService {
     }
   }
 
-  /// Register device FCM token in Supabase public.user_device_tokens table
+  /// Register device FCM token in Supabase public.user_device_tokens table (mobile + web)
   static Future<void> syncDeviceToken({String? userId}) async {
-    if (kIsWeb) return;
     String? token = _cachedFcmToken;
     if (token == null) {
       try {
-        token = await FirebaseMessaging.instance.getToken().catchError((_) => null);
+        token = await FirebaseMessaging.instance
+            .getToken(vapidKey: kIsWeb ? _webVapidKey : null)
+            .catchError((_) => null);
+        _cachedFcmToken = token;
       } catch (_) {
         return;
       }

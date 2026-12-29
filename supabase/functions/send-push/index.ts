@@ -502,7 +502,7 @@ async function resolveTarget(
   userId: string | undefined,
   segmentOrTopic: string | undefined,
   explicitTokens: string[] | undefined
-): Promise<{ tokens?: string[]; topic?: string }> {
+): Promise<{ tokens?: string[]; topic?: string; extraWebTokens?: string[] }> {
   if (explicitTokens && explicitTokens.length > 0) {
     return { tokens: explicitTokens.filter((t) => Boolean(t && t.trim())) };
   }
@@ -524,9 +524,24 @@ async function resolveTarget(
     .trim()
     .replace(/[^a-zA-Z0-9-_.~%]/g, "_");
 
-  // Global broadcast uses the all_users FCM topic (fastest fan-out)
+  // Global broadcast: mobile devices via all_users topic + Web tokens directly
+  // (Web SDK cannot subscribe to FCM topics client-side)
   if (normalized === "all" || normalized === "all_users") {
-    return { topic: "all_users" };
+    let extraWebTokens: string[] = [];
+    try {
+      const { data: webRows } = await adminClient
+        .from("user_device_tokens")
+        .select("token")
+        .eq("platform", "web");
+      extraWebTokens = Array.from(
+        new Set(
+          (webRows || [])
+            .map((r: { token?: string }) => r.token?.trim() || "")
+            .filter((t: string) => t.length > 0)
+        )
+      );
+    } catch (_) {}
+    return { topic: "all_users", extraWebTokens };
   }
 
   // Segment targeting: resolve real registered tokens from DB so even existing
@@ -624,7 +639,7 @@ async function resolveTarget(
 async function sendFcmMessages(
   fcmEndpoint: string,
   accessToken: string,
-  target: { tokens?: string[]; topic?: string },
+  target: { tokens?: string[]; topic?: string; extraWebTokens?: string[] },
   notificationPayload: Record<string, unknown>,
   dataPayload: Record<string, string>,
   imageUrl: string | undefined,
@@ -684,6 +699,7 @@ async function sendFcmMessages(
   }
 
   const topic = target.topic || "all_users";
+  const allResults: Array<{ ok: boolean; status?: number; target: string; error?: string }> = [];
   const res = await fetch(fcmEndpoint, {
     method: "POST",
     headers: {
@@ -700,5 +716,33 @@ async function sendFcmMessages(
       },
     }),
   });
-  return [{ ok: res.ok, status: res.status, target: `topic:${topic}` }];
+  allResults.push({ ok: res.ok, status: res.status, target: `topic:${topic}` });
+
+  // Also fan out global broadcasts directly to registered Web Push tokens
+  if (target.extraWebTokens && target.extraWebTokens.length > 0) {
+    for (const token of target.extraWebTokens) {
+      try {
+        const webRes = await fetch(fcmEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            message: {
+              token,
+              notification: notificationPayload,
+              data: dataPayload,
+              webpush: webpushConfig,
+            },
+          }),
+        });
+        allResults.push({ ok: webRes.ok, status: webRes.status, target: token });
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        allResults.push({ ok: false, target: token, error: msg });
+      }
+    }
+  }
+  return allResults;
 }
