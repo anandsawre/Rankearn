@@ -228,11 +228,9 @@ class _MultiplayerArenaScreenState extends State<MultiplayerArenaScreen> {
 
     if (!mounted) return;
     if (!silent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Left lobby — ${widget.entryFee} coins refunded!'),
-          backgroundColor: AppColors.brandGreen,
-        ),
+      AppToast.success(
+        context,
+        'Left lobby — ${widget.entryFee} coins refunded!',
       );
       Navigator.of(context).pop();
     }

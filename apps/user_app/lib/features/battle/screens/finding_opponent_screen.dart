@@ -54,11 +54,9 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
 
     final maintenanceMode = settings['maintenanceMode'] == true;
     if (maintenanceMode) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Battle Arena is temporarily under maintenance.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        'Battle Arena is temporarily under maintenance.',
       );
       Navigator.of(context).pop();
       return;
@@ -128,11 +126,9 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
           await _repository.cancelWaitingBattle(battleId: _waitingBattleId!);
         }
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No opponent found right now. Please try again.'),
-            backgroundColor: Color(0xFFD97706),
-          ),
+        AppToast.warning(
+          context,
+          'No opponent found right now. Please try again.',
         );
         Navigator.of(context).pop();
       }
@@ -187,12 +183,7 @@ class _FindingOpponentScreenState extends State<FindingOpponentScreen> {
         ),
       );
     } else if (res is Failure<BattleSession>) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(res.message),
-          backgroundColor: const Color(0xFFDC2626),
-        ),
-      );
+      AppToast.error(context, res.message);
       Navigator.of(context).pop();
     }
   }

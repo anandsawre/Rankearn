@@ -165,16 +165,12 @@ class _UpcomingTournamentCardState extends State<UpcomingTournamentCard> {
                       onTap: () {
                         setState(() => _isReminded = !_isReminded);
                         widget.onRemindMe?.call();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              _isReminded
-                                  ? 'Reminder set for ${widget.tournament.title}!'
-                                  : 'Reminder cancelled.',
-                            ),
-                            duration: const Duration(seconds: 2),
-                            backgroundColor: AppColors.brandPurple,
-                          ),
+                        AppToast.info(
+                          context,
+                          _isReminded
+                              ? 'Reminder set for ${widget.tournament.title}!'
+                              : 'Reminder cancelled.',
+                          duration: const Duration(seconds: 2),
                         );
                       },
                       borderRadius: BorderRadius.circular(11),

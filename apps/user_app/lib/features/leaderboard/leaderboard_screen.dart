@@ -177,13 +177,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     isDesktop: true,
                   ),
                   onUserTap: (user) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          'Viewing ${user.name} (#${user.rank}) profile',
-                        ),
-                        duration: const Duration(seconds: 2),
-                      ),
+                    AppToast.info(
+                      context,
+                      'Viewing ${user.name} (#${user.rank}) profile',
+                      duration: const Duration(seconds: 2),
                     );
                   },
                 ),
@@ -264,13 +261,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     second: second,
                     third: third,
                     onUserTap: (user) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Podium rank #${user.rank}: ${user.name} (${user.coinsEarned} coins)',
-                          ),
-                          duration: const Duration(seconds: 2),
-                        ),
+                      AppToast.info(
+                        context,
+                        'Podium rank #${user.rank}: ${user.name} (${user.coinsEarned} coins)',
+                        duration: const Duration(seconds: 2),
                       );
                     },
                   ),
@@ -288,11 +282,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       isDesktop: false,
                     ),
                     onUserTap: (user) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('User rank #${user.rank}: ${user.name}'),
-                          duration: const Duration(seconds: 2),
-                        ),
+                      AppToast.info(
+                        context,
+                        'User rank #${user.rank}: ${user.name}',
+                        duration: const Duration(seconds: 2),
                       );
                     },
                   ),

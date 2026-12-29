@@ -882,11 +882,9 @@ class _UserAppShellState extends State<UserAppShell> {
     if (!mounted) return;
 
     if (questions.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No questions are available for this test yet.'),
-          backgroundColor: Color(0xFFDC2626),
-        ),
+      AppToast.error(
+        context,
+        'No questions are available for this test yet.',
       );
       return;
     }
@@ -1430,10 +1428,9 @@ class _UserAppShellState extends State<UserAppShell> {
                     }
 
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Thank you for rating us $selectedRating ⭐! Your feedback has been recorded.'),
-                        ),
+                      AppToast.success(
+                        context,
+                        'Thank you for rating us $selectedRating ⭐! Your feedback has been recorded.',
                       );
                     }
                   },
@@ -1462,11 +1459,9 @@ class _UserAppShellState extends State<UserAppShell> {
             }
             if (context.mounted) {
               Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Welcome back, ${profile.name}!'),
-                  backgroundColor: AppColors.primary,
-                ),
+              AppToast.success(
+                context,
+                'Welcome back, ${profile.name}!',
               );
             }
           },
@@ -1476,11 +1471,9 @@ class _UserAppShellState extends State<UserAppShell> {
   }
 
   void _handleLogout() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Signed out successfully. Session closed.'),
-        backgroundColor: Color(0xFFE11D48),
-      ),
+    AppToast.error(
+      context,
+      'Signed out successfully. Session closed.',
     );
     if (widget.onLogout != null) {
       widget.onLogout!();
@@ -1494,11 +1487,9 @@ class _UserAppShellState extends State<UserAppShell> {
       context,
       profile: _profile,
       onTopUpSubmitted: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Color(0xFF00B96B),
-            content: Text('Top-up request submitted! Your coins will be credited within 2-5 minutes once verified by admin.'),
-          ),
+        AppToast.success(
+          context,
+          'Top-up request submitted! Your coins will be credited within 2-5 minutes once verified by admin.',
         );
       },
     );
@@ -1506,42 +1497,34 @@ class _UserAppShellState extends State<UserAppShell> {
 
   void _navigateToTab(UserNavTab tab) {
     if (tab == UserNavTab.spin && !(_featureFlags['fortune_wheel'] ?? true)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Fortune Wheel is currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        'Fortune Wheel is currently paused by administrator.',
       );
       return;
     }
     if (tab == UserNavTab.battle &&
         !(_featureFlags['1v1_battle'] ?? true) &&
         !(_featureFlags['multiplayer_battle'] ?? true)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Battle Arena is currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        'Battle Arena is currently paused by administrator.',
       );
       return;
     }
     if ((tab == UserNavTab.tests || tab == UserNavTab.categories) &&
         !(_featureFlags['mock_test_series'] ?? true)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Mock Test Series are currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        'Mock Test Series are currently paused by administrator.',
       );
       return;
     }
     if ((tab == UserNavTab.live || tab == UserNavTab.tournament) &&
         !(_featureFlags['live_quiz'] ?? true)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Live Contests are currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        'Live Contests are currently paused by administrator.',
       );
       return;
     }

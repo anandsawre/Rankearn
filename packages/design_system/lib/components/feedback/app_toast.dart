@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../tokens/glossy_theme.dart';
 
@@ -136,10 +135,10 @@ class _HeaderAttachedToastOverlay extends StatefulWidget {
 
 class _HeaderAttachedToastOverlayState
     extends State<_HeaderAttachedToastOverlay>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _controller;
+  late final AnimationController _progressController;
   late final Animation<Offset> _slide;
-  Timer? _autoDismissTimer;
   bool _isDismissing = false;
 
   @override
@@ -159,21 +158,34 @@ class _HeaderAttachedToastOverlayState
       reverseCurve: Curves.easeInCubic,
     ));
 
-    _controller.forward();
-    _autoDismissTimer = Timer(widget.duration, _triggerDismiss);
+    _progressController = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+      value: 1.0,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.dismissed) {
+          _triggerDismiss();
+        }
+      });
+
+    _controller.forward().whenComplete(() {
+      if (mounted && !_isDismissing) {
+        _progressController.reverse();
+      }
+    });
   }
 
   Future<void> _triggerDismiss() async {
     if (_isDismissing || !mounted) return;
     _isDismissing = true;
-    _autoDismissTimer?.cancel();
+    _progressController.stop();
     await _controller.reverse();
     if (mounted) widget.onDismissed();
   }
 
   @override
   void dispose() {
-    _autoDismissTimer?.cancel();
+    _progressController.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -221,13 +233,13 @@ class _HeaderAttachedToastOverlayState
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: widget.accent.withValues(alpha: 0.18),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+                      color: widget.accent.withValues(alpha: 0.22),
+                      blurRadius: 16,
+                      offset: const Offset(0, 7),
                     ),
                     const BoxShadow(
-                      color: Color(0x100A1F44),
-                      blurRadius: 4,
+                      color: Color(0x140A1F44),
+                      blurRadius: 5,
                       offset: Offset(0, 2),
                     ),
                   ],
@@ -241,19 +253,36 @@ class _HeaderAttachedToastOverlayState
                       const Positioned.fill(
                         child: IgnorePointer(
                           child: GlossySheenOverlay(
-                            heightFraction: 0.45,
-                            opacity: 0.34,
+                            heightFraction: 0.46,
+                            opacity: 0.36,
                           ),
                         ),
                       ),
+                      // Animated bottom countdown track + shrinking glossy bar
                       Positioned(
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        height: 2,
+                        height: 3,
                         child: IgnorePointer(
                           child: ColoredBox(
-                            color: widget.accent.withValues(alpha: 0.35),
+                            color: widget.accent.withValues(alpha: 0.14),
+                            child: AnimatedBuilder(
+                              animation: _progressController,
+                              builder: (context, _) => Align(
+                                alignment: Alignment.centerLeft,
+                                child: FractionallySizedBox(
+                                  widthFactor:
+                                      _progressController.value.clamp(0.0, 1.0),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: widget.gradient,
+                                    ),
+                                    child: const SizedBox.expand(),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),

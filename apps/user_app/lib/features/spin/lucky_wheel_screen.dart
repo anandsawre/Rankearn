@@ -130,11 +130,9 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
         _isSpinning = false;
         _spinAnimation = null;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(res.errorOrNull ?? 'Could not complete spin request.'),
-          backgroundColor: const Color(0xFFEF4444),
-        ),
+      AppToast.error(
+        context,
+        res.errorOrNull ?? 'Could not complete spin request.',
       );
       return;
     }
@@ -216,19 +214,11 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
   }
 
   void _showPrizeToast(String label) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Prize Pool: $label'),
-          backgroundColor: const Color(0xFF430A9E),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+    AppToast.info(
+      context,
+      'Prize Pool: $label',
+      duration: const Duration(seconds: 2),
+    );
   }
 
   // ---------------------------------------------------------------------------

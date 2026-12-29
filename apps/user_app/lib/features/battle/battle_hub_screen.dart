@@ -71,11 +71,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   Future<void> _joinOpenBattle(OpenBattleRoom battle) async {
     if (_isJoiningBattle) return;
     if (!FeatureFlagsRepository().isEnabled('1v1_battle')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ 1v1 Quiz Battles are currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        '1v1 Quiz Battles are currently paused by administrator.',
       );
       return;
     }
@@ -112,12 +110,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       );
       if (mounted) _loadBattleData();
     } else if (res is Failure<BattleSession>) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(res.message),
-          backgroundColor: const Color(0xFFDC2626),
-        ),
-      );
+      AppToast.error(context, res.message);
     }
   }
 
@@ -129,11 +122,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     bool disableBotFallback = false,
   }) {
     if (!FeatureFlagsRepository().isEnabled('1v1_battle')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ 1v1 Quiz Battles are currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        '1v1 Quiz Battles are currently paused by administrator.',
       );
       return;
     }
@@ -170,11 +161,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     int commissionPercent = 10,
   }) {
     if (!FeatureFlagsRepository().isEnabled('multiplayer_battle')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Multiplayer Battles are currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        'Multiplayer Battles are currently paused by administrator.',
       );
       return;
     }
@@ -599,11 +588,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   // --- Custom Room Dialog ---
   void _openCustomRoomDialog({bool initialCreateTab = true}) {
     if (!FeatureFlagsRepository().isEnabled('multiplayer_battle')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('⚠️ Custom Rooms & Multiplayer are currently paused by administrator.'),
-          backgroundColor: Color(0xFFD97706),
-        ),
+      AppToast.warning(
+        context,
+        'Custom Rooms & Multiplayer are currently paused by administrator.',
       );
       return;
     }
@@ -764,11 +751,10 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                       borderRadius: AppRadii.borderSm,
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: roomCode));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Room code copied!'),
-                            duration: Duration(seconds: 1),
-                          ),
+                        AppToast.success(
+                          context,
+                          'Room code copied!',
+                          duration: const Duration(seconds: 1),
                         );
                       },
                       child: const Padding(
@@ -804,12 +790,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                     'Room Code: $roomCode (Entry: $feeLabel)\n'
                     'Open app and enter code to play: https://rankearn.in/battle';
                 Clipboard.setData(ClipboardData(text: text));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Invite copied! Share on WhatsApp!'),
-                    backgroundColor: Color(0xFF25D366),
-                  ),
-                );
+                AppToast.success(context, 'Invite copied! Share on WhatsApp!');
               },
             ),
           ],
@@ -938,19 +919,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
           _missions[index] = _missions[index].copyWith(isClaimed: true);
         }
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('+${m.rewardCoins} coins added to your wallet!'),
-          backgroundColor: const Color(0xFF10B981),
-        ),
-      );
+      AppToast.success(context, '+${m.rewardCoins} coins added to your wallet!');
     } else if (res is Failure<int>) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(res.message),
-          backgroundColor: const Color(0xFFD97706),
-        ),
-      );
+      AppToast.warning(context, res.message);
     }
   }
 
@@ -1150,11 +1121,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
           streakDays: 7,
           completedDays: 5,
           onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('7-Day Streak Active! Keep battling daily for bonus rewards.'),
-                backgroundColor: Color(0xFFF97316),
-              ),
+            AppToast.warning(
+              context,
+              '7-Day Streak Active! Keep battling daily for bonus rewards.',
             );
           },
         ),
@@ -1187,12 +1156,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
             }),
             onViewAll: _openLeaderboardModal,
             onUserTap: (user) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    '${user['name']} • Rank #${user['rank']} with ${user['coins']} coins',
-                  ),
-                ),
+              AppToast.info(
+                context,
+                '${user['name']} • Rank #${user['rank']} with ${user['coins']} coins',
               );
             },
           ),
@@ -1203,11 +1169,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
         BattleTopRewardsCard(
           onViewAll: _openRewardsModal,
           onRewardTap: (rewardType) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('$rewardType: Win exciting rewards in 1v1 battles!'),
-                backgroundColor: const Color(0xFFF43F5E),
-              ),
+            AppToast.info(
+              context,
+              '$rewardType: Win exciting rewards in 1v1 battles!',
             );
           },
         ),
@@ -1292,12 +1256,9 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                       coins: p.score,
                       avatarUrl: p.avatarUrl,
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              '${p.name} • Rank #${p.rank} with ${p.score} coins',
-                            ),
-                          ),
+                        AppToast.info(
+                          context,
+                          '${p.name} • Rank #${p.rank} with ${p.score} coins',
                         );
                       },
                     );

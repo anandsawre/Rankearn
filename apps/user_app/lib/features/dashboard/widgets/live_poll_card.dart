@@ -164,8 +164,9 @@ class _LivePollCardState extends State<LivePollCard> with SingleTickerProviderSt
       });
 
       if (!success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not cast vote. Please try again.')),
+        AppToast.error(
+          context,
+          'Could not cast vote. Please try again.',
         );
       }
     }

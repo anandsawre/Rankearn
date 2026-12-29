@@ -186,11 +186,9 @@ class _WalletScreenState extends State<WalletScreen> {
     );
     if (!ok) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to submit withdrawal request. Please try again.'),
-            backgroundColor: Color(0xFFEF4444),
-          ),
+        AppToast.error(
+          context,
+          'Failed to submit withdrawal request. Please try again.',
         );
       }
       return false;
@@ -219,14 +217,10 @@ class _WalletScreenState extends State<WalletScreen> {
     widget.onCoinUpdate?.call(-coins);
     widget.onCoinsUpdated();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Withdrawal request for ${_formatCoins(coins)} Coins (₹${payoutAmount.toStringAsFixed(0)}) to $upiId submitted successfully!',
-        ),
-        backgroundColor: AppColors.walletPrimaryGreen,
-        duration: const Duration(seconds: 4),
-      ),
+    AppToast.success(
+      context,
+      'Withdrawal request for ${_formatCoins(coins)} Coins (₹${payoutAmount.toStringAsFixed(0)}) to $upiId submitted successfully!',
+      duration: const Duration(seconds: 4),
     );
 
     return true;

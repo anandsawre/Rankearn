@@ -297,14 +297,10 @@ class BattleResultScreen extends StatelessWidget {
               'Think you can beat me? Challenge me now on Rankearn: https://rankearn.in/battle\n'
               'Let\'s see who knows more! ⚔️';
           Clipboard.setData(ClipboardData(text: shareText));
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Challenge text copied! Paste & share on WhatsApp/Telegram!',
-              ),
-              backgroundColor: Color(0xFF25D366),
-              duration: Duration(seconds: 2),
-            ),
+          AppToast.success(
+            context,
+            'Challenge text copied! Paste & share on WhatsApp/Telegram!',
+            duration: const Duration(seconds: 2),
           );
         },
         borderRadius: radius,

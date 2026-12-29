@@ -236,12 +236,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
 
       if (res is Failure) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFFDC2626),
-            content: Text((res as Failure).message),
-          ),
-        );
+        AppToast.error(context, (res as Failure).message);
         return;
       }
 
@@ -257,27 +252,17 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
     setState(() {
       if (_notifiedTestIds.contains(testId)) {
         _notifiedTestIds.remove(testId);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Reminder cancelled for $title'),
-            backgroundColor: const Color(0xFF475569),
-            duration: const Duration(seconds: 2),
-          ),
+        AppToast.info(
+          context,
+          'Reminder cancelled for $title',
+          duration: const Duration(seconds: 2),
         );
       } else {
         _notifiedTestIds.add(testId);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
-                const SizedBox(width: 8),
-                Expanded(child: Text('Reminder set for $title! We will notify you before it starts.')),
-              ],
-            ),
-            backgroundColor: const Color(0xFF10B981),
-            duration: const Duration(seconds: 2),
-          ),
+        AppToast.success(
+          context,
+          'Reminder set for $title! We will notify you before it starts.',
+          duration: const Duration(seconds: 2),
         );
       }
     });
@@ -412,11 +397,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
               completedDays: ((_userStats['testsAttempted'] as num?)?.toInt() ?? 0).clamp(0, 7),
               onTap: () {
                 final sDays = _userStats['streakDays'] ?? 0;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('$sDays-Day Streak! Keep taking tests to earn bonus coins.'),
-                    backgroundColor: const Color(0xFFF97316),
-                  ),
+                AppToast.warning(
+                  context,
+                  '$sDays-Day Streak! Keep taking tests to earn bonus coins.',
                 );
               },
             ),
@@ -440,10 +423,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
               }).toList(),
               onViewAll: _openLeaderboardsDialog,
               onUserTap: (user) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('${user['name']} • Rank #${user['rank']} with ${user['coins']} coins'),
-                  ),
+                AppToast.info(
+                  context,
+                  '${user['name']} • Rank #${user['rank']} with ${user['coins']} coins',
                 );
               },
             ),
@@ -453,11 +435,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
             TopRewardsCard(
               onTap: () => widget.onOpenLeaderboard?.call(),
               onRewardTap: (rewardType) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Rewards: $rewardType available for top live test performers!'),
-                    backgroundColor: const Color(0xFFF43F5E),
-                  ),
+                AppToast.info(
+                  context,
+                  'Rewards: $rewardType available for top live test performers!',
                 );
               },
             ),
@@ -674,11 +654,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
       target: 5,
       subtitle: 'Complete 5 tests today to earn 50 coins!',
       onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Today\'s Goal: $testsDone/5 completed! Keep practicing.'),
-            backgroundColor: AppColors.brandGreen,
-          ),
+        AppToast.success(
+          context,
+          'Today\'s Goal: $testsDone/5 completed! Keep practicing.',
         );
       },
     );
@@ -711,12 +689,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
         ),
       );
     } else if (res is Failure<TestResultModel>) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(res.message),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppToast.error(context, res.message);
     }
   }
 

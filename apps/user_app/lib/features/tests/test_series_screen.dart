@@ -301,12 +301,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
       if (res is Failure) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFFDC2626),
-            content: Text((res as Failure).message),
-          ),
-        );
+        AppToast.error(context, (res as Failure).message);
         return;
       }
 
@@ -345,12 +340,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
 
       if (res is Failure) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFFDC2626),
-            content: Text((res as Failure).message),
-          ),
-        );
+        AppToast.error(context, (res as Failure).message);
         return;
       }
 
@@ -370,14 +360,10 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
       _registeredContestIds.add(test.id);
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '✓ Successfully pre-registered for ${test.title}! You can enter directly when it goes live.',
-        ),
-        backgroundColor: const Color(0xFF10B981),
-        duration: const Duration(seconds: 4),
-      ),
+    AppToast.success(
+      context,
+      'Successfully pre-registered for ${test.title}! You can enter directly when it goes live.',
+      duration: const Duration(seconds: 4),
     );
   }
 
@@ -1721,9 +1707,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
             if (widget.onSpinWheel != null) {
               widget.onSpinWheel!();
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening Spin Lucky Wheel...')),
-              );
+              AppToast.info(context, 'Opening Spin Lucky Wheel...');
             }
           },
           borderRadius: BorderRadius.circular(18),
@@ -1802,11 +1786,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
             if (widget.onOpenBattle != null) {
               widget.onOpenBattle!();
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Entering 1v1 Quiz Battle Arena...'),
-                ),
-              );
+              AppToast.info(context, 'Entering 1v1 Quiz Battle Arena...');
             }
           },
           borderRadius: BorderRadius.circular(18),
@@ -1928,9 +1908,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
             if (widget.onViewLastResult != null) {
               widget.onViewLastResult!();
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Opening Test Result...')),
-              );
+              AppToast.info(context, 'Opening Test Result...');
             }
           },
           borderRadius: BorderRadius.circular(18),
@@ -2175,13 +2153,9 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                           _handleJoinTest(t);
                         } else {
                           if (isRegistered) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'You are already registered for ${t.title}! Starts at ${_formatShortDate(t.scheduledStartTime)}.',
-                                ),
-                                backgroundColor: const Color(0xFFF57C08),
-                              ),
+                            AppToast.warning(
+                              context,
+                              'You are already registered for ${t.title}! Starts at ${_formatShortDate(t.scheduledStartTime)}.',
                             );
                           } else {
                             _handlePreRegister(t);
@@ -2189,13 +2163,9 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                         }
                       },
                       onShare: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('${t.title} link copied! Share with friends.'),
-                            backgroundColor: isLive
-                                ? const Color(0xFFE5252A)
-                                : const Color(0xFFF57C08),
-                          ),
+                        AppToast.success(
+                          context,
+                          '${t.title} link copied! Share with friends.',
                         );
                       },
                     ),

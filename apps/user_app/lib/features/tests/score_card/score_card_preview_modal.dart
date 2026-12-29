@@ -90,27 +90,20 @@ class _ScoreCardPreviewModalState extends State<ScoreCardPreviewModal> {
 
       final saved = await saveScoreCardPng(bytes: bytes, fileName: fileName);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor:
-              saved ? const Color(0xFF5D11C4) : const Color(0xFFD97706),
-          content: Text(
-            saved
-                ? 'Score Card downloaded (1080 × 1920 HD PNG)!'
-                : 'PNG download is currently supported on Web browsers.',
-          ),
-        ),
-      );
+      if (saved) {
+        AppToast.success(
+          context,
+          'Score Card downloaded (1080 × 1920 HD PNG)!',
+        );
+      } else {
+        AppToast.warning(
+          context,
+          'PNG download is currently supported on Web browsers.',
+        );
+      }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFFDC2626),
-          content: Text('Could not export Score Card PNG: $e'),
-        ),
-      );
+      AppToast.error(context, 'Could not export Score Card PNG: $e');
     } finally {
       if (mounted) setState(() => _isDownloading = false);
     }

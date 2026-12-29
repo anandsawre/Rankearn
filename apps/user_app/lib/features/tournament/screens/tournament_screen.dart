@@ -166,11 +166,9 @@ class _TournamentScreenState extends State<TournamentScreen> {
         final startText = tournament.datesFormatted.isNotEmpty
             ? tournament.datesFormatted
             : 'the scheduled date';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('You are already registered! Contest starts on $startText.'),
-            backgroundColor: AppColors.brandPurple,
-          ),
+        AppToast.info(
+          context,
+          'You are already registered! Contest starts on $startText.',
         );
         return;
       }
@@ -216,26 +214,17 @@ class _TournamentScreenState extends State<TournamentScreen> {
       final startText = tournament.datesFormatted.isNotEmpty
           ? tournament.datesFormatted
           : 'scheduled time';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tournament.isUpcoming
-                ? 'Successfully registered for ${tournament.title}! Contest starts on $startText.'
-                : 'Successfully registered for ${tournament.title}!',
-          ),
-          backgroundColor: AppColors.brandGreen,
-        ),
+      AppToast.success(
+        context,
+        tournament.isUpcoming
+            ? 'Successfully registered for ${tournament.title}! Contest starts on $startText.'
+            : 'Successfully registered for ${tournament.title}!',
       );
       if (!tournament.isUpcoming) {
         widget.onStartTest(tournament);
       }
     } else if (joinRes case Failure(:final message)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: const Color(0xFFDC2626),
-        ),
-      );
+      AppToast.error(context, message);
     }
   }
 

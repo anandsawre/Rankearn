@@ -121,12 +121,7 @@ class WalletModals {
               ),
             );
             Navigator.pop(ctx);
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Referral link copied to clipboard!'),
-                backgroundColor: Color(0xFF7D22E8),
-              ),
-            );
+            AppToast.success(context, 'Referral link copied to clipboard!');
           },
         ),
         child: Column(
@@ -185,12 +180,10 @@ class WalletModals {
                       borderRadius: BorderRadius.circular(11),
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: referralCode));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Referral code copied to clipboard!'),
-                            backgroundColor: Color(0xFF7D22E8),
-                            duration: Duration(seconds: 2),
-                          ),
+                        AppToast.success(
+                          context,
+                          'Referral code copied to clipboard!',
+                          duration: const Duration(seconds: 2),
                         );
                       },
                       child: Container(
@@ -369,22 +362,14 @@ class WalletModals {
               onTap: () {
                 Navigator.pop(sheetContext);
                 if (canAfford) {
-                  ScaffoldMessenger.of(rootContext).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Offer redeemed successfully! $coinsRequired Coins used.',
-                      ),
-                      backgroundColor: AppColors.walletPrimaryGreen,
-                    ),
+                  AppToast.success(
+                    rootContext,
+                    'Offer redeemed successfully! $coinsRequired Coins used.',
                   );
                 } else {
-                  ScaffoldMessenger.of(rootContext).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Need $coinsRequired Coins to redeem this offer.',
-                      ),
-                      backgroundColor: AppColors.walletErrorRed,
-                    ),
+                  AppToast.error(
+                    rootContext,
+                    'Need $coinsRequired Coins to redeem this offer.',
                   );
                 }
               },

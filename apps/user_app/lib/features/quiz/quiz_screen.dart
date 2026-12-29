@@ -550,11 +550,9 @@ class _QuizScreenState extends State<QuizScreen> {
       );
       if (!mounted) return;
       if (submitRes case Failure(:final message)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Warning: Server sync issue ($message)'),
-            backgroundColor: Colors.orange.shade700,
-          ),
+        AppToast.warning(
+          context,
+          'Warning: Server sync issue ($message)',
         );
       }
     }

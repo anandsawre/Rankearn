@@ -275,11 +275,9 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
                     onTap: () {
                       Clipboard.setData(ClipboardData(text: referralCode));
                       Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Referral code copied to clipboard!'),
-                          backgroundColor: Color(0xFF00B96B),
-                        ),
+                      AppToast.success(
+                        context,
+                        'Referral code copied to clipboard!',
                       );
                     },
                   ),
@@ -468,20 +466,13 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
       if (task.id == 'daily_1' || task.id == 'daily_2') {
         widget.onOpenTests?.call();
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Starting: ${task.title}...'),
-            backgroundColor: const Color(0xFF00B96B),
-          ),
-        );
+        AppToast.success(context, 'Starting: ${task.title}...');
       }
     } else if (task.actionType == RewardTaskActionType.claim) {
       widget.onCoinUpdate?.call(task.coinsReward);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Claimed +${task.coinsReward} Coins successfully!'),
-          backgroundColor: const Color(0xFF00B96B),
-        ),
+      AppToast.success(
+        context,
+        'Claimed +${task.coinsReward} Coins successfully!',
       );
     }
   }
@@ -511,11 +502,9 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
               totalEarned: '${_stats.totalEarned}',
               onMyCoinsTap: widget.onOpenWallet,
               onDailyStreakTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('7-Day Streak active! Keep learning to earn bonus rewards.'),
-                    backgroundColor: Color(0xFFF97316),
-                  ),
+                AppToast.warning(
+                  context,
+                  '7-Day Streak active! Keep learning to earn bonus rewards.',
                 );
               },
             ),
@@ -732,11 +721,9 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
           streakDays: 7,
           completedDays: 5,
           onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('7-Day Streak Active! Keep completing daily tasks.'),
-                backgroundColor: Color(0xFFF97316),
-              ),
+            AppToast.warning(
+              context,
+              '7-Day Streak Active! Keep completing daily tasks.',
             );
           },
         ),
@@ -755,11 +742,9 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
           subtitle: null,
           onViewAll: _openRewardsModal,
           onRewardTap: (rewardType) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('$rewardType available in Rewards Catalog!'),
-                backgroundColor: const Color(0xFFF43F5E),
-              ),
+            AppToast.info(
+              context,
+              '$rewardType available in Rewards Catalog!',
             );
           },
         ),

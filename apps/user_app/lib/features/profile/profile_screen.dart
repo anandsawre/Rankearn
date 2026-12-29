@@ -88,11 +88,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ) async {
     setState(() => _isUploadingAvatar = true);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Updating your profile photo...'),
-          duration: Duration(seconds: 2),
-        ),
+      AppToast.info(
+        context,
+        'Updating your profile photo...',
+        duration: const Duration(seconds: 2),
       );
     }
 
@@ -108,19 +107,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     switch (res) {
       case Success(data: final uploadRes):
         _handleProfileUpdate(uploadRes.profile);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile photo updated!'),
-            backgroundColor: Color(0xFF00B96B),
-          ),
-        );
+        AppToast.success(context, 'Profile photo updated!');
       case Failure(message: final msg):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg),
-            backgroundColor: Colors.red,
-          ),
-        );
+        AppToast.error(context, msg);
     }
   }
 
@@ -135,12 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final bytes = await files.first.xFile.readAsBytes();
       if (bytes.isEmpty) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not read selected image file.'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        AppToast.error(context, 'Could not read selected image file.');
         return;
       }
 
@@ -155,12 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isUploadingAvatar = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Upload failed: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppToast.error(context, 'Upload failed: $e');
     }
   }
 
@@ -181,22 +160,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (cropSpec == null || !mounted) return;
           await _uploadAdjustedAvatar(bytes, cropSpec);
         case Failure(message: final msg):
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(msg),
-              backgroundColor: Colors.red,
-            ),
-          );
+          AppToast.error(context, msg);
       }
     } catch (e) {
       if (!mounted) return;
       setState(() => _isUploadingAvatar = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not load current photo: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppToast.error(context, 'Could not load current photo: $e');
     }
   }
 
@@ -744,14 +713,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 );
                 _handleProfileUpdate(updated);
                 Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      '🎉 Congratulations! You are now a PRO Gold Member!',
-                    ),
-                    backgroundColor: Color(0xFFF59E0B),
-                    duration: Duration(seconds: 3),
-                  ),
+                AppToast.success(
+                  context,
+                  '🎉 Congratulations! You are now a PRO Gold Member!',
+                  duration: const Duration(seconds: 3),
                 );
               },
             ),

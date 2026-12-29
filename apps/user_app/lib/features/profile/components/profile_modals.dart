@@ -330,10 +330,9 @@ class ProfileModals {
                   color: AppGlossyColors.navyBody,
                 ),
                 onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Language switched to English (US)'),
-                    ),
+                  AppToast.info(
+                    context,
+                    'Language switched to English (US)',
                   );
                 },
               ),
@@ -452,13 +451,9 @@ class ProfileModals {
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: referralCode));
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Referral code $referralCode copied to clipboard!',
-                            ),
-                            backgroundColor: const Color(0xFF00B96B),
-                          ),
+                        AppToast.success(
+                          context,
+                          'Referral code $referralCode copied to clipboard!',
                         );
                       },
                     ),

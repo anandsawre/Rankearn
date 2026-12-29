@@ -197,11 +197,10 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _copiedUpi = false);
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('UPI ID copied to clipboard! Open your UPI app to pay.'),
-        duration: Duration(seconds: 2),
-      ),
+    AppToast.success(
+      context,
+      'UPI ID copied to clipboard! Open your UPI app to pay.',
+      duration: const Duration(seconds: 2),
     );
   }
 
@@ -233,12 +232,7 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
         setState(() => _currentStep = 3);
         widget.onTopUpSubmitted?.call();
       case Failure(message: final msg):
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFFDC2626),
-            content: Text(msg),
-          ),
-        );
+        AppToast.error(context, msg);
     }
   }
 
@@ -550,11 +544,7 @@ class _BuyCoinsModalState extends State<BuyCoinsModal> {
           child: InkWell(
             onTap: () {
               if (_payableAmount < 10) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Minimum deposit amount is ₹10.'),
-                  ),
-                );
+                AppToast.warning(context, 'Minimum deposit amount is ₹10.');
                 return;
               }
               setState(() => _currentStep = 2);

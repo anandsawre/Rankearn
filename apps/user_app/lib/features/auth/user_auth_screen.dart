@@ -281,11 +281,11 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
     if (widget.onAuthSuccess != null) {
       widget.onAuthSuccess!(profile);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Welcome, ${profile.name}! Authentication successful.'),
-          backgroundColor: const Color(0xFF00B96B),
-        ),
+      AppToast.show(
+        context,
+        'Welcome, ${profile.name}! Authentication successful.',
+        type: AppToastType.success,
+        headerHeight: 0,
       );
     }
   }
@@ -553,39 +553,33 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                                       if (email.isEmpty ||
                                           !email.contains('@') ||
                                           !email.contains('.')) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                              'Please enter a valid registered email address',
-                                            ),
-                                            backgroundColor: Color(0xFFDC2626),
-                                          ),
+                                        AppToast.show(
+                                          context,
+                                          'Please enter a valid registered email address',
+                                          type: AppToastType.error,
+                                          headerHeight: 0,
                                         );
                                         return;
                                       }
-                                      final messenger = ScaffoldMessenger.of(context);
                                       setSheetState(() => isSending = true);
                                       final res = await _authRepository
                                           .sendPasswordResetEmail(email);
                                       if (ctx.mounted) {
                                         Navigator.pop(ctx);
                                         if (res is Success) {
-                                          messenger.showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Password recovery instructions sent to your email!',
-                                              ),
-                                              backgroundColor: Color(0xFF00B96B),
-                                            ),
+                                          AppToast.show(
+                                            ctx,
+                                            'Password recovery instructions sent to your email!',
+                                            type: AppToastType.success,
+                                            headerHeight: 0,
                                           );
                                         } else {
                                           final err = (res as Failure).message;
-                                          messenger.showSnackBar(
-                                            SnackBar(
-                                              content: Text(err),
-                                              backgroundColor:
-                                                  const Color(0xFFDC2626),
-                                            ),
+                                          AppToast.show(
+                                            ctx,
+                                            err,
+                                            type: AppToastType.error,
+                                            headerHeight: 0,
                                           );
                                         }
                                       }
