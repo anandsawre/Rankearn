@@ -45,11 +45,26 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late UserProfile _currentProfile;
+  Map<String, dynamic> _userStats = {};
+
+  int get _realStreakDays => (_userStats['streakDays'] as num?)?.toInt() ?? 0;
+  int get _realCompletedDays =>
+      ((_userStats['testsAttempted'] as num?)?.toInt() ?? 0).clamp(0, 7);
 
   @override
   void initState() {
     super.initState();
     _currentProfile = widget.profile;
+    _loadUserStats();
+  }
+
+  Future<void> _loadUserStats() async {
+    try {
+      final stats = await TestsRepository().getUserStats(_currentProfile.id);
+      if (mounted) {
+        setState(() => _userStats = stats);
+      }
+    } catch (_) {}
   }
 
   @override
@@ -327,10 +342,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showStreakDetails() {
+    final days = _realStreakDays;
     AppBottomSheet.show(
       context: context,
       builder: (ctx) => AppBottomSheet(
-        title: '7 Days Active Streak!',
+        title: days > 0
+            ? '$days ${days == 1 ? 'Day' : 'Days'} Active Streak!'
+            : 'Start Your Streak Today!',
         subtitle: 'Practice consistently to unlock mega bonuses',
         leadingIcon: const GlossyIconPod(
           icon: Icons.local_fire_department_rounded,
@@ -360,7 +378,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Amazing dedication! Complete Saturday and Sunday quizzes to claim the Weekly 50-Coin Streak Bonus!',
+              days > 0
+                  ? 'Keep it going! Practice every day to build a 7-day streak and earn bonus coins.'
+                  : 'Complete today\'s quiz to start your daily learning streak and unlock bonus coins!',
               textAlign: TextAlign.center,
               style: AppTypography.bodyMedium.copyWith(
                 color: AppGlossyColors.navyBody,
@@ -1000,10 +1020,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // 3. Daily Streak Banner (Deep Navy + Flame + Weekday Indicators)
+                      // 3. Daily Streak Banner (Glossy Porcelain + Flame + Weekday Indicators)
                       ProfileStreakBanner(
-                        streakDays: 7,
-                        completedDays: 5,
+                        streakDays: _realStreakDays,
+                        completedDays: _realCompletedDays,
                         onTap: _showStreakDetails,
                       ),
                       const SizedBox(height: 16),
@@ -1119,10 +1139,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 3. Daily Streak Banner (Deep Navy + Flame + Weekday Indicators)
+              // 3. Daily Streak Banner (Glossy Porcelain + Flame + Weekday Indicators)
               ProfileStreakBanner(
-                streakDays: 7,
-                completedDays: 5,
+                streakDays: _realStreakDays,
+                completedDays: _realCompletedDays,
                 onTap: _showStreakDetails,
               ),
               const SizedBox(height: 16),

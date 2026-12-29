@@ -85,7 +85,7 @@ class ProfileShortcutsGrid extends StatelessWidget {
         title: 'My Wishlist',
         icon: Icons.favorite_rounded,
         gradient: const LinearGradient(
-          colors: [Color(0xFFF87171), Color(0xFFEF4444)],
+          colors: [Color(0xFFF472B6), Color(0xFFDB2777)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -96,16 +96,14 @@ class ProfileShortcutsGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (isDesktop && constraints.maxWidth >= 520) {
-          // Desktop: Single horizontal row of 6 items
+          // Desktop: Flush single horizontal row of 6 items (no outer inset)
           return Row(
-            children: items.map((item) {
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: _buildShortcutCard(item),
-                ),
-              );
-            }).toList(),
+            children: [
+              for (int i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: _ShortcutCard(item: items[i])),
+              ],
+            ],
           );
         }
 
@@ -114,21 +112,21 @@ class ProfileShortcutsGrid extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: _buildShortcutCard(items[0])),
+                Expanded(child: _ShortcutCard(item: items[0])),
                 const SizedBox(width: 10),
-                Expanded(child: _buildShortcutCard(items[1])),
+                Expanded(child: _ShortcutCard(item: items[1])),
                 const SizedBox(width: 10),
-                Expanded(child: _buildShortcutCard(items[2])),
+                Expanded(child: _ShortcutCard(item: items[2])),
               ],
             ),
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _buildShortcutCard(items[3])),
+                Expanded(child: _ShortcutCard(item: items[3])),
                 const SizedBox(width: 10),
-                Expanded(child: _buildShortcutCard(items[4])),
+                Expanded(child: _ShortcutCard(item: items[4])),
                 const SizedBox(width: 10),
-                Expanded(child: _buildShortcutCard(items[5])),
+                Expanded(child: _ShortcutCard(item: items[5])),
               ],
             ),
           ],
@@ -136,45 +134,162 @@ class ProfileShortcutsGrid extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget _buildShortcutCard(_ShortcutItem item) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: item.onTap,
-        borderRadius: BorderRadius.circular(18),
+class _ShortcutCard extends StatefulWidget {
+  final _ShortcutItem item;
+
+  const _ShortcutCard({required this.item});
+
+  @override
+  State<_ShortcutCard> createState() => _ShortcutCardState();
+}
+
+class _ShortcutCardState extends State<_ShortcutCard> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final accent = item.gradient.colors.last;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedScale(
+        scale: _hovered ? 1.03 : 1.0,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          decoration: AppGlossyDecorations.porcelainCard(
-            radius: 20,
-            accent: item.gradient.colors.last,
-            borderWidth: 1.8,
-            topAlpha: 22,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Glossy Squircle Icon
-              GlossyIconPod(
-                icon: item.icon,
-                gradient: item.gradient,
-                color: item.gradient.colors.last,
-                size: 48,
-                iconSize: 25,
-                radius: 15,
-                showShadow: true,
+          decoration: BoxDecoration(
+            gradient: AppGlossyGradients.tintedPorcelain(
+              accent,
+              topAlpha: _hovered ? 32 : 22,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: _hovered
+                  ? accent.withValues(alpha: 0.42)
+                  : Colors.white,
+              width: 1.8,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: _hovered ? 0.24 : 0.14),
+                blurRadius: _hovered ? 18 : 14,
+                offset: const Offset(0, 6),
               ),
-              const SizedBox(height: 10),
-
-              // Title Label
-              Text(
-                item.title,
-                style: AppTypography.labelLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+              const BoxShadow(
+                color: Color(0x101E293B),
+                blurRadius: 4,
+                offset: Offset(0, 2),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: item.onTap,
+                borderRadius: BorderRadius.circular(18),
+                hoverColor: accent.withValues(alpha: 0.04),
+                splashColor: accent.withValues(alpha: 0.12),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Glossy dome sheen across top half
+                    const Positioned.fill(
+                      child: GlossySheenOverlay(
+                        heightFraction: 0.48,
+                        opacity: 0.46,
+                      ),
+                    ),
+                    // Home-tab matched decorative background (halo + arc + watermark)
+                    Positioned(
+                      top: -20,
+                      right: -20,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 68,
+                          height: 68,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: accent.withAlpha(20),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: -30,
+                      right: -30,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 88,
+                          height: 88,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: accent.withAlpha(18),
+                              width: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: -4,
+                      bottom: -6,
+                      child: IgnorePointer(
+                        child: Transform.rotate(
+                          angle: -0.12,
+                          child: Icon(
+                            item.icon,
+                            size: 46,
+                            color: accent.withAlpha(20),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 8,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Glossy Squircle Icon
+                          GlossyIconPod(
+                            icon: item.icon,
+                            gradient: item.gradient,
+                            color: accent,
+                            size: 48,
+                            iconSize: 25,
+                            radius: 15,
+                            showShadow: true,
+                          ),
+                          const SizedBox(height: 10),
+
+                          // Title Label
+                          Text(
+                            item.title,
+                            style: AppTypography.labelLarge.copyWith(
+                              color: AppGlossyColors.navyHeading,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
