@@ -62,39 +62,49 @@ class _SendNotificationDialogState extends State<SendNotificationDialog> {
     final title = _titleCtrl.text.trim();
     final message = _messageCtrl.text.trim();
     final notifType = _channel == 'email' ? 'announcement' : 'info';
+    final channel = _channel == 'email' ? 'inapp' : 'push';
+    final repo = NotificationsRepository(client);
+    bool anyFcmSent = false;
 
     try {
       if (_targetAudience == 'selected' && widget.selectedUserIds.isNotEmpty) {
-        final rows = widget.selectedUserIds.asMap().entries.map((entry) {
-          return {
-            'id': 'notif_${now.millisecondsSinceEpoch}_${entry.key}',
-            'user_id': entry.value,
-            'title': title,
-            'message': message,
-            'type': notifType,
-            'target_segment': 'selected',
-            'created_at': now.toUtc().toIso8601String(),
-          };
-        }).toList();
-        await client.from('notifications').insert(rows);
+        for (var i = 0; i < widget.selectedUserIds.length; i++) {
+          final res = await repo.dispatchNotification(
+            id: 'notif_${now.millisecondsSinceEpoch}_$i',
+            userId: widget.selectedUserIds[i],
+            title: title,
+            message: message,
+            type: notifType,
+            channel: channel,
+            targetSegment: 'specific',
+          );
+          if (res.fcmDispatched) anyFcmSent = true;
+        }
       } else {
-        await client.from('notifications').insert({
-          'id': 'notif_${now.millisecondsSinceEpoch}',
-          'user_id': 'global',
-          'title': title,
-          'message': message,
-          'type': notifType,
-          'target_segment': _targetAudience,
-          'created_at': now.toUtc().toIso8601String(),
-        });
+        final res = await repo.dispatchNotification(
+          id: 'notif_${now.millisecondsSinceEpoch}',
+          userId: 'global',
+          title: title,
+          message: message,
+          type: notifType,
+          channel: channel,
+          targetSegment: _targetAudience,
+        );
+        anyFcmSent = res.fcmDispatched;
       }
 
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Notification saved & dispatched to Supabase!'),
-          backgroundColor: Color(0xFF10B981),
+        SnackBar(
+          content: Text(
+            channel == 'push'
+                ? (anyFcmSent
+                    ? 'Notification saved & pushed live via FCM!'
+                    : 'Notification saved in-app (FCM push not dispatched).')
+                : 'In-app notification saved & dispatched!',
+          ),
+          backgroundColor: const Color(0xFF10B981),
         ),
       );
     } catch (e) {

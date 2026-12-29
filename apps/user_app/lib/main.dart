@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -456,6 +457,18 @@ class _UserAppShellState extends State<UserAppShell> {
   final NotificationsRepository _notificationsRepo = NotificationsRepository();
   StreamSubscription<Map<String, dynamic>>? _notificationsSub;
   List<Map<String, dynamic>> _notificationsList = [];
+  final Set<String> _seenNotificationIds = <String>{};
+
+  bool _isNotificationReadByUser(Map<String, dynamic> n, String userId) {
+    final readBy = n['read_by'] is List ? (n['read_by'] as List) : const [];
+    if (userId.isNotEmpty && readBy.any((id) => id?.toString() == userId)) {
+      return true;
+    }
+    final rowUserId = n['user_id']?.toString() ?? 'global';
+    // Global broadcasts track read state per user via read_by only
+    if (rowUserId == 'global') return false;
+    return n['is_read'] == true;
+  }
 
   @override
   void dispose() {
@@ -466,9 +479,12 @@ class _UserAppShellState extends State<UserAppShell> {
 
   Future<void> _loadNotifications() async {
     try {
-      final list = await _notificationsRepo.fetchNotifications(limit: 25);
-      final prefs = await SharedPreferences.getInstance();
       final currentUserId = SupabaseConfig.clientSafe?.auth.currentUser?.id ?? _profile.id;
+      final list = await _notificationsRepo.fetchNotifications(
+        limit: 25,
+        userId: currentUserId,
+      );
+      final prefs = await SharedPreferences.getInstance();
       final clearedAtMillis = prefs.getInt('notifications_cleared_at_$currentUserId') ?? 0;
 
       final filteredList = list.where((n) {
@@ -483,14 +499,13 @@ class _UserAppShellState extends State<UserAppShell> {
       }).toList();
 
       if (mounted) {
-        final unreadCount = filteredList.where((n) {
-          final isRead = n['is_read'] == true;
-          final readBy = n['read_by'] is List ? (n['read_by'] as List) : [];
-          if (currentUserId.isNotEmpty && readBy.contains(currentUserId)) {
-            return false;
-          }
-          return !isRead;
-        }).length;
+        final unreadCount = filteredList
+            .where((n) => !_isNotificationReadByUser(n, currentUserId))
+            .length;
+        for (final n in filteredList) {
+          final id = n['id']?.toString();
+          if (id != null && id.isNotEmpty) _seenNotificationIds.add(id);
+        }
 
         setState(() {
           _notificationsList = filteredList;
@@ -517,19 +532,27 @@ class _UserAppShellState extends State<UserAppShell> {
   }
 
   void _subscribeRealtimeNotifications() {
+    final currentUserId = SupabaseConfig.clientSafe?.auth.currentUser?.id ?? _profile.id;
     _notificationsSub?.cancel();
-    _notificationsSub = _notificationsRepo.streamIncomingNotifications().listen((notif) {
-      if (!mounted) return;
-      _handleIncomingNotification(notif);
-    });
+    _notificationsSub = _notificationsRepo
+        .streamIncomingNotifications(userId: currentUserId)
+        .listen((notif) {
+          if (!mounted) return;
+          _handleIncomingNotification(notif);
+        });
 
     // Also connect PushNotificationService foreground & click listeners
     PushNotificationService.initialize(
       onForegroundNotification: (notif) {
         if (!mounted) return;
-        _handleIncomingNotification(notif);
+        _handleIncomingNotification(notif, fromFcmForeground: true);
       },
       onNotificationTap: (data) {
+        final notifId = data['notification_id']?.toString() ?? data['id']?.toString();
+        if (notifId != null && notifId.isNotEmpty) {
+          _notificationsRepo.markRead(notifId, userId: currentUserId);
+          _notificationsRepo.recordClick(notifId);
+        }
         final actionUrl = data['actionUrl']?.toString() ?? data['action_url']?.toString();
         if (actionUrl != null && actionUrl.isNotEmpty) {
           _handleNotificationUrl(actionUrl);
@@ -538,9 +561,20 @@ class _UserAppShellState extends State<UserAppShell> {
     );
   }
 
-  void _handleIncomingNotification(Map<String, dynamic> notif) {
+  void _handleIncomingNotification(
+    Map<String, dynamic> notif, {
+    bool fromFcmForeground = false,
+  }) {
+    final notifId = notif['id']?.toString().trim() ?? '';
+    // Deduplicate so Realtime INSERT + FCM onMessage never fire a double popup or unread count
+    if (notifId.isNotEmpty && !_seenNotificationIds.add(notifId)) {
+      return;
+    }
+
     setState(() {
-      _notificationsList.removeWhere((item) => item['id'] == notif['id']);
+      if (notifId.isNotEmpty) {
+        _notificationsList.removeWhere((item) => item['id'] == notifId);
+      }
       _notificationsList.insert(0, notif);
       _unreadNotifications++;
     });
@@ -550,8 +584,10 @@ class _UserAppShellState extends State<UserAppShell> {
     final actionUrl = notif['action_url']?.toString();
     final channel = (notif['channel'] ?? 'push').toString().toLowerCase();
 
-    // Trigger local system heads-up notification in Android notification bar
-    triggerBrowserNotification(title, message, actionUrl);
+    // Only fire browser desktop notification on Web (avoid duplicating native FCM heads-up)
+    if (kIsWeb && !fromFcmForeground) {
+      triggerBrowserNotification(title, message, actionUrl);
+    }
 
     // If notification has image or is an in-app popup, show rich pop-up dialog!
     final hasImage = notif['image_url'] != null && notif['image_url'].toString().trim().isNotEmpty;
@@ -560,7 +596,10 @@ class _UserAppShellState extends State<UserAppShell> {
         context: context,
         notification: notif,
         onAction: (url) {
-          _notificationsRepo.recordClick(notif['id']?.toString() ?? '');
+          if (notifId.isNotEmpty) {
+            _notificationsRepo.markRead(notifId, userId: _profile.id);
+            _notificationsRepo.recordClick(notifId);
+          }
           _handleNotificationUrl(url);
         },
       );
@@ -822,7 +861,7 @@ class _UserAppShellState extends State<UserAppShell> {
     }
   }
 
-  int _unreadNotifications = 2;
+  int _unreadNotifications = 0;
 
   Future<void> _startQuiz(
     TestModel test, [
@@ -1094,7 +1133,7 @@ class _UserAppShellState extends State<UserAppShell> {
                     final actionLabel = (rawActionLabel != null && rawActionLabel.isNotEmpty) ? rawActionLabel : 'View';
                     final imageUrl = n['image_url']?.toString();
                     final notifId = n['id']?.toString() ?? '';
-                    final isRead = n['is_read'] == true;
+                    final isRead = _isNotificationReadByUser(n, _profile.id);
                     final type = n['type']?.toString() ?? 'alert';
 
                     IconData icon = Icons.notifications_rounded;

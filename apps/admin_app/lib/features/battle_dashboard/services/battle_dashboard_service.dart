@@ -793,14 +793,17 @@ class BattleDashboardService extends ChangeNotifier {
     final safeSegment = _normalizeNotificationSegment(targetSegment);
     final id = 'notif_battle_${DateTime.now().millisecondsSinceEpoch}';
 
-    await client.from('notifications').insert({
-      'id': id,
-      'user_id': 'global',
-      'title': title,
-      'message': message,
-      'type': 'info',
-      'target_segment': safeSegment,
-    });
+    await NotificationsRepository(client).dispatchNotification(
+      id: id,
+      userId: 'global',
+      title: title,
+      message: message,
+      type: 'info',
+      channel: 'push',
+      targetSegment: safeSegment,
+      actionUrl: '/battle',
+      actionLabel: 'Open Battle',
+    );
 
     await _appendAuditLog(
       action: 'Broadcast Alert',

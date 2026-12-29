@@ -418,74 +418,49 @@ class _NotificationsTabState extends State<NotificationsTab> {
 
     final client = SupabaseConfig.clientSafe;
     bool fcmDispatched = false;
+    String? dispatchError;
 
-    if (client != null) {
+    if (client == null) {
+      dispatchError = 'Database connection is not initialized.';
+    } else {
       try {
-        await client.from('notifications').insert({
-          'id': newId,
-          'user_id': _targetAudience == 'specific' && _targetUserId != null ? _targetUserId : 'global',
-          'title': title,
-          'message': body,
-          'image_url': imageUrl,
-          'type': _notificationType,
-          'channel': _selectedChannel,
-          'target_segment': _targetAudience,
-          'action_url': actionUrl,
-          'action_label': actionLabel,
-          'is_read': false,
-          'status': isSched ? 'scheduled' : 'sent',
-          'scheduled_at': isSched ? scheduledTime!.toUtc().toIso8601String() : null,
-        });
-
-        // Trigger Google FCM v1 Edge Function strictly for PUSH channel
-        if (!isSched && _selectedChannel == 'push') {
-          try {
-            List<String> directTokens = [];
-            if (_targetAudience == 'specific' && _targetUserId != null) {
-              final tokenRes = await client
-                  .from('user_device_tokens')
-                  .select('token')
-                  .eq('user_id', _targetUserId!);
-              directTokens = (tokenRes as List)
-                  .map((r) => r['token']?.toString() ?? '')
-                  .where((t) => t.isNotEmpty)
-                  .toList();
-            }
-
-            final bodyPayload = {
-              'title': displayTitle,
-              'body': body,
-              'imageUrl': imageUrl,
-              'targetTopic': _targetAudience == 'all' ? 'all_users' : _targetAudience,
-              'targetSegment': _targetAudience,
-              'targetTokens': directTokens.isNotEmpty ? directTokens : null,
-              'actionUrl': actionUrl ?? '/tests',
-              'actionLabel': actionLabel ?? 'Open',
-              'notificationId': newId,
-              'data': {
-                'type': _notificationType,
-                'channel': _selectedChannel,
-                'action_label': actionLabel ?? '',
-              },
-            };
-
-            final funcRes = await client.functions.invoke(
-              'send-push',
-              body: bodyPayload,
-            );
-            if (funcRes.status == 200) {
-              fcmDispatched = true;
-            }
-          } catch (funcErr) {
-            debugPrint('FCM Edge Function dispatch notice: $funcErr');
-          }
-        }
+        final effectiveUserId =
+            _targetAudience == 'specific' && _targetUserId != null
+                ? _targetUserId!
+                : 'global';
+        final result = await NotificationsRepository(client).dispatchNotification(
+          id: newId,
+          userId: effectiveUserId,
+          title: title,
+          message: body,
+          imageUrl: imageUrl,
+          type: _notificationType,
+          channel: _selectedChannel,
+          targetSegment: _targetAudience,
+          actionUrl: actionUrl,
+          actionLabel: actionLabel,
+          isScheduled: isSched,
+          scheduledAt: scheduledTime,
+        );
+        fcmDispatched = result.fcmDispatched;
       } catch (err) {
-        debugPrint('Notification DB persist notice: $err');
+        dispatchError = err.toString();
+        debugPrint('Notification dispatch failed: $err');
       }
     }
 
     if (!mounted) return;
+    if (dispatchError != null) {
+      setState(() => _isDispatching = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to dispatch notification: $dispatchError'),
+          backgroundColor: const Color(0xFFEF4444),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _isDispatching = false;
       _history.insert(0, newItem);
@@ -502,7 +477,7 @@ class _NotificationsTabState extends State<NotificationsTab> {
                   ? '📱 In-App Notification dispatched to candidates in realtime!'
                   : fcmDispatched
                       ? '🚀 Push notification broadcast dispatched live via FCM HTTP v1!'
-                      : '🚀 Notification recorded & broadcast queued across $_selectedChannel channel!',
+                      : '⚠️ Saved in DB, but FCM push could not be dispatched (check secrets/tokens).',
         ),
       ),
     );

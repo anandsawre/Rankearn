@@ -38,22 +38,26 @@ class _SendWheelNotificationDialogState extends State<SendWheelNotificationDialo
 
     setState(() => _isSending = true);
     bool success = false;
+    bool fcmDispatched = false;
 
     final client = SupabaseConfig.clientSafe;
     if (client != null) {
       try {
-        await client.from('notifications').insert({
-          'id': 'notif-wheel-${DateTime.now().millisecondsSinceEpoch}',
-          'user_id': 'global',
-          'title': title,
-          'message': body,
-          'type': 'lucky_wheel',
-          'target_segment': _target,
-          'created_at': DateTime.now().toUtc().toIso8601String(),
-        });
+        final res = await NotificationsRepository(client).dispatchNotification(
+          id: 'notif-wheel-${DateTime.now().millisecondsSinceEpoch}',
+          userId: 'global',
+          title: title,
+          message: body,
+          type: 'lucky_wheel',
+          channel: 'push',
+          targetSegment: _target,
+          actionUrl: '/spin',
+          actionLabel: 'Spin Now',
+        );
         success = true;
+        fcmDispatched = res.fcmDispatched;
       } catch (e) {
-        debugPrint('Wheel notification insert error: $e');
+        debugPrint('Wheel notification dispatch error: $e');
       }
     }
 
@@ -63,7 +67,9 @@ class _SendWheelNotificationDialogState extends State<SendWheelNotificationDialo
       SnackBar(
         content: Text(
           success
-              ? 'Push notification broadcasted to $_target!'
+              ? (fcmDispatched
+                  ? 'Push notification broadcasted live to $_target!'
+                  : 'Notification saved in-app (FCM push not dispatched).')
               : 'Failed to send notification. Check database connection.',
         ),
         backgroundColor: success ? const Color(0xFF10B981) : const Color(0xFFEF4444),

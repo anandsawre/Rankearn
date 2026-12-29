@@ -1,13 +1,20 @@
 // Supabase Edge Function: send-push
 // Purpose: Server-side FCM HTTP v1 Notification Dispatch across topics or user device tokens.
-// Authenticated with Google OAuth 2.0 RS256 JWT using Firebase Service Account.
+// Security:
+//   - Firebase Admin SDK credentials MUST be supplied via Supabase Secrets
+//     (FIREBASE_SERVICE_ACCOUNT JSON or FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY).
+//     No private keys are ever hardcoded in source.
+//   - Caller MUST be either:
+//       (a) Internal cron/service caller matching CRON_SECRET or SUPABASE_SERVICE_ROLE_KEY, OR
+//       (b) Authenticated Supabase user with role 'admin' in public.user_roles.
+//   - Never overwrites an existing personal notification's user_id back to 'global'.
 
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 
 interface PushNotificationPayload {
@@ -16,32 +23,51 @@ interface PushNotificationPayload {
   title?: string;
   body?: string;
   imageUrl?: string;
+  userId?: string; // 'global' or specific auth.users UUID
   targetTopic?: string; // e.g. "all_users", "students", "teachers"
   targetTokens?: string[]; // Specific FCM device tokens
   targetSegment?: string;
   actionUrl?: string;
+  actionLabel?: string;
   notificationId?: string;
+  channel?: string;
   data?: Record<string, string>;
 }
 
-// Service Account credentials with environment overrides
-function getServiceAccount() {
+interface ServiceAccount {
+  project_id: string;
+  client_email: string;
+  private_key: string;
+}
+
+function getServiceAccount(): ServiceAccount {
   const envJson = Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
   if (envJson) {
-    try {
-      return JSON.parse(envJson);
-    } catch (_) {}
+    const parsed = JSON.parse(envJson);
+    if (!parsed.project_id || !parsed.client_email || !parsed.private_key) {
+      throw new Error("FIREBASE_SERVICE_ACCOUNT secret is missing required fields.");
+    }
+    return {
+      project_id: parsed.project_id,
+      client_email: parsed.client_email,
+      private_key: String(parsed.private_key).replace(/\\n/g, "\n"),
+    };
+  }
+
+  const projectId = Deno.env.get("FIREBASE_PROJECT_ID");
+  const clientEmail = Deno.env.get("FIREBASE_CLIENT_EMAIL");
+  const privateKey = Deno.env.get("FIREBASE_PRIVATE_KEY");
+
+  if (!projectId || !clientEmail || !privateKey) {
+    throw new Error(
+      "Missing Firebase Admin credentials. Set FIREBASE_SERVICE_ACCOUNT (or FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) in Supabase Function Secrets."
+    );
   }
 
   return {
-    type: "service_account",
-    project_id: Deno.env.get("FIREBASE_PROJECT_ID") || "rankearn",
-    private_key_id: Deno.env.get("FIREBASE_PRIVATE_KEY_ID") || "bda9efab18471b502b09f0e1c29920a6a421d6b6",
-    private_key: (
-      Deno.env.get("FIREBASE_PRIVATE_KEY") ||
-      "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCuRE8Weou7+Dcs\nW+cqCc2AJ5Yx+1FP6ISzoJJLdZwekPLkiP0tiuPcA9/8XHfrxDLSZSnavbom88gS\nv6hdf4GbMK2sv7AdPb3jYGGH5jw5bk+dbWsleqOlfXbmfVrENRGagYzelwHYVjaV\npW12/rI1Rzi+L+el0KD0dMN4HIe8zcmaQGx2YZShahFzRFiBA+/rYn0BuN9t/XI6\nY0S3V1kGP5g2bYhZQB25i5vW5inScxqjt/4Lj1yCaIU3UI7hUJeBkBHB5h/d/1le\n6ZAmygMqMKwHpqnm8Nj7ydGYwyqXSOnqgaezMLtzRp0JYjdv5Y+oD3Q6IjX1HRj3\nTQ9AkYNvAgMBAAECggEAVfLk2t5X+r5iX+N38Lji/PkJT9927CVvBbUFUmhQNpcg\n5OxXilW9Ki9TEoF8t/CNbE1uxi7bGAkWPYD/hhW0E5l/nvrv3owsEm/fyooYW+73\nH1rvBI4nFiD6OpXK5YiTBRQuKT5rL4rd4xKzGYRm2nYlG1A/PP3X1JmeKqhPniNE\nUnKdKRzDbBv0EC+s5IiEkL55zDGQ4SRYhAR9BSqEZvl+igLe97GFfc9cUMh5ptvx\nd3xe1oFWjmW5MzDejudNxn0/LhNS0Vv2JrtEzi+jirSzfgA1T84kCWAwkpIwCUQ0\nsCoMJzb6CpgJVaWRBofGKa6oPI0Bi5g0PAYy6dm8UQKBgQDeZGwtm43B8IBfrZ3g\nYQOu5jdVVWnUOaIEVy/jD2XTGAlXFsrvCmnWgIZYez3hZy2VOxU+y08uxO8qARQ6\nUwfY8ImtdWsRWMRs75UbJ6Kd62NiDhftXUGNxHSS2OmErBHNYn2RoLVqjXSTfymL\nAeKoY9pgqFjwFWAChhNnI6fz1wKBgQDImhTocPPlHz6EUVincBHLzydJI1AKhpTW\nJvTueC5mb7zDuq7Pzy+DFHRvmzOd8/ePuaSzZUiSzVn+/cv6dYLlYF0sqmympsHs\nwQ28DUWWwj/Jo/3cPeDXywZAOXTmcqV2Qzt8CG4cenCQ0Sd5SgYxULr5O8/ksrMB\nvMl8RGF6KQKBgBQI1/YD3XFrSSVVbrOYCczn0HRPjYkg6AecEyRRbsrlj3HZC88d\nEQvR6EhwUdLMiL644+EUT73W3/TYxAm9ESfqA30s5shZRtjJfJVFrNCtM/bRbjZk\nAFPVLutLvz3EgpYOGWHVKILA24+uFQAA23pwBGxQvjJiupN/oJ/aBndhAoGAHOXd\ndzK2X95lYihZzh0d4y9faHDW2f1TOZp5FFVp0cXs+oFNJ5CgNpDeySkhgXKgyiqj\nKFjB4KwGd+5V0SnWhnagVYvjhQpmy1VwRhPfX31yNPkT3ANp/Yw4xU3BomUHowbC\nbfbE7gNRbftDZXydccNAfCD6rOZ1VR2+JNGw/SkCgYADrJrm06s6p9QxR0MNGepq\no748pEYWiy5+OU8GhQQ37bQVgInh6FP40CmyeKTC7wyyuLx83ozW6zfDh8tyAfS1\ng/6jJCfza2sck+N6G3Rp7hjswz2mU4EvmSUu1tL95ukEJ8HFXTSAkJI9j1RNM6Pb\nZO9L+RFKCeXrYRO2+f9Irw==\n-----END PRIVATE KEY-----\n"
-    ).replace(/\\n/g, "\n"),
-    client_email: Deno.env.get("FIREBASE_CLIENT_EMAIL") || "firebase-adminsdk-fbsvc@rankearn.iam.gserviceaccount.com",
+    project_id: projectId,
+    client_email: clientEmail,
+    private_key: privateKey.replace(/\\n/g, "\n"),
   };
 }
 
@@ -64,8 +90,16 @@ function arrayBufferToBase64Url(buffer: ArrayBuffer): string {
     .replace(/=+$/, "");
 }
 
-// Generate Google OAuth2 Access Token using Web Crypto API
-async function getGoogleOAuth2Token(sa: ReturnType<typeof getServiceAccount>): Promise<string> {
+function timingSafeEqual(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) {
+    mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return mismatch === 0;
+}
+
+async function getGoogleOAuth2Token(sa: ServiceAccount): Promise<string> {
   const pem = sa.private_key
     .replace(/-----BEGIN PRIVATE KEY-----/g, "")
     .replace(/-----END PRIVATE KEY-----/g, "")
@@ -121,55 +155,88 @@ async function getGoogleOAuth2Token(sa: ReturnType<typeof getServiceAccount>): P
   return json.access_token;
 }
 
+async function authorizeCaller(
+  req: Request,
+  supabaseUrl: string,
+  supabaseAnonKey: string,
+  supabaseServiceKey: string
+): Promise<{ ok: boolean; reason?: string }> {
+  const authHeader = req.headers.get("Authorization") ?? req.headers.get("authorization") ?? "";
+  const bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
+  const cronSecretHeader = req.headers.get("x-cron-secret") ?? "";
+  const envCronSecret = Deno.env.get("CRON_SECRET") ?? "";
+
+  // 1. Internal service role key or shared cron secret
+  if (supabaseServiceKey && timingSafeEqual(bearerToken, supabaseServiceKey)) {
+    return { ok: true };
+  }
+  if (envCronSecret && timingSafeEqual(cronSecretHeader, envCronSecret)) {
+    return { ok: true };
+  }
+
+  // 2. Authenticated Supabase user with 'admin' role in public.user_roles
+  if (!bearerToken || !supabaseServiceKey) {
+    return { ok: false, reason: "Missing admin session token" };
+  }
+
+  const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+    global: { headers: { Authorization: `Bearer ${bearerToken}` } },
+  });
+  const { data: userData, error: userErr } = await userClient.auth.getUser();
+  if (userErr || !userData?.user) {
+    return { ok: false, reason: "Invalid session token" };
+  }
+
+  const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+  const { data: roleRow } = await adminClient
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userData.user.id)
+    .eq("role", "admin")
+    .maybeSingle();
+
+  if (!roleRow) {
+    return { ok: false, reason: "Admin role required" };
+  }
+
+  return { ok: true };
+}
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const authHeader = req.headers.get("Authorization") ?? req.headers.get("authorization") ?? "";
-    const apiKey = req.headers.get("apikey") ?? req.headers.get("x-api-key") ?? "";
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "https://jybjomgwmabouahvvcuo.supabase.co";
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp5YmpvbWd3bWFib3VhaHZ2Y3VvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ0MzIwNDksImV4cCI6MjA5MDAwODA0OX0.Bc8Bw-vGJ3gCrEzV-YsMEl-6PLFSAPBg1hEOM15lKX4";
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-    const isAppKey =
-      token.length > 20 ||
-      apiKey.length > 20;
-
-    let isAuthorized = Boolean(isAppKey);
-
-    if (!isAuthorized && token) {
-      try {
-        const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-          global: { headers: { Authorization: authHeader } },
-        });
-        const { data: { user } } = await userClient.auth.getUser();
-        if (user) {
-          isAuthorized = true;
-        }
-      } catch (_) {}
-    }
-
-    if (!isAuthorized) {
+    if (!supabaseUrl || !supabaseServiceKey) {
       return new Response(
-        JSON.stringify({ error: "Unauthorized: Valid API key or admin session required" }),
-        {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        JSON.stringify({ error: "Server Supabase configuration is incomplete." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey || supabaseAnonKey);
+    const authCheck = await authorizeCaller(
+      req,
+      supabaseUrl,
+      supabaseAnonKey,
+      supabaseServiceKey
+    );
+    if (!authCheck.ok) {
+      return new Response(
+        JSON.stringify({ error: `Unauthorized: ${authCheck.reason}` }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
     const payload: PushNotificationPayload = await req.json();
 
     // -------------------------------------------------------------
     // AUTOMATED SCHEDULED NOTIFICATIONS DISPATCHER
-    // Processes all due scheduled notifications even when apps are closed
     // -------------------------------------------------------------
     if (payload.action === "process_scheduled" || payload.mode === "process_scheduled") {
       const nowIso = new Date().toISOString();
@@ -187,89 +254,53 @@ serve(async (req: Request) => {
         });
       }
 
-      const processed: any[] = [];
+      const processed: Array<Record<string, unknown>> = [];
       const sa = getServiceAccount();
-      let accessToken = "";
-      try {
-        accessToken = await getGoogleOAuth2Token(sa);
-      } catch (authErr) {
-        console.warn("FCM OAuth token generation notice:", authErr);
-      }
+      const accessToken = await getGoogleOAuth2Token(sa);
+      const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
 
-      for (const item of (dueNotifications || [])) {
-        // 1. Mark as 'sent' and update timestamp to now (triggers Realtime in-app alerts on active devices)
+      for (const item of dueNotifications || []) {
         await adminClient
           .from("notifications")
-          .update({
-            status: "sent",
-            created_at: nowIso,
-          })
+          .update({ status: "sent", created_at: nowIso })
           .eq("id", item.id);
 
         let fcmStatus = "skipped_or_not_push";
 
-        // 2. If channel is 'push', dispatch Google FCM v1 notification to device tokens / topic
-        if (item.channel === "push" && accessToken) {
+        if (item.channel === "push") {
           try {
-            const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
-            const topicName = (item.target_segment || "all_users")
-              .toLowerCase()
-              .replace(/[^a-zA-Z0-9-_.~%]/g, "_");
-
             const notificationPayload = {
               title: item.title,
               body: item.message,
               ...(item.image_url ? { image: item.image_url } : {}),
             };
-
             const dataPayload = {
-              notification_id: item.id,
+              notification_id: String(item.id),
               action_url: item.action_url || "/tests",
               image_url: item.image_url || "",
               type: item.type || "alert",
               channel: item.channel,
               action_label: item.action_label || "Open",
             };
-
-            const fcmRes = await fetch(fcmEndpoint, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${accessToken}`,
-              },
-              body: JSON.stringify({
-                message: {
-                  topic: topicName === "all" ? "all_users" : topicName,
-                  notification: notificationPayload,
-                  data: dataPayload,
-                  android: {
-                    priority: "high",
-                    notification: {
-                      channel_id: "rankearn_broadcasts",
-                      sound: "default",
-                      default_vibrate_timings: true,
-                      ...(item.image_url ? { notification_priority: "PRIORITY_HIGH" } : {}),
-                    },
-                  },
-                  webpush: {
-                    headers: { Urgency: "high" },
-                    notification: {
-                      title: item.title,
-                      body: item.message,
-                      icon: "/icons/Icon-192.png",
-                      ...(item.image_url ? { image: item.image_url } : {}),
-                    },
-                    fcm_options: {
-                      link: item.action_url || "/tests",
-                    },
-                  },
-                },
-              }),
-            });
-
-            fcmStatus = fcmRes.status === 200 ? "dispatched" : `fcm_status_${fcmRes.status}`;
-          } catch (e: any) {
-            fcmStatus = `fcm_err_${e.message}`;
+            const targetConfig = await resolveTarget(
+              adminClient,
+              item.user_id,
+              item.target_segment,
+              undefined
+            );
+            const statuses = await sendFcmMessages(
+              fcmEndpoint,
+              accessToken,
+              targetConfig,
+              notificationPayload,
+              dataPayload,
+              item.image_url,
+              item.action_url || "/tests"
+            );
+            fcmStatus = statuses.some((s) => s.ok) ? "dispatched" : "failed";
+          } catch (e: unknown) {
+            const msg = e instanceof Error ? e.message : String(e);
+            fcmStatus = `fcm_err_${msg}`;
           }
         }
 
@@ -287,22 +318,25 @@ serve(async (req: Request) => {
           processedCount: processed.length,
           items: processed,
         }),
-        {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
+    // -------------------------------------------------------------
+    // DIRECT / BROADCAST PUSH DISPATCH
+    // -------------------------------------------------------------
     const {
       title,
       body,
       imageUrl,
+      userId,
       targetTopic,
       targetTokens,
       targetSegment,
       actionUrl,
+      actionLabel,
       notificationId,
+      channel = "push",
       data = {},
     } = payload;
 
@@ -316,147 +350,198 @@ serve(async (req: Request) => {
     const notifId = notificationId || `notif-${Date.now()}`;
     const segment = targetSegment || targetTopic || "all";
     const clickUrl = actionUrl || data.action_url || "/tests";
+    const label = actionLabel || data.action_label || "Open";
 
-    // 1. Persist or Upsert record in public.notifications
-    await adminClient.from("notifications").upsert(
-      {
+    // Preserve existing user_id when notificationId already exists in DB (never overwrite personal -> global!)
+    const { data: existing } = await adminClient
+      .from("notifications")
+      .select("id, user_id")
+      .eq("id", notifId)
+      .maybeSingle();
+
+    const effectiveUserId = existing?.user_id ?? (userId && userId.trim().length > 0 ? userId.trim() : "global");
+
+    if (!existing) {
+      await adminClient.from("notifications").insert({
         id: notifId,
-        user_id: "global",
+        user_id: effectiveUserId,
         title,
         message: body,
         type: data.type || "alert",
+        channel,
         target_segment: segment,
         action_url: clickUrl,
+        action_label: label,
         image_url: imageUrl || null,
         is_read: false,
-      },
-      { onConflict: "id" }
-    );
+        status: "sent",
+      });
+    }
 
-    // 2. Obtain Google OAuth2 Token for FCM v1 API
+    // Obtain Google OAuth2 Token for FCM v1 API
     const sa = getServiceAccount();
     const accessToken = await getGoogleOAuth2Token(sa);
-
     const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
-    const fcmResults: any[] = [];
 
-    // Notification and data payload for FCM v1
     const notificationPayload = {
       title,
       body,
       ...(imageUrl ? { image: imageUrl } : {}),
     };
 
-    const dataPayload = {
+    const dataPayload: Record<string, string> = {
       ...data,
       notification_id: notifId,
       action_url: clickUrl,
+      action_label: label,
       image_url: imageUrl || "",
       type: data.type || "alert",
+      channel,
     };
 
-    const androidConfig = {
-      priority: "high",
-      notification: {
-        channel_id: "rankearn_broadcasts",
-        sound: "default",
-        default_vibrate_timings: true,
-        ...(imageUrl ? { notification_priority: "PRIORITY_HIGH" } : {}),
-      },
-    };
+    const targetConfig = await resolveTarget(
+      adminClient,
+      effectiveUserId,
+      targetTopic || segment,
+      targetTokens
+    );
 
-    const webpushConfig = {
-      headers: {
-        Urgency: "high",
-      },
-      notification: {
-        title,
-        body,
-        icon: "/icons/Icon-192.png",
-        ...(imageUrl ? { image: imageUrl } : {}),
-      },
-      fcm_options: {
-        link: clickUrl,
-      },
-    };
+    const results = await sendFcmMessages(
+      fcmEndpoint,
+      accessToken,
+      targetConfig,
+      notificationPayload,
+      dataPayload,
+      imageUrl,
+      clickUrl
+    );
 
-    if (targetTokens && targetTokens.length > 0) {
-      // Direct token dispatch
-      for (const token of targetTokens) {
-        try {
-          const res = await fetch(fcmEndpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${accessToken}`,
-            },
-            body: JSON.stringify({
-              message: {
-                token,
-                notification: notificationPayload,
-                data: dataPayload,
-                android: androidConfig,
-                webpush: webpushConfig,
-              },
-            }),
-          });
-          const resJson = await res.json();
-          fcmResults.push({ token, status: res.status, result: resJson });
-        } catch (e: any) {
-          fcmResults.push({ token, error: e.message });
-        }
-      }
-    } else {
-      // Topic broadcast dispatch (defaults to all_users)
-      const topicName = (targetTopic || segment || "all_users")
-        .toLowerCase()
-        .replace(/[^a-zA-Z0-9-_.~%]/g, "_");
-
-      const fcmResponse = await fetch(fcmEndpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({
-          message: {
-            topic: topicName === "all" ? "all_users" : topicName,
-            notification: notificationPayload,
-            data: dataPayload,
-            android: androidConfig,
-            webpush: webpushConfig,
-          },
-        }),
-      });
-
-      const fcmJson = await fcmResponse.json();
-      fcmResults.push({ topic: topicName, status: fcmResponse.status, result: fcmJson });
-    }
-
-    const hasSuccess = fcmResults.some((r) => r.status === 200 || r.result?.name);
+    const hasSuccess = results.some((r) => r.ok);
 
     return new Response(
       JSON.stringify({
         success: true,
         notificationId: notifId,
         fcmDispatched: hasSuccess,
-        results: fcmResults,
+        results,
       }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Internal server error";
     return new Response(
-      JSON.stringify({
-        success: false,
-        error: err.message || "Internal server error",
-      }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
+      JSON.stringify({ success: false, error: message }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });
+
+async function resolveTarget(
+  adminClient: ReturnType<typeof createClient>,
+  userId: string | undefined,
+  segmentOrTopic: string | undefined,
+  explicitTokens: string[] | undefined
+): Promise<{ tokens?: string[]; topic?: string }> {
+  if (explicitTokens && explicitTokens.length > 0) {
+    return { tokens: explicitTokens.filter((t) => Boolean(t && t.trim())) };
+  }
+
+  // Personal notification: look up that specific user's registered FCM tokens
+  if (userId && userId !== "global") {
+    const { data: rows } = await adminClient
+      .from("user_device_tokens")
+      .select("token")
+      .eq("user_id", userId);
+    const tokens = (rows || [])
+      .map((r: { token?: string }) => r.token?.trim() || "")
+      .filter((t: string) => t.length > 0);
+    return { tokens };
+  }
+
+  const raw = (segmentOrTopic || "all_users")
+    .toLowerCase()
+    .replace(/[^a-zA-Z0-9-_.~%]/g, "_");
+  return { topic: raw === "all" ? "all_users" : raw };
+}
+
+async function sendFcmMessages(
+  fcmEndpoint: string,
+  accessToken: string,
+  target: { tokens?: string[]; topic?: string },
+  notificationPayload: Record<string, unknown>,
+  dataPayload: Record<string, string>,
+  imageUrl: string | undefined,
+  clickUrl: string
+): Promise<Array<{ ok: boolean; status?: number; target: string; error?: string }>> {
+  const androidConfig = {
+    priority: "high",
+    notification: {
+      channel_id: "rankearn_broadcasts",
+      sound: "default",
+      default_vibrate_timings: true,
+      ...(imageUrl ? { notification_priority: "PRIORITY_HIGH" } : {}),
+    },
+  };
+
+  const webpushConfig = {
+    headers: { Urgency: "high" },
+    notification: {
+      title: notificationPayload.title,
+      body: notificationPayload.body,
+      icon: "/icons/Icon-192.png",
+      ...(imageUrl ? { image: imageUrl } : {}),
+    },
+    fcm_options: { link: clickUrl },
+  };
+
+  if (target.tokens) {
+    if (target.tokens.length === 0) {
+      return [{ ok: false, target: "tokens:empty", error: "No registered device tokens" }];
+    }
+    const results: Array<{ ok: boolean; status?: number; target: string; error?: string }> = [];
+    for (const token of target.tokens) {
+      try {
+        const res = await fetch(fcmEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            message: {
+              token,
+              notification: notificationPayload,
+              data: dataPayload,
+              android: androidConfig,
+              webpush: webpushConfig,
+            },
+          }),
+        });
+        results.push({ ok: res.ok, status: res.status, target: token });
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        results.push({ ok: false, target: token, error: msg });
+      }
+    }
+    return results;
+  }
+
+  const topic = target.topic || "all_users";
+  const res = await fetch(fcmEndpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      message: {
+        topic,
+        notification: notificationPayload,
+        data: dataPayload,
+        android: androidConfig,
+        webpush: webpushConfig,
+      },
+    }),
+  });
+  return [{ ok: res.ok, status: res.status, target: `topic:${topic}` }];
+}
