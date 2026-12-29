@@ -143,7 +143,7 @@ class ProfileSettingsList extends StatelessWidget {
               iconColor: const Color(0xFF4F46E5),
               iconBg: const Color(0xFFEEF2FF),
               title: 'App Settings',
-              subtitle: 'Theme, language and other preferences',
+              subtitle: 'Language, sound & haptic preferences',
               onTap: onAppSettings,
             ),
             _buildDivider(),

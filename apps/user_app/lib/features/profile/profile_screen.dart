@@ -1253,7 +1253,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onHelpSupport: widget.onOpenSupport,
                     onInviteFriends: () => ProfileModals.showInviteFriends(
                       context: context,
-                      referralCode: _currentProfile.referralCode ?? 'RANK100',
+                      referralCode: _currentProfile.referralCode,
                     ),
                     onTermsConditions: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -1368,7 +1368,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onHelpSupport: widget.onOpenSupport,
                 onInviteFriends: () => ProfileModals.showInviteFriends(
                   context: context,
-                  referralCode: _currentProfile.referralCode ?? 'RANK100',
+                  referralCode: _currentProfile.referralCode,
                 ),
                 onTermsConditions: () => Navigator.of(context).push(
                   MaterialPageRoute(

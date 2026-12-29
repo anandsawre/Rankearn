@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 
@@ -319,79 +320,111 @@ class ProfileModals {
   }
 
   // ---------------------------------------------------------------------------
-  // 3. APP SETTINGS MODAL
+  // 3. APP SETTINGS MODAL (Persisted sound/haptics + honest language row)
   // ---------------------------------------------------------------------------
-  static void showAppSettings({required BuildContext context}) {
-    AppBottomSheet.show(
+  static Future<void> showAppSettings({required BuildContext context}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!context.mounted) return;
+    bool soundEnabled = prefs.getBool('app_pref_sound') ?? true;
+    bool hapticsEnabled = prefs.getBool('app_pref_haptics') ?? true;
+
+    await AppBottomSheet.show(
       context: context,
       builder: (ctx) {
-        return AppBottomSheet(
-          title: 'App Settings',
-          subtitle: 'Language, sound effects & haptic feedback',
-          leadingIcon: const GlossyIconPod(
-            icon: Icons.tune_rounded,
-            gradient: AppGlossyGradients.purple,
-            color: Color(0xFF4F46E5),
-            size: 40,
-            iconSize: 20,
-            radius: 12,
-          ),
-          glossy: true,
-          accentColor: const Color(0xFF4F46E5),
-          showCloseButton: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _glossyInfoTile(
-                icon: Icons.language_rounded,
-                color: const Color(0xFF2563EB),
-                title: 'Language',
-                subtitle: 'English (Default)',
-                trailing: const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppGlossyColors.navyBody,
-                ),
-                onTap: () {
-                  AppToast.info(
-                    context,
-                    'Language switched to English (US)',
-                  );
-                },
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return AppBottomSheet(
+              title: 'App Settings',
+              subtitle: 'Language, sound effects & haptic feedback',
+              leadingIcon: const GlossyIconPod(
+                icon: Icons.tune_rounded,
+                gradient: AppGlossyGradients.purple,
+                color: Color(0xFF4F46E5),
+                size: 40,
+                iconSize: 20,
+                radius: 12,
               ),
-              _glossyInfoTile(
-                icon: Icons.volume_up_rounded,
-                color: const Color(0xFF10B981),
-                title: 'Sound Effects & Audio',
-                subtitle: 'Quiz timers and battle victory sound',
-                trailing: const Icon(
-                  Icons.check_circle_rounded,
-                  color: Color(0xFF10B981),
-                ),
+              glossy: true,
+              accentColor: const Color(0xFF4F46E5),
+              showCloseButton: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _glossyInfoTile(
+                    icon: Icons.language_rounded,
+                    color: const Color(0xFF2563EB),
+                    title: 'Language',
+                    subtitle: 'English (Default)',
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFFBFDBFE)),
+                      ),
+                      child: const Text(
+                        'More soon',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1D4ED8),
+                        ),
+                      ),
+                    ),
+                    onTap: () {
+                      AppToast.info(
+                        context,
+                        'Currently available in English. More languages are coming soon!',
+                      );
+                    },
+                  ),
+                  _glossySwitchTile(
+                    icon: Icons.volume_up_rounded,
+                    color: const Color(0xFF10B981),
+                    title: 'Sound Effects & Audio',
+                    subtitle: 'Quiz timers and battle victory sound',
+                    value: soundEnabled,
+                    onChanged: (v) {
+                      setModalState(() => soundEnabled = v);
+                      prefs.setBool('app_pref_sound', v);
+                    },
+                  ),
+                  _glossySwitchTile(
+                    icon: Icons.vibration_rounded,
+                    color: const Color(0xFFF59E0B),
+                    title: 'Haptic Vibration',
+                    subtitle: 'Tactile feedback on correct/wrong answers',
+                    value: hapticsEnabled,
+                    onChanged: (v) {
+                      setModalState(() => hapticsEnabled = v);
+                      prefs.setBool('app_pref_haptics', v);
+                    },
+                  ),
+                ],
               ),
-              _glossyInfoTile(
-                icon: Icons.vibration_rounded,
-                color: const Color(0xFFF59E0B),
-                title: 'Haptic Vibration',
-                subtitle: 'Tactile feedback on correct/wrong answers',
-                trailing: const Icon(
-                  Icons.check_circle_rounded,
-                  color: Color(0xFF10B981),
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
   // ---------------------------------------------------------------------------
-  // 4. INVITE FRIENDS / REFERRAL MODAL
+  // 4. INVITE FRIENDS / REFERRAL MODAL (Real code + Native OS Share Sheet)
   // ---------------------------------------------------------------------------
   static void showInviteFriends({
     required BuildContext context,
-    required String referralCode,
+    String? referralCode,
   }) {
+    final cleanCode = referralCode?.trim() ?? '';
+    final hasCode = cleanCode.isNotEmpty;
+    const inviteUrl = 'https://rankearn.web.app';
+    final fullMessage =
+        'Join me on Rankearn to practice mock tests, play 1v1 quiz battles, and win rewards! Use my referral code $cleanCode to earn 100 bonus coins: $inviteUrl';
+
     AppBottomSheet.show(
       context: context,
       builder: (ctx) {
@@ -423,65 +456,101 @@ class ProfileModals {
               ),
               const SizedBox(height: 12),
               Text(
-                'Share your unique referral code with friends and earn bonus coins together!',
+                hasCode
+                    ? 'Share your unique referral code with friends and earn bonus coins together!'
+                    : 'Your personal referral code is being generated. Please refresh your profile in a moment.',
                 style: AppTypography.supporting.copyWith(
                   color: AppGlossyColors.navyBody,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: AppGlossyDecorations.porcelainCard(
-                  radius: 16,
-                  accent: const Color(0xFF10B981),
-                  borderWidth: 1.6,
-                  topAlpha: 22,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'YOUR REFERRAL CODE',
-                          style: AppTypography.microTag.copyWith(
-                            color: const Color(0xFF047857),
-                            fontWeight: FontWeight.w800,
+              if (hasCode) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 16,
+                    accent: const Color(0xFF10B981),
+                    borderWidth: 1.6,
+                    topAlpha: 22,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'YOUR REFERRAL CODE',
+                            style: AppTypography.microTag.copyWith(
+                              color: const Color(0xFF047857),
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          referralCode,
-                          style: AppTypography.metricValue.copyWith(
-                            letterSpacing: 1.5,
-                            color: AppGlossyColors.navyHeading,
+                          const SizedBox(height: 2),
+                          Text(
+                            cleanCode,
+                            style: AppTypography.metricValue.copyWith(
+                              letterSpacing: 1.5,
+                              color: AppGlossyColors.navyHeading,
+                            ),
                           ),
+                        ],
+                      ),
+                      _glossyCtaButton(
+                        label: 'Copy',
+                        icon: Icons.copy_rounded,
+                        gradient: AppGlossyGradients.emerald,
+                        glowColor: const Color(0xFF19960B),
+                        compact: true,
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: cleanCode));
+                          Navigator.pop(ctx);
+                          AppToast.success(
+                            context,
+                            'Referral code $cleanCode copied to clipboard!',
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Native OS / Browser Share Sheet (lists installed apps on Mobile & Desktop)
+                _glossyCtaButton(
+                  label: 'Share Invite',
+                  icon: Icons.share_rounded,
+                  gradient: AppGlossyGradients.blue,
+                  glowColor: const Color(0xFF2563EB),
+                  onTap: () async {
+                    try {
+                      final box = ctx.findRenderObject() as RenderBox?;
+                      final origin = (box != null && box.hasSize)
+                          ? box.localToGlobal(Offset.zero) & box.size
+                          : null;
+                      await SharePlus.instance.share(
+                        ShareParams(
+                          text: fullMessage,
+                          subject: 'Join me on Rankearn & Earn 100 Bonus Coins!',
+                          sharePositionOrigin: origin,
                         ),
-                      ],
-                    ),
-                    _glossyCtaButton(
-                      label: 'Copy',
-                      icon: Icons.copy_rounded,
-                      gradient: AppGlossyGradients.emerald,
-                      glowColor: const Color(0xFF19960B),
-                      compact: true,
-                      onTap: () {
-                        Clipboard.setData(ClipboardData(text: referralCode));
-                        Navigator.pop(ctx);
-                        AppToast.success(
+                      );
+                    } catch (_) {
+                      await Clipboard.setData(ClipboardData(text: fullMessage));
+                      if (context.mounted) {
+                        AppToast.info(
                           context,
-                          'Referral code $referralCode copied to clipboard!',
+                          'Invite message copied! Paste it in WhatsApp, Telegram or any app.',
                         );
-                      },
-                    ),
-                  ],
+                      }
+                    }
+                  },
                 ),
-              ),
+              ],
             ],
           ),
         );
@@ -775,26 +844,30 @@ class ProfileModals {
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: compact ? 16 : 20,
-                    vertical: compact ? 10 : 13,
+                    horizontal: compact ? 10 : 20,
+                    vertical: compact ? 10 : 12,
                   ),
-                  child: Row(
-                    mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (icon != null) ...[
-                        Icon(icon, size: 16, color: Colors.white),
-                        const SizedBox(width: 6),
-                      ],
-                      Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: compact ? 13 : 14.5,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (icon != null) ...[
+                          Icon(icon, size: compact ? 15 : 17, color: Colors.white),
+                          const SizedBox(width: 6),
+                        ],
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: compact ? 12.5 : 14,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            height: 1.15,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
