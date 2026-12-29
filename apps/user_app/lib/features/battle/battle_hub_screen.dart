@@ -188,31 +188,65 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
       builder: (ctx) => AppBottomSheet(
         title: title,
         subtitle: subject,
-        leadingIcon: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.brandPrimary.withValues(alpha: 0.12),
-            borderRadius: AppRadii.borderMd,
-            border: Border.all(
-              color: AppColors.brandPrimary.withValues(alpha: 0.25),
-            ),
-          ),
-          child: const Icon(
-            Icons.groups_rounded,
-            color: AppColors.brandPrimary,
-            size: 20,
-          ),
+        leadingIcon: const GlossyIconPod(
+          icon: Icons.groups_rounded,
+          gradient: AppGlossyGradients.emerald,
+          color: Color(0xFF10B981),
+          size: 40,
+          iconSize: 21,
+          radius: 12,
         ),
         showCloseButton: false,
         bottomAction: Row(
           children: [
             Expanded(
-              child: AppButton(
-                label: 'Cancel',
-                variant: AppButtonVariant.outlined,
-                fullWidth: true,
-                borderRadius: AppRadii.borderMd,
-                onPressed: () => Navigator.pop(ctx),
+              child: Container(
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: AppGlossyGradients.porcelainSurface,
+                  borderRadius: AppRadii.borderMd,
+                  border: Border.all(
+                    color: const Color(0xFFD5DFEF),
+                    width: 1.4,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x141E293B),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: AppRadii.borderMd,
+                  child: InkWell(
+                    onTap: () => Navigator.pop(ctx),
+                    borderRadius: AppRadii.borderMd,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(11),
+                      child: const Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Positioned.fill(
+                            child: GlossySheenOverlay(
+                              heightFraction: 0.48,
+                              opacity: 0.55,
+                            ),
+                          ),
+                          Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: AppGlossyColors.navyHeading,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -224,6 +258,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                       variant: AppButtonVariant.primary,
                       fullWidth: true,
                       glossy: true,
+                      height: 46,
                       borderRadius: AppRadii.borderMd,
                       onPressed: () {
                         Navigator.pop(ctx);
@@ -252,6 +287,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
                       variant: AppButtonVariant.primary,
                       fullWidth: true,
                       glossy: true,
+                      height: 46,
                       backgroundColor: const Color(0xFF10B981),
                       foregroundColor: Colors.white,
                       borderRadius: AppRadii.borderMd,
@@ -293,82 +329,123 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
             ),
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.adminNeutralLight,
-                borderRadius: AppRadii.borderLg,
-                border: Border.all(color: AppColors.bottomSheetBorder),
+              decoration: AppGlossyDecorations.porcelainCard(
+                radius: 18,
+                accent: const Color(0xFF10B981),
+                borderWidth: 1.6,
+                topAlpha: 16,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'How Live Multiplayer Works',
-                    style: AppTypography.labelLarge.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: GlossySheenOverlay(
+                        heightFraction: 0.36,
+                        opacity: 0.36,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  _buildArenaRuleRow(
-                    Icons.hourglass_top_rounded,
-                    '45s waiting lobby: starts when $minPlayers+ players join, else 100% instant refund.',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildArenaRuleRow(
-                    Icons.bolt_rounded,
-                    'Live Speed Scoring: faster correct answers earn more points (15 + seconds left).',
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Prize Distribution (${100 - commissionPercent}% of total entries)',
-                    style: AppTypography.labelMedium.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                    Padding(
+                      padding: const EdgeInsets.all(15),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'How Live Multiplayer Works',
+                            style: AppTypography.labelLarge.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: AppGlossyColors.navyHeading,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          _buildArenaRuleRow(
+                            Icons.hourglass_top_rounded,
+                            '45s waiting lobby: starts when $minPlayers+ players join, else 100% instant refund.',
+                            accent: const Color(0xFF0EA5E9),
+                          ),
+                          const SizedBox(height: 9),
+                          _buildArenaRuleRow(
+                            Icons.bolt_rounded,
+                            'Live Speed Scoring: faster correct answers earn more points (15 + seconds left).',
+                            accent: const Color(0xFFF59E0B),
+                          ),
+                          const SizedBox(height: 13),
+                          Text(
+                            'Prize Distribution (${100 - commissionPercent}% of total entries)',
+                            style: AppTypography.labelMedium.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: AppGlossyColors.navyHeading,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _buildArenaRuleRow(
+                            Icons.looks_one_rounded,
+                            'Rank #1: 25% • Rank #2: 15% • Rank #3: 10% of prize pool.',
+                            accent: const Color(0xFF10B981),
+                          ),
+                          const SizedBox(height: 8),
+                          _buildArenaRuleRow(
+                            Icons.groups_rounded,
+                            'Ranks #4 – #20: remaining 50% shared equally (up to Top 20 winners; Top 3 in small lobbies).',
+                            accent: const Color(0xFF8B5CF6),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  _buildArenaRuleRow(
-                    Icons.looks_one_rounded,
-                    'Rank #1: 25% • Rank #2: 15% • Rank #3: 10% of prize pool.',
-                  ),
-                  const SizedBox(height: 4),
-                  _buildArenaRuleRow(
-                    Icons.groups_rounded,
-                    'Ranks #4 – #20: remaining 50% shared equally (up to Top 20 winners; Top 3 in small lobbies).',
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             if (!hasEnoughCoins) ...[
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
-                  borderRadius: AppRadii.borderMd,
-                  border: Border.all(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
-                  ),
+                decoration: AppGlossyDecorations.porcelainCard(
+                  radius: 14,
+                  accent: const Color(0xFFF59E0B),
+                  borderWidth: 1.5,
+                  topAlpha: 28,
                 ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.info_outline_rounded,
-                      color: Color(0xFFD97706),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Need $fee coins to join (Balance: ${widget.userCoins} coins).',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: const Color(0xFF92400E),
-                          fontWeight: FontWeight.w600,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: GlossySheenOverlay(
+                          heightFraction: 0.48,
+                          opacity: 0.40,
                         ),
                       ),
-                    ),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            const GlossyIconPod(
+                              icon: Icons.info_outline_rounded,
+                              gradient: AppGlossyGradients.amber,
+                              color: Color(0xFFD97706),
+                              size: 24,
+                              iconSize: 14,
+                              circle: true,
+                              showShadow: false,
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Text(
+                                'Need $fee coins to join (Balance: ${widget.userCoins} coins).',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: const Color(0xFF92400E),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -386,50 +463,95 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
   }) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.08),
-          borderRadius: AppRadii.borderMd,
-          border: Border.all(color: accent.withValues(alpha: 0.2)),
+        decoration: AppGlossyDecorations.porcelainCard(
+          radius: 16,
+          accent: accent,
+          borderWidth: 1.6,
+          topAlpha: 26,
         ),
-        child: Column(
-          children: [
-            Icon(icon, size: 18, color: accent),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.labelLarge.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const Positioned.fill(
+                child: GlossySheenOverlay(
+                  heightFraction: 0.44,
+                  opacity: 0.40,
+                ),
               ),
-            ),
-            Text(
-              label,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 11,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GlossyIconPod(
+                      icon: icon,
+                      gradient: AppGlossyGradients.glossyFromColor(accent),
+                      color: accent,
+                      size: 30,
+                      iconSize: 16,
+                      circle: true,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelLarge.copyWith(
+                        fontWeight: FontWeight.w900,
+                        color: AppGlossyColors.navyHeading,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppGlossyColors.navyBody,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildArenaRuleRow(IconData icon, String text) {
+  Widget _buildArenaRuleRow(
+    IconData icon,
+    String text, {
+    Color accent = const Color(0xFF10B981),
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.brandPrimary),
-        const SizedBox(width: 8),
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: GlossyIconPod(
+            icon: icon,
+            gradient: AppGlossyGradients.glossyFromColor(accent),
+            color: accent,
+            size: 22,
+            iconSize: 12.5,
+            radius: 7,
+            showShadow: false,
+          ),
+        ),
+        const SizedBox(width: 9),
         Expanded(
           child: Text(
             text,
             style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.35,
+              color: AppGlossyColors.navyBody,
+              fontWeight: FontWeight.w600,
+              height: 1.38,
             ),
           ),
         ),
