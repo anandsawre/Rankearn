@@ -196,6 +196,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             child: LeaderboardSidebar(
               currentUser: currentUser,
               currentUserPhotoUrl: widget.profile.profilePhotoUrl,
+              currentUserExam: widget.profile.examPreparingFor,
               topWeekly: topWeekly,
               selectedScope: _selectedScope,
               selectedPeriod: _selectedPeriod,
@@ -289,6 +290,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   PersonalRankSummary(
                     userEntry: currentUser,
                     profilePhotoUrl: widget.profile.profilePhotoUrl,
+                    examLabel: widget.profile.examPreparingFor,
                     onTap: widget.onOpenProfile,
                   ),
                   const SizedBox(height: AppSpacing.xxl),

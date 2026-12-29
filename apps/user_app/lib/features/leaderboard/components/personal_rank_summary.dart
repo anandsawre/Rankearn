@@ -10,12 +10,14 @@ import '../models/leaderboard_model.dart';
 class PersonalRankSummary extends StatelessWidget {
   final LeaderboardUserEntry userEntry;
   final String? profilePhotoUrl;
+  final String? examLabel;
   final VoidCallback? onTap;
 
   const PersonalRankSummary({
     super.key,
     required this.userEntry,
     this.profilePhotoUrl,
+    this.examLabel,
     this.onTap,
   });
 
@@ -302,28 +304,30 @@ class PersonalRankSummary extends StatelessWidget {
         alignment: Alignment.topLeft,
         clipBehavior: Clip.none,
         children: [
-          // 1. Laurels + gold/white bezel + optional fallback smiley
+          // 1. Laurels + white outer rim (+ static gold bezel only for non-PRO)
           CustomPaint(
             size: Size(w, h),
             painter: _CrownedLaurelAvatarPainter(
               rankText: '#$rank',
               drawSmiley: !hasPhoto,
               drawOverlays: false,
+              drawGoldBezel: !userEntry.isPro,
             ),
           ),
 
-          // 2. Real uploaded profile picture clipped inside the golden bezel
-          //    (with rotating golden ring for active PRO members)
-          if (hasPhoto)
+          // 2. Real uploaded profile picture clipped inside the exact bezel
+          //    (replaces static gold bezel with rotating golden ProAvatarRing for PRO)
+          if (hasPhoto && userEntry.isPro)
             Positioned(
-              left: (110.0 - 62.0) * ps - (userEntry.isPro ? 3.5 : 0.0),
-              top: (126.0 - 62.0) * ps - (userEntry.isPro ? 3.5 : 0.0),
-              width: innerDiameter * ps + (userEntry.isPro ? 7.0 : 0.0),
-              height: innerDiameter * ps + (userEntry.isPro ? 7.0 : 0.0),
+              left: (110.0 - 70.0) * ps,
+              top: (126.0 - 70.0) * ps,
+              width: 140.0 * ps,
+              height: 140.0 * ps,
               child: ProAvatarRing(
-                isPro: userEntry.isPro,
-                ringWidth: 2.8,
-                innerGap: 0.7,
+                isPro: true,
+                ringWidth: 7.0 * ps,
+                innerGap: 0.6 * ps,
+                showGlow: false,
                 child: ClipOval(
                   child: Image.network(
                     photoUrl,
@@ -331,6 +335,22 @@ class PersonalRankSummary extends StatelessWidget {
                     errorBuilder: (_, _, _) => CustomPaint(
                       painter: _SmileyFallbackPainter(),
                     ),
+                  ),
+                ),
+              ),
+            )
+          else if (hasPhoto)
+            Positioned(
+              left: (110.0 - 62.0) * ps,
+              top: (126.0 - 62.0) * ps,
+              width: innerDiameter * ps,
+              height: innerDiameter * ps,
+              child: ClipOval(
+                child: Image.network(
+                  photoUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => CustomPaint(
+                    painter: _SmileyFallbackPainter(),
                   ),
                 ),
               ),
@@ -541,139 +561,150 @@ class PersonalRankSummary extends StatelessWidget {
             ],
           ],
         ),
-        // Real Tier Badge + Level + Optional State Chips (fills empty space cleanly)
-        SizedBox(height: compact ? 6 : 7),
-        Wrap(
-          spacing: 6,
-          runSpacing: 5,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            // Badge Tier Pill (Legend / Master / Expert / Pro / Advanced)
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: compact ? 7.5 : 8.5,
-                vertical: compact ? 2.5 : 3,
-              ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.white,
-                    userEntry.badgeBgColor,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: userEntry.badgeColor.withValues(alpha: 0.32),
-                  width: 1.0,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: userEntry.badgeColor.withValues(alpha: 0.14),
-                    blurRadius: 5,
-                    offset: const Offset(0, 1.5),
-                  ),
-                ],
-              ),
-              child: Row(
+        // Real Tier Badge + Level + Optional State + Exam Goal (aligned 2-column grid)
+        SizedBox(height: compact ? 12 : 14),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final gapY = compact ? 5.0 : 6.0;
+            final hasLevel = userEntry.level > 0;
+            final hasState = userEntry.state.isNotEmpty;
+            final cleanExam = examLabel?.trim() ?? '';
+            final hasExam = cleanExam.isNotEmpty;
+
+            Widget podItem({
+              required IconData icon,
+              required Gradient gradient,
+              required Color color,
+              required String label,
+              required Color textColor,
+              FontWeight fontWeight = FontWeight.w700,
+              double? iconSize,
+            }) {
+              return Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    userEntry.badgeIcon,
-                    size: compact ? 11.5 : 12.5,
-                    color: userEntry.badgeColor,
+                  Container(
+                    padding: const EdgeInsets.all(1.4),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: color.withValues(alpha: 0.24),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: GlossyIconPod(
+                      icon: icon,
+                      gradient: gradient,
+                      color: color,
+                      size: compact ? 19 : 21,
+                      iconSize: iconSize ?? (compact ? 11 : 12),
+                      circle: true,
+                      showShadow: false,
+                    ),
                   ),
-                  const SizedBox(width: 3.5),
-                  Text(
-                    userEntry.badgeLabel,
-                    style: TextStyle(
-                      fontSize: compact ? 10.5 : 11,
-                      fontWeight: FontWeight.w800,
-                      color: userEntry.badgeColor,
-                      height: 1.05,
+                  const SizedBox(width: 5.5),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: compact ? 11.5 : 12.5,
+                        fontWeight: fontWeight,
+                        color: textColor,
+                        height: 1.05,
+                      ),
                     ),
                   ),
                 ],
+              );
+            }
+
+            final tierItem = podItem(
+              icon: userEntry.badgeIcon,
+              gradient: AppGlossyGradients.glossyFromColor(
+                userEntry.badgeColor,
               ),
-            ),
-            // Level Pill
-            if (userEntry.level > 0)
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 7.5 : 8.5,
-                  vertical: compact ? 2.5 : 3,
-                ),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFFFFFFF), Color(0xFFEEF2FF)],
+              color: userEntry.badgeColor,
+              label: userEntry.badgeLabel,
+              textColor: userEntry.badgeColor,
+              fontWeight: FontWeight.w800,
+            );
+            final levelItem = hasLevel
+                ? podItem(
+                    icon: Icons.bolt_rounded,
+                    gradient: AppGlossyGradients.purple,
+                    color: const Color(0xFF4F46E5),
+                    label: 'Lv. ${userEntry.level}',
+                    textColor: const Color(0xFF3730A3),
+                    fontWeight: FontWeight.w800,
+                    iconSize: compact ? 11.5 : 12.5,
+                  )
+                : null;
+            final stateItem = hasState
+                ? podItem(
+                    icon: Icons.location_on_rounded,
+                    gradient: AppGlossyGradients.blue,
+                    color: const Color(0xFF2563EB),
+                    label: userEntry.state,
+                    textColor: AppGlossyColors.navyHeading.withValues(
+                      alpha: 0.85,
+                    ),
+                  )
+                : null;
+            final examItem = hasExam
+                ? podItem(
+                    icon: Icons.school_rounded,
+                    gradient: AppGlossyGradients.emerald,
+                    color: const Color(0xFF059669),
+                    label: cleanExam,
+                    textColor: AppGlossyColors.navyHeading.withValues(
+                      alpha: 0.85,
+                    ),
+                  )
+                : null;
+
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * 0.48,
                   ),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: const Color(0xFF4F46E5).withValues(alpha: 0.25),
-                    width: 1.0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      tierItem,
+                      if (examItem != null) ...[
+                        SizedBox(height: gapY),
+                        examItem,
+                      ],
+                    ],
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.bolt_rounded,
-                      size: compact ? 11.5 : 12.5,
-                      color: const Color(0xFF4F46E5),
+                if (levelItem != null || stateItem != null) ...[
+                  SizedBox(width: compact ? 10 : 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ?levelItem,
+                        if (levelItem != null && stateItem != null)
+                          SizedBox(height: gapY),
+                        ?stateItem,
+                      ],
                     ),
-                    const SizedBox(width: 2),
-                    Text(
-                      'Lv. ${userEntry.level}',
-                      style: TextStyle(
-                        fontSize: compact ? 10.5 : 11,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF3730A3),
-                        height: 1.05,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            // Location Pin + State (only shown when real state is set)
-            if (userEntry.state.isNotEmpty)
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: compact ? 7 : 8,
-                  vertical: compact ? 2.5 : 3,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: const Color(0xFFD8D0EC),
-                    width: 0.9,
                   ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.location_on_rounded,
-                      size: compact ? 11.5 : 12.5,
-                      color: const Color(0xFF64748B),
-                    ),
-                    const SizedBox(width: 2),
-                    Text(
-                      userEntry.state,
-                      style: TextStyle(
-                        fontSize: compact ? 10.5 : 11,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF475569),
-                        height: 1.05,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+                ],
+              ],
+            );
+          },
         ),
       ],
     );
@@ -1059,12 +1090,14 @@ class _CrownedLaurelAvatarPainter extends CustomPainter {
   final bool drawBase;
   final bool drawSmiley;
   final bool drawOverlays;
+  final bool drawGoldBezel;
 
   const _CrownedLaurelAvatarPainter({
     required this.rankText,
     this.drawBase = true,
     this.drawSmiley = true,
     this.drawOverlays = true,
+    this.drawGoldBezel = true,
   });
 
   @override
@@ -1090,21 +1123,25 @@ class _CrownedLaurelAvatarPainter extends CustomPainter {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
       );
       canvas.drawCircle(const Offset(cx, cy), 74, Paint()..color = Colors.white);
-      canvas.drawCircle(
-        const Offset(cx, cy),
-        70,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFF6A8),
-              Color(0xFFFFCC1A),
-              Color(0xFFFFE878),
-              Color(0xFFC97000),
-            ],
-          ).createShader(Rect.fromCircle(center: const Offset(cx, cy), radius: 70)),
-      );
+      if (drawGoldBezel) {
+        canvas.drawCircle(
+          const Offset(cx, cy),
+          70,
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFFFF6A8),
+                Color(0xFFFFCC1A),
+                Color(0xFFFFE878),
+                Color(0xFFC97000),
+              ],
+            ).createShader(
+              Rect.fromCircle(center: const Offset(cx, cy), radius: 70),
+            ),
+        );
+      }
       canvas.drawCircle(const Offset(cx, cy), 63, Paint()..color = Colors.white);
     }
 
@@ -1300,5 +1337,6 @@ class _CrownedLaurelAvatarPainter extends CustomPainter {
       oldDelegate.rankText != rankText ||
       oldDelegate.drawBase != drawBase ||
       oldDelegate.drawSmiley != drawSmiley ||
-      oldDelegate.drawOverlays != drawOverlays;
+      oldDelegate.drawOverlays != drawOverlays ||
+      oldDelegate.drawGoldBezel != drawGoldBezel;
 }

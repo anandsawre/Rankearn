@@ -7,6 +7,7 @@ import 'personal_rank_summary.dart';
 class LeaderboardSidebar extends StatelessWidget {
   final LeaderboardUserEntry currentUser;
   final String? currentUserPhotoUrl;
+  final String? currentUserExam;
   final List<LeaderboardUserEntry> topWeekly;
   final LeaderboardScope selectedScope;
   final LeaderboardPeriod selectedPeriod;
@@ -21,6 +22,7 @@ class LeaderboardSidebar extends StatelessWidget {
     super.key,
     required this.currentUser,
     this.currentUserPhotoUrl,
+    this.currentUserExam,
     required this.topWeekly,
     required this.selectedScope,
     required this.selectedPeriod,
@@ -39,6 +41,7 @@ class LeaderboardSidebar extends StatelessWidget {
         PersonalRankSummary(
           userEntry: currentUser,
           profilePhotoUrl: currentUserPhotoUrl,
+          examLabel: currentUserExam,
           onTap: onViewProfile,
         ),
         const SizedBox(height: AppSpacing.lg),
