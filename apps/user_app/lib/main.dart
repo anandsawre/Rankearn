@@ -22,6 +22,7 @@ import 'features/leaderboard/leaderboard_screen.dart';
 import 'features/tournament/screens/tournament_screen.dart';
 import 'features/notifications/web_notification_helper.dart';
 import 'features/notifications/in_app_notification_dialog.dart';
+import 'features/notifications/notification_permission_dialog.dart';
 import 'features/common/exit_app_modal.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/about/about_us_screen.dart';
@@ -96,10 +97,11 @@ class _RankearnBootstrapAppState extends State<RankearnBootstrapApp> {
       _ready = true;
     });
 
-    // Request notification permission only after splash screen has transitioned
+    // Initialize push infrastructure without popping the native OS/browser dialog yet;
+    // the custom glossy Rankearn pre-prompt shows only after the user logs in.
     Future<void>.delayed(const Duration(milliseconds: 500), () async {
       try {
-        await PushNotificationService.initialize();
+        await PushNotificationService.initialize(promptPermission: false);
       } catch (e) {
         AuthLogger.log(
           'PushNotificationService initialization error',
@@ -588,8 +590,9 @@ class _UserAppShellState extends State<UserAppShell> {
           _handleIncomingNotification(notif);
         });
 
-    // Also connect PushNotificationService foreground & click listeners
+    // Also connect PushNotificationService foreground & click listeners (lazy prompt)
     PushNotificationService.initialize(
+      promptPermission: false,
       onForegroundNotification: (notif) {
         if (!mounted) return;
         _handleIncomingNotification(notif, fromFcmForeground: true);
@@ -606,6 +609,37 @@ class _UserAppShellState extends State<UserAppShell> {
         }
       },
     );
+
+    // Gently show Rankearn's custom glossy pre-prompt after login when not yet decided
+    Future<void>.delayed(const Duration(milliseconds: 1200), _maybeShowPermissionPrePrompt);
+  }
+
+  Future<void> _maybeShowPermissionPrePrompt() async {
+    if (!mounted) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final dismissedAt = prefs.getInt('notif_preprompt_dismissed_at') ?? 0;
+      const cooldownMs = 7 * 24 * 60 * 60 * 1000;
+      if (dismissedAt > 0 &&
+          DateTime.now().millisecondsSinceEpoch - dismissedAt < cooldownMs) {
+        return;
+      }
+
+      final needsPrompt = await PushNotificationService.isPermissionNotDetermined();
+      if (!needsPrompt || !mounted) return;
+
+      final accepted = await NotificationPermissionDialog.show(context);
+      if (accepted) {
+        await PushNotificationService.requestPermissionAndSync(
+          isPro: _profile.isPro,
+        );
+      } else {
+        await prefs.setInt(
+          'notif_preprompt_dismissed_at',
+          DateTime.now().millisecondsSinceEpoch,
+        );
+      }
+    } catch (_) {}
   }
 
   void _handleIncomingNotification(

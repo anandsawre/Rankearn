@@ -56,11 +56,14 @@ class PushNotificationService {
 
   static String? get fcmToken => _cachedFcmToken;
 
-  /// Initialize Firebase & Local Notifications
+  /// Initialize Firebase & Local Notifications.
+  /// Pass [promptPermission] as `false` when showing a custom in-app
+  /// pre-prompt dialog before triggering the OS/browser permission dialog.
   static Future<void> initialize({
     void Function(Map<String, dynamic> data)? onNotificationTap,
     void Function(Map<String, dynamic> data)? onForegroundNotification,
     bool subscribeGlobalTopic = true,
+    bool promptPermission = true,
   }) async {
     _onTapCallback = onNotificationTap;
     _onForegroundCallback = onForegroundNotification;
@@ -87,24 +90,26 @@ class PushNotificationService {
         FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
       }
 
-      // 3. Request Notification Permissions
+      // 3. Check or Request Notification Permissions
       final messaging = FirebaseMessaging.instance;
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-        provisional: false,
-      );
+      final settings = promptPermission
+          ? await messaging.requestPermission(
+              alert: true,
+              badge: true,
+              sound: true,
+              provisional: false,
+            )
+          : await messaging.getNotificationSettings();
       debugPrint('Notification permission status: ${settings.authorizationStatus}');
 
       // 4. Initialize Local Notifications Plugin
       const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-      const iosInit = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
+      final iosInit = DarwinInitializationSettings(
+        requestAlertPermission: promptPermission,
+        requestBadgePermission: promptPermission,
+        requestSoundPermission: promptPermission,
       );
-      const initSettings = InitializationSettings(android: androidInit, iOS: iosInit);
+      final initSettings = InitializationSettings(android: androidInit, iOS: iosInit);
 
       await _localNotifications.initialize(
         initSettings,
@@ -281,10 +286,18 @@ class PushNotificationService {
     }
   }
 
-  /// Register device FCM token in Supabase public.user_device_tokens table (mobile + web)
+  /// Register device FCM token in Supabase public.user_device_tokens table (mobile + web).
+  /// On Web, NEVER calls `getToken()` unless notification permission is already
+  /// granted (otherwise Chrome immediately pops up its native Allow/Block dialog).
   static Future<void> syncDeviceToken({String? userId}) async {
     String? token = _cachedFcmToken;
     if (token == null) {
+      if (kIsWeb) {
+        final status = await getPermissionStatus();
+        final granted = status == AuthorizationStatus.authorized ||
+            status == AuthorizationStatus.provisional;
+        if (!granted) return;
+      }
       try {
         token = await FirebaseMessaging.instance
             .getToken(vapidKey: kIsWeb ? _webVapidKey : null)
@@ -356,6 +369,75 @@ class PushNotificationService {
       }
     } catch (e) {
       debugPrint('FCM segment topic sync notice: $e');
+    }
+  }
+
+  /// Read current OS/browser notification permission status without prompting.
+  static Future<AuthorizationStatus> getPermissionStatus() async {
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
+      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      return settings.authorizationStatus;
+    } catch (_) {
+      return AuthorizationStatus.notDetermined;
+    }
+  }
+
+  /// Convenience check so apps don't need to import `firebase_messaging` directly.
+  static Future<bool> isPermissionNotDetermined() async {
+    final status = await getPermissionStatus();
+    return status == AuthorizationStatus.notDetermined;
+  }
+
+  /// Trigger the native OS/browser permission dialog (call ONLY after user
+  /// taps "Enable Alerts" inside Rankearn's custom pre-prompt dialog), then
+  /// acquire & sync the FCM token and segment topics if granted.
+  static Future<AuthorizationStatus> requestPermissionAndSync({
+    bool isPro = false,
+    String? role,
+    bool subscribeGlobalTopic = true,
+  }) async {
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+      }
+      final messaging = FirebaseMessaging.instance;
+      final settings = await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+        provisional: false,
+      );
+      final granted = settings.authorizationStatus == AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+
+      if (granted) {
+        try {
+          _cachedFcmToken = await messaging.getToken(
+            vapidKey: kIsWeb ? _webVapidKey : null,
+          );
+        } catch (e) {
+          debugPrint('FCM getToken after grant error: $e');
+        }
+        await syncDeviceToken();
+        if (subscribeGlobalTopic && !kIsWeb) {
+          await syncSegmentTopics(
+            pushEnabled: true,
+            isPro: isPro,
+            role: role,
+          );
+        }
+      }
+      return settings.authorizationStatus;
+    } catch (e) {
+      debugPrint('requestPermissionAndSync error: $e');
+      return AuthorizationStatus.denied;
     }
   }
 }

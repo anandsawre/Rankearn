@@ -82,10 +82,8 @@
       }
     };
 
-    // Prompt permission on first interaction
-    window.addEventListener('click', function() {
-      window.requestNotificationPermission();
-    }, { once: true });
+    // Permission is now requested via Rankearn's custom in-app pre-prompt dialog
+    // (window.requestNotificationPermission is kept available if triggered manually).
 
     // Trigger instant client-side HD PNG download for Rankearn Score Card
     window.downloadScoreCardPng = function(base64Data, fileName) {
