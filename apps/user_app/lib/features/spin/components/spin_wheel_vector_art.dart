@@ -978,71 +978,49 @@ class SpinBackdropPainter extends CustomPainter {
           ).createShader(Rect.fromLTWH(w * 0.50, 0, w * 0.50, topVeilH)),
       );
 
-      // Sleek bottom multi-layer violet silk waves anchored cleanly at bottom
-      final waveH = math.min(h * 0.14, w * 0.28);
-      final baseTop = h - waveH;
-
+      // Bottom corner veils mirrored cleanly from the top corner veils
       canvas.drawPath(
         Path()
-          ..moveTo(-10, baseTop + waveH * 0.16)
+          ..moveTo(0, h)
+          ..lineTo(w * 0.56, h)
           ..cubicTo(
-            w * 0.24,
-            baseTop - waveH * 0.08,
-            w * 0.52,
-            baseTop + waveH * 0.48,
-            w * 0.82,
-            baseTop + waveH * 0.24,
+            w * 0.34,
+            h - topVeilH * 0.48,
+            w * 0.18,
+            h - topVeilH * 0.78,
+            0,
+            h - topVeilH,
           )
-          ..quadraticBezierTo(w * 0.94, baseTop + waveH * 0.12, w + 10, baseTop)
-          ..lineTo(w + 10, h + 10)
-          ..lineTo(-10, h + 10)
           ..close(),
         Paint()
           ..shader = const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Color(0xA6D29CFF), Color(0x70B46EFF), Color(0xC79E3EFF)],
-          ).createShader(Rect.fromLTWH(0, baseTop, w, waveH)),
-      );
-
-      final frontWave = Path()
-        ..moveTo(-10, baseTop + waveH * 0.46)
-        ..cubicTo(
-          w * 0.28,
-          baseTop + waveH * 0.20,
-          w * 0.56,
-          baseTop + waveH * 0.72,
-          w + 10,
-          baseTop + waveH * 0.36,
-        )
-        ..lineTo(w + 10, h + 10)
-        ..lineTo(-10, h + 10)
-        ..close();
-      canvas.drawPath(
-        frontWave,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Color(0x999C38FF), Color(0x5CE0C2FF), Color(0xB88B2CF5)],
-          ).createShader(Rect.fromLTWH(0, baseTop + waveH * 0.20, w, waveH)),
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
+            colors: [Color(0x6CC6A2FF), Color(0x30E9DCFF), Color(0x00FFFFFF)],
+          ).createShader(Rect.fromLTWH(0, h - topVeilH, w * 0.56, topVeilH)),
       );
 
       canvas.drawPath(
         Path()
-          ..moveTo(-10, baseTop + waveH * 0.465)
+          ..moveTo(w, h)
+          ..lineTo(w * 0.50, h)
           ..cubicTo(
-            w * 0.28,
-            baseTop + waveH * 0.205,
-            w * 0.56,
-            baseTop + waveH * 0.725,
-            w + 10,
-            baseTop + waveH * 0.365,
-          ),
+            w * 0.70,
+            h - topVeilH * 0.44,
+            w * 0.86,
+            h - topVeilH * 0.72,
+            w,
+            h - topVeilH * 0.92,
+          )
+          ..close(),
         Paint()
-          ..style = PaintingStyle.stroke
-          ..color = Colors.white.withValues(alpha: 0.65)
-          ..strokeWidth = 2.0,
+          ..shader = const LinearGradient(
+            begin: Alignment.bottomRight,
+            end: Alignment.topLeft,
+            colors: [Color(0x5CC6A2FF), Color(0x28E9DCFF), Color(0x00FFFFFF)],
+          ).createShader(
+            Rect.fromLTWH(w * 0.50, h - topVeilH, w * 0.50, topVeilH),
+          ),
       );
       return;
     }

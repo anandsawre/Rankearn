@@ -350,39 +350,53 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
   }
 
   Widget _buildMobileStage(BoxConstraints constraints) {
-    final wheelSize = (constraints.maxWidth * 0.86).clamp(290.0, 380.0);
+    final maxWheelByWidth = constraints.maxWidth * 0.86;
+    final maxWheelByHeight = (constraints.maxHeight - 230).clamp(220.0, 380.0);
+    final wheelSize = math
+        .min(maxWheelByWidth, maxWheelByHeight)
+        .clamp(220.0, 380.0);
+    final topPadding = constraints.maxHeight < 620 ? 12.0 : 18.0;
+    final bottomPadding = constraints.maxHeight < 620 ? 14.0 : 20.0;
+    final minStageHeight = (constraints.maxHeight - topPadding - bottomPadding)
+        .clamp(0.0, double.infinity);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(14, 18, 14, 28),
+      padding: EdgeInsets.fromLTRB(14, topPadding, 14, bottomPadding),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: BoxConstraints(
+            maxWidth: 560,
+            minHeight: minStageHeight,
+          ),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // 1. Info chips row
+              // 1. Info chips row (anchored near top)
               SpinStatsRow(
                 spinsUsedToday: _spinState.spinsUsedToday,
                 maxSpinsPerDay: _spinState.maxSpinsPerDay,
                 formattedCooldown: _spinState.formattedCooldown,
               ),
-              const SizedBox(height: 22),
 
-              // 2. Interactive Wheel
-              SpinWheel(
-                rewards: _rewards,
-                controller: _spinController,
-                animation: _isSpinning ? _spinAnimation : null,
-                currentAngle: _currentAngle,
-                isSpinning: _isSpinning,
-                spinsRemaining: _spinState.spinsRemaining,
-                onSpin: _handleSpin,
-                size: wheelSize,
+              // 2. Interactive Wheel (centered nicely across any mobile height)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: SpinWheel(
+                  rewards: _rewards,
+                  controller: _spinController,
+                  animation: _isSpinning ? _spinAnimation : null,
+                  currentAngle: _currentAngle,
+                  isSpinning: _isSpinning,
+                  spinsRemaining: _spinState.spinsRemaining,
+                  onSpin: _handleSpin,
+                  size: wheelSize,
+                ),
               ),
-              const SizedBox(height: 22),
 
               // 3. Wide Glossy Purple "Spin Now | Free Spin" CTA Bar
+              // Anchored comfortably just above the bottom nav menu
               SpinActionButton(
                 isSpinning: _isSpinning,
                 spinsRemaining: _spinState.spinsRemaining,
