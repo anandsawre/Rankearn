@@ -24,10 +24,13 @@ class NotificationsRepository {
   SupabaseClient? get _effectiveClient => _client ?? SupabaseConfig.clientSafe;
 
   /// Fetch active notifications visible to [userId] (global + personal).
+  /// When [clearedAt] is provided, filters server-side so cleared rows are
+  /// never transferred over the network.
   Future<List<Map<String, dynamic>>> fetchNotifications({
     int limit = 25,
     bool onlyActive = true,
     String? userId,
+    DateTime? clearedAt,
   }) async {
     final client = _effectiveClient;
     if (client == null) return [];
@@ -43,6 +46,9 @@ class NotificationsRepository {
       } else {
         query = query.eq('user_id', 'global');
       }
+      if (clearedAt != null) {
+        query = query.gt('created_at', clearedAt.toUtc().toIso8601String());
+      }
       if (onlyActive) {
         final nowIso = DateTime.now().toUtc().toIso8601String();
         query = query.or(
@@ -54,6 +60,46 @@ class NotificationsRepository {
     } catch (e) {
       debugPrint('Error fetching notifications: $e');
       return [];
+    }
+  }
+
+  /// Fetch the user's cross-device `notifications_cleared_at` timestamp from `profiles`.
+  Future<DateTime?> getClearedAt({String? userId}) async {
+    final client = _effectiveClient;
+    final effectiveUid = (userId != null && userId.isNotEmpty)
+        ? userId
+        : client?.auth.currentUser?.id;
+    if (client == null || effectiveUid == null || effectiveUid.isEmpty) {
+      return null;
+    }
+
+    try {
+      final res = await client
+          .from('profiles')
+          .select('notifications_cleared_at')
+          .eq('id', effectiveUid)
+          .maybeSingle();
+      final raw = res?['notifications_cleared_at']?.toString();
+      return raw != null ? DateTime.tryParse(raw)?.toUtc() : null;
+    } catch (e) {
+      debugPrint('Error reading notifications_cleared_at: $e');
+      return null;
+    }
+  }
+
+  /// Persist cross-device `Clear All` timestamp via RPC without touching any
+  /// rows in `public.notifications` (zero read/click count inflation).
+  Future<DateTime?> clearAllNotifications() async {
+    final client = _effectiveClient;
+    if (client == null) return null;
+
+    try {
+      final res = await client.rpc('clear_user_notifications');
+      final raw = res?.toString();
+      return raw != null ? DateTime.tryParse(raw)?.toUtc() : DateTime.now().toUtc();
+    } catch (e) {
+      debugPrint('Error clearing notifications: $e');
+      return null;
     }
   }
 

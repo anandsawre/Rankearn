@@ -458,6 +458,7 @@ class _UserAppShellState extends State<UserAppShell> {
   StreamSubscription<Map<String, dynamic>>? _notificationsSub;
   List<Map<String, dynamic>> _notificationsList = [];
   final Set<String> _seenNotificationIds = <String>{};
+  DateTime? _notificationsClearedAt;
   bool _adminInAppEnabled = true;
 
   Future<bool> _shouldPresentNotification(Map<String, dynamic> notif) async {
@@ -499,18 +500,40 @@ class _UserAppShellState extends State<UserAppShell> {
   Future<void> _loadNotifications() async {
     try {
       final currentUserId = SupabaseConfig.clientSafe?.auth.currentUser?.id ?? _profile.id;
+      final prefs = await SharedPreferences.getInstance();
+      final localClearedMillis =
+          prefs.getInt('notifications_cleared_at_$currentUserId') ?? 0;
+      final localClearedAt = localClearedMillis > 0
+          ? DateTime.fromMillisecondsSinceEpoch(localClearedMillis, isUtc: true)
+          : null;
+
+      // Sync cross-device cleared timestamp from Supabase (single tiny column read)
+      final remoteClearedAt = await _notificationsRepo.getClearedAt(
+        userId: currentUserId,
+      );
+      DateTime? effectiveClearedAt = localClearedAt;
+      if (remoteClearedAt != null &&
+          (effectiveClearedAt == null || remoteClearedAt.isAfter(effectiveClearedAt))) {
+        effectiveClearedAt = remoteClearedAt;
+        await prefs.setInt(
+          'notifications_cleared_at_$currentUserId',
+          remoteClearedAt.millisecondsSinceEpoch,
+        );
+      }
+      _notificationsClearedAt = effectiveClearedAt;
+
+      // Filter server-side by clearedAt so cleared rows are NEVER downloaded
       final list = await _notificationsRepo.fetchNotifications(
         limit: 25,
         userId: currentUserId,
+        clearedAt: effectiveClearedAt,
       );
-      final prefs = await SharedPreferences.getInstance();
-      final clearedAtMillis = prefs.getInt('notifications_cleared_at_$currentUserId') ?? 0;
 
       final filteredList = list.where((n) {
         final createdAtStr = n['created_at']?.toString();
-        if (createdAtStr != null && clearedAtMillis > 0) {
-          final createdAt = DateTime.tryParse(createdAtStr)?.millisecondsSinceEpoch ?? 0;
-          if (createdAt <= clearedAtMillis) {
+        if (createdAtStr != null && effectiveClearedAt != null) {
+          final createdAt = DateTime.tryParse(createdAtStr)?.toUtc();
+          if (createdAt != null && !createdAt.isAfter(effectiveClearedAt)) {
             return false;
           }
         }
@@ -535,11 +558,16 @@ class _UserAppShellState extends State<UserAppShell> {
   }
 
   Future<void> _clearAllNotifications() async {
-    final nowMillis = DateTime.now().millisecondsSinceEpoch;
+    final currentUserId = SupabaseConfig.clientSafe?.auth.currentUser?.id ?? _profile.id;
+    final clearedAt =
+        await _notificationsRepo.clearAllNotifications() ?? DateTime.now().toUtc();
+    _notificationsClearedAt = clearedAt;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final currentUserId = SupabaseConfig.clientSafe?.auth.currentUser?.id ?? _profile.id;
-      await prefs.setInt('notifications_cleared_at_$currentUserId', nowMillis);
+      await prefs.setInt(
+        'notifications_cleared_at_$currentUserId',
+        clearedAt.millisecondsSinceEpoch,
+      );
     } catch (_) {}
 
     if (mounted) {
@@ -588,6 +616,15 @@ class _UserAppShellState extends State<UserAppShell> {
     // Deduplicate so Realtime INSERT + FCM onMessage never fire a double popup or unread count
     if (notifId.isNotEmpty && !_seenNotificationIds.add(notifId)) {
       return;
+    }
+
+    // Ignore stale rows created at or before the user's cross-device Clear All timestamp
+    final createdAtStr = notif['created_at']?.toString();
+    if (createdAtStr != null && _notificationsClearedAt != null) {
+      final createdAt = DateTime.tryParse(createdAtStr)?.toUtc();
+      if (createdAt != null && !createdAt.isAfter(_notificationsClearedAt!)) {
+        return;
+      }
     }
 
     setState(() {
