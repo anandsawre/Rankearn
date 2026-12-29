@@ -45,7 +45,9 @@ class LeaderboardService {
       final results = await Future.wait<dynamic>([
         client
             .from('profiles')
-            .select('id, name, state, coins, total_earned, profile_photo_url')
+            .select(
+              'id, name, state, coins, total_earned, profile_photo_url, subscription_status, subscription_end_date',
+            )
             .order('coins', ascending: false)
             .limit(100),
         client
@@ -139,6 +141,7 @@ class LeaderboardService {
             ? (accuracySum[uid]! / accCount).round().clamp(0, 100)
             : 0;
         final level = ((allTimeEarned / 1000).floor() + 1).clamp(1, 99);
+        final isPro = _isProFromRow(row);
 
         built.add(
           LeaderboardUserEntry(
@@ -156,6 +159,7 @@ class LeaderboardService {
             badgeTier: LeaderboardBadgeTier.advanced,
             isVerified: allTimeEarned >= 10000,
             isCurrentUser: uid == currentUserId,
+            isPro: isPro,
             avatarBgColor: _avatarPalette[i % _avatarPalette.length],
           ),
         );
@@ -202,6 +206,7 @@ class LeaderboardService {
           badgeTier: _tierForRank(rank),
           isVerified: e.isVerified,
           isCurrentUser: e.isCurrentUser,
+          isPro: e.isPro,
           avatarBgColor: e.avatarBgColor,
         );
       });
@@ -244,6 +249,7 @@ class LeaderboardService {
           badgeTier: _tierForRank(rank),
           isVerified: coins >= 10000,
           isCurrentUser: uid == currentUserId,
+          isPro: _isProFromRow(u),
           avatarBgColor: _avatarPalette[i % _avatarPalette.length],
         );
       });
@@ -286,8 +292,18 @@ class LeaderboardService {
       badgeTier: _tierForRank(rank > 0 ? rank : 10),
       isVerified: earned >= 10000,
       isCurrentUser: true,
+      isPro: profile.isPro,
       avatarBgColor: AppColors.leaderboardMintBg,
     );
+  }
+
+  static bool _isProFromRow(Map<String, dynamic> row) {
+    final subStatus =
+        row['subscription_status']?.toString().toLowerCase() ?? 'free';
+    final subEndRaw = row['subscription_end_date']?.toString();
+    final subEnd = subEndRaw != null ? DateTime.tryParse(subEndRaw) : null;
+    return subStatus == 'premium' &&
+        (subEnd == null || subEnd.isAfter(DateTime.now()));
   }
 
   static LeaderboardBadgeTier _tierForRank(int rank) {

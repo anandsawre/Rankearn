@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../buttons/app_view_all_button.dart';
+import '../display/pro_avatar_ring.dart';
 import '../../tokens/glossy_theme.dart';
 
 /// Individual leaderboard entry row matching the Top Performers reference design
@@ -11,6 +12,7 @@ class LeaderboardRow extends StatelessWidget {
   final Color? avatarColor;
   final String? initial;
   final bool isCurrentUser;
+  final bool isPro;
   final VoidCallback? onTap;
 
   const LeaderboardRow({
@@ -22,6 +24,7 @@ class LeaderboardRow extends StatelessWidget {
     this.avatarColor,
     this.initial,
     this.isCurrentUser = false,
+    this.isPro = false,
     this.onTap,
   });
 
@@ -137,53 +140,131 @@ class LeaderboardRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // 2. Glossy Profile Avatar Circle (Real photo with glossy initial fallback)
-              Container(
-                width: 33,
-                height: 33,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppGlossyGradients.glossyFromColor(
-                    effectiveAvatarColor,
+              // 2. Glossy Profile Avatar Circle (Animated golden ring for PRO members)
+              ProAvatarRing(
+                isPro: isPro,
+                ringWidth: 2.4,
+                innerGap: 1.2,
+                fallback: Container(
+                  width: 33,
+                  height: 33,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppGlossyGradients.glossyFromColor(
+                      effectiveAvatarColor,
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: hasAvatar ? 0.92 : 0.7),
+                      width: 1.4,
+                    ),
+                    boxShadow: AppGlossyShadows.glow(
+                      effectiveAvatarColor,
+                      blur: 6,
+                      dy: 2,
+                    ),
                   ),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: hasAvatar ? 0.92 : 0.7),
-                    width: 1.4,
-                  ),
-                  boxShadow: AppGlossyShadows.glow(
-                    effectiveAvatarColor,
-                    blur: 6,
-                    dy: 2,
-                  ),
+                  child: hasAvatar
+                      ? ClipOval(
+                          child: Image.network(
+                            cleanAvatarUrl,
+                            width: 33,
+                            height: 33,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => initialAvatarContent,
+                          ),
+                        )
+                      : initialAvatarContent,
                 ),
-                child: hasAvatar
-                    ? ClipOval(
-                        child: Image.network(
-                          cleanAvatarUrl,
-                          width: 33,
-                          height: 33,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => initialAvatarContent,
-                        ),
-                      )
-                    : initialAvatarContent,
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppGlossyGradients.glossyFromColor(
+                      effectiveAvatarColor,
+                    ),
+                  ),
+                  child: hasAvatar
+                      ? ClipOval(
+                          child: Image.network(
+                            cleanAvatarUrl,
+                            width: 30,
+                            height: 30,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => initialAvatarContent,
+                          ),
+                        )
+                      : initialAvatarContent,
+                ),
               ),
               const SizedBox(width: 12),
 
-              // 3. User Name
+              // 3. User Name + optional PRO badge
               Expanded(
-                child: Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppGlossyColors.navyHeading,
-                    letterSpacing: -0.1,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppGlossyColors.navyHeading,
+                          letterSpacing: -0.1,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (isPro) ...[
+                      const SizedBox(width: 5),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5.5,
+                          vertical: 1.5,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: AppGlossyGradients.amber,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.78),
+                            width: 0.75,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x38F59E0B),
+                              blurRadius: 4,
+                              offset: Offset(0, 1.5),
+                            ),
+                          ],
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.workspace_premium_rounded,
+                              size: 9.5,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 1.5),
+                            Text(
+                              'PRO',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.25,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
 
               // 4. Glossy Coin Disc + Coin Amount
               Row(
@@ -399,6 +480,7 @@ class WeeklyLeaderboardCard extends StatelessWidget {
                     avatarColor: topUsers[i]['avatarColor'] as Color?,
                     initial: topUsers[i]['initial'] as String?,
                     isCurrentUser: topUsers[i]['isCurrentUser'] as bool? ?? false,
+                    isPro: _resolveIsPro(topUsers[i]),
                     onTap: () => onUserTap?.call(topUsers[i]),
                   ),
                 ],
@@ -407,5 +489,16 @@ class WeeklyLeaderboardCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  static bool _resolveIsPro(Map<String, dynamic> user) {
+    final flag = user['isPro'];
+    if (flag is bool) return flag;
+    final status =
+        user['subscription_status']?.toString().toLowerCase() ?? 'free';
+    if (status != 'premium') return false;
+    final endRaw = user['subscription_end_date']?.toString();
+    final end = endRaw != null ? DateTime.tryParse(endRaw) : null;
+    return end == null || end.isAfter(DateTime.now());
   }
 }

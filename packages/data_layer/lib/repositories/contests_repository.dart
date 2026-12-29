@@ -102,7 +102,9 @@ class ContestsRepository {
     try {
       final data = await client
           .from('profiles')
-          .select('id, name, email, coins, profile_photo_url')
+          .select(
+            'id, name, email, coins, profile_photo_url, subscription_status, subscription_end_date',
+          )
           .order('coins', ascending: false)
           .limit(limit);
 

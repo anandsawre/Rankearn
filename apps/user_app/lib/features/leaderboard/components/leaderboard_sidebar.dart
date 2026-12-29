@@ -89,13 +89,14 @@ class LeaderboardSidebar extends StatelessWidget {
       topUsers: List.generate(top5.length, (i) {
         final u = top5[i];
         final isUser = u.isCurrentUser || u.userId == currentUser.userId;
-        final name = isUser ? '${currentUser.name} (You)' : u.name;
+        final name = isUser ? currentUser.name : u.name;
         return {
           'rank': i + 1,
           'name': name,
           'coins': u.coinsEarned,
           'avatarUrl': u.avatarUrl,
           'isCurrentUser': isUser,
+          'isPro': u.isPro || (isUser && currentUser.isPro),
         };
       }),
       onViewAll: onViewAllWeekly,

@@ -410,15 +410,18 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
               title: 'Top Performers',
               topUsers: _leaderboardUsers.take(6).map((u) {
                 final rank = _leaderboardUsers.indexOf(u) + 1;
-                final name = u['id'] == widget.userId
-                    ? '${u['name'] ?? 'Candidate'} (You)'
-                    : (u['name']?.toString() ?? (u['email'] != null ? u['email'].toString().split('@').first : 'Learner'));
+                final name = u['name']?.toString() ??
+                    (u['email'] != null
+                        ? u['email'].toString().split('@').first
+                        : (u['id'] == widget.userId ? 'Candidate' : 'Learner'));
                 return {
                   'rank': rank,
                   'name': name,
                   'coins': (u['coins'] as num?)?.toInt() ?? 0,
                   'avatarUrl': u['profile_photo_url'],
                   'isCurrentUser': u['id'] == widget.userId,
+                  'subscription_status': u['subscription_status'],
+                  'subscription_end_date': u['subscription_end_date'],
                 };
               }).toList(),
               onViewAll: _openLeaderboardsDialog,

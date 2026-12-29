@@ -313,18 +313,24 @@ class PersonalRankSummary extends StatelessWidget {
           ),
 
           // 2. Real uploaded profile picture clipped inside the golden bezel
+          //    (with rotating golden ring for active PRO members)
           if (hasPhoto)
             Positioned(
-              left: (110.0 - 62.0) * ps,
-              top: (126.0 - 62.0) * ps,
-              width: innerDiameter * ps,
-              height: innerDiameter * ps,
-              child: ClipOval(
-                child: Image.network(
-                  photoUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => CustomPaint(
-                    painter: _SmileyFallbackPainter(),
+              left: (110.0 - 62.0) * ps - (userEntry.isPro ? 3.5 : 0.0),
+              top: (126.0 - 62.0) * ps - (userEntry.isPro ? 3.5 : 0.0),
+              width: innerDiameter * ps + (userEntry.isPro ? 7.0 : 0.0),
+              height: innerDiameter * ps + (userEntry.isPro ? 7.0 : 0.0),
+              child: ProAvatarRing(
+                isPro: userEntry.isPro,
+                ringWidth: 2.8,
+                innerGap: 0.7,
+                child: ClipOval(
+                  child: Image.network(
+                    photoUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => CustomPaint(
+                      painter: _SmileyFallbackPainter(),
+                    ),
                   ),
                 ),
               ),
@@ -486,6 +492,50 @@ class PersonalRankSummary extends StatelessWidget {
                   Icons.check_rounded,
                   color: Colors.white,
                   size: compact ? 11 : 12.5,
+                ),
+              ),
+            ],
+            if (userEntry.isPro) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 6 : 7,
+                  vertical: compact ? 2 : 2.5,
+                ),
+                decoration: BoxDecoration(
+                  gradient: AppGlossyGradients.amber,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    width: 0.9,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x40F59E0B),
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.workspace_premium_rounded,
+                      size: compact ? 10.5 : 11.5,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      'PRO',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: compact ? 9 : 9.5,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.35,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

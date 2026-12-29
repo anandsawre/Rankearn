@@ -646,81 +646,301 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showUpgradePass() {
+    const proCost = 5000;
+    final isPro = _currentProfile.isPro;
+    final currentCoins = _currentProfile.coins;
+    final hasEnoughCoins = currentCoins >= proCost;
+    final shortBy = (proCost - currentCoins).clamp(0, proCost);
+    bool isActivating = false;
+
+    String fmt(int n) => n.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (m) => '${m[1]},',
+        );
+
+    String formatExpiry(DateTime? dt) {
+      if (dt == null) return 'Active';
+      final local = dt.toLocal();
+      const months = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      ];
+      return 'Valid till ${local.day} ${months[local.month - 1]} ${local.year}';
+    }
+
     AppBottomSheet.show(
       context: context,
-      builder: (ctx) => AppBottomSheet(
-        title: 'Upgrade to Rankearn PRO',
-        subtitle: 'Unlock every VIP perk & tournament pass',
-        leadingIcon: const GlossyIconPod(
-          icon: Icons.workspace_premium_rounded,
-          gradient: AppGlossyGradients.amber,
-          color: Color(0xFFF59E0B),
-          size: 40,
-          iconSize: 22,
-          radius: 12,
-        ),
-        glossy: true,
-        accentColor: const Color(0xFFF59E0B),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: AppGlossyDecorations.warmAmberCard(radius: 18),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildProPerkRow(
-                    icon: Icons.quiz_rounded,
-                    gradient: AppGlossyGradients.emerald,
-                    color: const Color(0xFF059669),
-                    text: 'Unlimited Mock Tests & Solution Analytics',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildProPerkRow(
-                    icon: Icons.emoji_events_rounded,
-                    gradient: AppGlossyGradients.purple,
-                    color: const Color(0xFF7C3AED),
-                    text: 'Free Entry to Weekly Paid Battle Tournaments',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildProPerkRow(
-                    icon: Icons.workspace_premium_rounded,
-                    gradient: AppGlossyGradients.amber,
-                    color: const Color(0xFFF59E0B),
-                    text: 'Gold VIP Crown Badge on Leaderboard',
-                  ),
-                  const SizedBox(height: 8),
-                  _buildProPerkRow(
-                    icon: Icons.support_agent_rounded,
-                    gradient: AppGlossyGradients.blue,
-                    color: const Color(0xFF2563EB),
-                    text: 'Priority 24/7 Expert Doubt Support',
-                  ),
-                ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => AppBottomSheet(
+          title: isPro ? 'Rankearn PRO Pass' : 'Upgrade to Rankearn PRO',
+          subtitle: isPro
+              ? formatExpiry(_currentProfile.subscriptionEndDate)
+              : 'Unlock every VIP perk & tournament pass (30 days)',
+          leadingIcon: const GlossyIconPod(
+            icon: Icons.workspace_premium_rounded,
+            gradient: AppGlossyGradients.amber,
+            color: Color(0xFFF59E0B),
+            size: 40,
+            iconSize: 22,
+            radius: 12,
+          ),
+          glossy: true,
+          accentColor: const Color(0xFFF59E0B),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: AppGlossyDecorations.warmAmberCard(radius: 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildProPerkRow(
+                      icon: Icons.workspace_premium_rounded,
+                      gradient: AppGlossyGradients.amber,
+                      color: const Color(0xFFF59E0B),
+                      text: 'Gold VIP PRO Crown Badge on Leaderboard (Live)',
+                    ),
+                    const SizedBox(height: 8),
+                    _buildProPerkRow(
+                      icon: Icons.verified_user_rounded,
+                      gradient: AppGlossyGradients.emerald,
+                      color: const Color(0xFF059669),
+                      text: 'PRO Member Badge on Profile & Header (Live)',
+                    ),
+                    const SizedBox(height: 8),
+                    _buildProPerkRow(
+                      icon: Icons.quiz_rounded,
+                      gradient: AppGlossyGradients.purple,
+                      color: const Color(0xFF7C3AED),
+                      text: 'PRO-Only Mock Tests Access (Coming Soon)',
+                    ),
+                    const SizedBox(height: 8),
+                    _buildProPerkRow(
+                      icon: Icons.support_agent_rounded,
+                      gradient: AppGlossyGradients.blue,
+                      color: const Color(0xFF2563EB),
+                      text: 'Priority Support & Free Weekly Entry (Coming Soon)',
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-            _buildGlossySheetButton(
-              label: 'Activate PRO (5,000 Coins) →',
-              gradient: AppGlossyGradients.amber,
-              glowColor: const Color(0xFFF59E0B),
-              textColor: const Color(0xFF4E2305),
-              onTap: () {
-                final updated = _currentProfile.copyWith(
-                  subscriptionStatus: 'premium',
-                );
-                _handleProfileUpdate(updated);
-                Navigator.pop(ctx);
-                AppToast.success(
-                  context,
-                  '🎉 Congratulations! You are now a PRO Gold Member!',
-                  duration: const Duration(seconds: 3),
-                );
-              },
-            ),
-          ],
+              const SizedBox(height: 12),
+              if (isPro)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 14,
+                    accent: const Color(0xFF10B981),
+                    borderWidth: 1.5,
+                    topAlpha: 22,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const GlossyIconPod(
+                        icon: Icons.verified_rounded,
+                        gradient: AppGlossyGradients.emerald,
+                        color: Color(0xFF10B981),
+                        size: 24,
+                        iconSize: 14,
+                        circle: true,
+                        showShadow: false,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'All PRO Gold perks are unlocked on your account.',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: const Color(0xFF047857),
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: AppGlossyDecorations.porcelainCard(
+                    radius: 14,
+                    accent: hasEnoughCoins
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFF59E0B),
+                    borderWidth: 1.5,
+                    topAlpha: 22,
+                  ),
+                  child: Row(
+                    children: [
+                      GlossyIconPod(
+                        icon: hasEnoughCoins
+                            ? Icons.account_balance_wallet_rounded
+                            : Icons.info_outline_rounded,
+                        gradient: hasEnoughCoins
+                            ? AppGlossyGradients.emerald
+                            : AppGlossyGradients.amber,
+                        color: hasEnoughCoins
+                            ? const Color(0xFF059669)
+                            : const Color(0xFFD97706),
+                        size: 26,
+                        iconSize: 14,
+                        circle: true,
+                        showShadow: false,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Upgrade Cost: ${fmt(proCost)} Coins (30 Days)',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppGlossyColors.navyHeading,
+                                fontWeight: FontWeight.w900,
+                                height: 1.25,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              hasEnoughCoins
+                                  ? 'Balance: ${fmt(currentCoins)} • Remaining: ${fmt(currentCoins - proCost)} coins'
+                                  : 'Balance: ${fmt(currentCoins)} • Need ${fmt(shortBy)} more coins',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppGlossyColors.navyBody,
+                                fontWeight: FontWeight.w600,
+                                height: 1.25,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 16),
+              if (isPro)
+                _buildGlossySheetButton(
+                  label: 'Close',
+                  gradient: AppGlossyGradients.emerald,
+                  glowColor: const Color(0xFF10B981),
+                  textColor: Colors.white,
+                  onTap: () => Navigator.pop(ctx),
+                )
+              else if (hasEnoughCoins)
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          gradient: AppGlossyGradients.porcelainSurface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: const Color(0xFFD5DFEF),
+                            width: 1.4,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x141E293B),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
+                          child: InkWell(
+                            onTap: isActivating ? null : () => Navigator.pop(ctx),
+                            borderRadius: BorderRadius.circular(14),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(13),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  const Positioned.fill(
+                                    child: GlossySheenOverlay(
+                                      heightFraction: 0.48,
+                                      opacity: 0.55,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: isActivating
+                                          ? AppGlossyColors.navyBody
+                                              .withValues(alpha: 0.5)
+                                          : AppGlossyColors.navyHeading,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: _buildGlossySheetButton(
+                        label: isActivating
+                            ? 'Activating...'
+                            : 'Activate PRO →',
+                        gradient: AppGlossyGradients.amber,
+                        glowColor: const Color(0xFFF59E0B),
+                        textColor: Colors.white,
+                        onTap: () async {
+                          if (isActivating) return;
+                          setSheetState(() => isActivating = true);
+                          final res = await AuthRepository().activatePro();
+                          if (!ctx.mounted) return;
+                          if (res is Success<UserProfile>) {
+                            _handleProfileUpdate(res.data);
+                            Navigator.pop(ctx);
+                            if (mounted) {
+                              AppToast.success(
+                                context,
+                                'Rankearn PRO Gold activated for 30 days!',
+                                duration: const Duration(seconds: 4),
+                              );
+                            }
+                          } else if (res is Failure<UserProfile>) {
+                            setSheetState(() => isActivating = false);
+                            AppToast.error(ctx, res.message);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                )
+              else
+                _buildGlossySheetButton(
+                  label: 'Get More Coins →',
+                  gradient: AppGlossyGradients.emerald,
+                  glowColor: const Color(0xFF10B981),
+                  textColor: Colors.white,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    widget.onNavigateToTab?.call(UserNavTab.wallet);
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );

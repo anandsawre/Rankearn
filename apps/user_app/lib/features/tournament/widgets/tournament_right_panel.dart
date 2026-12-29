@@ -76,6 +76,8 @@ class TournamentRightPanel extends StatelessWidget {
               'avatarUrl': user['profile_photo_url']?.toString(),
               'avatarColor': palette[index % palette.length],
               'initial': initial,
+              'subscription_status': user['subscription_status'],
+              'subscription_end_date': user['subscription_end_date'],
             };
           }),
           onViewAll: onViewAllRankers,

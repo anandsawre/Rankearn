@@ -812,7 +812,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final u = topUsers[i];
         final isUser = u['id'] == widget.profile.id;
         final name = isUser
-            ? '${widget.profile.name} (You)'
+            ? widget.profile.name
             : (u['name']?.toString() ??
                 (u['email'] != null
                     ? u['email'].toString().split('@').first
@@ -823,6 +823,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           'coins': (u['coins'] as num?)?.toInt() ?? 0,
           'avatarUrl': u['profile_photo_url']?.toString(),
           'isCurrentUser': isUser,
+          'isPro': isUser ? widget.profile.isPro : null,
+          'subscription_status': u['subscription_status'],
+          'subscription_end_date': u['subscription_end_date'],
         };
       }),
       onViewAll: widget.onLeaderboardTap ?? () => _showRankInfo(context),

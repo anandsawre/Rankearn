@@ -219,15 +219,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   // MOBILE LAYOUT (Image 2 Reference)
   // ---------------------------------------------------------------------------
   Widget _buildMobileLayout({required LeaderboardUserEntry currentUser}) {
-    final first = _entries.isNotEmpty
-        ? _entries.firstWhere((e) => e.rank == 1, orElse: () => _entries[0])
-        : currentUser;
-    final second = _entries.length > 1
-        ? _entries.firstWhere((e) => e.rank == 2, orElse: () => _entries[1])
-        : currentUser;
-    final third = _entries.length > 2
-        ? _entries.firstWhere((e) => e.rank == 3, orElse: () => _entries[2])
-        : currentUser;
+    final first = _entries.isNotEmpty ? _entries[0] : null;
+    final second = _entries.length > 1 ? _entries[1] : null;
+    final third = _entries.length > 2 ? _entries[2] : null;
 
     return Column(
       children: [

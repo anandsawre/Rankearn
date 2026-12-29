@@ -682,6 +682,43 @@ class AuthRepository {
     }
   }
 
+  /// Atomically activates Rankearn PRO (30 days) for 5,000 coins via Supabase RPC `fn_activate_pro`.
+  Future<Result<UserProfile>> activatePro() async {
+    final client = _client;
+    if (client == null) {
+      return const Failure('Database not connected');
+    }
+    try {
+      final raw = await client.rpc('fn_activate_pro');
+      if (raw is! Map) {
+        return const Failure('Unexpected response while activating PRO.');
+      }
+      final res = Map<String, dynamic>.from(raw);
+      if (res['success'] != true) {
+        return Failure(
+          res['message']?.toString() ?? 'Could not activate PRO membership.',
+        );
+      }
+
+      final profileJson = res['profile'];
+      if (profileJson is Map) {
+        final updated = UserProfile.fromMap(
+          Map<String, dynamic>.from(profileJson),
+        );
+        await saveLocalProfile(updated);
+        return Success(updated);
+      }
+
+      final uid = client.auth.currentUser?.id;
+      if (uid != null && uid.isNotEmpty) {
+        return await getProfile(uid);
+      }
+      return const Failure('PRO activated, please refresh your profile.');
+    } catch (e) {
+      return Failure('Error activating PRO: $e', e);
+    }
+  }
+
   /// Download the authenticated user's current avatar bytes from Supabase Storage.
   Future<Result<Uint8List>> downloadProfileAvatar(String userId) async {
     final client = _client;

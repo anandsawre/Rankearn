@@ -90,7 +90,10 @@ class ProfilePremiumBanner extends StatelessWidget {
                             ),
                             if (isCompact) ...[
                               const SizedBox(height: 10),
-                              _buildUpgradeButton(),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: _buildUpgradeButton(),
+                              ),
                             ],
                           ],
                         ),
@@ -155,15 +158,22 @@ class ProfilePremiumBanner extends StatelessWidget {
                       Text(
                         isPro ? 'View Pass' : 'Upgrade Now',
                         style: AppTypography.captionBold.copyWith(
-                          color: const Color(0xFF4E2305),
+                          color: Colors.white,
                           fontWeight: FontWeight.w900,
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x5578350F),
+                              blurRadius: 3,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 4),
                       const Icon(
                         Icons.arrow_forward_rounded,
                         size: 14,
-                        color: Color(0xFF4E2305),
+                        color: Colors.white,
                       ),
                     ],
                   ),

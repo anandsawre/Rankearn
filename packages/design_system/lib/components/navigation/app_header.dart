@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../display/pro_avatar_ring.dart';
 import 'package:flutter/services.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
@@ -451,43 +452,66 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(1.8),
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: AppGlossyGradients.primaryCta,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Color(0x332B4AE8),
-                                    blurRadius: 6,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.all(1.2),
+                            ProAvatarRing(
+                              isPro: isPro,
+                              ringWidth: 2.3,
+                              innerGap: 1.1,
+                              fallback: Container(
+                                padding: const EdgeInsets.all(1.8),
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white,
+                                  gradient: AppGlossyGradients.primaryCta,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Color(0x332B4AE8),
+                                      blurRadius: 6,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
                                 ),
-                                child: CircleAvatar(
-                                  radius: isVeryCompact
-                                      ? 12
-                                      : (isCompact ? 13 : 15),
-                                  backgroundColor: const Color(0xFFDCEBFE),
-                                  backgroundImage: userPhotoUrl != null &&
-                                          userPhotoUrl!.isNotEmpty
-                                      ? NetworkImage(userPhotoUrl!)
-                                      : null,
-                                  child: userPhotoUrl == null ||
-                                          userPhotoUrl!.isEmpty
-                                      ? Icon(
-                                          Icons.person,
-                                          color: AppColors.brandBlueDark,
-                                          size: isCompact ? 14 : 17,
-                                        )
-                                      : null,
+                                child: Container(
+                                  padding: const EdgeInsets.all(1.2),
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white,
+                                  ),
+                                  child: CircleAvatar(
+                                    radius: isVeryCompact
+                                        ? 12
+                                        : (isCompact ? 13 : 15),
+                                    backgroundColor: const Color(0xFFDCEBFE),
+                                    backgroundImage: userPhotoUrl != null &&
+                                            userPhotoUrl!.isNotEmpty
+                                        ? NetworkImage(userPhotoUrl!)
+                                        : null,
+                                    child: userPhotoUrl == null ||
+                                            userPhotoUrl!.isEmpty
+                                        ? Icon(
+                                            Icons.person,
+                                            color: AppColors.brandBlueDark,
+                                            size: isCompact ? 14 : 17,
+                                          )
+                                        : null,
+                                  ),
                                 ),
+                              ),
+                              child: CircleAvatar(
+                                radius: isVeryCompact
+                                    ? 11.5
+                                    : (isCompact ? 12.5 : 14.5),
+                                backgroundColor: const Color(0xFFDCEBFE),
+                                backgroundImage: userPhotoUrl != null &&
+                                        userPhotoUrl!.isNotEmpty
+                                    ? NetworkImage(userPhotoUrl!)
+                                    : null,
+                                child: userPhotoUrl == null ||
+                                        userPhotoUrl!.isEmpty
+                                    ? Icon(
+                                        Icons.person,
+                                        color: AppColors.brandBlueDark,
+                                        size: isCompact ? 14 : 17,
+                                      )
+                                    : null,
                               ),
                             ),
                             if (isDesktop) ...[

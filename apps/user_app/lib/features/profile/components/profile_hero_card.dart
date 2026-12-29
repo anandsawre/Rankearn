@@ -195,33 +195,54 @@ class ProfileHeroCard extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Outer glow & circular ring
-        Container(
-          width: radius * 2,
-          height: radius * 2,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x220F172A),
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
+        // Outer glow & circular ring (Animated golden ring for PRO members)
+        ProAvatarRing(
+          isPro: profile.isPro,
+          ringWidth: 3.4,
+          innerGap: 1.8,
+          fallback: Container(
+            width: radius * 2,
+            height: radius * 2,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x220F172A),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ClipOval(
+              child:
+                  profile.profilePhotoUrl != null &&
+                      profile.profilePhotoUrl!.isNotEmpty
+                  ? Image.network(
+                      profile.profilePhotoUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _buildFallbackAvatarImage(),
+                    )
+                  : _buildFallbackAvatarImage(),
+            ),
           ),
-          child: ClipOval(
-            child:
-                profile.profilePhotoUrl != null &&
-                    profile.profilePhotoUrl!.isNotEmpty
-                ? Image.network(
-                    profile.profilePhotoUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        _buildFallbackAvatarImage(),
-                  )
-                : _buildFallbackAvatarImage(),
+          child: SizedBox(
+            width: (radius - 5.2) * 2,
+            height: (radius - 5.2) * 2,
+            child: ClipOval(
+              child:
+                  profile.profilePhotoUrl != null &&
+                      profile.profilePhotoUrl!.isNotEmpty
+                  ? Image.network(
+                      profile.profilePhotoUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _buildFallbackAvatarImage(),
+                    )
+                  : _buildFallbackAvatarImage(),
+            ),
           ),
         ),
 

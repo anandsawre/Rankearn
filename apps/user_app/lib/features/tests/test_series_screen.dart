@@ -2194,7 +2194,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
         final isMe = currentUid != null && p.id == currentUid;
         return {
           'rank': p.rank,
-          'name': isMe ? '${p.name} (You)' : p.name,
+          'name': p.name,
           'coins': p.score,
           'avatarUrl': p.avatarUrl,
           'isCurrentUser': isMe,

@@ -187,14 +187,44 @@ class LeaderboardMobileList extends StatelessWidget {
               flex: 5,
               child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(1.5),
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
+                  ProAvatarRing(
+                    isPro: entry.isPro,
+                    ringWidth: 2.2,
+                    innerGap: 1.1,
+                    fallback: Container(
+                      padding: const EdgeInsets.all(1.5),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                      ),
+                      child: CircleAvatar(
+                        radius: 15,
+                        backgroundColor: entry.avatarBgColor,
+                        child: ClipOval(
+                          child:
+                              (entry.avatarUrl != null &&
+                                  entry.avatarUrl!.isNotEmpty)
+                              ? Image.network(
+                                  entry.avatarUrl!,
+                                  width: 30,
+                                  height: 30,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => const Icon(
+                                    Icons.person_rounded,
+                                    color: AppGlossyColors.navyHeading,
+                                    size: 18,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.person_rounded,
+                                  color: AppGlossyColors.navyHeading,
+                                  size: 18,
+                                ),
+                        ),
+                      ),
                     ),
                     child: CircleAvatar(
-                      radius: 15,
+                      radius: 14.5,
                       backgroundColor: entry.avatarBgColor,
                       child: ClipOval(
                         child:
@@ -202,8 +232,8 @@ class LeaderboardMobileList extends StatelessWidget {
                                 entry.avatarUrl!.isNotEmpty)
                             ? Image.network(
                                 entry.avatarUrl!,
-                                width: 30,
-                                height: 30,
+                                width: 29,
+                                height: 29,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, _, _) => const Icon(
                                   Icons.person_rounded,
@@ -240,24 +270,47 @@ class LeaderboardMobileList extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (isCurrentUser) ...[
+                            if (entry.isPro) ...[
                               const SizedBox(width: 4),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 5.5,
+                                  horizontal: 5,
                                   vertical: 1.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  gradient: AppGlossyGradients.emerald,
+                                  gradient: AppGlossyGradients.amber,
                                   borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Text(
-                                  'You',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 8.5,
-                                    fontWeight: FontWeight.w900,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.78),
+                                    width: 0.7,
                                   ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x38F59E0B),
+                                      blurRadius: 4,
+                                      offset: Offset(0, 1.5),
+                                    ),
+                                  ],
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.workspace_premium_rounded,
+                                      size: 9.5,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 1.5),
+                                    Text(
+                                      'PRO',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 8.5,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],

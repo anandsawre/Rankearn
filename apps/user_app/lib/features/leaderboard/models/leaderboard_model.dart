@@ -24,6 +24,7 @@ class LeaderboardUserEntry {
   final LeaderboardBadgeTier badgeTier;
   final bool isVerified;
   final bool isCurrentUser;
+  final bool isPro;
   final Color avatarBgColor;
 
   const LeaderboardUserEntry({
@@ -39,6 +40,7 @@ class LeaderboardUserEntry {
     required this.badgeTier,
     this.isVerified = false,
     this.isCurrentUser = false,
+    this.isPro = false,
     this.avatarBgColor = AppColors.avatarPastelBlue,
   });
 
