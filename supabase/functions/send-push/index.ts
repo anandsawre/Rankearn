@@ -255,9 +255,10 @@ serve(async (req: Request) => {
       }
 
       const processed: Array<Record<string, unknown>> = [];
-      const sa = getServiceAccount();
-      const accessToken = await getGoogleOAuth2Token(sa);
-      const fcmEndpoint = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
+      const pushEnabled = await isAdminPushEnabled(adminClient);
+      const sa = pushEnabled ? getServiceAccount() : null;
+      const accessToken = sa ? await getGoogleOAuth2Token(sa) : "";
+      const fcmEndpoint = sa ? `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send` : "";
 
       for (const item of dueNotifications || []) {
         await adminClient
@@ -265,9 +266,9 @@ serve(async (req: Request) => {
           .update({ status: "sent", created_at: nowIso })
           .eq("id", item.id);
 
-        let fcmStatus = "skipped_or_not_push";
+        let fcmStatus = pushEnabled ? "skipped_or_not_push" : "push_disabled_by_admin";
 
-        if (item.channel === "push") {
+        if (item.channel === "push" && pushEnabled && accessToken) {
           try {
             const notificationPayload = {
               title: item.title,
@@ -297,7 +298,10 @@ serve(async (req: Request) => {
               item.image_url,
               item.action_url || "/tests"
             );
-            fcmStatus = statuses.some((s) => s.ok) ? "dispatched" : "failed";
+            const deliveredCount = statuses.filter((s) => s.ok).length;
+            const failedCount = statuses.filter((s) => !s.ok).length;
+            await recordDeliveryCounts(adminClient, String(item.id), deliveredCount, failedCount);
+            fcmStatus = deliveredCount > 0 ? "dispatched" : "failed";
           } catch (e: unknown) {
             const msg = e instanceof Error ? e.message : String(e);
             fcmStatus = `fcm_err_${msg}`;
@@ -378,6 +382,21 @@ serve(async (req: Request) => {
       });
     }
 
+    // Respect global Admin Notification Settings (app_configs.notification_settings.enable_push)
+    const pushEnabled = await isAdminPushEnabled(adminClient);
+    if (!pushEnabled) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          notificationId: notifId,
+          fcmDispatched: false,
+          skipped: true,
+          reason: "push_disabled_by_admin",
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Obtain Google OAuth2 Token for FCM v1 API
     const sa = getServiceAccount();
     const accessToken = await getGoogleOAuth2Token(sa);
@@ -416,13 +435,19 @@ serve(async (req: Request) => {
       clickUrl
     );
 
-    const hasSuccess = results.some((r) => r.ok);
+    const deliveredCount = results.filter((r) => r.ok).length;
+    const failedCount = results.filter((r) => !r.ok).length;
+    await recordDeliveryCounts(adminClient, notifId, deliveredCount, failedCount);
+
+    const hasSuccess = deliveredCount > 0;
 
     return new Response(
       JSON.stringify({
         success: true,
         notificationId: notifId,
         fcmDispatched: hasSuccess,
+        deliveredCount,
+        failedCount,
         results,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -435,6 +460,42 @@ serve(async (req: Request) => {
     );
   }
 });
+
+async function isAdminPushEnabled(
+  adminClient: ReturnType<typeof createClient>
+): Promise<boolean> {
+  try {
+    const { data } = await adminClient
+      .from("app_configs")
+      .select("value")
+      .eq("key", "notification_settings")
+      .maybeSingle();
+    if (data && data.value && typeof data.value === "object") {
+      const val = data.value as Record<string, unknown>;
+      if (typeof val.enable_push === "boolean") {
+        return val.enable_push;
+      }
+    }
+  } catch (_) {}
+  return true;
+}
+
+async function recordDeliveryCounts(
+  adminClient: ReturnType<typeof createClient>,
+  notifId: string,
+  deliveredCount: number,
+  failedCount: number
+): Promise<void> {
+  try {
+    await adminClient
+      .from("notifications")
+      .update({
+        delivered_count: deliveredCount,
+        failed_count: failedCount,
+      })
+      .eq("id", notifId);
+  } catch (_) {}
+}
 
 async function resolveTarget(
   adminClient: ReturnType<typeof createClient>,
@@ -458,10 +519,106 @@ async function resolveTarget(
     return { tokens };
   }
 
-  const raw = (segmentOrTopic || "all_users")
+  const normalized = (segmentOrTopic || "all")
     .toLowerCase()
+    .trim()
     .replace(/[^a-zA-Z0-9-_.~%]/g, "_");
-  return { topic: raw === "all" ? "all_users" : raw };
+
+  // Global broadcast uses the all_users FCM topic (fastest fan-out)
+  if (normalized === "all" || normalized === "all_users") {
+    return { topic: "all_users" };
+  }
+
+  // Segment targeting: resolve real registered tokens from DB so even existing
+  // app builds without custom topic subscriptions receive segment pushes.
+  try {
+    let matchedUserIds: string[] = [];
+    const now = Date.now();
+
+    if (normalized === "premium" || normalized === "pro") {
+      const { data } = await adminClient
+        .from("profiles")
+        .select("id, subscription_end_date")
+        .eq("subscription_status", "premium");
+      matchedUserIds = (data || [])
+        .filter((p: { subscription_end_date?: string | null }) =>
+          !p.subscription_end_date || new Date(p.subscription_end_date).getTime() > now
+        )
+        .map((p: { id: string }) => p.id);
+    } else if (normalized === "new") {
+      const cutoff = new Date(now - 7 * 86400_000).toISOString();
+      const { data } = await adminClient
+        .from("profiles")
+        .select("id")
+        .gte("created_at", cutoff);
+      matchedUserIds = (data || []).map((p: { id: string }) => p.id);
+    } else if (normalized === "active") {
+      const cutoff = new Date(now - 7 * 86400_000).toISOString();
+      const { data } = await adminClient
+        .from("user_device_tokens")
+        .select("token")
+        .gte("last_seen_at", cutoff);
+      const tokens = (data || [])
+        .map((r: { token?: string }) => r.token?.trim() || "")
+        .filter((t: string) => t.length > 0);
+      return { tokens: Array.from(new Set(tokens)) };
+    } else if (normalized === "inactive") {
+      const cutoff = new Date(now - 3 * 86400_000).toISOString();
+      const { data } = await adminClient
+        .from("user_device_tokens")
+        .select("token")
+        .lt("last_seen_at", cutoff);
+      const tokens = (data || [])
+        .map((r: { token?: string }) => r.token?.trim() || "")
+        .filter((t: string) => t.length > 0);
+      return { tokens: Array.from(new Set(tokens)) };
+    } else if (normalized === "quiz_participants") {
+      const { data } = await adminClient
+        .from("attempts")
+        .select("user_id")
+        .limit(5000);
+      matchedUserIds = Array.from(
+        new Set((data || []).map((a: { user_id?: string }) => a.user_id || "").filter(Boolean))
+      );
+    } else if (normalized === "vip" || normalized === "rankers") {
+      const { data } = await adminClient
+        .from("profiles")
+        .select("id")
+        .order("coins", { ascending: false })
+        .limit(50);
+      matchedUserIds = (data || []).map((p: { id: string }) => p.id);
+    } else if (normalized === "students" || normalized === "teachers") {
+      const roleVal = normalized === "teachers" ? "teacher" : "student";
+      const { data } = await adminClient
+        .from("profiles")
+        .select("id")
+        .ilike("role", `%${roleVal}%`);
+      matchedUserIds = (data || []).map((p: { id: string }) => p.id);
+    } else {
+      // Unknown custom segment: fall back to FCM topic
+      return { topic: normalized };
+    }
+
+    if (matchedUserIds.length === 0) {
+      return { tokens: [] };
+    }
+
+    const tokens: string[] = [];
+    for (let i = 0; i < matchedUserIds.length; i += 200) {
+      const batch = matchedUserIds.slice(i, i + 200);
+      const { data: tokenRows } = await adminClient
+        .from("user_device_tokens")
+        .select("token")
+        .in("user_id", batch);
+      for (const r of tokenRows || []) {
+        const tok = (r as { token?: string }).token?.trim();
+        if (tok) tokens.push(tok);
+      }
+    }
+    return { tokens: Array.from(new Set(tokens)) };
+  } catch (_) {
+    return { topic: normalized };
+  }
 }
 
 async function sendFcmMessages(

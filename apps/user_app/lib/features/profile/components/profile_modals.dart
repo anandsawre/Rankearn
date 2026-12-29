@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:design_system/design_system.dart';
 import 'package:data_layer/data_layer.dart';
 
@@ -225,15 +226,20 @@ class ProfileModals {
   }
 
   // ---------------------------------------------------------------------------
-  // 2. NOTIFICATION SETTINGS MODAL (Fixes switch state reset bug!)
+  // 2. NOTIFICATION SETTINGS MODAL (Persisted in SharedPreferences + Topic Sync)
   // ---------------------------------------------------------------------------
-  static void showNotificationSettings({required BuildContext context}) {
-    bool pushEnabled = true;
-    bool quizAlerts = true;
-    bool battleAlerts = true;
-    bool coinAlerts = true;
+  static Future<void> showNotificationSettings({
+    required BuildContext context,
+    bool isPro = false,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!context.mounted) return;
+    bool pushEnabled = prefs.getBool('notif_pref_push') ?? true;
+    bool quizAlerts = prefs.getBool('notif_pref_quiz') ?? true;
+    bool battleAlerts = prefs.getBool('notif_pref_battle') ?? true;
+    bool coinAlerts = prefs.getBool('notif_pref_coin') ?? true;
 
-    AppBottomSheet.show(
+    await AppBottomSheet.show(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
@@ -261,7 +267,14 @@ class ProfileModals {
                     title: 'Push Notifications',
                     subtitle: 'Receive important alerts and announcements',
                     value: pushEnabled,
-                    onChanged: (v) => setModalState(() => pushEnabled = v),
+                    onChanged: (v) {
+                      setModalState(() => pushEnabled = v);
+                      prefs.setBool('notif_pref_push', v);
+                      PushNotificationService.syncSegmentTopics(
+                        pushEnabled: v,
+                        isPro: isPro,
+                      );
+                    },
                   ),
                   _glossySwitchTile(
                     icon: Icons.quiz_rounded,
@@ -269,7 +282,10 @@ class ProfileModals {
                     title: 'Test & Quiz Alerts',
                     subtitle: 'Upcoming live contests and daily tests',
                     value: quizAlerts,
-                    onChanged: (v) => setModalState(() => quizAlerts = v),
+                    onChanged: (v) {
+                      setModalState(() => quizAlerts = v);
+                      prefs.setBool('notif_pref_quiz', v);
+                    },
                   ),
                   _glossySwitchTile(
                     icon: Icons.sports_esports_rounded,
@@ -277,7 +293,10 @@ class ProfileModals {
                     title: '1v1 Battle Challenges',
                     subtitle: 'Notify when opponents challenge you',
                     value: battleAlerts,
-                    onChanged: (v) => setModalState(() => battleAlerts = v),
+                    onChanged: (v) {
+                      setModalState(() => battleAlerts = v);
+                      prefs.setBool('notif_pref_battle', v);
+                    },
                   ),
                   _glossySwitchTile(
                     icon: Icons.monetization_on_rounded,
@@ -285,7 +304,10 @@ class ProfileModals {
                     title: 'Coins & Wallet Alerts',
                     subtitle: 'Earnings, bonus credits and reward redemptions',
                     value: coinAlerts,
-                    onChanged: (v) => setModalState(() => coinAlerts = v),
+                    onChanged: (v) {
+                      setModalState(() => coinAlerts = v);
+                      prefs.setBool('notif_pref_coin', v);
+                    },
                   ),
                 ],
               ),

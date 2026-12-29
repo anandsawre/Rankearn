@@ -458,6 +458,25 @@ class _UserAppShellState extends State<UserAppShell> {
   StreamSubscription<Map<String, dynamic>>? _notificationsSub;
   List<Map<String, dynamic>> _notificationsList = [];
   final Set<String> _seenNotificationIds = <String>{};
+  bool _adminInAppEnabled = true;
+
+  Future<bool> _shouldPresentNotification(Map<String, dynamic> notif) async {
+    if (!_adminInAppEnabled) return false;
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool('notif_pref_push') ?? true)) return false;
+
+    final type = (notif['type'] ?? '').toString().toLowerCase();
+    if (type == 'quiz' || type == 'contest' || type == 'live_test') {
+      return prefs.getBool('notif_pref_quiz') ?? true;
+    }
+    if (type == 'battle' || type == 'tournament') {
+      return prefs.getBool('notif_pref_battle') ?? true;
+    }
+    if (type == 'coin' || type == 'reward' || type == 'offer' || type == 'wallet') {
+      return prefs.getBool('notif_pref_coin') ?? true;
+    }
+    return true;
+  }
 
   bool _isNotificationReadByUser(Map<String, dynamic> n, String userId) {
     final readBy = n['read_by'] is List ? (n['read_by'] as List) : const [];
@@ -564,7 +583,7 @@ class _UserAppShellState extends State<UserAppShell> {
   void _handleIncomingNotification(
     Map<String, dynamic> notif, {
     bool fromFcmForeground = false,
-  }) {
+  }) async {
     final notifId = notif['id']?.toString().trim() ?? '';
     // Deduplicate so Realtime INSERT + FCM onMessage never fire a double popup or unread count
     if (notifId.isNotEmpty && !_seenNotificationIds.add(notifId)) {
@@ -578,6 +597,9 @@ class _UserAppShellState extends State<UserAppShell> {
       _notificationsList.insert(0, notif);
       _unreadNotifications++;
     });
+
+    final shouldPresent = await _shouldPresentNotification(notif);
+    if (!shouldPresent || !mounted) return;
 
     final title = notif['title']?.toString() ?? 'New Announcement';
     final message = notif['message']?.toString() ?? '';
@@ -809,9 +831,22 @@ class _UserAppShellState extends State<UserAppShell> {
           if (val is Map && key == 'advanced_settings') {
             final isMaint = val['maintenance_mode'] == true;
             if (mounted) setState(() => _isUnderMaintenance = isMaint);
+          } else if (val is Map && key == 'notification_settings') {
+            final inApp = val['enable_in_app'];
+            if (inApp is bool && mounted) {
+              setState(() => _adminInAppEnabled = inApp);
+            }
           }
         }
       }
+
+      // Sync FCM segment topics using real user profile status
+      final prefs = await SharedPreferences.getInstance();
+      final pushPref = prefs.getBool('notif_pref_push') ?? true;
+      await PushNotificationService.syncSegmentTopics(
+        pushEnabled: pushPref,
+        isPro: _profile.isPro,
+      );
     } catch (_) {}
   }
 

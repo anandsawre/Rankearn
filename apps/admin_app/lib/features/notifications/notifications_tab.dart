@@ -167,6 +167,8 @@ class _NotificationsTabState extends State<NotificationsTab> {
               'ctr': isScheduledItem || isDraft ? '0.0%' : ctrStr,
               'read_count': readCount,
               'click_count': clicks,
+              'delivered_count': (n['delivered_count'] as num?)?.toInt() ?? 0,
+              'failed_count': (n['failed_count'] as num?)?.toInt() ?? 0,
               'action_url': n['action_url']?.toString() ?? '',
               'action_label': n['action_label']?.toString() ?? '',
               'image_url': n['image_url']?.toString(),
@@ -196,8 +198,11 @@ class _NotificationsTabState extends State<NotificationsTab> {
       final status = (item['status']?.toString() ?? 'sent').toLowerCase();
       if (status == 'sent') {
         sentCount++;
+        final realDelivered = (item['delivered_count'] as int?) ?? 0;
         final seg = (item['target_segment'] ?? 'all').toString().toLowerCase();
-        if (seg == 'specific') {
+        if (realDelivered > 0) {
+          computedRecipients += realDelivered;
+        } else if (seg == 'specific') {
           computedRecipients += 1;
         } else {
           computedRecipients += baseAudience;

@@ -1246,6 +1246,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onNotificationSettings: () =>
                         ProfileModals.showNotificationSettings(
                           context: context,
+                          isPro: _currentProfile.isPro,
                         ),
                     onAppSettings: () =>
                         ProfileModals.showAppSettings(context: context),
@@ -1358,7 +1359,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ProfileSettingsList(
                 onPersonalInformation: _openEditProfile,
                 onNotificationSettings: () =>
-                    ProfileModals.showNotificationSettings(context: context),
+                    ProfileModals.showNotificationSettings(
+                      context: context,
+                      isPro: _currentProfile.isPro,
+                    ),
                 onAppSettings: () =>
                     ProfileModals.showAppSettings(context: context),
                 onHelpSupport: widget.onOpenSupport,

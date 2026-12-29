@@ -292,4 +292,44 @@ class PushNotificationService {
       debugPrint('Device token sync error: $e');
     }
   }
+
+  /// Sync user-segment FCM topic subscriptions cleanly on mobile.
+  static Future<void> syncSegmentTopics({
+    required bool pushEnabled,
+    required bool isPro,
+    String? role,
+  }) async {
+    if (kIsWeb) return;
+    try {
+      final messaging = FirebaseMessaging.instance;
+      if (!pushEnabled) {
+        await messaging.unsubscribeFromTopic('all_users');
+        await messaging.unsubscribeFromTopic('pro');
+        await messaging.unsubscribeFromTopic('premium');
+        await messaging.unsubscribeFromTopic('students');
+        await messaging.unsubscribeFromTopic('teachers');
+        return;
+      }
+
+      await messaging.subscribeToTopic('all_users');
+      if (isPro) {
+        await messaging.subscribeToTopic('pro');
+        await messaging.subscribeToTopic('premium');
+      } else {
+        await messaging.unsubscribeFromTopic('pro');
+        await messaging.unsubscribeFromTopic('premium');
+      }
+
+      final normalizedRole = (role ?? 'student').toLowerCase();
+      if (normalizedRole.contains('teacher')) {
+        await messaging.subscribeToTopic('teachers');
+        await messaging.unsubscribeFromTopic('students');
+      } else {
+        await messaging.subscribeToTopic('students');
+        await messaging.unsubscribeFromTopic('teachers');
+      }
+    } catch (e) {
+      debugPrint('FCM segment topic sync notice: $e');
+    }
+  }
 }
