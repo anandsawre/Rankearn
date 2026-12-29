@@ -211,6 +211,99 @@ class AppPromoCard extends StatelessWidget {
     );
   }
 
+  static Widget _glassBadge({
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.30),
+            Colors.white.withValues(alpha: 0.16),
+          ],
+        ),
+        borderRadius: AppRadii.borderPill,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.50),
+          width: 1.0,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: AppRadii.borderPill,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.50, opacity: 0.30),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: iconColor, size: 11.5),
+                  const SizedBox(width: 4),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _glassLeading(Widget child) {
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.32),
+            Colors.white.withValues(alpha: 0.14),
+          ],
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.62),
+          width: 1.4,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipOval(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(heightFraction: 0.50, opacity: 0.36),
+            ),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Factory preset for Daily Challenge banner
   factory AppPromoCard.dailyChallenge({
     required VoidCallback onPlay,
@@ -225,7 +318,8 @@ class AppPromoCard extends StatelessWidget {
       ctaIcon: Icons.arrow_forward_rounded,
       onCtaPressed: onPlay,
       gradient: AppGlossyGradients.primaryCta,
-      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderColor: Colors.white.withValues(alpha: 0.65),
+      borderWidth: 1.6,
       borderRadius: 22,
       boxShadow: const [
         BoxShadow(
@@ -239,43 +333,16 @@ class AppPromoCard extends StatelessWidget {
           offset: Offset(0, 2),
         ),
       ],
-      badge: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.22),
-          borderRadius: AppRadii.borderPill,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.timer_outlined, color: Colors.white, size: 12),
-            const SizedBox(width: 4),
-            Text(
-              duration,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
+      badge: _glassBadge(
+        icon: Icons.timer_outlined,
+        iconColor: Colors.white,
+        label: duration,
       ),
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.assignment_rounded,
-            color: Color(0xFFFFD633),
-            size: 26,
-          ),
+      leading: _glassLeading(
+        const Icon(
+          Icons.assignment_rounded,
+          color: Color(0xFFFFD633),
+          size: 26,
         ),
       ),
     );
@@ -299,7 +366,8 @@ class AppPromoCard extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderColor: Colors.white.withValues(alpha: 0.65),
+      borderWidth: 1.6,
       borderRadius: 22,
       boxShadow: const [
         BoxShadow(
@@ -313,45 +381,12 @@ class AppPromoCard extends StatelessWidget {
           offset: Offset(0, 2),
         ),
       ],
-      badge: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.22),
-          borderRadius: AppRadii.borderPill,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.auto_awesome_rounded,
-              color: Color(0xFFFFE566),
-              size: 11.5,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              badgeText,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
+      badge: _glassBadge(
+        icon: Icons.auto_awesome_rounded,
+        iconColor: const Color(0xFFFFE566),
+        label: badgeText,
       ),
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
-        ),
-        child: const Center(
-          child: FortuneWheelVectorIcon(size: 33),
-        ),
-      ),
+      leading: _glassLeading(const FortuneWheelVectorIcon(size: 33)),
     );
   }
 
@@ -373,7 +408,8 @@ class AppPromoCard extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderColor: Colors.white.withValues(alpha: 0.65),
+      borderWidth: 1.6,
       borderRadius: 22,
       boxShadow: const [
         BoxShadow(
@@ -387,47 +423,16 @@ class AppPromoCard extends StatelessWidget {
           offset: Offset(0, 2),
         ),
       ],
-      badge: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.22),
-          borderRadius: AppRadii.borderPill,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.monetization_on_rounded,
-              color: Color(0xFFFFE566),
-              size: 11.5,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              badgeText,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
+      badge: _glassBadge(
+        icon: Icons.monetization_on_rounded,
+        iconColor: const Color(0xFFFFE566),
+        label: badgeText,
       ),
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.card_giftcard_rounded,
-            color: Color(0xFFFFE566),
-            size: 26,
-          ),
+      leading: _glassLeading(
+        const Icon(
+          Icons.card_giftcard_rounded,
+          color: Color(0xFFFFE566),
+          size: 26,
         ),
       ),
     );
@@ -437,7 +442,7 @@ class AppPromoCard extends StatelessWidget {
   factory AppPromoCard.scoreCard({
     required VoidCallback onDownload,
     String badgeText = 'HD PNG',
-    String subtitle = 'Preview & download your score card',
+    String subtitle = 'Preview & download HD card',
   }) {
     return AppPromoCard(
       title: 'Score Card',
@@ -451,7 +456,8 @@ class AppPromoCard extends StatelessWidget {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      borderColor: Colors.white.withValues(alpha: 0.45),
+      borderColor: Colors.white.withValues(alpha: 0.65),
+      borderWidth: 1.6,
       borderRadius: 22,
       boxShadow: const [
         BoxShadow(
@@ -465,47 +471,16 @@ class AppPromoCard extends StatelessWidget {
           offset: Offset(0, 2),
         ),
       ],
-      badge: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.22),
-          borderRadius: AppRadii.borderPill,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.download_rounded,
-              color: Color(0xFFFFE566),
-              size: 11.5,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              badgeText,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
+      badge: _glassBadge(
+        icon: Icons.download_rounded,
+        iconColor: const Color(0xFFFFE566),
+        label: badgeText,
       ),
-      leading: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.2),
-        ),
-        child: const Center(
-          child: Icon(
-            Icons.workspace_premium_rounded,
-            color: Color(0xFFFFE566),
-            size: 27,
-          ),
+      leading: _glassLeading(
+        const Icon(
+          Icons.workspace_premium_rounded,
+          color: Color(0xFFFFE566),
+          size: 27,
         ),
       ),
     );
@@ -651,21 +626,21 @@ class AppPromoCard extends StatelessWidget {
               // 5. Soft Candy-Glass Sheen Dome + Top Specular Hairline
               const Positioned.fill(
                 child: GlossySheenOverlay(
-                  heightFraction: 0.44,
-                  opacity: 0.14,
+                  heightFraction: 0.46,
+                  opacity: 0.24,
                 ),
               ),
               Positioned(
                 top: 0,
                 left: 0,
                 right: 0,
-                height: 1.2,
+                height: 1.5,
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.white.withAlpha(90),
-                        Colors.white.withAlpha(30),
+                        Colors.white.withAlpha(140),
+                        Colors.white.withAlpha(55),
                         Colors.transparent,
                       ],
                     ),
