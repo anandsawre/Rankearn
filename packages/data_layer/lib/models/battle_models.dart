@@ -6,18 +6,18 @@ class BattleStatsModel {
   final int winRatePercent;
 
   const BattleStatsModel({
-    this.playersOnline = 2468,
-    this.battlesPlayed = 12540,
-    this.yourWins = 186,
-    this.winRatePercent = 72,
+    this.playersOnline = 0,
+    this.battlesPlayed = 0,
+    this.yourWins = 0,
+    this.winRatePercent = 0,
   });
 
   factory BattleStatsModel.fromJson(Map<String, dynamic> json) {
     return BattleStatsModel(
-      playersOnline: json['players_online'] as int? ?? 2468,
-      battlesPlayed: json['battles_played'] as int? ?? 12540,
-      yourWins: json['your_wins'] as int? ?? 186,
-      winRatePercent: json['win_rate_percent'] as int? ?? 72,
+      playersOnline: json['players_online'] as int? ?? 0,
+      battlesPlayed: json['battles_played'] as int? ?? 0,
+      yourWins: json['your_wins'] as int? ?? 0,
+      winRatePercent: json['win_rate_percent'] as int? ?? 0,
     );
   }
 

@@ -64,7 +64,7 @@ class BattleRepository {
       final activeProfiles = counts[1];
       final yourWins = targetId.isNotEmpty ? counts[2] : 0;
 
-      final playersOnline = activeProfiles > 0 ? activeProfiles : 1;
+      final playersOnline = activeProfiles;
       final winRate = battlesPlayed > 0
           ? ((yourWins / battlesPlayed) * 100).round().clamp(0, 100)
           : 0;

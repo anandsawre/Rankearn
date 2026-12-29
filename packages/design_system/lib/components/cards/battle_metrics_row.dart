@@ -17,10 +17,10 @@ class BattleMetricsRow extends StatelessWidget {
 
   const BattleMetricsRow({
     super.key,
-    this.playersOnline = '2,468',
-    this.battlesPlayed = '12,540',
-    this.yourWins = '186',
-    this.winRate = '72%',
+    this.playersOnline = '0',
+    this.battlesPlayed = '0',
+    this.yourWins = '0',
+    this.winRate = '0%',
     this.onPlayersOnlineTap,
     this.onBattlesPlayedTap,
     this.onWinsTap,

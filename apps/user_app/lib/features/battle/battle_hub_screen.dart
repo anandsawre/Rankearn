@@ -30,6 +30,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
 
   BattleNavTab _selectedTab = BattleNavTab.oneVOne;
   BattleStatsModel _stats = const BattleStatsModel();
+  bool _isStatsLoaded = false;
   List<BattlePlayerModel> _topPlayers = [];
   List<BattleMissionModel> _missions = [];
   List<BattleHistoryItemModel> _history = [];
@@ -61,6 +62,7 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
     if (!mounted) return;
     setState(() {
       if (statsRes is Success<BattleStatsModel>) _stats = statsRes.data;
+      _isStatsLoaded = true;
       if (playersRes is Success<List<BattlePlayerModel>>) _topPlayers = playersRes.data;
       if (missionsRes is Success<List<BattleMissionModel>>) _missions = missionsRes.data;
       if (historyRes is Success<List<BattleHistoryItemModel>>) _history = historyRes.data;
@@ -1197,10 +1199,10 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
 
             // 2. Battle Statistics (4 Cards)
             BattleMetricsRow(
-              playersOnline: '${_stats.playersOnline}',
-              battlesPlayed: '${_stats.battlesPlayed}',
-              yourWins: '${_stats.yourWins}',
-              winRate: '${_stats.winRatePercent}%',
+              playersOnline: _isStatsLoaded ? '${_stats.playersOnline}' : '—',
+              battlesPlayed: _isStatsLoaded ? '${_stats.battlesPlayed}' : '—',
+              yourWins: _isStatsLoaded ? '${_stats.yourWins}' : '—',
+              winRate: _isStatsLoaded ? '${_stats.winRatePercent}%' : '—',
             ),
             const SizedBox(height: 18),
 
