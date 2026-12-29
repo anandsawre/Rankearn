@@ -322,7 +322,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
       children: [
         // Left Content Section (Hero Banner, Stats, Shortcuts, Contests List)
         Expanded(
-          flex: 71,
+          flex: 70,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -424,7 +424,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
 
         // Right Information Panel Column (Starts at the top next to Hero Banner)
         Expanded(
-          flex: 29,
+          flex: 30,
           child: TournamentRightPanel(
             leaderboardUsers: _leaderboardUsers,
             upcomingTournament: topUpcoming,

@@ -329,7 +329,7 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Live Tests Hero Banner / Dynamic Carousel
-            _buildTopBanner(borderRadius: BorderRadius.circular(22)),
+            _buildTopBanner(borderRadius: BorderRadius.circular(28)),
             const SizedBox(height: 16),
 
             // 2. Real Statistics Cards (Live Count, Participants, Coins, Rank)
@@ -482,9 +482,9 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
                     ? Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(flex: 72, child: mainContent),
+                          Expanded(flex: 70, child: mainContent),
                           const SizedBox(width: 24),
-                          Expanded(flex: 28, child: rightSidebar),
+                          Expanded(flex: 30, child: rightSidebar),
                         ],
                       )
                     : Column(

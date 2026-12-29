@@ -1105,7 +1105,6 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
           children: [
             // 1. Hero Banner
             BattleHeroBanner(
-              borderRadius: BorderRadius.circular(22),
               onStartBattle: () => _startMatchmaking(battleType: 'Quick Battle', entryFee: 50),
             ),
             const SizedBox(height: 18),
@@ -1215,13 +1214,13 @@ class _BattleHubScreenState extends State<BattleHubScreen> {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Main Column (~70%)
+                    // Main Column (70%)
                     Expanded(
                       flex: 70,
                       child: mainContent,
                     ),
-                    const SizedBox(width: 22),
-                    // Right Sidebar (~30%)
+                    const SizedBox(width: 24),
+                    // Right Sidebar (30%)
                     Expanded(
                       flex: 30,
                       child: rightSidebar,

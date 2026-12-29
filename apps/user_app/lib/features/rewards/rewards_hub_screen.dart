@@ -499,7 +499,6 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
           children: [
             // 1. Hero Banner
             RewardsHeroBanner(
-              borderRadius: BorderRadius.circular(22),
               onHowToEarn: _openHowToEarnModal,
             ),
             const SizedBox(height: 18),
@@ -560,13 +559,13 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Main Column (~70%)
+                    // Main Column (70%)
                     Expanded(
                       flex: 70,
                       child: mainContent,
                     ),
-                    const SizedBox(width: 22),
-                    // Right Sidebar (~30%)
+                    const SizedBox(width: 24),
+                    // Right Sidebar (30%)
                     Expanded(
                       flex: 30,
                       child: rightSidebar,

@@ -120,71 +120,126 @@ class ResultMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2ECFA), width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF10194F).withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: iconColor,
+        borderWidth: 1.8,
+        topAlpha: 22,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: iconBgColor,
-              shape: BoxShape.circle,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.44,
+                opacity: 0.36,
+              ),
             ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: iconColor, size: 22),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Color(0xFF586B9B),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
+            // Home-tab matched decorative background (halo + arc + tilted watermark)
+            Positioned(
+              top: -20,
+              right: -20,
+              child: IgnorePointer(
+                child: Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: iconColor.withAlpha(20),
                   ),
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        value,
-                        style: const TextStyle(
-                          color: Color(0xFF10194F),
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.3,
+              ),
+            ),
+            Positioned(
+              top: -30,
+              right: -30,
+              child: IgnorePointer(
+                child: Container(
+                  width: 90,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: iconColor.withAlpha(18),
+                      width: 1.0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: -2,
+              bottom: -6,
+              child: IgnorePointer(
+                child: Transform.rotate(
+                  angle: -0.12,
+                  child: Icon(
+                    icon,
+                    size: 48,
+                    color: iconColor.withAlpha(22),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  GlossyIconPod(
+                    icon: icon,
+                    gradient: AppGlossyGradients.glossyFromColor(iconColor),
+                    color: iconColor,
+                    size: 42,
+                    iconSize: 22,
+                    circle: true,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppGlossyColors.navyBody,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      if (trailingBadge != null) ...[
-                        const SizedBox(width: 6),
-                        trailingBadge!,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                value,
+                                style: const TextStyle(
+                                  color: AppGlossyColors.navyHeading,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              if (trailingBadge != null) ...[
+                                const SizedBox(width: 6),
+                                trailingBadge!,
+                              ],
+                            ],
+                          ),
+                        ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

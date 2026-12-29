@@ -125,7 +125,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       backgroundColor: AppColors.leaderboardBg,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final isDesktop = constraints.maxWidth >= 850;
+          final isDesktop = constraints.maxWidth >= 990;
 
           if (isDesktop) {
             return _buildDesktopLayout(

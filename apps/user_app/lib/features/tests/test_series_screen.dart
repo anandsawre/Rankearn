@@ -1337,9 +1337,9 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 960;
+        final isDesktop = constraints.maxWidth >= 990;
         final isTablet =
-            constraints.maxWidth >= 600 && constraints.maxWidth < 960;
+            constraints.maxWidth >= 600 && constraints.maxWidth < 990;
 
         if (isDesktop) {
           return RefreshIndicator(
@@ -1352,14 +1352,14 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                // Main Content Column (~72%)
+                // Main Content Column (70%)
                 Expanded(
-                  flex: 72,
+                  flex: 70,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // 1. Tests Hero Banner / Dynamic Carousel
-                      _buildTopBanner(borderRadius: BorderRadius.circular(22)),
+                      _buildTopBanner(borderRadius: BorderRadius.circular(28)),
                       const SizedBox(height: 18),
 
                       // 2. Four User Statistics Cards
@@ -1378,9 +1378,9 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
                 ),
                 const SizedBox(width: 24),
 
-                // Right Sidebar Column (~28%)
+                // Sidebar Column (30%)
                 Expanded(
-                  flex: 28,
+                  flex: 30,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -1420,7 +1420,7 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
               // 1. Tests Hero Banner / Dynamic Carousel
-              _buildTopBanner(borderRadius: BorderRadius.circular(22)),
+              _buildTopBanner(borderRadius: BorderRadius.circular(28)),
               const SizedBox(height: 18),
 
               // 2. Four User Statistics Cards
@@ -1492,8 +1492,8 @@ class _TestSeriesScreenState extends State<TestSeriesScreen> {
     ];
 
     return AppMetricsRow(
-      breakpoint: isDesktop ? 600 : 640,
-      spacing: isDesktop ? 12 : 8,
+      breakpoint: 640,
+      spacing: 8,
       cards: [
         for (final m in metrics)
           TestMetricCard(

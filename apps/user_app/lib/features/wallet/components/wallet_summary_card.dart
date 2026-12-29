@@ -7,6 +7,7 @@ class WalletSummaryCard extends StatelessWidget {
   final int coins;
   final Widget iconWidget;
   final Color? accentColor;
+  final IconData? watermarkIcon;
   final bool showInfoIcon;
   final VoidCallback? onInfoTap;
   final Widget? trailing;
@@ -17,6 +18,7 @@ class WalletSummaryCard extends StatelessWidget {
     required this.coins,
     required this.iconWidget,
     this.accentColor,
+    this.watermarkIcon,
     this.showInfoIcon = false,
     this.onInfoTap,
     this.trailing,
@@ -25,6 +27,7 @@ class WalletSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rupeeValue = (coins * 0.10).toStringAsFixed(2);
+    final decoColor = accentColor ?? const Color(0xFF0677E8);
 
     return Container(
       decoration: AppGlossyDecorations.porcelainCard(
@@ -40,6 +43,53 @@ class WalletSummaryCard extends StatelessWidget {
             const Positioned.fill(
               child: GlossySheenOverlay(heightFraction: 0.44, opacity: 0.28),
             ),
+            // Home-tab matched decorative background (halo + arc + tilted watermark)
+            Positioned(
+              top: -20,
+              right: -20,
+              child: IgnorePointer(
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: decoColor.withAlpha(20),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: -30,
+              right: -30,
+              child: IgnorePointer(
+                child: Container(
+                  width: 94,
+                  height: 94,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: decoColor.withAlpha(18),
+                      width: 1.0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (watermarkIcon != null)
+              Positioned(
+                right: trailing != null ? 16 : -2,
+                bottom: -6,
+                child: IgnorePointer(
+                  child: Transform.rotate(
+                    angle: -0.12,
+                    child: Icon(
+                      watermarkIcon,
+                      size: 52,
+                      color: decoColor.withAlpha(22),
+                    ),
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               child: Row(
@@ -186,6 +236,7 @@ class DesktopWalletSummaryRow extends StatelessWidget {
       title: 'Total Coins',
       coins: currentCoins,
       accentColor: const Color(0xFFD97706),
+      watermarkIcon: Icons.monetization_on_rounded,
       showInfoIcon: true,
       onInfoTap: onInfoTap,
       trailing: onBuyCoinsTap != null
@@ -263,6 +314,7 @@ class DesktopWalletSummaryRow extends StatelessWidget {
       title: 'Total Earned',
       coins: totalEarned,
       accentColor: const Color(0xFF059669),
+      watermarkIcon: Icons.card_giftcard_rounded,
       iconWidget: const GlossyIconPod(
         icon: Icons.card_giftcard_rounded,
         gradient: AppGlossyGradients.emerald,
@@ -280,6 +332,7 @@ class DesktopWalletSummaryRow extends StatelessWidget {
       title: 'Total Withdrawn',
       coins: totalWithdrawn,
       accentColor: const Color(0xFFE11D48),
+      watermarkIcon: Icons.account_balance_wallet_rounded,
       iconWidget: const GlossyIconPod(
         icon: Icons.account_balance_wallet_rounded,
         gradient: AppGlossyGradients.crimson,

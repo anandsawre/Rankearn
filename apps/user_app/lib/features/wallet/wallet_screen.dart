@@ -283,8 +283,8 @@ class _WalletScreenState extends State<WalletScreen> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final isDesktop = width >= 1024;
-          final isTablet = width >= 600 && width < 1024;
+          final isDesktop = width >= 990;
+          final isTablet = width >= 600 && width < 990;
 
           if (isDesktop) {
             return _buildDesktopLayout(width);
@@ -311,13 +311,13 @@ class _WalletScreenState extends State<WalletScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Responsive Two-Column Layout (Left ~65%, Right ~35%)
+          // Responsive Two-Column Layout (Left 70%, Right 30%)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // LEFT COLUMN (~65% width)
+              // LEFT COLUMN (70% width)
               Expanded(
-                flex: 65,
+                flex: 70,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -357,11 +357,11 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
 
               // Gap between columns
-              const SizedBox(width: 22),
+              const SizedBox(width: 24),
 
-              // RIGHT COLUMN (~35% width)
+              // RIGHT COLUMN (30% width)
               Expanded(
-                flex: 35,
+                flex: 30,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

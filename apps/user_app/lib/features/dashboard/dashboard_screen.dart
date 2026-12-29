@@ -384,7 +384,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isDesktop = constraints.maxWidth >= 960;
+        final isDesktop = constraints.maxWidth >= 990;
 
         if (isDesktop) {
           return SingleChildScrollView(
@@ -393,14 +393,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Primary Learning Feed (Left ~67%)
+                // Primary Learning Feed (Left 70%)
                 Expanded(
-                  flex: 67,
+                  flex: 70,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _buildTopBanner(
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(28),
                       ),
                       _buildLiveNowDashboardSection(),
                       if (_isFeatureEnabled('live_poll')) ...[
@@ -417,9 +417,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 const SizedBox(width: 24),
-                // Dedicated Desktop Sidebar (Right ~33%)
+                // Dedicated Desktop Sidebar (Right 30%)
                 Expanded(
-                  flex: 33,
+                  flex: 30,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -457,7 +457,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildTopBanner(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(28),
               ),
               _buildLiveNowDashboardSection(),
               if (_isFeatureEnabled('live_poll')) ...[

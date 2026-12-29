@@ -979,46 +979,9 @@ class HeroBannerBackdropPainter extends CustomPainter {
         warmGold: true, glowOpacity: 0.60);
 
     canvas.restore();
-
-    // Iridescent frosted outer border & inner satin bevel
-    final outerRRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(1.25, 1.25, size.width - 2.5, size.height - 2.5),
-      Radius.circular(borderRadius),
-    );
-    canvas.drawRRect(
-      outerRRect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xEBFF99F8),
-            Color(0xF5FFFFFF),
-            Color(0xE0E5CCFF),
-            Color(0xE0FFF6CF),
-            Color(0xE6F294FF),
-          ],
-          stops: [0.0, 0.24, 0.54, 0.78, 1.0],
-        ).createShader(Offset.zero & size),
-    );
-    final innerRRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(3.0, 3.0, size.width - 6.0, size.height - 6.0),
-      Radius.circular((borderRadius - 2).clamp(0.0, 999.0)),
-    );
-    canvas.drawRRect(
-      innerRRect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xE0FFFFFF), Color(0x3DFFFFFF), Color(0xB8FFFFFF)],
-          stops: [0.0, 0.5, 1.0],
-        ).createShader(Offset.zero & size),
-    );
+    // Outer card edge border & inner satin rim are drawn in real screen pixels
+    // by GlossyHeroBannerTemplate and HeroPromoBanner so edges stay razor-sharp
+    // and match all other glossy cards across every viewport size.
   }
 
   @override

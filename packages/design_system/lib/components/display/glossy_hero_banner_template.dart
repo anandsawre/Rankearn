@@ -95,7 +95,10 @@ class GlossyHeroBannerTemplate extends StatelessWidget {
             : 1040.0;
 
         final usePanoramic = maxW >= 740;
-        final radius = borderRadius ?? BorderRadius.circular(22.0);
+        final radius = borderRadius ?? BorderRadius.circular(28.0);
+        final innerRadius = BorderRadius.circular(
+          (radius.topLeft.x - 1.8).clamp(0.0, 999.0),
+        );
 
         return Container(
           width: double.infinity,
@@ -103,41 +106,67 @@ class GlossyHeroBannerTemplate extends StatelessWidget {
             borderRadius: radius,
             boxShadow: const [
               BoxShadow(
-                color: Color(0x30581AB2),
-                blurRadius: 28,
-                offset: Offset(0, 12),
-              ),
-              BoxShadow(
-                color: Color(0x14581AB2),
-                blurRadius: 10,
-                offset: Offset(0, 3),
+                color: Color(0x2B7C56D9),
+                blurRadius: 20,
+                offset: Offset(0, 8),
               ),
             ],
           ),
           child: ClipRRect(
             borderRadius: radius,
-            child: usePanoramic
-                ? AspectRatio(
-                    aspectRatio: 1560 / 420,
-                    child: FittedBox(
-                      fit: BoxFit.contain,
-                      child: SizedBox(
-                        width: 1560,
-                        height: 420,
-                        child: _PanoramicArtboard(
-                          config: this,
-                          studentAsset: studentAsset,
-                          borderRadius: radius,
+            child: Stack(
+              children: [
+                usePanoramic
+                    ? AspectRatio(
+                        aspectRatio: 1560 / 420,
+                        child: FittedBox(
+                          fit: BoxFit.contain,
+                          child: SizedBox(
+                            width: 1560,
+                            height: 420,
+                            child: _PanoramicArtboard(
+                              config: this,
+                              studentAsset: studentAsset,
+                              borderRadius: radius,
+                            ),
+                          ),
+                        ),
+                      )
+                    : _MobileArtboard(
+                        config: this,
+                        maxW: maxW,
+                        studentAsset: studentAsset,
+                        borderRadius: radius,
+                      ),
+                // Crisp double-rimmed white glass card edge (real screen pixels,
+                // matching BattleTopPlayersPanel & all other glossy cards)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: Colors.white,
+                          width: 2.0,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(1.8),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: innerRadius,
+                            border: Border.all(
+                              color: const Color(0xD9EFE8FF),
+                              width: 1.0,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  )
-                : _MobileArtboard(
-                    config: this,
-                    maxW: maxW,
-                    studentAsset: studentAsset,
-                    borderRadius: radius,
                   ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -448,20 +477,6 @@ class _PanoramicArtboard extends StatelessWidget {
 
         // 3 tilted 3D-extruded glossy pastel feature cards
         ..._buildFeatureCards(top: 198, onTap: config.onCtaTap, cards: config.cards),
-
-        Positioned.fill(
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: borderRadius,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  width: 2.5,
-                ),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -485,10 +500,8 @@ class _MobileArtboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCompact = maxW < 420;
     final aspectHeight = maxW * (420 / 1560);
-    final bannerHeight =
-        isCompact && aspectHeight < 174.0 ? 174.0 : aspectHeight;
+    final bannerHeight = aspectHeight < 174.0 ? 174.0 : aspectHeight;
     final virtualHeight = (1560.0 * bannerHeight / maxW).clamp(420.0, 960.0);
     final extra = (virtualHeight - 420.0).clamp(0.0, 540.0);
     final t = (extra / 240.0).clamp(0.0, 1.0);
@@ -689,20 +702,6 @@ class _MobileArtboard extends StatelessWidget {
                     isMobile: true,
                   ),
                 ],
-              ),
-            ),
-          ),
-
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: borderRadius,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    width: 1.6,
-                  ),
-                ),
               ),
             ),
           ),

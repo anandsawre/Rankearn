@@ -26,8 +26,11 @@ class HeroPromoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(22);
+    final radius = borderRadius ?? BorderRadius.circular(28);
     final cornerRadius = radius.topLeft.x;
+    final innerRadius = BorderRadius.circular(
+      (cornerRadius - 1.8).clamp(0.0, 999.0),
+    );
     final studentAsset = imageAssetPath ?? defaultStudentAsset;
 
     return LayoutBuilder(
@@ -37,29 +40,19 @@ class HeroPromoBanner extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final isCompact = constraints.maxWidth < 420;
         final useContestDesktopHeight = constraints.maxWidth >= 740;
-        final aspectHeight = useContestDesktopHeight
-            ? constraints.maxWidth * (420 / 1560)
-            : constraints.maxWidth * (556 / 1520);
-        // Mobile (< 420px) matches TestsHeroBanner height (174px).
-        // Desktop (>= 740px) matches Contest Hero Banner height (1560 x 420).
-        // Tablet (420px - 739px) keeps original 1520 x 556 ratio.
-        final bannerHeight =
-            isCompact && aspectHeight < 174.0 ? 174.0 : aspectHeight;
+        final aspectHeight = constraints.maxWidth * (420 / 1560);
+        // Unified height across all hero banners: 1560 × 420 ratio on tablet &
+        // desktop, with a 174px minimum on compact mobile viewports.
+        final bannerHeight = aspectHeight < 174.0 ? 174.0 : aspectHeight;
         final virtualHeight =
             (1520.0 * bannerHeight / constraints.maxWidth).clamp(556.0, 1100.0);
 
-        final shadow = [
+        const shadow = [
           BoxShadow(
-            color: const Color(0x334C1698),
-            blurRadius: isCompact ? 16 : 32,
-            offset: Offset(0, isCompact ? 6 : 14),
-          ),
-          BoxShadow(
-            color: const Color(0x174C1698),
-            blurRadius: isCompact ? 6 : 10,
-            offset: Offset(0, isCompact ? 2 : 4),
+            color: Color(0x2B7C56D9),
+            blurRadius: 20,
+            offset: Offset(0, 8),
           ),
         ];
 
@@ -72,18 +65,49 @@ class HeroPromoBanner extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: radius,
-            child: useContestDesktopHeight
-                ? _ContestHeightDesktopHeroBanner(
-                    borderRadius: cornerRadius,
-                    studentAsset: studentAsset,
-                    onStartLearning: onStartLearning,
-                  )
-                : _WideHeroBanner(
-                    borderRadius: cornerRadius,
-                    studentAsset: studentAsset,
-                    virtualHeight: virtualHeight,
-                    onStartLearning: onStartLearning,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                useContestDesktopHeight
+                    ? _ContestHeightDesktopHeroBanner(
+                        borderRadius: cornerRadius,
+                        studentAsset: studentAsset,
+                        onStartLearning: onStartLearning,
+                      )
+                    : _WideHeroBanner(
+                        borderRadius: cornerRadius,
+                        studentAsset: studentAsset,
+                        virtualHeight: virtualHeight,
+                        onStartLearning: onStartLearning,
+                      ),
+                // Crisp double-rimmed white glass card edge matching all glossy cards
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: radius,
+                        border: Border.all(
+                          color: Colors.white,
+                          width: 2.0,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(1.8),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: innerRadius,
+                            border: Border.all(
+                              color: const Color(0xD9EFE8FF),
+                              width: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
+                ),
+              ],
+            ),
           ),
         );
       },
