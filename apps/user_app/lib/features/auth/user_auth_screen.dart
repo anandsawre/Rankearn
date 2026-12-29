@@ -771,7 +771,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                           ? SizedBox(
                               height: math.max(
                                 (constraints.maxHeight - 32).clamp(0.0, double.infinity),
-                                constraints.maxWidth < 1180 ? 820.0 : 630.0,
+                                constraints.maxWidth < 1180 ? 820.0 : 560.0,
                               ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -779,7 +779,11 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                                   // Left Hero & Educational Feature Column (Spacious Full Width)
                                   Expanded(
                                     flex: 12,
-                                    child: _buildHeroColumn(isDesktop: true),
+                                    child: _buildHeroColumn(
+                                      isDesktop: true,
+                                      availableHeight: (constraints.maxHeight - 32)
+                                          .clamp(0.0, double.infinity),
+                                    ),
                                   ),
                                   SizedBox(width: constraints.maxWidth > 1400 ? 56 : 36),
 
@@ -788,7 +792,12 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
                                     constraints: BoxConstraints(
                                       maxWidth: (constraints.maxWidth * 0.44).clamp(440.0, 520.0),
                                     ),
-                                    child: _buildAuthCard(fillHeight: true, isMobile: false),
+                                    child: _buildAuthCard(
+                                      fillHeight: true,
+                                      isMobile: false,
+                                      availableHeight: (constraints.maxHeight - 32)
+                                          .clamp(0.0, double.infinity),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1125,8 +1134,12 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
   // =========================================================================
   // LEFT COLUMN: STUDENT HERO, FEATURES, MASCOT, AND STATISTICS
   // =========================================================================
-  Widget _buildHeroColumn({required bool isDesktop}) {
+  Widget _buildHeroColumn({
+    required bool isDesktop,
+    double availableHeight = 760,
+  }) {
     final isLogin = _mode == AuthScreenMode.login;
+    final compact = isDesktop && availableHeight < 710;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1135,7 +1148,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
         // 0. Clean Brand Logo (Desktop)
         if (isDesktop) ...[
           _buildBrandLogo(),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 10 : 16),
         ],
 
         // 2. Main Large Glossy Heading with Clean Raspberry Pink Accent
@@ -1143,13 +1156,13 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           isLogin ? 'Login to\nContinue Your' : 'Learn\nPractice',
           style: AppTypography.authHeroHeading.copyWith(
             color: const Color(0xFF0D1B3E),
-            fontSize: isDesktop ? 36 : 31,
+            fontSize: isDesktop ? (compact ? 30 : 36) : 31,
             fontWeight: FontWeight.w900,
             letterSpacing: 0.4,
-            height: 1.14,
+            height: compact ? 1.1 : 1.14,
           ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: compact ? 1 : 2),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -1167,31 +1180,31 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
               isLogin ? 'Learning Journey' : 'Earn Rewards',
               style: AppTypography.authHeroAccent.copyWith(
                 color: Colors.white,
-                fontSize: isDesktop ? 36 : 31,
+                fontSize: isDesktop ? (compact ? 30 : 36) : 31,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 0.4,
-                height: 1.14,
+                height: compact ? 1.1 : 1.14,
               ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: compact ? 5 : 8),
 
         // 3. Subtitle / Supporting text
         if (isLogin) ...[
           Text(
             'Practice Tests • Compete Live • Earn Coins',
             style: AppTypography.titleSmall.copyWith(
-              fontSize: 13,
+              fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w800,
               color: AppGlossyColors.navyHeading,
               letterSpacing: -0.2,
             ),
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: compact ? 4 : 5),
           Wrap(
             spacing: 6,
-            runSpacing: 5,
+            runSpacing: 4,
             children: [
               _buildGlossyTagChip(
                 label: 'Same account',
@@ -1214,67 +1227,100 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           Text(
             'Take tests, improve your skills and earn real coins with Rankearn.',
             style: AppTypography.authSubtitle.copyWith(
-              fontSize: 12.5,
+              fontSize: compact ? 12 : 12.5,
               fontWeight: FontWeight.w600,
               color: AppGlossyColors.navyBody,
             ),
           ),
         ],
-        const SizedBox(height: 10),
+        SizedBox(height: compact ? 8 : 10),
 
-        // 4. Feature List & Mascot Layout
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isWideHero = isDesktop || constraints.maxWidth >= 380;
+        // 4. Feature List & Mascot Layout (flexible on desktop so it fits viewport without scroll)
+        if (isDesktop)
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final heroMaxH = constraints.maxHeight.clamp(160.0, 320.0);
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Feature items bullet list (scales down cleanly only on very short screens)
+                    Expanded(
+                      flex: 8,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: (constraints.maxWidth * 0.36).clamp(240.0, 340.0),
+                          child: _buildFeaturesList(compact: compact),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
 
-            if (isWideHero) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                    // Zoomed high-resolution Mascot Artwork
+                    Expanded(
+                      flex: 14,
+                      child: _buildMascotArtwork(
+                        maxHeight: heroMaxH,
+                        scale: compact ? 1.32 : 1.50,
+                        offsetY: compact ? -32.0 : -76.0,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isWideHero = constraints.maxWidth >= 380;
+
+              if (isWideHero) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      flex: 8,
+                      child: _buildFeaturesList(),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 14,
+                      child: _buildMascotArtwork(
+                        maxHeight: 262,
+                        scale: 1.24,
+                        offsetY: -36.0,
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              // Narrow / Mobile layout: Mascot + Features stacked
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Feature items bullet list
-                  Expanded(
-                    flex: 8,
-                    child: _buildFeaturesList(),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Zoomed high-resolution Mascot Artwork (Prominent & Shifted Upwards)
-                  Expanded(
-                    flex: 14,
+                  Center(
                     child: _buildMascotArtwork(
-                      maxHeight: isDesktop ? 320 : 262,
-                      scale: isDesktop ? 1.50 : 1.24,
-                      offsetY: isDesktop ? -76.0 : -36.0,
+                      maxHeight: 278,
+                      scale: 1.25,
+                      offsetY: -32.0,
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  _buildFeaturesList(),
                 ],
               );
-            }
-
-            // Narrow / Mobile layout: Mascot + Features stacked
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: _buildMascotArtwork(
-                    maxHeight: 278,
-                    scale: 1.25,
-                    offsetY: -32.0,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                _buildFeaturesList(),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 14),
+            },
+          ),
+        SizedBox(height: compact ? 8 : 14),
 
         // 5. Desktop Quick Links Bar + Bottom 3-Metric Statistics Card (aligned with AuthCard bottom)
         if (isDesktop) ...[
-          const Spacer(),
           _buildDesktopFooterLinks(context),
-          const SizedBox(height: 10),
+          SizedBox(height: compact ? 6 : 10),
         ],
         const AuthStatsCard(),
       ],
@@ -1323,39 +1369,40 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
     );
   }
 
-  Widget _buildFeaturesList() {
+  Widget _buildFeaturesList({bool compact = false}) {
+    final gap = compact ? 5.0 : 8.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
-        AuthFeatureItem(
+      children: [
+        const AuthFeatureItem(
           icon: Icons.description_rounded,
           iconBgColor: Color(0xFF1677FF), // Blue
           title: 'Mock Tests & PYQs',
           description: 'Practice with real exam pattern',
         ),
-        SizedBox(height: 8),
-        AuthFeatureItem(
+        SizedBox(height: gap),
+        const AuthFeatureItem(
           icon: Icons.bar_chart_rounded,
           iconBgColor: Color(0xFF8B5CF6), // Purple
           title: 'Live Tests',
           description: 'Compete with students across India',
         ),
-        SizedBox(height: 8),
-        AuthFeatureItem(
+        SizedBox(height: gap),
+        const AuthFeatureItem(
           icon: Icons.military_tech_rounded,
           iconBgColor: Color(0xFFF59E0B), // Amber / Gold
           title: '1v1 Quiz Battle',
           description: 'Challenge real players',
         ),
-        SizedBox(height: 8),
-        AuthFeatureItem(
+        SizedBox(height: gap),
+        const AuthFeatureItem(
           icon: Icons.card_giftcard_rounded,
           iconBgColor: Color(0xFF00B96B), // Green
           title: 'Earn Coins',
           description: 'Complete tests, tasks and more',
         ),
-        SizedBox(height: 8),
-        AuthFeatureItem(
+        SizedBox(height: gap),
+        const AuthFeatureItem(
           icon: Icons.emoji_events_rounded,
           iconBgColor: Color(0xFFEF4444), // Coral Red
           title: 'Win Exciting Rewards',
@@ -1449,9 +1496,14 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
   // =========================================================================
   // AUTHENTICATION CONTENT (CARD ON DESKTOP, FULL-SCREEN ON MOBILE)
   // =========================================================================
-  Widget _buildAuthCard({bool fillHeight = false, bool isMobile = false}) {
+  Widget _buildAuthCard({
+    bool fillHeight = false,
+    bool isMobile = false,
+    double availableHeight = 760,
+  }) {
     final isLogin = _mode == AuthScreenMode.login;
     final isDesktop = !isMobile && MediaQuery.of(context).size.width >= 990;
+    final compactDesktop = isDesktop && availableHeight < 710;
 
     final cardContent = AutofillGroup(
       child: Form(
@@ -1459,7 +1511,10 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
         child: SingleChildScrollView(
           physics: isDesktop ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
           padding: isDesktop
-              ? EdgeInsets.symmetric(horizontal: 24, vertical: isLogin ? 18 : 14)
+              ? EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: compactDesktop ? (isLogin ? 12 : 10) : (isLogin ? 18 : 14),
+                )
               : EdgeInsets.zero,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -2090,6 +2145,7 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
             ? AppGlossyGradients.emerald
             : AppGlossyGradients.purple,
       ),
+      prefixText: (isPhoneInput && !text.startsWith('+')) ? '+91 ' : null,
       validator: (val) {
         if (val == null || val.trim().isEmpty) {
           return 'Please enter your email or mobile number';
