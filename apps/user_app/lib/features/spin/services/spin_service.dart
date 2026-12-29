@@ -5,7 +5,6 @@ import '../models/spin_reward_model.dart';
 /// Connected to Supabase LuckyWheelRepository with high-performance local fallbacks.
 class SpinService {
   static int maxDailySpins = 5;
-  static const Duration cooldownDuration = Duration(hours: 14, minutes: 25);
 
   static final LuckyWheelRepository _repo = LuckyWheelRepository();
 
@@ -14,9 +13,15 @@ class SpinService {
   static List<SpinRewardItem> _activeRewards = [];
   static List<WheelRewardSegment> _activeRawSlices = [];
 
+  // Daily reset aligns cleanly with next local midnight (matches repository query)
+  static DateTime _nextLocalMidnight() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day + 1);
+  }
+
   // Session cooldown state
   static int _spinsUsed = 0;
-  static DateTime _nextReset = DateTime.now().add(cooldownDuration);
+  static DateTime _nextReset = _nextLocalMidnight();
 
   /// Load and sync active wheel slices dynamically from Supabase database / Admin configuration
   static Future<List<SpinRewardItem>> loadActiveRewards() async {
@@ -59,7 +64,7 @@ class SpinService {
   static SpinStateModel getSpinState() {
     if (DateTime.now().isAfter(_nextReset)) {
       _spinsUsed = 0;
-      _nextReset = DateTime.now().add(const Duration(hours: 24));
+      _nextReset = _nextLocalMidnight();
     }
 
     return SpinStateModel(
@@ -71,13 +76,24 @@ class SpinService {
   }
 
   /// Fetch user eligibility directly from database with real-time dynamic limit
-  static Future<SpinStateModel> fetchSpinState({String userId = 'current_user'}) async {
+  static Future<SpinStateModel> fetchSpinState({
+    String userId = '',
+    String? campaignId,
+  }) async {
+    if (userId.isEmpty) {
+      return getSpinState();
+    }
     try {
-      if (_activeCampaignId.isEmpty) {
+      final effectiveCampaignId = (campaignId != null && campaignId.isNotEmpty)
+          ? campaignId
+          : _activeCampaignId;
+      if (effectiveCampaignId.isEmpty) {
         await loadActiveRewards();
       }
       final res = await _repo.getUserSpinEligibility(
-        campaignId: _activeCampaignId,
+        campaignId: effectiveCampaignId.isNotEmpty
+            ? effectiveCampaignId
+            : _activeCampaignId,
         userId: userId,
         maxDailySpins: maxDailySpins,
       );
@@ -85,6 +101,7 @@ class SpinService {
       if (res.isSuccess && res.dataOrNull != null) {
         final data = res.dataOrNull!;
         _spinsUsed = data.spinsUsedToday;
+        _nextReset = _nextLocalMidnight();
         if (data.maxDailySpins > 0) {
           maxDailySpins = data.maxDailySpins;
         }
@@ -161,7 +178,7 @@ class SpinService {
     // 3. Increment consumed spins
     _spinsUsed++;
     if (_spinsUsed >= maxDailySpins) {
-      _nextReset = DateTime.now().add(const Duration(hours: 24));
+      _nextReset = _nextLocalMidnight();
     }
 
     final reward = _activeRewards[targetIndex];
@@ -171,7 +188,7 @@ class SpinService {
   /// Reset for testing purposes
   static void resetForTesting() {
     _spinsUsed = 0;
-    _nextReset = DateTime.now().add(cooldownDuration);
+    _nextReset = _nextLocalMidnight();
     _isTestingMode = false;
   }
 }

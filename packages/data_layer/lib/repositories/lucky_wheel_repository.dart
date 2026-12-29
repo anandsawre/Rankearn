@@ -48,21 +48,12 @@ class LuckyWheelRepository {
           .eq('is_active', true)
           .order('id', ascending: true);
 
-      List<WheelRewardSegment> segments = (slicesRes as List)
+      final List<WheelRewardSegment> segments = (slicesRes as List)
           .map((s) => WheelRewardSegment.fromJson(s as Map<String, dynamic>))
           .toList();
 
       if (segments.isEmpty) {
-        segments = [
-          WheelRewardSegment(label: '100 Coins', rewardType: WheelRewardType.coins, rewardValue: 100, probability: 17, color: Color(0xFFF59E0B)),
-          WheelRewardSegment(label: '50 Coins', rewardType: WheelRewardType.coins, rewardValue: 50, probability: 25, color: Color(0xFF10B981)),
-          WheelRewardSegment(label: 'Rank Booster', rewardType: WheelRewardType.gift, rewardValue: 0, probability: 5, color: Color(0xFFD97706)),
-          WheelRewardSegment(label: 'Surprise Gift', rewardType: WheelRewardType.gift, rewardValue: 150, probability: 3, color: Color(0xFFF43F5E)),
-          WheelRewardSegment(label: '10 Coins', rewardType: WheelRewardType.coins, rewardValue: 10, probability: 30, color: Color(0xFFF59E0B)),
-          WheelRewardSegment(label: '500 Coins', rewardType: WheelRewardType.coins, rewardValue: 500, probability: 2, color: Color(0xFFEF4444)),
-          WheelRewardSegment(label: '200 Coins', rewardType: WheelRewardType.coins, rewardValue: 200, probability: 10, color: Color(0xFF8B5CF6)),
-          WheelRewardSegment(label: 'Extra Attempt', rewardType: WheelRewardType.gift, rewardValue: 0, probability: 8, color: Color(0xFF0284C7)),
-        ];
+        return const Failure('No active reward slices configured for this campaign.');
       }
 
       final campaign = LuckyWheelCampaignModel.fromJson(
@@ -245,11 +236,7 @@ class LuckyWheelRepository {
   }) async {
     final client = _client;
     if (client == null) {
-      return Success((
-        spinsUsedToday: 0,
-        maxDailySpins: maxDailySpins,
-        isEligible: true,
-      ));
+      return const Failure('Database not connected. Unable to verify spin eligibility.');
     }
 
     try {
@@ -267,13 +254,14 @@ class LuckyWheelRepository {
       }
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day).toIso8601String();
+      final startOfDayUtc =
+          DateTime(now.year, now.month, now.day).toUtc().toIso8601String();
 
       var query = client
           .from('lucky_wheel_spins')
           .select('id')
           .eq('user_id', userId)
-          .gte('created_at', startOfDay);
+          .gte('created_at', startOfDayUtc);
 
       if (campaignId.isNotEmpty) {
         query = query.eq('campaign_id', campaignId);
@@ -288,11 +276,7 @@ class LuckyWheelRepository {
       ));
     } catch (e) {
       debugPrint('LuckyWheelRepo getUserSpinEligibility error: $e');
-      return Success((
-        spinsUsedToday: 0,
-        maxDailySpins: maxDailySpins,
-        isEligible: true,
-      ));
+      return Failure('Failed to verify spin eligibility: $e');
     }
   }
 

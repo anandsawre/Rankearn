@@ -78,15 +78,15 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
 
   Future<void> _initDynamicWheel() async {
     setState(() => _isLoading = true);
-    final authUserId = widget.userId ?? 'current_user';
-    final results = await Future.wait<dynamic>([
-      SpinService.loadActiveRewards(),
-      SpinService.fetchSpinState(userId: authUserId),
-    ]);
+    // Sequential so loadActiveRewards caches campaignId first (avoids duplicate DB call)
+    final rewards = await SpinService.loadActiveRewards();
+    final spinState = await SpinService.fetchSpinState(
+      userId: widget.userId ?? '',
+    );
     if (mounted) {
       setState(() {
-        _rewards = results[0] as List<SpinRewardItem>;
-        _spinState = results[1] as SpinStateModel;
+        _rewards = rewards;
+        _spinState = spinState;
         _isLoading = false;
       });
     }
@@ -118,7 +118,7 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
 
     final requestId = 'SPIN_${DateTime.now().millisecondsSinceEpoch}';
     final res = await SpinService.requestSpin(
-      userId: widget.userId ?? 'user_current',
+      userId: widget.userId ?? '',
       transactionRequestId: requestId,
     );
 
