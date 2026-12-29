@@ -272,77 +272,89 @@ class _LuckyWheelScreenState extends State<LuckyWheelScreen>
   }
 
   Widget _buildDesktopStage(BoxConstraints constraints) {
+    final compact = constraints.maxHeight < 700;
+    final topPad = compact ? 10.0 : 16.0;
+    final bottomPad = compact ? 14.0 : 24.0;
+    final gap = compact ? 6.0 : 10.0;
     final sideWidth = (constraints.maxWidth * 0.25).clamp(270.0, 360.0);
-    final wheelSize = ((constraints.maxWidth - sideWidth * 2 - 48) * 0.92)
-        .clamp(320.0, 420.0);
+    final wheelByWidth = (constraints.maxWidth - sideWidth * 2 - 48) * 0.92;
+    // Reserve vertical space for top stats row + wheel pedestal + Spin Now CTA
+    final wheelByHeight = (constraints.maxHeight - (topPad + bottomPad + gap * 2 + 210))
+        .clamp(250.0, 420.0);
+    final wheelSize = math.min(wheelByWidth, wheelByHeight).clamp(250.0, 420.0);
+    final minStageHeight =
+        (constraints.maxHeight - topPad - bottomPad).clamp(0.0, double.infinity);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1440),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Top centered info chips
-              SpinStatsRow(
-                spinsUsedToday: _spinState.spinsUsedToday,
-                maxSpinsPerDay: _spinState.maxSpinsPerDay,
-                formattedCooldown: _spinState.formattedCooldown,
-              ),
-              const SizedBox(height: 10),
+      padding: EdgeInsets.fromLTRB(20, topPad, 20, bottomPad),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minStageHeight),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1440),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Top centered info chips
+                SpinStatsRow(
+                  spinsUsedToday: _spinState.spinsUsedToday,
+                  maxSpinsPerDay: _spinState.maxSpinsPerDay,
+                  formattedCooldown: _spinState.formattedCooldown,
+                ),
+                SizedBox(height: gap),
 
-              // Main 3-column stage (symmetric side columns so Wheel stays dead-center)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: sideWidth,
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: SpinLeftPromoArtwork(width: sideWidth),
+                // Main 3-column stage (symmetric side columns so Wheel stays dead-center)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: sideWidth,
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: SpinLeftPromoArtwork(width: sideWidth),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: SpinWheel(
-                          rewards: _rewards,
-                          controller: _spinController,
-                          animation: _isSpinning ? _spinAnimation : null,
-                          currentAngle: _currentAngle,
-                          isSpinning: _isSpinning,
-                          spinsRemaining: _spinState.spinsRemaining,
-                          onSpin: _handleSpin,
-                          size: wheelSize,
+                    Expanded(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: SpinWheel(
+                            rewards: _rewards,
+                            controller: _spinController,
+                            animation: _isSpinning ? _spinAnimation : null,
+                            currentAngle: _currentAngle,
+                            isSpinning: _isSpinning,
+                            spinsRemaining: _spinState.spinsRemaining,
+                            onSpin: _handleSpin,
+                            size: wheelSize,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: sideWidth,
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: SpinYouCanWinCard(
-                        rewards: _rewards,
-                        onPillTap: _showPrizeToast,
+                    SizedBox(
+                      width: sideWidth,
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: SpinYouCanWinCard(
+                          rewards: _rewards,
+                          onPillTap: _showPrizeToast,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
+                  ],
+                ),
+                SizedBox(height: gap),
 
-              // Bottom centered wide glossy purple CTA bar
-              SpinActionButton(
-                isSpinning: _isSpinning,
-                spinsRemaining: _spinState.spinsRemaining,
-                onSpin: _handleSpin,
-                cooldownText: _spinState.formattedCooldown,
-              ),
-            ],
+                // Bottom centered wide glossy purple CTA bar
+                SpinActionButton(
+                  isSpinning: _isSpinning,
+                  spinsRemaining: _spinState.spinsRemaining,
+                  onSpin: _handleSpin,
+                  cooldownText: _spinState.formattedCooldown,
+                ),
+              ],
+            ),
           ),
         ),
       ),
