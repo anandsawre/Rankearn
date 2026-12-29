@@ -1237,74 +1237,401 @@ class _VsCenterShieldPainter extends CustomPainter {
 
     canvas.restore(); // end shield bob
 
-    // 6. Porcelain Countdown Timer Ring ("10") centered below shield
+    // 6. Glossy 3D Porcelain Countdown Timer Ring centered below shield
     const tCy = 392.0;
     const tRadius = 81.0;
+    const discRadius = 103.0;
+    final timerCenter = const Offset(cx, tCy);
+    final timerRect = Rect.fromCircle(center: timerCenter, radius: discRadius);
 
-    // Soft elevated porcelain white disc
-    canvas.drawCircle(
-      const Offset(cx, tCy + 8),
-      103,
-      Paint()
-        ..color = const Color(0x3029386B)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
-    );
-    canvas.drawCircle(const Offset(cx, tCy), 103, Paint()..color = Colors.white);
-    canvas.drawCircle(
-      const Offset(cx, tCy),
-      101.5,
-      Paint()
-        ..color = const Color(0xFFF0F5FF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0,
-    );
-
-    // Cool-gray circular track
-    canvas.drawCircle(
-      const Offset(cx, tCy),
-      tRadius,
-      Paint()
-        ..color = const Color(0xFFE5ECF7)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 17,
-    );
-
-    // Live countdown progress arc (emerald → crimson when <= 4s)
     final progress = (remainingSeconds / math.max(1, totalTurnSeconds)).clamp(
       0.0,
       1.0,
     );
     final isLowTime = remainingSeconds <= 4;
-    final arcColor = isLowTime
-        ? const Color(0xFFE6142E)
-        : const Color(0xFF05AA2E);
+    final pulse = 0.5 + 0.5 * math.sin(t * 2 * math.pi);
+    final glowColor = isLowTime
+        ? const Color(0xFFE11D48)
+        : const Color(0xFF05B832);
+
+    // Soft elevated drop shadow + ambient accent halo (pulses on low time)
+    canvas.drawCircle(
+      const Offset(cx, tCy + 8),
+      discRadius + (isLowTime ? 5 + pulse * 5 : 2),
+      Paint()
+        ..color = glowColor.withValues(
+          alpha: isLowTime ? 0.24 + pulse * 0.16 : 0.14,
+        )
+        ..maskFilter = MaskFilter.blur(
+          BlurStyle.normal,
+          isLowTime ? 16 + pulse * 4 : 13,
+        ),
+    );
+    canvas.drawCircle(
+      const Offset(cx, tCy + 9),
+      discRadius,
+      Paint()
+        ..color = const Color(0x3024346B)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+    );
+
+    // 3D glossy domed glass medallion backing plate (high-contrast pearl bevel)
+    canvas.drawCircle(
+      timerCenter,
+      discRadius,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isLowTime
+              ? const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFFE4E9),
+                  Color(0xFFF6BCC7),
+                  Color(0xFFFFEBEF),
+                ]
+              : const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFE6F0FF),
+                  Color(0xFFC2D7F5),
+                  Color(0xFFEAF3FF),
+                ],
+          stops: const [0.0, 0.36, 0.78, 1.0],
+        ).createShader(timerRect),
+    );
+
+    // Subtle colored radial inner dome glow behind the track
+    canvas.drawCircle(
+      timerCenter,
+      discRadius - 3.5,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.28, -0.38),
+          radius: 1.0,
+          colors: isLowTime
+              ? const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFFF0F3),
+                  Color(0xFFFAD3DC),
+                ]
+              : const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFEEF6FF),
+                  Color(0xFFCFE2FA),
+                ],
+          stops: const [0.0, 0.56, 1.0],
+        ).createShader(timerRect),
+    );
+
+    // Prominent glossy softbox glass reflections clipped to the backing disc
+    canvas.save();
+    canvas.clipPath(Path()..addOval(timerRect));
+    // Upper broad curved specular sheen
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(cx - 10, tCy - 60),
+        width: discRadius * 1.82,
+        height: discRadius * 0.96,
+      ),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.92),
+            Colors.white.withValues(alpha: 0.32),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 0.52, 1.0],
+        ).createShader(
+          Rect.fromCenter(
+            center: const Offset(cx - 10, tCy - 60),
+            width: discRadius * 1.82,
+            height: discRadius * 0.96,
+          ),
+        ),
+    );
+    // Subtle bottom bounce light (frosted glass rim reflection)
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: const Offset(cx, tCy + 86),
+        width: discRadius * 1.38,
+        height: discRadius * 0.44,
+      ),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.72),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(
+          Rect.fromCenter(
+            center: const Offset(cx, tCy + 86),
+            width: discRadius * 1.38,
+            height: discRadius * 0.44,
+          ),
+        ),
+    );
+    canvas.restore();
+
+    // Crisp 3D double glass bevel rim around backing disc
+    canvas.drawCircle(
+      timerCenter,
+      discRadius - 0.8,
+      Paint()
+        ..color = isLowTime
+            ? const Color(0x80E11D48)
+            : const Color(0x807CA7E3)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+    canvas.drawCircle(
+      timerCenter,
+      discRadius - 2.6,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.98),
+            Colors.white.withValues(alpha: 0.45),
+            Colors.white.withValues(alpha: 0.88),
+          ],
+        ).createShader(timerRect)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.6,
+    );
+    // Bright top-left crescent glint on bezel edge
     canvas.drawArc(
-      Rect.fromCircle(center: const Offset(cx, tCy), radius: tRadius),
-      -math.pi / 2,
-      2 * math.pi * progress,
+      Rect.fromCircle(center: timerCenter, radius: discRadius - 2.8),
+      -math.pi * 0.82,
+      math.pi * 0.56,
       false,
       Paint()
-        ..color = arcColor
+        ..color = Colors.white.withValues(alpha: 0.95)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 17
+        ..strokeWidth = 3.2
         ..strokeCap = StrokeCap.round,
     );
 
-    // Crisp bold dark-navy countdown number
+    // Recessed groove track with top-down shading
+    final trackRect = Rect.fromCircle(center: timerCenter, radius: tRadius);
+    canvas.drawCircle(
+      timerCenter,
+      tRadius,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isLowTime
+              ? const [Color(0xFFF4DFE4), Color(0xFFFBF1F3)]
+              : const [Color(0xFFD6E2F3), Color(0xFFF0F5FC)],
+        ).createShader(trackRect)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 17.5,
+    );
+    // Subtle groove inner shadow & outer bevel highlight
+    canvas.drawCircle(
+      timerCenter,
+      tRadius - 8.2,
+      Paint()
+        ..color = const Color(0x140F172A)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+    canvas.drawCircle(
+      timerCenter,
+      tRadius + 8.4,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
+
+    // Glossy glowing countdown progress arc
+    if (progress > 0) {
+      final sweep = 2 * math.pi * progress;
+      const startAngle = -math.pi / 2;
+
+      // Soft luminous outer glow under arc
+      canvas.drawArc(
+        trackRect,
+        startAngle,
+        sweep,
+        false,
+        Paint()
+          ..color = glowColor.withValues(alpha: isLowTime ? 0.42 : 0.30)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 20.5
+          ..strokeCap = StrokeCap.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7.5),
+      );
+
+      // Rich glossy SweepGradient arc rotated to start at 12 o'clock
+      canvas.drawArc(
+        trackRect,
+        startAngle,
+        sweep,
+        false,
+        Paint()
+          ..shader = SweepGradient(
+            startAngle: 0.0,
+            endAngle: 2 * math.pi,
+            transform: const GradientRotation(-math.pi / 2),
+            colors: isLowTime
+                ? const [
+                    Color(0xFFFF6B7B),
+                    Color(0xFFF41738),
+                    Color(0xFFC10F2E),
+                    Color(0xFFFF5A6E),
+                  ]
+                : const [
+                    Color(0xFF4BF066),
+                    Color(0xFF07BE35),
+                    Color(0xFF038C28),
+                    Color(0xFF39E355),
+                  ],
+            stops: const [0.0, 0.38, 0.76, 1.0],
+          ).createShader(trackRect)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 17.5
+          ..strokeCap = StrokeCap.round,
+      );
+
+      // Specular glass ribbon along the outer ridge of the active arc
+      if (sweep > 0.14) {
+        canvas.drawArc(
+          Rect.fromCircle(center: timerCenter, radius: tRadius + 3.6),
+          startAngle + 0.04,
+          sweep - 0.08,
+          false,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.46)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3.2
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+
+      // Luminous leading-edge specular bead at arc head
+      final endAngle = startAngle + sweep;
+      final tip = Offset(
+        cx + math.cos(endAngle) * tRadius,
+        tCy + math.sin(endAngle) * tRadius,
+      );
+      canvas.drawCircle(
+        tip,
+        5.8,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.50)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
+      );
+      canvas.drawCircle(
+        tip,
+        3.2,
+        Paint()..color = Colors.white.withValues(alpha: 0.92),
+      );
+    }
+
+    // Elevated glossy inner crystal dome well
+    const wellRadius = 64.5;
+    final wellRect = Rect.fromCircle(center: timerCenter, radius: wellRadius);
+    canvas.drawCircle(
+      timerCenter,
+      wellRadius,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.22, -0.35),
+          radius: 1.05,
+          colors: isLowTime
+              ? const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFFF1F4),
+                  Color(0xFFFCD8E0),
+                ]
+              : const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFF2F7FF),
+                  Color(0xFFDAE8FA),
+                ],
+          stops: const [0.0, 0.62, 1.0],
+        ).createShader(wellRect),
+    );
+    // Curved glossy specular reflection inside the center well
+    canvas.save();
+    canvas.clipPath(Path()..addOval(wellRect));
+    final wellSheenRect = Rect.fromCenter(
+      center: const Offset(cx - 4, tCy - 30),
+      width: wellRadius * 1.62,
+      height: wellRadius * 0.88,
+    );
+    canvas.drawOval(
+      wellSheenRect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.90),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+        ).createShader(wellSheenRect),
+    );
+    canvas.restore();
+    // Crisp inner glass rim + top-left glint
+    canvas.drawCircle(
+      timerCenter,
+      wellRadius,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.95)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
+    );
+    canvas.drawCircle(
+      timerCenter,
+      wellRadius + 0.9,
+      Paint()
+        ..color = isLowTime
+            ? const Color(0x38E11D48)
+            : const Color(0x365B8BD6)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
+    );
+
+    // Crisp optically centered bold dark-navy (or crimson) countdown number
     final numStr = '$remainingSeconds';
+    final numColor = isLowTime
+        ? const Color(0xFFD91032)
+        : const Color(0xFF0E1B44);
     final numTp = TextPainter(
       text: TextSpan(
         text: numStr,
         style: TextStyle(
-          color: isLowTime ? const Color(0xFFE6142E) : const Color(0xFF0E1B44),
-          fontSize: numStr.length > 2 ? 62 : 80,
+          color: numColor,
+          fontSize: numStr.length > 2 ? 60 : 78,
           fontWeight: FontWeight.w900,
-          letterSpacing: -2.5,
+          fontFamily: 'Inter',
+          height: 1.0,
+          leadingDistribution: TextLeadingDistribution.even,
+          letterSpacing: -2.0,
+          fontFeatures: const [FontFeature.tabularFigures()],
+          shadows: [
+            Shadow(
+              color: (isLowTime
+                      ? const Color(0xFFE11D48)
+                      : const Color(0xFF1E3A8A))
+                  .withValues(alpha: 0.16),
+              blurRadius: 6,
+              offset: const Offset(0, 2.5),
+            ),
+          ],
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    numTp.paint(canvas, Offset(cx - numTp.width / 2, tCy - numTp.height / 2 + 2));
+    numTp.paint(canvas, Offset(cx - numTp.width / 2, tCy - numTp.height / 2));
   }
 
   @override
