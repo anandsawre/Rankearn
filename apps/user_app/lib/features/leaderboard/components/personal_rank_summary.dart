@@ -32,7 +32,7 @@ class PersonalRankSummary extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isWide = constraints.maxWidth >= 560;
@@ -53,19 +53,19 @@ class PersonalRankSummary extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x265A33B5),
+            color: Color(0x2B7C56D9),
             blurRadius: 20,
             offset: Offset(0, 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         child: CustomPaint(
-          painter: const _RankCardSurfacePainter(radius: 22),
+          painter: const _RankCardSurfacePainter(radius: 24),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
                 child: Row(
@@ -181,19 +181,19 @@ class PersonalRankSummary extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x245A33B5),
-            blurRadius: 18,
-            offset: Offset(0, 7),
+            color: Color(0x2B7C56D9),
+            blurRadius: 20,
+            offset: Offset(0, 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         child: CustomPaint(
-          painter: const _RankCardSurfacePainter(radius: 22),
+          painter: const _RankCardSurfacePainter(radius: 24),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
                 child: Column(
@@ -981,28 +981,21 @@ class _RankCardSurfacePainter extends CustomPainter {
     drawSparkle(Offset(w * 0.34, h * 0.16), 3.0, const Color(0xFFF59E0B).withValues(alpha: 0.22));
     drawSparkle(Offset(w * 0.54, h * 0.44), 2.6, Colors.white.withValues(alpha: 0.78));
 
-    // 6. Crisp white double outer frame border
-    final outerFrame = RRect.fromRectAndRadius(
-      rect.deflate(2.5),
-      Radius.circular(radius - 2),
-    );
+    // 6. Crisp white glass border rim matching all other glossy cards
+    final outerFrame = RRect.fromRectAndRadius(rect, Radius.circular(radius));
     canvas.drawRRect(
       outerFrame,
       Paint()
-        ..style = PaintingStyle.stroke
         ..color = Colors.white
-        ..strokeWidth = 5.0,
-    );
-    final innerFrame = RRect.fromRectAndRadius(
-      rect.deflate(5.5),
-      Radius.circular(radius - 5),
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.6,
     );
     canvas.drawRRect(
-      innerFrame,
+      outerFrame.deflate(2.2),
       Paint()
+        ..color = const Color(0xFFEFE8FF).withValues(alpha: 0.85)
         ..style = PaintingStyle.stroke
-        ..color = const Color(0xFFE9D5FF).withValues(alpha: 0.60)
-        ..strokeWidth = 1.4,
+        ..strokeWidth = 1.2,
     );
   }
 
