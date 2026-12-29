@@ -10,6 +10,7 @@ class ProfileHeroCard extends StatelessWidget {
   final VoidCallback onChangeAvatar;
   final VoidCallback onSelectRole;
   final VoidCallback? onRankTap;
+  final String? rankLabel;
   final bool isDesktop;
 
   const ProfileHeroCard({
@@ -19,6 +20,7 @@ class ProfileHeroCard extends StatelessWidget {
     required this.onChangeAvatar,
     required this.onSelectRole,
     this.onRankTap,
+    this.rankLabel,
     this.isDesktop = false,
   });
 
@@ -531,145 +533,250 @@ class ProfileHeroCard extends StatelessWidget {
   }
 
   // ---------------------------------------------------------------------------
-  // RANK CARD (Midnight Navy with 3D Shield, #1256, Green Progress Bar)
+  // RANK CARD (Bright Glossy Porcelain with 3D Shield, Real Rank & Progress)
   // ---------------------------------------------------------------------------
   Widget _buildRankCard(BuildContext context, {bool compact = false}) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onRankTap,
+    final rawRank = rankLabel?.trim() ?? '';
+    final hasValidRank =
+        rawRank.isNotEmpty && rawRank != '-' && rawRank != '#-';
+    final displayRank = hasValidRank
+        ? (rawRank.startsWith('#') ? rawRank : '#$rawRank')
+        : '—';
+
+    final coins = profile.coins < 0 ? 0 : profile.coins;
+    const step = 1000;
+    final nextMilestone = ((coins ~/ step) + 1) * step;
+    final remaining = nextMilestone - coins;
+    final progress = (coins % step) / step;
+    const accent = Color(0xFF3B82F6);
+
+    String fmt(int n) => n.toString().replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (m) => '${m[1]},',
+        );
+
+    return Container(
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 20,
+        accent: accent,
+        borderWidth: 1.8,
+        topAlpha: 24,
+      ),
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 14.0 : 18.0,
-            vertical: compact ? 14.0 : 18.0,
-          ),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [
-                Color(0xFF1E3A8A), // Royal navy blue
-                Color(0xFF0F172A), // Deep midnight
-                Color(0xFF172554), // Deep indigo
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onRankTap,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: const Color(0xFF3B82F6).withAlpha(90),
-              width: 1.2,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x300F172A),
-                blurRadius: 14,
-                offset: Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Top Row: Glowing Shield + Rank Number + Chevron
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // 3D Glowing Shield
-                  _buildRankShieldBadge(size: compact ? 40 : 48),
-                  const SizedBox(width: 12),
-
-                  // Rank Header & Number
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'My Rank',
-                          style: AppTypography.metricLabel.copyWith(
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                        Text(
-                          '#1256',
-                          style: AppTypography.metricValue.copyWith(
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Trailing Chevron
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textMuted,
-                    size: 20,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // Glossy Emerald Progress Bar
-              Container(
-                height: 8,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF334155),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
-                    width: 0.8,
+            hoverColor: accent.withValues(alpha: 0.04),
+            splashColor: accent.withValues(alpha: 0.10),
+            child: Stack(
+              children: [
+                // Top-half glossy dome sheen
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.44,
+                    opacity: 0.46,
                   ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: 0.68,
+                // Home-tab matched decorative background (halo + arc + tilted shield)
+                Positioned(
+                  top: -22,
+                  right: -22,
+                  child: IgnorePointer(
                     child: Container(
+                      width: 82,
+                      height: 82,
                       decoration: BoxDecoration(
-                        gradient: AppGlossyGradients.emerald,
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: AppGlossyShadows.glow(
-                          const Color(0xFF32BF11),
-                          blur: 6,
-                          dy: 0,
-                        ),
-                      ),
-                      child: const GlossySheenOverlay(
-                        heightFraction: 0.5,
-                        opacity: 0.35,
+                        shape: BoxShape.circle,
+                        color: accent.withAlpha(20),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-
-              // Next Rank & Points Remaining
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: Text(
-                      'Next Rank: #1000',
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.microTag.copyWith(
-                        color: AppColors.borderSubtle,
+                Positioned(
+                  top: -34,
+                  right: -34,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 108,
+                      height: 108,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: accent.withAlpha(18),
+                          width: 1.0,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '744 pts to go',
-                    style: AppTypography.microTag.copyWith(
-                      color: AppColors.textMuted,
+                ),
+                Positioned(
+                  right: -4,
+                  bottom: -10,
+                  child: IgnorePointer(
+                    child: Transform.rotate(
+                      angle: -0.12,
+                      child: Icon(
+                        Icons.shield_rounded,
+                        size: 62,
+                        color: accent.withAlpha(18),
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ],
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: compact ? 14.0 : 18.0,
+                    vertical: compact ? 14.0 : 16.0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Top Row: Glossy Shield + Real Rank + Frosted Chevron Pill
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          _buildRankShieldBadge(size: compact ? 42 : 48),
+                          const SizedBox(width: 12),
+
+                          // Rank Header & Real Number
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'My Rank',
+                                  style: AppTypography.metricLabel.copyWith(
+                                    color: AppGlossyColors.navyBody,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  displayRank,
+                                  style: AppTypography.metricValue.copyWith(
+                                    color: AppGlossyColors.navyHeading,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Frosted circular chevron pill
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFFFFFFFF),
+                                  Color(0xFFEAF2FF),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.4,
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x1F2563EB),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.chevron_right_rounded,
+                              color: Color(0xFF1D4ED8),
+                              size: 18,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Glossy Emerald Progress Bar on bright porcelain track
+                      Container(
+                        height: 9,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE2EBF7),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            width: 0.9,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x121E3A8A),
+                              blurRadius: 4,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: progress > 0
+                              ? FractionallySizedBox(
+                                  widthFactor: progress.clamp(0.04, 1.0),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      gradient: AppGlossyGradients.emerald,
+                                      borderRadius: BorderRadius.circular(999),
+                                      boxShadow: AppGlossyShadows.glow(
+                                        const Color(0xFF16A34A),
+                                        blur: 6,
+                                        dy: 0,
+                                      ),
+                                    ),
+                                    child: const GlossySheenOverlay(
+                                      heightFraction: 0.5,
+                                      opacity: 0.44,
+                                    ),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+
+                      // Real Next Coin Milestone & Remaining
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'Next Goal: ${fmt(nextMilestone)} Coins',
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.microTag.copyWith(
+                                color: AppGlossyColors.navyHeading,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${fmt(remaining)} to go',
+                            style: AppTypography.microTag.copyWith(
+                              color: AppGlossyColors.navyBody,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -677,34 +784,51 @@ class ProfileHeroCard extends StatelessWidget {
   }
 
   // ---------------------------------------------------------------------------
-  // 3D GLOWING RANK SHIELD BADGE
+  // 3D GLOSSY RANK SHIELD BADGE (Double-rimmed Blue Dome + Gold Star)
   // ---------------------------------------------------------------------------
-  Widget _buildRankShieldBadge({double size = 42}) {
+  Widget _buildRankShieldBadge({double size = 46}) {
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const RadialGradient(
-          colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF172554)],
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.5),
+        gradient: AppGlossyGradients.blue,
+        border: Border.all(color: Colors.white, width: 2.0),
         boxShadow: AppGlossyShadows.glow(
-          const Color(0xFF3B82F6),
+          const Color(0xFF2563EB),
           blur: 12,
-          dy: 2,
+          dy: 4,
         ),
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: const [
-          Icon(Icons.shield_rounded, color: Color(0xFF2563EB), size: 26),
-          Icon(
-            Icons.star_rounded,
-            color: Color(0xFFFFD700), // Gold star
-            size: 16,
-          ),
-        ],
+      child: ClipOval(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.48,
+                opacity: 0.48,
+              ),
+            ),
+            Icon(
+              Icons.shield_rounded,
+              color: Colors.white.withValues(alpha: 0.28),
+              size: size * 0.62,
+            ),
+            Icon(
+              Icons.star_rounded,
+              color: const Color(0xFFFFE033),
+              size: size * 0.48,
+              shadows: const [
+                Shadow(
+                  color: Color(0x551E3A8A),
+                  blurRadius: 4,
+                  offset: Offset(0, 1.5),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
