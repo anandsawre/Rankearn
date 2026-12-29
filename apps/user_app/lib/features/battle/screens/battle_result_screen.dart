@@ -44,8 +44,12 @@ class BattleResultScreen extends StatelessWidget {
               final horizontalPad =
                   AppSpacing.horizontalPagePadding(context) * 2;
               const sideBySideGap = 16.0;
-              final sideCardWidth =
-                  (constraints.maxWidth - horizontalPad - sideBySideGap) / 2;
+              final availableWidth =
+                  (constraints.maxWidth - horizontalPad).clamp(0.0, double.infinity);
+              final effectiveWidth = isWide
+                  ? math.min(availableWidth, 1020.0)
+                  : availableWidth;
+              final sideCardWidth = (effectiveWidth - sideBySideGap) / 2;
               final vsNaturalHeight = sideCardWidth / (1156.0 / 446.0);
               final vsVisibleHeight =
                   vsNaturalHeight * ((446.0 - 28.0) / 446.0);
@@ -80,93 +84,112 @@ class BattleResultScreen extends StatelessWidget {
                 isDraw: result.isDraw,
               );
 
+              final content = Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 1. Victory Banner with Celebratory Trophy, Ribbon & Confetti
+                  VictoryBanner(
+                    isVictory: result.isVictory,
+                    isDraw: result.isDraw,
+                  ),
+                  SizedBox(height: isWide ? 8 : 12),
+
+                  // 2. Win Streak Banner (Active on Victory)
+                  if (result.isVictory) ...[
+                    _buildStreakBanner(),
+                    SizedBox(height: isWide ? 8 : 12),
+                  ],
+
+                  // 3. Result Announcement Card
+                  BattleResultAnnouncementCard(
+                    text: result.message,
+                  ),
+                  SizedBox(height: isWide ? 12 : 16),
+
+                  // 4 & 5. Player Comparison + Reward Summary
+                  // Side-by-side on Tablet & Desktop; stacked on Mobile.
+                  if (isWide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: comparisonCard),
+                        const SizedBox(width: sideBySideGap),
+                        Expanded(
+                          child: SizedBox(
+                            height: rewardCardHeight,
+                            child: rewardCard,
+                          ),
+                        ),
+                      ],
+                    )
+                  else ...[
+                    comparisonCard,
+                    const SizedBox(height: 16),
+                    rewardCard,
+                  ],
+                  SizedBox(height: isWide ? 14 : 20),
+
+                  // 6. Action Buttons: Return to Hub & Play Again
+                  Row(
+                    children: [
+                      Expanded(
+                        child: BattlePrimaryButton(
+                          label: 'Return to Hub',
+                          icon: Icons.home_rounded,
+                          onPressed: () => _returnToHub(context),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: AppButton(
+                          label: 'Play Again',
+                          onPressed: () => _playAgain(context),
+                          variant: AppButtonVariant.primary,
+                          size: AppButtonSize.large,
+                          glossy: true,
+                          gradient: AppGlossyGradients.amber,
+                          backgroundColor: const Color(0xFFF57C08),
+                          foregroundColor: Colors.white,
+                          fullWidth: true,
+                          height: 48.0,
+                          borderRadius: AppRadii.borderMd,
+                          leadingIcon: const Icon(
+                            Icons.refresh_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  // 7. 1-Click WhatsApp Challenge Button (Viral Growth)
+                  _buildWhatsAppChallengeButton(context),
+                  if (!isWide) const SizedBox(height: 16),
+                ],
+              );
+
+              if (isWide) {
+                return Padding(
+                  padding: AppSpacing.pagePadding(context, top: 10, bottom: 12),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.center,
+                      child: SizedBox(
+                        width: effectiveWidth,
+                        child: content,
+                      ),
+                    ),
+                  ),
+                );
+              }
+
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: AppSpacing.pagePadding(context, top: 12, bottom: 16),
-                child: Column(
-                  children: [
-                        // 1. Victory Banner with Celebratory Trophy, Ribbon & Confetti
-                        VictoryBanner(
-                          isVictory: result.isVictory,
-                          isDraw: result.isDraw,
-                        ),
-                        const SizedBox(height: 12),
-
-                        // 2. Win Streak Banner (Active on Victory)
-                        if (result.isVictory) ...[
-                          _buildStreakBanner(),
-                          const SizedBox(height: 12),
-                        ],
-
-                        // 3. Result Announcement Card
-                        BattleResultAnnouncementCard(
-                          text: result.message,
-                        ),
-                        const SizedBox(height: 16),
-
-                        // 4 & 5. Player Comparison + Reward Summary
-                        // Side-by-side on Tablet & Desktop; stacked on Mobile.
-                        if (isWide)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(child: comparisonCard),
-                              const SizedBox(width: sideBySideGap),
-                              Expanded(
-                                child: SizedBox(
-                                  height: rewardCardHeight,
-                                  child: rewardCard,
-                                ),
-                              ),
-                            ],
-                          )
-                        else ...[
-                          comparisonCard,
-                          const SizedBox(height: 16),
-                          rewardCard,
-                        ],
-                        const SizedBox(height: 20),
-
-                        // 6. Action Buttons: Return to Hub & Play Again
-                        Row(
-                          children: [
-                            Expanded(
-                              child: BattlePrimaryButton(
-                                label: 'Return to Hub',
-                                icon: Icons.home_rounded,
-                                onPressed: () => _returnToHub(context),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: AppButton(
-                                label: 'Play Again',
-                                onPressed: () => _playAgain(context),
-                                variant: AppButtonVariant.primary,
-                                size: AppButtonSize.large,
-                                glossy: true,
-                                gradient: AppGlossyGradients.amber,
-                                backgroundColor: const Color(0xFFF57C08),
-                                foregroundColor: Colors.white,
-                                fullWidth: true,
-                                height: 48.0,
-                                borderRadius: AppRadii.borderMd,
-                                leadingIcon: const Icon(
-                                  Icons.refresh_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-
-                        // 7. 1-Click WhatsApp Challenge Button (Viral Growth)
-                        _buildWhatsAppChallengeButton(context),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
+                child: content,
               );
             },
           ),

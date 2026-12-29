@@ -435,31 +435,59 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final isWide = !AppBreakpoints.isMobile(constraints.maxWidth);
+              final compactWide = isWide && constraints.maxHeight < 760;
+              final vsCardMaxHeight = compactWide
+                  ? (constraints.maxHeight * 0.30).clamp(158.0, 200.0)
+                  : null;
+              final vPad = compactWide ? 8.0 : 14.0;
+              final optionRowGap = compactWide ? 8.0 : 12.0;
+
+              final vsCard = BattleVersusCard(
+                playerName: widget.userProfile.name.isEmpty
+                    ? 'Vikram Singh'
+                    : widget.userProfile.name,
+                playerScore: _playerScore,
+                playerRounds: _playerRounds,
+                isPlayerLeading: _playerScore > _opponentScore,
+                playerAvatarUrl: widget.userProfile.profilePhotoUrl,
+                opponentName: _session.opponent.name,
+                opponentScore: _opponentScore,
+                opponentRounds: _opponentRounds,
+                isOpponentLeading: _opponentScore > _playerScore,
+                opponentAvatarUrl: _session.opponent.avatarUrl,
+                remainingSeconds: _turnSeconds,
+                totalTurnSeconds: _session.turnDurationSeconds > 0
+                    ? _session.turnDurationSeconds
+                    : 15,
+              );
 
               return SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: AppSpacing.pagePadding(context, top: 14, bottom: 14),
-                child: Column(
+                padding: AppSpacing.pagePadding(context, top: vPad, bottom: vPad),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: isWide ? 1120.0 : double.infinity,
+                    ),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // 1. Dual Player Scoreboard with 3D VS & Circular Timer
-                        BattleVersusCard(
-                          playerName: widget.userProfile.name.isEmpty ? 'Vikram Singh' : widget.userProfile.name,
-                          playerScore: _playerScore,
-                          playerRounds: _playerRounds,
-                          isPlayerLeading: _playerScore > _opponentScore,
-                          playerAvatarUrl: widget.userProfile.profilePhotoUrl,
-                          opponentName: _session.opponent.name,
-                          opponentScore: _opponentScore,
-                          opponentRounds: _opponentRounds,
-                          isOpponentLeading: _opponentScore > _playerScore,
-                          opponentAvatarUrl: _session.opponent.avatarUrl,
-                          remainingSeconds: _turnSeconds,
-                          totalTurnSeconds: _session.turnDurationSeconds > 0
-                              ? _session.turnDurationSeconds
-                              : 15,
-                        ),
-                        const SizedBox(height: 16),
+                        //    (scaled cleanly on compact laptop heights so all 4 options stay visible)
+                        if (vsCardMaxHeight != null)
+                          SizedBox(
+                            height: vsCardMaxHeight,
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.center,
+                                child: vsCard,
+                              ),
+                            ),
+                          )
+                        else
+                          vsCard,
+                        SizedBox(height: compactWide ? 10 : 16),
 
                         if (_isWaitingForOpponent)
                           Container(
@@ -532,7 +560,7 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
                           isHindi: _isHindi,
                           onLanguageChanged: (val) => setState(() => _isHindi = val),
                         ),
-                        const SizedBox(height: 18),
+                        SizedBox(height: compactWide ? 10 : 18),
 
                         // 3. Four Answer Option Tiles (2x2 Grid on Tablet/Desktop, stacked on Mobile)
                         ...() {
@@ -579,7 +607,7 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
                                 Padding(
                                   padding: EdgeInsets.only(
                                     bottom: i + 2 < displayOptions.length
-                                        ? 12.0
+                                        ? optionRowGap
                                         : 0.0,
                                   ),
                                   child: IntrinsicHeight(
@@ -617,10 +645,12 @@ class _LiveArenaScreenState extends State<LiveArenaScreen> {
                           );
                         }(),
                         ],
-                        const SizedBox(height: 16),
+                        SizedBox(height: compactWide ? 6 : 16),
                       ],
                     ),
-                  );
+                  ),
+                ),
+              );
             },
           ),
         ),
