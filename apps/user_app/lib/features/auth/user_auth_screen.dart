@@ -1065,41 +1065,56 @@ class _UserAuthScreenState extends State<UserAuthScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Header Text above form
-          RichText(
-            text: TextSpan(
-              style: isVeryNarrow
-                  ? AppTypography.authMobileHeroHeadingNarrow
-                  : AppTypography.authMobileHeroHeading,
-              children: isLogin
-                  ? [
-                      const TextSpan(text: 'Welcome '),
-                      TextSpan(
-                        text: 'Back!',
-                        style: isVeryNarrow
-                            ? AppTypography.authMobileHeroAccentNarrow
-                            : AppTypography.authMobileHeroAccent,
-                      ),
-                    ]
-                  : [
-                      const TextSpan(text: 'Create Your Account '),
-                      TextSpan(
-                        text: 'Today!',
-                        style: isVeryNarrow
-                            ? AppTypography.authMobileHeroAccentNarrow
-                            : AppTypography.authMobileHeroAccent,
-                      ),
+          // Glossy Heading with desktop-matched Raspberry Pink gradient accent
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  isLogin ? 'Welcome ' : 'Create Your Account ',
+                  style: (isVeryNarrow
+                          ? AppTypography.authMobileHeroHeadingNarrow
+                          : AppTypography.authMobileHeroHeading)
+                      .copyWith(
+                    color: AppGlossyColors.navyHeading,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                ShaderMask(
+                  blendMode: BlendMode.srcIn,
+                  shaderCallback: (bounds) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFFF4088),
+                      Color(0xFFD81B60),
                     ],
+                  ).createShader(bounds),
+                  child: Text(
+                    isLogin ? 'Back!' : 'Today!',
+                    style: (isVeryNarrow
+                            ? AppTypography.authMobileHeroAccentNarrow
+                            : AppTypography.authMobileHeroAccent)
+                        .copyWith(
+                      color: Colors.white,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 5),
           Text(
             isLogin
-                ? 'Login to continue your learning journey and keep earning rewards.'
-                : 'Join Rankearn and start your learning journey today!',
+                ? 'Login to continue learning & earn rewards.'
+                : 'Join Rankearn and start earning rewards today!',
             style: AppTypography.authSubtitle.copyWith(
-              fontSize: 12.5,
-              color: const Color(0xFF64748B),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppGlossyColors.navyBody,
             ),
           ),
         ],
