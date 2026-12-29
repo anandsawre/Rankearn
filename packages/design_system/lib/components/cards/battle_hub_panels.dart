@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../tokens/glossy_theme.dart';
 import '../buttons/app_view_all_button.dart';
 
 /// Data model passed into [BattleTopPlayersPanel] for each ranked player card.
@@ -82,17 +83,18 @@ class BattleTopPlayersPanel extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Header: Trophy + Laurels + Top Players + View All pill
+                  // Header: Standard 30x30 Glossy Icon Pod + Top Players + View All pill
                   Row(
                     children: [
-                      const SizedBox(
-                        width: 44,
-                        height: 36,
-                        child: CustomPaint(
-                          painter: _GoldenTrophyHeaderPainter(),
-                        ),
+                      const GlossyIconPod(
+                        icon: Icons.emoji_events_rounded,
+                        gradient: AppGlossyGradients.amber,
+                        color: Color(0xFFF59E0B),
+                        size: 30,
+                        iconSize: 17,
+                        radius: 9,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       const Expanded(
                         child: Text(
                           'Top Players',
@@ -169,10 +171,17 @@ class BattleTopPlayersPanel extends StatelessWidget {
   }
 }
 
-class _TopPlayerCrownCard extends StatelessWidget {
+class _TopPlayerCrownCard extends StatefulWidget {
   final BattleTopPlayerItem player;
 
   const _TopPlayerCrownCard({required this.player});
+
+  @override
+  State<_TopPlayerCrownCard> createState() => _TopPlayerCrownCardState();
+}
+
+class _TopPlayerCrownCardState extends State<_TopPlayerCrownCard> {
+  bool _hovered = false;
 
   _PlayerCardTheme _themeForRank(int rank) {
     switch (rank) {
@@ -184,20 +193,20 @@ class _TopPlayerCrownCard extends StatelessWidget {
           innerTop: Color(0xFFFFDE42),
           innerMid: Color(0xFFFFF4AD),
           innerBot: Color(0xFFFFE66B),
-          avTop: Color(0xFFE6FFF2),
-          avBot: Color(0xFF87E8BC),
-          avBorder: Color(0xFF4CC423),
-          avText: Color(0xFF104C0F),
+          avTop: Color(0xFFFFFCE0),
+          avBot: Color(0xFFFFDF7A),
+          avBorder: Color(0xFFE68A00),
+          avText: Color(0xFF78350F),
           crownTop: Color(0xFFFFF89E),
           crownBot: Color(0xFFBF6000),
           crownStroke: Color(0xFFB85C00),
           crownGem: Color(0xFFFF3355),
-          ribbonTop: Color(0xFFFFEF5C),
-          ribbonBot: Color(0xFFE68A00),
-          ribbonStroke: Color(0xFFCC7A00),
+          ribbonTop: Color(0xFFFFB703),
+          ribbonBot: Color(0xFFD97706),
+          ribbonStroke: Color(0xFFB45309),
           tailTop: Color(0xFFFF4D1A),
           tailBot: Color(0xFFB81B00),
-          rankText: Color(0xFF141008),
+          rankText: Colors.white,
           hasLaurels: true,
         );
       case 2:
@@ -208,20 +217,20 @@ class _TopPlayerCrownCard extends StatelessWidget {
           innerTop: Color(0xFF96CCFF),
           innerMid: Color(0xFFE6F2FF),
           innerBot: Color(0xFFCCE2FF),
-          avTop: Color(0xFFFFF0F8),
-          avBot: Color(0xFFF2B2D9),
-          avBorder: Color(0xFF9E63A8),
-          avText: Color(0xFF5D356B),
+          avTop: Color(0xFFF2F8FF),
+          avBot: Color(0xFFB9DBFF),
+          avBorder: Color(0xFF3A72E8),
+          avText: Color(0xFF1E3A8A),
           crownTop: Color(0xFFFFFFFF),
           crownBot: Color(0xFF6075A3),
           crownStroke: Color(0xFF52658C),
           crownGem: Color(0xFF60A5FA),
-          ribbonTop: Color(0xFFC2DCFF),
-          ribbonBot: Color(0xFF3F73E0),
-          ribbonStroke: Color(0xFF3B6FD8),
-          tailTop: Color(0xFF3B6EF5),
-          tailBot: Color(0xFF172F8F),
-          rankText: Color(0xFF0E173A),
+          ribbonTop: Color(0xFF3B82F6),
+          ribbonBot: Color(0xFF1D4ED8),
+          ribbonStroke: Color(0xFF1E40AF),
+          tailTop: Color(0xFF2563EB),
+          tailBot: Color(0xFF172554),
+          rankText: Colors.white,
           hasLaurels: false,
         );
       case 3:
@@ -232,20 +241,20 @@ class _TopPlayerCrownCard extends StatelessWidget {
           innerTop: Color(0xFFF4B398),
           innerMid: Color(0xFFFFF0E8),
           innerBot: Color(0xFFFBD2C0),
-          avTop: Color(0xFFFFFFFF),
-          avBot: Color(0xFFE8CEDB),
-          avBorder: Color(0xFFB04C42),
-          avText: Color(0xFF7A1D12),
+          avTop: Color(0xFFFFF6F0),
+          avBot: Color(0xFFF6C8AE),
+          avBorder: Color(0xFFB5512C),
+          avText: Color(0xFF7C2D12),
           crownTop: Color(0xFFFFE0BE),
           crownBot: Color(0xFF87340E),
           crownStroke: Color(0xFF80340E),
           crownGem: Color(0xFFFDE047),
-          ribbonTop: Color(0xFFFFD1B0),
-          ribbonBot: Color(0xFFB54B20),
-          ribbonStroke: Color(0xFFA8461C),
+          ribbonTop: Color(0xFFEA7A44),
+          ribbonBot: Color(0xFF9A3412),
+          ribbonStroke: Color(0xFF7C2D12),
           tailTop: Color(0xFFD46032),
           tailBot: Color(0xFF7A260A),
-          rankText: Color(0xFF1A0E0A),
+          rankText: Colors.white,
           hasLaurels: false,
         );
       default:
@@ -256,20 +265,20 @@ class _TopPlayerCrownCard extends StatelessWidget {
           innerTop: Color(0xFFD6ADFF),
           innerMid: Color(0xFFF8F2FF),
           innerBot: Color(0xFFE9D4FF),
-          avTop: Color(0xFFFFFFFF),
-          avBot: Color(0xFFCFDCF0),
-          avBorder: Color(0xFF7A8DB5),
-          avText: Color(0xFF273B5C),
+          avTop: Color(0xFFFAF5FF),
+          avBot: Color(0xFFDCC4FF),
+          avBorder: Color(0xFF7C3AED),
+          avText: Color(0xFF4C1D95),
           crownTop: Color(0xFFF6D6FF),
           crownBot: Color(0xFF530CA3),
           crownStroke: Color(0xFF520EA6),
           crownGem: Color(0xFFF472B6),
-          ribbonTop: Color(0xFFE2BAFF),
-          ribbonBot: Color(0xFF6B1AD4),
-          ribbonStroke: Color(0xFF6B1ED4),
+          ribbonTop: Color(0xFFA855F7),
+          ribbonBot: Color(0xFF6B21A8),
+          ribbonStroke: Color(0xFF581C87),
           tailTop: Color(0xFF9333EA),
           tailBot: Color(0xFF450A75),
-          rankText: Color(0xFF180A33),
+          rankText: Colors.white,
           hasLaurels: false,
         );
     }
@@ -293,221 +302,394 @@ class _TopPlayerCrownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final player = widget.player;
     final t = _themeForRank(player.rank);
     final cleanUrl = player.avatarUrl?.trim();
     final hasPhoto = cleanUrl != null && cleanUrl.isNotEmpty;
+    final isInteractive = player.onTap != null;
 
-    final Widget initialsFallback = Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          center: const Alignment(-0.3, -0.35),
-          radius: 0.85,
-          colors: [t.avTop, t.avBot],
-        ),
-      ),
+    final Widget initialsFallback = Stack(
       alignment: Alignment.center,
-      child: Text(
-        _initials(player.name),
-        style: TextStyle(
-          fontSize: 19,
-          fontWeight: FontWeight.w900,
-          color: t.avText,
-          letterSpacing: -0.4,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              center: const Alignment(-0.3, -0.35),
+              radius: 0.9,
+              colors: [t.avTop, t.avBot],
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            _initials(player.name),
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+              color: t.avText,
+              letterSpacing: -0.4,
+            ),
+          ),
         ),
-      ),
+        const Positioned.fill(
+          child: GlossySheenOverlay(
+            heightFraction: 0.48,
+            opacity: 0.48,
+          ),
+        ),
+      ],
     );
 
-    return GestureDetector(
-      onTap: player.onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          // Outer Double-Rimmed Glossy Card Shell (equal full width across all 4 cards!)
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [t.outerTop, t.outerMid, t.outerBot],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white, width: 1.8),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x28311A6E),
-                  blurRadius: 12,
-                  offset: Offset(0, 6),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(4.5),
-            child: Container(
+    return MouseRegion(
+      cursor: isInteractive ? SystemMouseCursors.click : MouseCursor.defer,
+      onEnter: isInteractive ? (_) => setState(() => _hovered = true) : null,
+      onExit: isInteractive ? (_) => setState(() => _hovered = false) : null,
+      child: AnimatedScale(
+        scale: _hovered ? 1.028 : 1.0,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutCubic,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            // Outer Double-Rimmed Glossy Card Shell (equal full width across all 4 cards!)
+            Container(
               width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [t.innerTop, t.innerMid, t.innerBot],
+                  colors: [t.outerTop, t.outerMid, t.outerBot],
                 ),
-                borderRadius: BorderRadius.circular(15.5),
-                border: Border.all(color: Colors.white, width: 1.6),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Stack(
-                  alignment: Alignment.topCenter,
-                  children: [
-                    // Softbox curved glossy top highlight
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 44,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.65),
-                              Colors.white.withValues(alpha: 0.0),
-                            ],
-                          ),
-                        ),
-                      ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white, width: 1.8),
+                boxShadow: [
+                  BoxShadow(
+                    color: t.outerBot.withValues(
+                      alpha: _hovered ? 0.42 : (t.hasLaurels ? 0.34 : 0.24),
                     ),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 22, 8, 24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                          // Circular Avatar (Real photo or glossy initials)
-                          Container(
-                            width: 66,
-                            height: 66,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: t.avBorder, width: 2.6),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x2B1E1B4B),
-                                  blurRadius: 8,
-                                  offset: Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            padding: const EdgeInsets.all(1.5),
-                            child: ClipOval(
-                              child: hasPhoto
-                                  ? Image.network(
-                                      cleanUrl,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
-                                          initialsFallback,
-                                    )
-                                  : initialsFallback,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-
-                          // Player Name
-                          Text(
-                            player.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF0E1330),
-                              letterSpacing: -0.25,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-
-                          // Coin Row
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(
-                                  width: 19,
-                                  height: 19,
-                                  child: CustomPaint(
-                                    painter: _SingleGoldCoinPainter(),
+                    blurRadius: _hovered ? 18 : 14,
+                    offset: const Offset(0, 6),
+                  ),
+                  const BoxShadow(
+                    color: Color(0x141E1B4B),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(4.5),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(15.5),
+                child: InkWell(
+                  onTap: player.onTap,
+                  borderRadius: BorderRadius.circular(15.5),
+                  hoverColor: Colors.white.withValues(alpha: 0.12),
+                  splashColor: Colors.white.withValues(alpha: 0.24),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [t.innerTop, t.innerMid, t.innerBot],
+                      ),
+                      borderRadius: BorderRadius.circular(15.5),
+                      border: Border.all(color: Colors.white, width: 1.6),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          // Softbox curved glossy top highlight
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 54,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.72),
+                                      Colors.white.withValues(alpha: 0.16),
+                                      Colors.white.withValues(alpha: 0.0),
+                                    ],
+                                    stops: const [0.0, 0.55, 1.0],
                                   ),
                                 ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  _formatCoins(player.coins),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF0F173D),
-                                    letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                          // Subtle radial spotlight behind avatar (stronger golden halo on #1)
+                          Positioned(
+                            top: 4,
+                            child: IgnorePointer(
+                              child: Container(
+                                width: t.hasLaurels ? 132 : 108,
+                                height: t.hasLaurels ? 108 : 90,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      Colors.white.withValues(
+                                        alpha: t.hasLaurels ? 0.65 : 0.42,
+                                      ),
+                                      Colors.white.withValues(alpha: 0.0),
+                                    ],
                                   ),
                                 ),
-                              ],
+                              ),
+                            ),
+                          ),
+                          // Subtle corner 4-point sparkles inside card
+                          Positioned(
+                            top: 14,
+                            right: 14,
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                size: Size.square(t.hasLaurels ? 13 : 10),
+                                painter: _CardSparklePainter(
+                                  color: Colors.white.withValues(
+                                    alpha: t.hasLaurels ? 0.92 : 0.72,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 30,
+                            left: 14,
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                size: Size.square(t.hasLaurels ? 9 : 7),
+                                painter: _CardSparklePainter(
+                                  color: Colors.white.withValues(
+                                    alpha: t.hasLaurels ? 0.80 : 0.58,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 22, 8, 26),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  // Double-rimmed Glossy Avatar matched to Card Color
+                                  Container(
+                                    width: 70,
+                                    height: 70,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          t.outerTop,
+                                          t.avBorder,
+                                          t.outerBot,
+                                        ],
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: t.avBorder.withValues(
+                                            alpha: t.hasLaurels ? 0.45 : 0.34,
+                                          ),
+                                          blurRadius: t.hasLaurels ? 14 : 10,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    padding: const EdgeInsets.all(2.8),
+                                    child: Container(
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.white,
+                                      ),
+                                      padding: const EdgeInsets.all(2.0),
+                                      child: ClipOval(
+                                        child: hasPhoto
+                                            ? Image.network(
+                                                cleanUrl,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, _, _) =>
+                                                    initialsFallback,
+                                              )
+                                            : initialsFallback,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+
+                                  // Player Name
+                                  Text(
+                                    player.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF0E1330),
+                                      letterSpacing: -0.25,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 7),
+
+                                  // Frosted Porcelain Coin Score Pill
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Container(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        4,
+                                        3,
+                                        10,
+                                        3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0xFFFFFFFF),
+                                            Color(0xFFF6F8FF),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 1.4,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: t.outerBot.withValues(
+                                              alpha: 0.18,
+                                            ),
+                                            blurRadius: 6,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const SizedBox(
+                                            width: 19,
+                                            height: 19,
+                                            child: CustomPaint(
+                                              painter:
+                                                  _SingleGoldCoinPainter(),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            _formatCoins(player.coins),
+                                            style: const TextStyle(
+                                              fontSize: 13.5,
+                                              fontWeight: FontWeight.w900,
+                                              color: Color(0xFF0F173D),
+                                              letterSpacing: -0.2,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Perched 3D Crown right above card top edge
+            Positioned(
+              top: -19,
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: 58,
+                  height: 33,
+                  child: CustomPaint(
+                    painter: _ThemedCrownPainter(
+                      topColor: t.crownTop,
+                      botColor: t.crownBot,
+                      strokeColor: t.crownStroke,
+                      gemColor: t.crownGem,
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
 
-          // Perched 3D Crown right above card top edge
-          Positioned(
-            top: -19,
-            child: SizedBox(
-              width: 58,
-              height: 33,
-              child: CustomPaint(
-                painter: _ThemedCrownPainter(
-                  topColor: t.crownTop,
-                  botColor: t.crownBot,
-                  strokeColor: t.crownStroke,
-                  gemColor: t.crownGem,
+            // Overlapping Swallowtail Rank Ribbon Banner (#1, #2, #3, #4)
+            Positioned(
+              bottom: 0,
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: 92,
+                  height: 42,
+                  child: CustomPaint(
+                    painter: _RankRibbonPainter(
+                      rank: player.rank,
+                      ribbonTop: t.ribbonTop,
+                      ribbonBot: t.ribbonBot,
+                      ribbonStroke: t.ribbonStroke,
+                      tailTop: t.tailTop,
+                      tailBot: t.tailBot,
+                      textColor: t.rankText,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-
-          // Overlapping Swallowtail Rank Ribbon Banner (#1, #2, #3, #4)
-          Positioned(
-            bottom: 0,
-            child: SizedBox(
-              width: 92,
-              height: 42,
-              child: CustomPaint(
-                painter: _RankRibbonPainter(
-                  rank: player.rank,
-                  ribbonTop: t.ribbonTop,
-                  ribbonBot: t.ribbonBot,
-                  ribbonStroke: t.ribbonStroke,
-                  tailTop: t.tailTop,
-                  tailBot: t.tailBot,
-                  textColor: t.rankText,
-                ),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _CardSparklePainter extends CustomPainter {
+  final Color color;
+
+  const _CardSparklePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final r = size.width / 2;
+    final inner = r * 0.24;
+
+    final path = Path()
+      ..moveTo(cx, cy - r)
+      ..quadraticBezierTo(cx + inner, cy - inner, cx + r, cy)
+      ..quadraticBezierTo(cx + inner, cy + inner, cx, cy + r)
+      ..quadraticBezierTo(cx - inner, cy + inner, cx - r, cy)
+      ..quadraticBezierTo(cx - inner, cy - inner, cx, cy - r)
+      ..close();
+
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CardSparklePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 /// Pure-Flutter glossy esports Daily Battle Mission panel matching the deep
@@ -1424,99 +1606,6 @@ class _MissionPanelShellPainter extends CustomPainter {
   bool shouldRepaint(covariant _MissionPanelShellPainter oldDelegate) => false;
 }
 
-class _GoldenTrophyHeaderPainter extends CustomPainter {
-  const _GoldenTrophyHeaderPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height / 2 + 1;
-    canvas.save();
-    canvas.translate(cx, cy);
-    canvas.scale(0.46);
-
-    final gold = const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        Color(0xFFFFF89E),
-        Color(0xFFFFD928),
-        Color(0xFFF5A500),
-        Color(0xFFBF6000),
-      ],
-    ).createShader(const Rect.fromLTWH(-36, -36, 72, 72));
-
-    // Handles
-    canvas.drawPath(
-      Path()
-        ..moveTo(-26, -24)
-        ..cubicTo(-46, -28, -46, -2, -20, 4)
-        ..lineTo(-18, -2)
-        ..cubicTo(-36, -6, -36, -22, -24, -20)
-        ..close(),
-      Paint()..shader = gold,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(26, -24)
-        ..cubicTo(46, -28, 46, -2, 20, 4)
-        ..lineTo(18, -2)
-        ..cubicTo(36, -6, 36, -22, 24, -20)
-        ..close(),
-      Paint()..shader = gold,
-    );
-
-    // Base
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(-24, 24, 48, 9),
-        const Radius.circular(2.5),
-      ),
-      Paint()..color = const Color(0xFF7A3200),
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(-16, 16, 32, 9),
-        const Radius.circular(2.5),
-      ),
-      Paint()..color = const Color(0xFFA84E00),
-    );
-
-    // Stem & Bowl
-    canvas.drawPath(
-      Path()
-        ..moveTo(-8, 4)
-        ..lineTo(8, 4)
-        ..cubicTo(7, 10, 12, 14, 15, 17)
-        ..lineTo(-15, 17)
-        ..cubicTo(-12, 14, -7, 10, -8, 4)
-        ..close(),
-      Paint()..shader = gold,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(-30, -32)
-        ..lineTo(30, -32)
-        ..lineTo(26, -10)
-        ..cubicTo(23, 4, 12, 9, 0, 9)
-        ..cubicTo(-12, 9, -23, 4, -26, -10)
-        ..close(),
-      Paint()..shader = gold,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(-33, -35, 66, 7.5),
-        const Radius.circular(3.75),
-      ),
-      Paint()..shader = gold,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _GoldenTrophyHeaderPainter oldDelegate) => false;
-}
-
 class _TargetDartHeaderPainter extends CustomPainter {
   const _TargetDartHeaderPainter();
 
@@ -1802,6 +1891,13 @@ class _RankRibbonPainter extends CustomPainter {
           fontSize: 30,
           fontWeight: FontWeight.w900,
           letterSpacing: -0.8,
+          shadows: const [
+            Shadow(
+              color: Color(0x66000000),
+              blurRadius: 5,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -1813,7 +1909,9 @@ class _RankRibbonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RankRibbonPainter oldDelegate) =>
-      oldDelegate.rank != rank || oldDelegate.ribbonTop != ribbonTop;
+      oldDelegate.rank != rank ||
+      oldDelegate.ribbonTop != ribbonTop ||
+      oldDelegate.textColor != textColor;
 }
 
 class _SingleGoldCoinPainter extends CustomPainter {
