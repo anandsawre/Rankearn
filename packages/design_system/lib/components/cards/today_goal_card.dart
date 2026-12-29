@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/glossy_theme.dart';
 
@@ -32,22 +31,33 @@ class TodayGoalCard extends StatelessWidget {
       decoration: AppGlossyDecorations.porcelainCard(
         radius: 22,
         accent: accentColor,
+        borderWidth: 1.8,
         topAlpha: 24,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: Stack(
           children: [
+            // 0. Top-half glossy glass dome sheen
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.44,
+                opacity: 0.46,
+              ),
+            ),
+
             // 1. Soft Halo Glow in Top Right
             Positioned(
               top: -25,
               right: -25,
-              child: Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: accentColor.withAlpha(20),
+              child: IgnorePointer(
+                child: Container(
+                  width: 90,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accentColor.withAlpha(20),
+                  ),
                 ),
               ),
             ),
@@ -56,14 +66,16 @@ class TodayGoalCard extends StatelessWidget {
             Positioned(
               top: -35,
               right: -35,
-              child: Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: accentColor.withAlpha(18),
-                    width: 1.0,
+              child: IgnorePointer(
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: accentColor.withAlpha(18),
+                      width: 1.0,
+                    ),
                   ),
                 ),
               ),
@@ -102,171 +114,169 @@ class TodayGoalCard extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 onTap: onTap,
-                borderRadius: AppRadii.borderLg,
+                borderRadius: BorderRadius.circular(20),
+                hoverColor: accentColor.withValues(alpha: 0.04),
+                splashColor: accentColor.withValues(alpha: 0.10),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-              // Target Dartboard Icon
-              Container(
-                width: 60,
-                height: 60,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFF0FDF4),
-                ),
-                child: Center(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Target Bullseye circles
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFFE11D48),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x22E11D48),
-                              blurRadius: 8,
-                              offset: Offset(0, 3),
+                      // Circular Glossy Icon Pod (matches app-wide icon style)
+                      GlossyIconPod(
+                        icon: Icons.track_changes_rounded,
+                        gradient:
+                            AppGlossyGradients.glossyFromColor(accentColor),
+                        color: accentColor,
+                        size: 52,
+                        iconSize: 28,
+                        circle: true,
+                      ),
+                      const SizedBox(width: 12),
+
+                      // Goal Info
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    "Today's Goal",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppGlossyColors.navyBody,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Color(0xFFFFFFFF),
+                                        Color(0xFFF1F5FF),
+                                      ],
+                                    ),
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 1.3,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:
+                                            accentColor.withValues(alpha: 0.18),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 16,
+                                    color: accentColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 1),
+                            RichText(
+                              text: TextSpan(
+                                style: const TextStyle(
+                                  fontSize: 18.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppGlossyColors.navyHeading,
+                                  letterSpacing: -0.3,
+                                  fontFamily: 'Inter',
+                                ),
+                                children: [
+                                  TextSpan(text: '$completed/$target '),
+                                  TextSpan(
+                                    text: unitLabel,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppGlossyColors.navyBody,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            // Glossy 3D Progress Bar
+                            Container(
+                              height: 10,
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: accentColor.withValues(alpha: 0.12),
+                                borderRadius: AppRadii.borderPill,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  width: 0.9,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x101E293B),
+                                    blurRadius: 3,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              alignment: Alignment.centerLeft,
+                              child: progress > 0
+                                  ? FractionallySizedBox(
+                                      widthFactor: progress,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          gradient: AppGlossyGradients
+                                              .glossyFromColor(accentColor),
+                                          borderRadius: AppRadii.borderPill,
+                                          boxShadow: AppGlossyShadows.glow(
+                                            accentColor,
+                                            blur: 6,
+                                            dy: 0,
+                                          ),
+                                        ),
+                                        child: const GlossySheenOverlay(
+                                          heightFraction: 0.50,
+                                          opacity: 0.45,
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              subtitle ??
+                                  'Complete $target tests today to earn 50 coins!',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppGlossyColors.navyBody,
+                              ),
                             ),
                           ],
-                        ),
-                      ),
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                        ),
-                      ),
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFFE11D48),
-                        ),
-                      ),
-                      Container(
-                        width: 14,
-                        height: 14,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                        ),
-                      ),
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFFE11D48),
-                        ),
-                      ),
-                      // Dart arrow
-                      const Positioned(
-                        right: 4,
-                        top: 4,
-                        child: Icon(
-                          Icons.navigation_rounded,
-                          size: 20,
-                          color: Color(0xFF2587F8),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-
-              // Goal Info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            "Today's Goal",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textSecondary,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          size: 18,
-                          color: AppColors.textMuted,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    RichText(
-                      text: TextSpan(
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.textPrimary,
-                          letterSpacing: -0.3,
-                          fontFamily: 'Inter',
-                        ),
-                        children: [
-                          TextSpan(text: '$completed/$target '),
-                          TextSpan(
-                            text: unitLabel,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: AppRadii.borderPill,
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        backgroundColor: accentColor.withValues(alpha: 0.14),
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          accentColor,
-                        ),
-                        minHeight: 8,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle ??
-                          'Complete $target tests today to earn 50 coins!',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
+            ),
           ],
         ),
       ),

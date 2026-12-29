@@ -667,7 +667,8 @@ class _LiveTestsScreenState extends State<LiveTestsScreen> {
   }
 
   Widget _buildTodaysGoalSection() {
-    final testsDone = ((_userStats['testsAttempted'] as num?)?.toInt() ?? _myParticipations.length).clamp(0, 5);
+    final testsDone =
+        ((_userStats['completedToday'] as num?)?.toInt() ?? 0).clamp(0, 5);
     return TodayGoalCard(
       completed: testsDone,
       target: 5,

@@ -717,10 +717,12 @@ class _RewardsHubScreenState extends State<RewardsHubScreen> {
         ),
         const SizedBox(height: 10),
         TodayGoalCard(
-          completed: 3,
-          target: 5,
-          unitLabel: 'Tests',
-          subtitle: 'Complete 5 tests today to earn 50 coins!',
+          completed: _dailyTasks
+              .where((t) => t.actionType == RewardTaskActionType.completed)
+              .length,
+          target: _dailyTasks.isNotEmpty ? _dailyTasks.length : 5,
+          unitLabel: 'Tasks',
+          subtitle: 'Complete daily tasks to earn bonus coins!',
           onTap: widget.onOpenTests ?? () {},
         ),
         const SizedBox(height: 18),

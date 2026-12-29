@@ -424,7 +424,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       TodayGoalCard(
-                        completed: ((_userStats['testsAttempted'] as num?)?.toInt() ?? 0).clamp(0, 5),
+                        completed: ((_userStats['completedToday'] as num?)?.toInt() ?? 0).clamp(0, 5),
                         target: 5,
                         subtitle: 'Complete 5 tests today to earn 50 coins!',
                         accentColor: const Color(0xFF7C3AED),
@@ -612,7 +612,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         );
 
         final goalCard = TodayGoalCard(
-          completed: ((_userStats['testsAttempted'] as num?)?.toInt() ?? 0).clamp(0, 5),
+          completed: ((_userStats['completedToday'] as num?)?.toInt() ?? 0).clamp(0, 5),
           target: 5,
           accentColor: const Color(0xFF7C3AED),
           onTap: () => _triggerStartTest(),
