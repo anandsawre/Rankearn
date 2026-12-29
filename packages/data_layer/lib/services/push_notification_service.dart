@@ -60,9 +60,17 @@ class PushNotificationService {
   static Future<void> initialize({
     void Function(Map<String, dynamic> data)? onNotificationTap,
     void Function(Map<String, dynamic> data)? onForegroundNotification,
+    bool subscribeGlobalTopic = true,
   }) async {
     _onTapCallback = onNotificationTap;
     _onForegroundCallback = onForegroundNotification;
+
+    if (!subscribeGlobalTopic && !kIsWeb && _isInitialized) {
+      try {
+        await FirebaseMessaging.instance.unsubscribeFromTopic('all_users');
+      } catch (_) {}
+      return;
+    }
 
     if (_isInitialized) return;
 
@@ -146,10 +154,14 @@ class PushNotificationService {
         }
       }
 
-      // 7. Subscribe to global broadcasts topic
+      // 7. Subscribe to global broadcasts topic (User App only; Admin App passes false)
       if (!kIsWeb) {
         try {
-          await messaging.subscribeToTopic('all_users');
+          if (subscribeGlobalTopic) {
+            await messaging.subscribeToTopic('all_users');
+          } else {
+            await messaging.unsubscribeFromTopic('all_users');
+          }
         } catch (_) {}
       }
 

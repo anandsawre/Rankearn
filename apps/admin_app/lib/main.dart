@@ -122,7 +122,7 @@ class _RankearnAdminBootstrapAppState extends State<RankearnAdminBootstrapApp> {
     // Request notification permission only after splash screen has transitioned
     Future<void>.delayed(const Duration(milliseconds: 500), () async {
       try {
-        await PushNotificationService.initialize();
+        await PushNotificationService.initialize(subscribeGlobalTopic: false);
       } catch (e) {
         debugPrint('PushNotificationService initialization: $e');
       }
@@ -286,24 +286,47 @@ class _AdminAppShellState extends State<AdminAppShell> {
 
   void _setupRealtimeNotifications() {
     try {
+      final adminUid = SupabaseConfig.clientSafe?.auth.currentUser?.id;
       _adminNotificationsSub?.cancel();
       final repo = NotificationsRepository();
-      _adminNotificationsSub = repo.streamIncomingNotifications().listen((notif) {
-        if (!mounted) return;
-        final title = notif['title']?.toString() ?? 'Rankearn Alert';
-        final message = notif['message']?.toString() ?? '';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('📢 $title: $message'),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xFF5636F5),
-          ),
-        );
-      });
+      _adminNotificationsSub = repo
+          .streamIncomingNotifications(userId: adminUid)
+          .listen((notif) {
+            if (!mounted) return;
+            // Ignore global user broadcasts so Admin doesn't get echoed their own sends
+            final rowUserId = notif['user_id']?.toString() ?? 'global';
+            final type = notif['type']?.toString().toLowerCase() ?? '';
+            final isForAdmin =
+                type == 'admin_alert' ||
+                (adminUid != null &&
+                    adminUid.isNotEmpty &&
+                    rowUserId == adminUid);
+            if (!isForAdmin) return;
+
+            final title = notif['title']?.toString() ?? 'Rankearn Alert';
+            final message = notif['message']?.toString() ?? '';
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('📢 $title: $message'),
+                behavior: SnackBarBehavior.floating,
+                backgroundColor: const Color(0xFF5636F5),
+              ),
+            );
+          });
 
       PushNotificationService.initialize(
+        subscribeGlobalTopic: false,
         onForegroundNotification: (notif) {
           if (!mounted) return;
+          final rowUserId = notif['user_id']?.toString() ?? 'global';
+          final type = notif['type']?.toString().toLowerCase() ?? '';
+          final isForAdmin =
+              type == 'admin_alert' ||
+              (adminUid != null &&
+                  adminUid.isNotEmpty &&
+                  rowUserId == adminUid);
+          if (!isForAdmin) return;
+
           final title = notif['title']?.toString() ?? 'Rankearn Notification';
           final message = notif['message']?.toString() ?? '';
           ScaffoldMessenger.of(context).showSnackBar(
