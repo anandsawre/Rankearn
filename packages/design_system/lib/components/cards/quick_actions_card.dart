@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/typography.dart';
 
 /// Data model for a single quick action item.
@@ -92,20 +91,27 @@ class QuickActionsCard extends StatelessWidget {
 
     return Container(
       height: height,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF8FAFF), Color(0xFFF1F5FE)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: AppColors.brandPurple,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
-      padding: isCompact
-          ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
-          : const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: Column(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.36,
+                opacity: 0.44,
+              ),
+            ),
+            Padding(
+              padding: isCompact
+                  ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8)
+                  : const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisAlignment: isCompact
             ? MainAxisAlignment.spaceBetween
@@ -119,19 +125,13 @@ class QuickActionsCard extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Container(
-                      width: isCompact ? 20 : 24,
-                      height: isCompact ? 20 : 24,
-                      decoration: BoxDecoration(
-                        color: AppColors.coinGold,
-                        borderRadius: BorderRadius.circular(isCompact ? 5 : 7),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        titleIcon ?? Icons.bolt_rounded,
-                        color: Colors.white,
-                        size: isCompact ? 13 : 16,
-                      ),
+                    GlossyIconPod(
+                      icon: titleIcon ?? Icons.bolt_rounded,
+                      gradient: AppGlossyGradients.amber,
+                      color: AppColors.coinGold,
+                      size: isCompact ? 22 : 26,
+                      iconSize: isCompact ? 13 : 16,
+                      radius: isCompact ? 6 : 8,
                     ),
                     SizedBox(width: isCompact ? 6 : 8),
                     Flexible(
@@ -159,9 +159,20 @@ class QuickActionsCard extends StatelessWidget {
                       ? const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5)
                       : const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(isCompact ? 6 : 8),
-                    border: Border.all(color: AppColors.borderSubtle),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFFFF), Color(0xFFF0F4FC)],
+                    ),
+                    borderRadius: BorderRadius.circular(isCompact ? 7 : 9),
+                    border: Border.all(color: Colors.white, width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x141E293B),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -241,6 +252,10 @@ class QuickActionsCard extends StatelessWidget {
           ),
         ],
       ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -291,45 +306,60 @@ class _QuickActionTileState extends State<_QuickActionTile> {
               ? const EdgeInsets.symmetric(vertical: 4, horizontal: 2)
               : const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           decoration: BoxDecoration(
-            color: _hovering
-                ? d.cardColor
-                : d.cardColor.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(compact ? 10 : 14),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: _hovering
+                  ? [
+                      Color.alphaBlend(
+                        Colors.white.withValues(alpha: 0.60),
+                        d.cardColor,
+                      ),
+                      d.cardColor,
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.92),
+                      d.cardColor.withValues(alpha: 0.72),
+                    ],
+            ),
+            borderRadius: BorderRadius.circular(compact ? 11 : 14),
             border: Border.all(
               color: _hovering
-                  ? d.iconColor.withValues(alpha: 0.25)
-                  : d.cardColor.withValues(alpha: 0.7),
-              width: 1.1,
+                  ? d.iconColor.withValues(alpha: 0.34)
+                  : Colors.white.withValues(alpha: 0.95),
+              width: 1.3,
             ),
-            boxShadow: _hovering
-                ? [
-                    BoxShadow(
-                      color: d.iconColor.withValues(alpha: 0.10),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                : [],
+            boxShadow: [
+              BoxShadow(
+                color: d.iconColor.withValues(alpha: _hovering ? 0.16 : 0.08),
+                blurRadius: _hovering ? 10 : 6,
+                offset: Offset(0, _hovering ? 3 : 2),
+              ),
+            ],
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Solid icon square with white icon
+              // Glossy 3D gradient icon pod
               AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 width: compact ? 32 : 44,
                 height: compact ? 32 : 44,
                 decoration: BoxDecoration(
-                  color: d.iconColor,
+                  gradient: AppGlossyGradients.glossyFromColor(d.iconColor),
                   borderRadius: BorderRadius.circular(compact ? 9 : 12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    width: 1.0,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: d.iconColor.withValues(
-                        alpha: _hovering ? 0.35 : 0.20,
+                        alpha: _hovering ? 0.42 : 0.28,
                       ),
-                      blurRadius: _hovering ? 8 : 5,
-                      offset: const Offset(0, 2),
+                      blurRadius: _hovering ? 10 : 6,
+                      offset: const Offset(0, 2.5),
                     ),
                   ],
                 ),

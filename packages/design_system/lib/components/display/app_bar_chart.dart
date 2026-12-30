@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/typography.dart';
 
 /// Reusable vertical bar chart component matching the Rankearn design system.
@@ -36,19 +35,35 @@ class AppBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (dates.isEmpty || values.isEmpty) {
+    final hasNonZero = values.any((v) => v > 0);
+    if (dates.isEmpty || values.isEmpty || !hasNonZero) {
       return SizedBox(
         height: height,
         child: Center(
-          child: Text(
-            emptyText,
-            style: TextStyle(
-              fontFamily: AppTypography.fontHeading,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const GlossyIconPod(
+                icon: Icons.bar_chart_rounded,
+                gradient: AppGlossyGradients.blue,
+                color: Color(0xFF0677E8),
+                size: 38,
+                iconSize: 20,
+                radius: 12,
+                showShadow: false,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                emptyText,
+                style: TextStyle(
+                  fontFamily: AppTypography.fontHeading,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
       );
@@ -100,7 +115,11 @@ class _AppBarChartPainter extends CustomPainter {
 
     final effectiveMaxY = maxY ?? () {
       final maxVal = values.fold<double>(0, (m, v) => math.max(m, v));
-      return (maxVal <= 0 ? 100.0 : maxVal * 1.25);
+      if (maxVal <= 0) return 100.0;
+      // Snap up to an exact integer multiple of 4 so grid labels match bar heights 1:1
+      final target = (maxVal * 1.15).ceil();
+      final step = math.max(1, (target / 4.0).ceil());
+      return (step * 4).toDouble();
     }();
 
     final effectiveYLabels = yLabels ?? [
@@ -147,35 +166,119 @@ class _AppBarChartPainter extends CustomPainter {
       tp.paint(canvas, Offset(leftMargin - tp.width - 6, yPos - tp.height / 2));
     }
 
-    // Draw Bars
+    // Draw subtle background pill tracks + 3D glossy bars
     final barCount = math.min(dates.length, values.length);
     if (barCount == 0) return;
     final slotWidth = chartWidth / barCount;
-    final barWidth = math.min(slotWidth * 0.58, 28.0);
+    final barWidth = math.min(slotWidth * 0.54, 26.0);
+    final baseColor = barColors.isNotEmpty ? barColors.last : const Color(0xFF10B981);
+    final topColor = barColors.length > 1 ? barColors.first : const Color(0xFF34D399);
 
     for (int i = 0; i < barCount; i++) {
-      final normalized = (values[i] / effectiveMaxY).clamp(0.0, 1.0);
-      final barHeight = normalized * chartHeight;
       final x = leftMargin + (i * slotWidth) + (slotWidth - barWidth) / 2;
-      final y = topMargin + chartHeight - barHeight;
 
-      final rect = Rect.fromLTWH(x, y, barWidth, barHeight);
-      final rrect = RRect.fromRectAndCorners(
-        rect,
-        topLeft: const Radius.circular(5),
-        topRight: const Radius.circular(5),
-        bottomLeft: const Radius.circular(2),
-        bottomRight: const Radius.circular(2),
+      // Subtle recessed pill track for balanced column rhythm
+      final trackRRect = RRect.fromRectAndCorners(
+        Rect.fromLTWH(x, topMargin, barWidth, chartHeight),
+        topLeft: const Radius.circular(6),
+        topRight: const Radius.circular(6),
+        bottomLeft: const Radius.circular(3),
+        bottomRight: const Radius.circular(3),
+      );
+      canvas.drawRRect(
+        trackRRect,
+        Paint()..color = const Color(0xFFF1F5FD),
       );
 
-      final barPaint = Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: barColors.length == 1 ? [barColors.first, barColors.first] : barColors,
-        ).createShader(rect);
+      final val = values[i];
+      if (val > 0) {
+        final normalized = (val / effectiveMaxY).clamp(0.0, 1.0);
+        final barHeight = math.max(6.0, normalized * chartHeight);
+        final y = topMargin + chartHeight - barHeight;
+        final rect = Rect.fromLTWH(x, y, barWidth, barHeight);
+        final rrect = RRect.fromRectAndCorners(
+          rect,
+          topLeft: const Radius.circular(6),
+          topRight: const Radius.circular(6),
+          bottomLeft: const Radius.circular(3),
+          bottomRight: const Radius.circular(3),
+        );
 
-      canvas.drawRRect(rrect, barPaint);
+        // Soft ambient glow shadow behind active bar
+        canvas.drawRRect(
+          rrect.shift(const Offset(0, 2.5)),
+          Paint()
+            ..color = baseColor.withValues(alpha: 0.28)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.5),
+        );
+
+        // Rich vertical glossy bar gradient
+        canvas.drawRRect(
+          rrect,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: barColors.length >= 2
+                  ? barColors
+                  : [
+                      Color.alphaBlend(Colors.white.withValues(alpha: 0.24), topColor),
+                      baseColor,
+                    ],
+            ).createShader(rect),
+        );
+
+        // Glossy top-half specular sheen clipped inside bar
+        canvas.save();
+        canvas.clipRRect(rrect);
+        final sheenRect = Rect.fromLTWH(x, y, barWidth, math.min(barHeight * 0.55, 28.0));
+        canvas.drawRect(
+          sheenRect,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: 0.42),
+                Colors.white.withValues(alpha: 0.0),
+              ],
+            ).createShader(sheenRect),
+        );
+        // Thin vertical left-edge crystal highlight
+        canvas.drawRect(
+          Rect.fromLTWH(x + 2, y + 3, 2.5, math.max(0, barHeight - 6)),
+          Paint()..color = Colors.white.withValues(alpha: 0.26),
+        );
+        canvas.restore();
+
+        // Crisp subtle white inner rim
+        canvas.drawRRect(
+          rrect.deflate(0.6),
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.45)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.0,
+        );
+
+        // Crisp compact count label above active bar
+        final countLabel = val == val.roundToDouble()
+            ? '${val.round()}'
+            : val.toStringAsFixed(1);
+        final countTp = TextPainter(
+          text: TextSpan(
+            text: countLabel,
+            style: TextStyle(
+              fontFamily: AppTypography.fontHeading,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w800,
+              color: baseColor,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final labelY = math.max(2.0, y - countTp.height - 3);
+        countTp.paint(canvas, Offset(x + (barWidth - countTp.width) / 2, labelY));
+      }
 
       // Draw X Label
       final tp = TextPainter(
@@ -241,80 +344,111 @@ class AppBarChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = iconBg ?? iconColor;
     return Container(
       height: height,
-      padding: padding ?? const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: accent,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: height != null ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    if (icon != null) ...[
-                      if (iconBg != null)
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: iconBg,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          alignment: Alignment.center,
-                          child: Icon(icon, color: Colors.white, size: 16),
-                        )
-                      else
-                        Icon(icon, color: iconColor, size: 20),
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontHeading,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.34,
+                opacity: 0.44,
               ),
-              if (trailingHeader != null) ...[
-                const SizedBox(width: 8),
-                trailingHeader!,
-              ],
-            ],
-          ),
-          const SizedBox(height: 12),
+            ),
+            Padding(
+              padding: padding ?? const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: height != null ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  // Header Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            if (icon != null) ...[
+                              GlossyIconPod(
+                                icon: icon!,
+                                color: accent,
+                                size: 28,
+                                iconSize: 15,
+                                radius: 9,
+                              ),
+                              const SizedBox(width: 9),
+                            ],
+                            Flexible(
+                              child: Text(
+                                title,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontHeading,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (trailingHeader != null) ...[
+                        const SizedBox(width: 8),
+                        trailingHeader!,
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 12),
 
-          // Chart Area
-          if (height != null)
-            Expanded(
-              child: (isLoading && values.isEmpty)
-                  ? const Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                  // Chart Area
+                  if (height != null)
+                    Expanded(
+                      child: (isLoading && values.isEmpty)
+                          ? const Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                                ),
+                              ),
+                            )
+                          : AppBarChart(
+                              dates: dates,
+                              values: values,
+                              height: chartHeight,
+                              barColors: barColors,
+                              maxY: maxY,
+                              yLabels: yLabels,
+                              emptyText: emptyText,
+                            ),
+                    )
+                  else if (isLoading && values.isEmpty)
+                    SizedBox(
+                      height: chartHeight,
+                      child: const Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                          ),
                         ),
                       ),
                     )
-                  : AppBarChart(
+                  else
+                    AppBarChart(
                       dates: dates,
                       values: values,
                       height: chartHeight,
@@ -323,32 +457,11 @@ class AppBarChartCard extends StatelessWidget {
                       yLabels: yLabels,
                       emptyText: emptyText,
                     ),
-            )
-          else if (isLoading && values.isEmpty)
-            SizedBox(
-              height: chartHeight,
-              child: const Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
-                  ),
-                ),
+                ],
               ),
-            )
-          else
-            AppBarChart(
-              dates: dates,
-              values: values,
-              height: chartHeight,
-              barColors: barColors,
-              maxY: maxY,
-              yLabels: yLabels,
-              emptyText: emptyText,
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
 import '../../tokens/typography.dart';
 
@@ -169,23 +170,39 @@ class AppModalDialog extends StatelessWidget {
     return res == true;
   }
 
-  /// Default header gradient colors (vibrant orange gradient)
+  /// Default header gradient colors (exact user_app Play Again glossy amber tone)
   static const List<Color> defaultGradientColors = [
-    Color(0xFFFF9500),
-    Color(0xFFF59E0B),
+    Color(0xFFFFD524),
+    Color(0xFFF57C08),
   ];
 
-  /// Default primary action button color matching the orange header
-  static const Color defaultPrimaryColor = Color(0xFFFF9500);
+  /// Default primary action button color matching the Play Again golden-amber header
+  static const Color defaultPrimaryColor = Color(0xFFF57C08);
 
-  /// Standard primary action button style matching the dialog's orange theme
+  /// Standard primary action button style matching the dialog's glossy golden-amber theme
   static ButtonStyle primaryButtonStyle({Color? backgroundColor}) {
+    final bg = backgroundColor ?? defaultPrimaryColor;
     return ElevatedButton.styleFrom(
-      backgroundColor: backgroundColor ?? defaultPrimaryColor,
+      backgroundColor: bg,
       foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: AppRadii.borderSm),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      elevation: 0,
+      shadowColor: bg.withValues(alpha: 0.45),
+      minimumSize: const Size(0, 40),
+      visualDensity: VisualDensity.standard,
+      alignment: Alignment.center,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.35), width: 1),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 1.5),
+      textStyle: TextStyle(
+        fontFamily: AppTypography.fontHeading,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        height: 1.0,
+        leadingDistribution: TextLeadingDistribution.even,
+      ),
+      elevation: 3,
     );
   }
 
@@ -215,10 +232,22 @@ class AppModalDialog extends StatelessWidget {
   /// Standard secondary / outlined action button style matching Rankearn dialog footer
   static ButtonStyle secondaryButtonStyle({Color? borderColor, Color? foregroundColor}) {
     return OutlinedButton.styleFrom(
+      backgroundColor: Colors.white,
       foregroundColor: foregroundColor ?? AppColors.textSecondary,
-      side: BorderSide(color: borderColor ?? AppColors.borderStrong),
-      shape: RoundedRectangleBorder(borderRadius: AppRadii.borderSm),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      minimumSize: const Size(0, 40),
+      visualDensity: VisualDensity.standard,
+      alignment: Alignment.center,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      side: BorderSide(color: borderColor ?? const Color(0xFFD5DFEF), width: 1.2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 0),
+      textStyle: TextStyle(
+        fontFamily: AppTypography.fontHeading,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        height: 1.0,
+        leadingDistribution: TextLeadingDistribution.even,
+      ),
     );
   }
 
@@ -438,13 +467,6 @@ class AppModalDialog extends StatelessWidget {
     );
   }
 
-  /// Checks whether a dialog header gradient is explicitly destructive (danger/delete)
-  static bool _isDestructiveGradient(List<Color>? colors) {
-    if (colors == null || colors.isEmpty) return false;
-    final c0 = colors[0].toARGB32();
-    return c0 == 0xFFDC2626 || c0 == 0xFFEF4444 || c0 == 0xFFE11D48 || c0 == 0xFFF43F5E;
-  }
-
   /// Checks whether a button color is explicitly destructive (danger/delete)
   static bool _isDestructiveButton(Color bg) {
     final argb = bg.toARGB32();
@@ -479,9 +501,15 @@ class AppModalDialog extends StatelessWidget {
           clipBehavior: widget.clipBehavior,
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
-          style: (widget.style ?? ElevatedButton.styleFrom()).copyWith(
-            backgroundColor: const WidgetStatePropertyAll(defaultPrimaryColor),
-            foregroundColor: const WidgetStatePropertyAll(Colors.white),
+          style: primaryButtonStyle().merge(
+            widget.style?.copyWith(
+              backgroundColor: const WidgetStatePropertyAll(defaultPrimaryColor),
+              foregroundColor: const WidgetStatePropertyAll(Colors.white),
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.fromLTRB(20, 0, 20, 1.5),
+              ),
+              minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+            ),
           ),
           child: widget.child,
         );
@@ -517,10 +545,11 @@ class AppModalDialog extends StatelessWidget {
 
     final effectiveActions = _processActions(processedActionInput);
 
-    // Standardize all non-destructive dialogs to the unified orange gradient
-    final effectiveGradientColors = (gradientColors == null || !_isDestructiveGradient(gradientColors))
-        ? defaultGradientColors
-        : gradientColors!;
+    // Preserve caller-supplied gradientColors (defaulting to Rankearn signature gradient)
+    final effectiveGradientColors =
+        (gradientColors != null && gradientColors!.isNotEmpty)
+            ? gradientColors!
+            : defaultGradientColors;
 
     final resolvedGradient = headerGradient ??
         LinearGradient(
@@ -556,15 +585,21 @@ class AppModalDialog extends StatelessWidget {
         width: isMobile ? double.infinity : null,
         height: isMobile ? double.infinity : null,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: isMobile ? BorderRadius.zero : BorderRadius.circular(16),
+          gradient: isMobile ? null : AppGlossyGradients.porcelainSurface,
+          color: isMobile ? Colors.white : null,
+          borderRadius: isMobile ? BorderRadius.zero : BorderRadius.circular(20),
           boxShadow: isMobile
               ? null
               : [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withAlpha(35),
-                    blurRadius: 36,
+                    color: const Color(0xFF0F172A).withAlpha(42),
+                    blurRadius: 38,
                     offset: const Offset(0, 18),
+                  ),
+                  BoxShadow(
+                    color: effectiveGradientColors.first.withValues(alpha: 0.16),
+                    blurRadius: 22,
+                    offset: const Offset(0, 6),
                   ),
                 ],
         ),
@@ -575,12 +610,12 @@ class AppModalDialog extends StatelessWidget {
                 maxHeight: effectiveMaxHeight,
               ),
         child: Material(
-          color: Colors.white,
+          color: Colors.transparent,
           shape: isMobile
               ? const RoundedRectangleBorder()
               : RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.0),
+                  borderRadius: BorderRadius.circular(20),
+                  side: const BorderSide(color: Colors.white, width: 1.8),
                 ),
           clipBehavior: Clip.antiAlias,
           child: LayoutBuilder(
@@ -602,7 +637,7 @@ class AppModalDialog extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: isMobile
                       ? BorderRadius.zero
-                      : const BorderRadius.vertical(top: Radius.circular(15)),
+                      : const BorderRadius.vertical(top: Radius.circular(18)),
                   child: DecoratedBox(
                     decoration: BoxDecoration(gradient: resolvedGradient),
                     child: Stack(
@@ -614,6 +649,12 @@ class AppModalDialog extends StatelessWidget {
                             ),
                           ),
                         ),
+                        const Positioned.fill(
+                          child: GlossySheenOverlay(
+                            heightFraction: 0.48,
+                            opacity: 0.24,
+                          ),
+                        ),
                         Padding(
                           padding: isMobile
                               ? EdgeInsets.fromLTRB(14, topPadding, 12, 0)
@@ -623,7 +664,7 @@ class AppModalDialog extends StatelessWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                // Glassmorphic Icon Pod
+                                // Glossy Glassmorphic Icon Pod
                                 if (icon != null)
                                   icon!
                                 else if (iconData != null)
@@ -631,9 +672,26 @@ class AppModalDialog extends StatelessWidget {
                                     width: isMobile ? 36 : 40,
                                     height: isMobile ? 36 : 40,
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withAlpha(45),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: Colors.white.withAlpha(65), width: 1.2),
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.white.withAlpha(88),
+                                          Colors.white.withAlpha(34),
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(11),
+                                      border: Border.all(
+                                        color: Colors.white.withAlpha(115),
+                                        width: 1.2,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withAlpha(32),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
                                     ),
                                     alignment: Alignment.center,
                                     child: Icon(iconData, color: Colors.white, size: isMobile ? 20 : 22),
@@ -655,6 +713,13 @@ class AppModalDialog extends StatelessWidget {
                                           fontWeight: FontWeight.w800,
                                           color: Colors.white,
                                           letterSpacing: -0.2,
+                                          shadows: const [
+                                            Shadow(
+                                              color: Color(0x527C2D12),
+                                              blurRadius: 5,
+                                              offset: Offset(0, 1.2),
+                                            ),
+                                          ],
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -666,8 +731,15 @@ class AppModalDialog extends StatelessWidget {
                                           style: TextStyle(
                                             fontFamily: AppTypography.fontHeading,
                                             fontSize: isMobile ? 11 : 11.5,
-                                            color: Colors.white.withAlpha(215),
+                                            color: Colors.white.withAlpha(242),
                                             height: 1.25,
+                                            shadows: const [
+                                              Shadow(
+                                                color: Color(0x427C2D12),
+                                                blurRadius: 4,
+                                                offset: Offset(0, 1),
+                                              ),
+                                            ],
                                           ),
                                           maxLines: isMobile ? 1 : 2,
                                           overflow: TextOverflow.ellipsis,
@@ -683,19 +755,40 @@ class AppModalDialog extends StatelessWidget {
                                   headerTrailing!,
                                 ],
 
-                                // Glass Close Button
+                                // Glossy Circular Glass Close Button
                                 if (showCloseButton) ...[
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 8),
                                   Material(
-                                    color: Colors.white.withAlpha(32),
-                                    borderRadius: BorderRadius.circular(8),
+                                    color: Colors.transparent,
+                                    shape: const CircleBorder(),
                                     child: InkWell(
-                                      borderRadius: BorderRadius.circular(8),
-                                      hoverColor: Colors.white.withAlpha(64),
+                                      customBorder: const CircleBorder(),
+                                      hoverColor: Colors.white.withAlpha(72),
                                       onTap: onClose ?? () => Navigator.of(context).pop(),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(isMobile ? 8 : 6),
-                                        child: Icon(Icons.close_rounded, size: isMobile ? 20 : 18, color: Colors.white),
+                                      child: Container(
+                                        width: isMobile ? 34 : 32,
+                                        height: isMobile ? 34 : 32,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              Colors.white.withAlpha(72),
+                                              Colors.white.withAlpha(28),
+                                            ],
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.white.withAlpha(110),
+                                            width: 1.1,
+                                          ),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Icon(
+                                          Icons.close_rounded,
+                                          size: isMobile ? 19 : 17,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -772,12 +865,16 @@ class AppModalDialog extends StatelessWidget {
                       (isMobile ? 12 : 14) + bottomPadding,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FD)],
+                      ),
                       borderRadius: isMobile
                           ? BorderRadius.zero
                           : const BorderRadius.only(
-                              bottomLeft: Radius.circular(16),
-                              bottomRight: Radius.circular(16),
+                              bottomLeft: Radius.circular(18),
+                              bottomRight: Radius.circular(18),
                             ),
                     ),
                     child: isMobile
@@ -873,21 +970,112 @@ class _ModalHeaderPatternPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final orbPaint = Paint()
-      ..color = Colors.white.withAlpha(24)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(size.width * 0.88, size.height * 0.12), 46, orbPaint);
+    final w = size.width;
+    final h = size.height;
 
-    final smallOrbPaint = Paint()
-      ..color = Colors.white.withAlpha(16)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(size.width * 0.72, size.height * 0.95), 30, smallOrbPaint);
+    // 1. Soft radiant glow orb behind the leading icon pod
+    final leftGlowRect = Rect.fromCenter(
+      center: Offset(44, h * 0.48),
+      width: 140,
+      height: 120,
+    );
+    canvas.drawOval(
+      leftGlowRect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withAlpha(56),
+            Colors.white.withAlpha(0),
+          ],
+        ).createShader(leftGlowRect),
+    );
 
-    final ringPaint = Paint()
-      ..color = Colors.white.withAlpha(28)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    canvas.drawCircle(Offset(size.width * 0.92, size.height * 0.75), 54, ringPaint);
+    // 2. Diagonal sweeping glossy silk light beams
+    final beamPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.white.withAlpha(34),
+          Colors.white.withAlpha(0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+
+    final beam1 = Path()
+      ..moveTo(w * 0.48, 0)
+      ..lineTo(w * 0.64, 0)
+      ..lineTo(w * 0.42, h)
+      ..lineTo(w * 0.28, h)
+      ..close();
+    canvas.drawPath(beam1, beamPaint);
+
+    final beam2 = Path()
+      ..moveTo(w * 0.69, 0)
+      ..lineTo(w * 0.77, 0)
+      ..lineTo(w * 0.56, h)
+      ..lineTo(w * 0.49, h)
+      ..close();
+    canvas.drawPath(
+      beam2,
+      Paint()..color = Colors.white.withAlpha(18),
+    );
+
+    // 3. Layered translucent glass orbs & concentric rings on the right
+    canvas.drawCircle(
+      Offset(w * 0.90, h * 0.14),
+      52,
+      Paint()..color = Colors.white.withAlpha(26),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.78, h * 0.96),
+      38,
+      Paint()..color = Colors.white.withAlpha(18),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.92, h * 0.72),
+      60,
+      Paint()
+        ..color = Colors.white.withAlpha(42)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3,
+    );
+    canvas.drawCircle(
+      Offset(w * 0.92, h * 0.72),
+      42,
+      Paint()
+        ..color = Colors.white.withAlpha(26)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
+    );
+
+    // 4. Delicate 4-point sparkle stars
+    _drawSparkle(canvas, Offset(w * 0.74, h * 0.26), 5.5, 0.65);
+    _drawSparkle(canvas, Offset(w * 0.84, h * 0.58), 4.0, 0.50);
+    _drawSparkle(canvas, Offset(w * 0.62, h * 0.72), 3.2, 0.40);
+
+    // 5. Crisp bottom glass highlight rim
+    canvas.drawLine(
+      Offset(0, h - 0.8),
+      Offset(w, h - 0.8),
+      Paint()
+        ..color = Colors.white.withAlpha(78)
+        ..strokeWidth = 1.2,
+    );
+  }
+
+  void _drawSparkle(Canvas canvas, Offset c, double r, double alpha) {
+    final inner = r * 0.28;
+    final p = Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..lineTo(c.dx + inner, c.dy - inner)
+      ..lineTo(c.dx + r, c.dy)
+      ..lineTo(c.dx + inner, c.dy + inner)
+      ..lineTo(c.dx, c.dy + r)
+      ..lineTo(c.dx - inner, c.dy + inner)
+      ..lineTo(c.dx - r, c.dy)
+      ..lineTo(c.dx - inner, c.dy - inner)
+      ..close();
+    canvas.drawPath(p, Paint()..color = Colors.white.withValues(alpha: alpha));
   }
 
   @override

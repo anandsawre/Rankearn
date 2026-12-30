@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
 import '../../tokens/typography.dart';
 import '../inputs/app_dropdown.dart';
 import '../inputs/app_date_range_picker.dart';
@@ -142,20 +142,42 @@ class AdminDataTableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = iconBgColor ?? AppColors.brandBlue;
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: accent,
+        borderWidth: 1.8,
+        topAlpha: 16,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ── 1. Header Controls Bar ──
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: LayoutBuilder(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ── 1. Glossy Header Controls Bar ──
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.92),
+                    Color.alphaBlend(
+                      accent.withValues(alpha: 0.04),
+                      const Color(0xFFF8FAFF),
+                    ),
+                  ],
+                ),
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppGlossyColors.divider.withValues(alpha: 0.9),
+                    width: 1.0,
+                  ),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: LayoutBuilder(
               builder: (context, constraints) {
                 final isMobile = constraints.maxWidth < 640;
                 final isTablet = constraints.maxWidth >= 640 && constraints.maxWidth < 1050;
@@ -164,21 +186,14 @@ class AdminDataTableCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icon != null) ...[
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: iconBgColor ?? AppColors.brandBlue,
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          icon,
-                          color: iconColor,
-                          size: 15,
-                        ),
+                      GlossyIconPod(
+                        icon: icon!,
+                        color: iconBgColor ?? AppColors.brandBlue,
+                        size: 28,
+                        iconSize: 15,
+                        radius: 8,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 9),
                     ],
                     Flexible(
                       child: Text(
@@ -348,7 +363,6 @@ class AdminDataTableCard extends StatelessWidget {
               },
             ),
           ),
-          const Divider(height: 1, color: AppColors.borderSubtle),
 
           // ── 2. Data Table / Custom Body ──
           if (isLoading)
@@ -420,7 +434,7 @@ class AdminDataTableCard extends StatelessWidget {
                       horizontalMargin: 16,
                       columnSpacing: effectiveColumnSpacing,
                       headingRowColor:
-                          WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                          WidgetStateProperty.all(const Color(0xFFF3F6FD)),
                       showCheckboxColumn: false,
                       columns: columns,
                       rows: rows,
@@ -592,6 +606,7 @@ class AdminDataTableCard extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -607,9 +622,20 @@ class AdminDataTableCard extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: AppColors.borderSubtle),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FD)],
+          ),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFFD5DFEF)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0D1E293B),
+              blurRadius: 4,
+              offset: Offset(0, 1.5),
+            ),
+          ],
         ),
         alignment: Alignment.center,
         child: Icon(
@@ -693,11 +719,29 @@ class AdminDataTableCard extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.brandPurple : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(6),
+          gradient: isSelected
+              ? AppGlossyGradients.glossyFromColor(AppColors.brandPurple)
+              : const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FD)],
+                ),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? AppColors.brandPurple : AppColors.borderSubtle,
+            color: isSelected
+                ? Colors.white.withValues(alpha: 0.45)
+                : const Color(0xFFD5DFEF),
+            width: isSelected ? 1.2 : 1.0,
           ),
+          boxShadow: isSelected
+              ? AppGlossyShadows.glow(AppColors.brandPurple, blur: 7, dy: 2)
+              : const [
+                  BoxShadow(
+                    color: Color(0x0D1E293B),
+                    blurRadius: 4,
+                    offset: Offset(0, 1.5),
+                  ),
+                ],
         ),
         alignment: Alignment.center,
         child: Text(
@@ -959,9 +1003,20 @@ class AdminTableDateRangeButton extends StatelessWidget {
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FD)],
+          ),
           borderRadius: AppRadii.borderSm,
-          border: Border.all(color: AppColors.borderSubtle),
+          border: Border.all(color: const Color(0xFFD5DFEF)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0D1E293B),
+              blurRadius: 4,
+              offset: Offset(0, 1.5),
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1005,9 +1060,33 @@ class AdminTableFiltersButton extends StatelessWidget {
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.brandPurple.withValues(alpha: 0.08) : const Color(0xFFF8FAFC),
+          gradient: isActive
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white,
+                    AppColors.brandPurple.withValues(alpha: 0.14),
+                  ],
+                )
+              : const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFF1F5FD)],
+                ),
           borderRadius: AppRadii.borderSm,
-          border: Border.all(color: isActive ? AppColors.brandPurple : AppColors.borderSubtle),
+          border: Border.all(
+            color: isActive
+                ? AppColors.brandPurple.withValues(alpha: 0.6)
+                : const Color(0xFFD5DFEF),
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0D1E293B),
+              blurRadius: 4,
+              offset: Offset(0, 1.5),
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

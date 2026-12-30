@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
 import '../../tokens/typography.dart';
+import '../buttons/app_view_all_button.dart';
 
 /// Data model representing a single quiz item in [AppRecentQuizzesCard].
 class RecentQuizItem {
@@ -111,16 +112,13 @@ class AppRecentQuizzesCard extends StatelessWidget {
               borderRadius: AppRadii.borderSm,
               child: Row(
                 children: [
-                  // Leading Icon Box
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: quiz.color,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(quiz.icon, color: Colors.white, size: 18),
+                  // Glossy 3D Leading Icon Pod
+                  GlossyIconPod(
+                    icon: quiz.icon,
+                    color: quiz.color,
+                    size: 36,
+                    iconSize: 18,
+                    radius: 10,
                   ),
                   const SizedBox(width: 10),
 
@@ -161,22 +159,32 @@ class AppRecentQuizzesCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                         decoration: BoxDecoration(
-                          color: quiz.isPublished
-                              ? const Color(0xFFECFDF5)
-                              : const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(4),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: quiz.isPublished
+                                ? const [Color(0xFFFFFFFF), Color(0xFFD1FAE5)]
+                                : const [Color(0xFFFFFFFF), Color(0xFFDBEAFE)],
+                          ),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: (quiz.isPublished
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFF3B82F6))
+                                .withValues(alpha: 0.30),
+                          ),
                         ),
                         child: Text(
                           quiz.status,
                           style: TextStyle(
                             fontFamily: AppTypography.fontHeading,
                             fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             color: quiz.isPublished
-                                ? const Color(0xFF10B981)
-                                : const Color(0xFF3B82F6),
+                                ? const Color(0xFF047857)
+                                : const Color(0xFF1D4ED8),
                           ),
                         ),
                       ),
@@ -219,66 +227,75 @@ class AppRecentQuizzesCard extends StatelessWidget {
 
     return Container(
       height: height,
-      padding: padding ?? const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: iconColor,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(icon, color: iconColor, size: 18),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontHeading,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.34,
+                opacity: 0.44,
               ),
-              if (onViewAll != null) ...[
-                const SizedBox(width: 6),
-                InkWell(
-                  onTap: onViewAll,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: Text(
-                      viewAllText,
-                      style: TextStyle(
-                        fontFamily: AppTypography.fontHeading,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.brandPrimary,
+            ),
+            Padding(
+              padding: padding ?? const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  // Header Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            GlossyIconPod(
+                              icon: icon,
+                              color: iconColor,
+                              size: 28,
+                              iconSize: 15,
+                              radius: 9,
+                            ),
+                            const SizedBox(width: 9),
+                            Flexible(
+                              child: Text(
+                                title,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontHeading,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      if (onViewAll != null) ...[
+                        const SizedBox(width: 6),
+                        AppViewAllButton(
+                          label: viewAllText,
+                          onTap: onViewAll!,
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-          if (isExpandedMode) Expanded(child: body) else body,
-        ],
+                  if (isExpandedMode) Expanded(child: body) else body,
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
 import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
 
@@ -45,13 +45,20 @@ class AdminHeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppColors.adminHeroGradient,
         borderRadius: AppRadii.adminCard,
-        border: Border.all(color: AppColors.border, width: 1.2),
-        boxShadow: AppShadows.card,
+        border: Border.all(color: Colors.white, width: 2.0),
+        boxShadow: AppGlossyShadows.accentedCard(AppColors.brandPurple),
       ),
       child: ClipRRect(
         borderRadius: AppRadii.adminCard,
         child: Stack(
           children: [
+            // Soft top glass specular sheen
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.42,
+                opacity: 0.46,
+              ),
+            ),
             // Soft background aura behind illustration
             Positioned(
               right: 60,
@@ -61,7 +68,7 @@ class AdminHeroCard extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withAlpha(70),
+                  color: Colors.white.withAlpha(90),
                 ),
               ),
             ),
@@ -124,9 +131,24 @@ class AdminHeroCard extends StatelessWidget {
                                         vertical: AppSpacing.xs,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.8),
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color(0xFFFFFFFF),
+                                            Color(0xFFEEE9FF),
+                                          ],
+                                        ),
                                         borderRadius: AppRadii.borderSm,
-                                        border: Border.all(color: AppColors.borderSubtle),
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 1.2,
+                                        ),
+                                        boxShadow: AppGlossyShadows.glow(
+                                          AppColors.brandPurple,
+                                          blur: 6,
+                                          dy: 2,
+                                        ),
                                       ),
                                       child: const Row(
                                         mainAxisSize: MainAxisSize.min,

@@ -732,7 +732,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 TextSpan(
                   text: 'Rank',
                   style: TextStyle(
-                    fontFamily: 'Segoe UI',
+                    fontFamily: 'Plus Jakarta Sans',
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF101A3A),
@@ -742,7 +742,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 TextSpan(
                   text: 'earn',
                   style: TextStyle(
-                    fontFamily: 'Segoe UI',
+                    fontFamily: 'Plus Jakarta Sans',
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF5636F5),
@@ -765,7 +765,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           child: const Text(
             'Admin Panel',
             style: TextStyle(
-              fontFamily: 'Segoe UI',
+              fontFamily: 'Plus Jakarta Sans',
               fontSize: 10,
               fontWeight: FontWeight.w700,
               color: Colors.white,

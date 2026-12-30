@@ -438,22 +438,24 @@ class _OverviewTabState extends State<OverviewTab> {
               colors: [
                 Color(0xFFEEF2FF),
                 Color(0xFFE0E7FF),
-                Color(0xFFF0FDF4),
+                Color(0xFFECFDF5),
               ],
             ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x06000000),
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white, width: 2.0),
+            boxShadow: AppGlossyShadows.accentedCard(AppColors.brandPurple),
           ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Positioned.fill(
+                  child: GlossySheenOverlay(
+                    heightFraction: 0.44,
+                    opacity: 0.50,
+                  ),
+                ),
               // Content Left
               Padding(
                 padding: EdgeInsets.only(
@@ -510,9 +512,24 @@ class _OverviewTabState extends State<OverviewTab> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.78),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFFFFFFFF),
+                                    Color(0xFFEEE9FF),
+                                  ],
+                                ),
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.borderSubtle),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 1.2,
+                                ),
+                                boxShadow: AppGlossyShadows.glow(
+                                  AppColors.brandPurple,
+                                  blur: 6,
+                                  dy: 2,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -568,25 +585,39 @@ class _OverviewTabState extends State<OverviewTab> {
                 ),
               ),
 
-              // Illustration Right
+              // Illustration Right (soft left-edge fade blends seamlessly into banner)
               if (!isSmall)
                 Positioned(
-                  right: 8,
+                  right: 0,
                   bottom: 0,
                   top: 0,
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(16),
-                      bottomRight: Radius.circular(16),
-                    ),
-                    child: Image.memory(
-                      kBannerCharacterBytes,
-                      height: 124,
-                      fit: BoxFit.contain,
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (bounds) => const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Color(0x00FFFFFF),
+                        Color(0xCCFFFFFF),
+                        Colors.white,
+                      ],
+                      stops: [0.0, 0.24, 0.36],
+                    ).createShader(bounds),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topRight: Radius.circular(18),
+                        bottomRight: Radius.circular(18),
+                      ),
+                      child: Image.memory(
+                        kBannerCharacterBytes,
+                        height: 124,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -623,9 +654,8 @@ class _OverviewTabState extends State<OverviewTab> {
               subtitle:
                   'Choose which quick action shortcuts appear on your dashboard overview',
               iconData: Icons.tune_rounded,
-              gradientColors: const [Color(0xFFEC4899), Color(0xFFF43F5E)],
               maxWidth: 520,
-              footerLeft: TextButton(
+              footerLeft: AppModalDialog.secondaryButton(
                 onPressed: () {
                   setDialogState(() {
                     for (var action in _quickActions) {
@@ -634,17 +664,21 @@ class _OverviewTabState extends State<OverviewTab> {
                   });
                   setState(() {});
                 },
+                icon: const Icon(Icons.restart_alt_rounded, size: 16),
                 child: Text(
                   'Reset to Default',
                   style: TextStyle(
                     fontFamily: AppTypography.fontHeading,
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                    height: 1.0,
+                    leadingDistribution: TextLeadingDistribution.even,
                   ),
                 ),
               ),
               actions: [
-                ElevatedButton(
+                AppButton(
+                  label: 'Save Changes',
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(this.context);
                     await _saveQuickActionPreferences();
@@ -663,47 +697,76 @@ class _OverviewTabState extends State<OverviewTab> {
                       ),
                     );
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.textPrimary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: AppRadii.borderMd),
-                  ),
-                  child: Text(
-                    'Save Changes',
-                    style: TextStyle(
-                      fontFamily: AppTypography.fontHeading,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  variant: AppButtonVariant.primary,
+                  glossy: true,
+                  gradient: AppGlossyGradients.amber,
+                  backgroundColor: const Color(0xFFF57C08),
+                  foregroundColor: Colors.white,
+                  height: 40,
+                  borderRadius: BorderRadius.circular(10),
+                  customTextStyle: TextStyle(
+                    fontFamily: AppTypography.fontHeading,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    height: 1.0,
+                    leadingDistribution: TextLeadingDistribution.even,
                   ),
                 ),
               ],
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 320),
+                constraints: const BoxConstraints(maxHeight: 460),
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: _quickActions.length,
                   separatorBuilder: (ctx, idx) =>
-                      Divider(height: 1, color: AppColors.borderSubtle),
+                      const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final action = _quickActions[index];
                     final isEnabled = action['enabled'] as bool;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                    final color = action['color'] as Color;
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.white,
+                            isEnabled
+                                ? Color.alphaBlend(
+                                    color.withValues(alpha: 0.06),
+                                    const Color(0xFFF8FAFF),
+                                  )
+                                : const Color(0xFFF8FAFC),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isEnabled
+                              ? color.withValues(alpha: 0.22)
+                              : const Color(0xFFE2E8F0),
+                          width: 1.2,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x0B1E293B),
+                            blurRadius: 6,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
+                      ),
                       child: Row(
                         children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: action['color'] as Color,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              action['icon'] as IconData,
-                              color: Colors.white,
-                              size: 20,
-                            ),
+                          GlossyIconPod(
+                            icon: action['icon'] as IconData,
+                            color: color,
+                            size: 38,
+                            iconSize: 19,
+                            radius: 11,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -711,15 +774,16 @@ class _OverviewTabState extends State<OverviewTab> {
                               (action['label'] as String).replaceAll('\n', ' '),
                               style: TextStyle(
                                 fontFamily: AppTypography.fontHeading,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: isEnabled
+                                    ? AppGlossyColors.navyHeading
+                                    : AppColors.textSecondary,
                               ),
                             ),
                           ),
-                          Switch(
+                          AppSwitch(
                             value: isEnabled,
-                            activeTrackColor: AppColors.brandPink,
                             onChanged: (val) {
                               setDialogState(() {
                                 action['enabled'] = val;
@@ -915,6 +979,7 @@ class _OverviewTabState extends State<OverviewTab> {
       title: 'User Growth',
       icon: Icons.people_alt_rounded,
       iconColor: AppColors.brandBlue,
+      barColors: AppGlossyGradients.glossyFromColor(AppColors.brandBlue).colors,
       isLoading: _isLoading && _snapshot == null,
       dates: chart?.labels ?? const [],
       values: chart?.values ?? const [],
@@ -938,19 +1003,30 @@ class _OverviewTabState extends State<OverviewTab> {
   // ==========================================
   Widget _buildCategoryWiseCard() {
     const palette = [
-      AppColors.brandBlue,
-      AppColors.battleAdminPurple,
-      AppColors.coinGold,
-      Color(0xFF06B6D4),
-      AppColors.brandPink,
-      AppColors.textMuted,
+      Color(0xFF2563EB), // Royal Blue
+      Color(0xFFF59E0B), // Amber Gold
+      Color(0xFF8B5CF6), // Violet
+      Color(0xFF10B981), // Emerald
+      Color(0xFFEC4899), // Rose Pink
+      Color(0xFF06B6D4), // Cyan
     ];
 
     final breakdown = _snapshot?.categoryBreakdown ?? const [];
+    final usedColors = <int>{};
     final slices = breakdown.asMap().entries.map((entry) {
       final idx = entry.key;
       final item = entry.value;
-      final color = _parseHexColor(item.hexColor) ?? palette[idx % palette.length];
+      final parsed = _parseHexColor(item.hexColor);
+      Color color;
+      if (parsed != null && !usedColors.contains(parsed.toARGB32())) {
+        color = parsed;
+      } else {
+        color = palette.firstWhere(
+          (c) => !usedColors.contains(c.toARGB32()),
+          orElse: () => palette[idx % palette.length],
+        );
+      }
+      usedColors.add(color.toARGB32());
       return DonutSlice(
         label: item.label,
         percentage: item.percentage,

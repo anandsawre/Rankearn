@@ -213,7 +213,7 @@ class RankearnAdminApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-        fontFamily: 'Segoe UI',
+        fontFamily: 'Plus Jakarta Sans',
         fontFamilyFallback: const ['Inter', 'Noto Sans Devanagari', 'Roboto', 'sans-serif'],
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF5636F5),
@@ -718,25 +718,41 @@ class _AdminAppShellState extends State<AdminAppShell> {
         ),
         child: Scaffold(
           key: _scaffoldKey,
-          backgroundColor: const Color(0xFFF8FAFC),
+          backgroundColor: const Color(0xFFF3F6FD),
           drawer: isNarrow ? _buildAdminDrawer(context) : null,
           bottomNavigationBar: isNarrow ? _buildMobileBottomNav(context) : null,
           body: Column(
             children: [
-              // 1. Pixel-perfect Top Navigation Bar with Seamless Status Bar Integration
+              // 1. Glossy Top Navigation Bar with Seamless Status Bar Integration
               Container(
-                color: Colors.white,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF6F9FF)],
+                  ),
+                ),
                 child: SafeArea(
                   bottom: false,
                   child: _buildPixelPerfectHeaderBar(context, isNarrow, screenWidth),
                 ),
               ),
 
-              // 2. Main Page Content (Full Width)
+              // 2. Main Page Content (Full Width with Subtle Porcelain Ambient Wash)
               Expanded(
                 child: Container(
-                  color: const Color(0xFFF8FAFC),
                   width: double.infinity,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFFF6F8FF),
+                        Color(0xFFF2F6FE),
+                        Color(0xFFF7F4FF),
+                      ],
+                    ),
+                  ),
                   child: SafeArea(
                     top: false,
                     child: switch (_activeTab) {
@@ -788,183 +804,261 @@ class _AdminAppShellState extends State<AdminAppShell> {
   // ==========================================
   Widget _buildPixelPerfectHeaderBar(BuildContext context, bool isNarrow, double screenWidth) {
     return Container(
-      height: isNarrow ? 60 : 70,
+      height: 60.0,
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFFFFFFF),
+            Color(0xFFFBFCFF),
+            Color(0xFFF1F5FF),
+          ],
+          stops: [0.0, 0.58, 1.0],
+        ),
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+          bottom: BorderSide(color: Color(0xFFDCE5F7), width: 1.2),
         ),
         boxShadow: [
           BoxShadow(
-            color: Color(0x04000000),
-            blurRadius: 6,
-            offset: Offset(0, 2),
+            color: Color(0x181E2A6E),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+          BoxShadow(
+            color: Color(0x0A182258),
+            blurRadius: 4,
+            offset: Offset(0, 1),
           ),
         ],
       ),
       padding: EdgeInsets.symmetric(horizontal: isNarrow ? 12 : 20),
       child: Row(
         children: [
-          // LEFT: (Hamburger menu if narrow) + Brand Trophy + Rankearn & Admin Panel
+          // LEFT: (Hamburger menu if narrow) + Glossy Brand Trophy + Two-tone Rankearn wordmark
           if (isNarrow)
             Expanded(child: _buildBrandHeaderLeft(isNarrow))
           else
             _buildBrandHeaderLeft(isNarrow),
 
-          // MIDDLE: Horizontal Navigation Pills (Left-aligned right after logo)
+          // MIDDLE: User-app style scrollable nav row with colored GlossyIconPods & right fade
           if (!isNarrow) ...[
-            const SizedBox(width: 18),
+            const SizedBox(width: 12),
             Expanded(
-              child: SingleChildScrollView(
-                controller: _navScrollController,
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    _buildNavPill(
-                      tab: AdminNavTab.overview,
-                      label: 'Dashboard',
-                      icon: Icons.dashboard_rounded,
-                      isActive: _activeTab == AdminNavTab.overview,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.tests,
-                      label: 'Test Series',
-                      icon: Icons.menu_book_outlined,
-                      isActive: _activeTab == AdminNavTab.tests,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.battles,
-                      label: 'Live Battles',
-                      icon: Icons.sports_kabaddi_rounded,
-                      isActive: _activeTab == AdminNavTab.battles,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.battleQs,
-                      label: 'Questions',
-                      icon: Icons.help_outline_rounded,
-                      isActive: _activeTab == AdminNavTab.battleQs,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.patterns,
-                      label: 'Exams',
-                      icon: Icons.explore_outlined,
-                      isActive: _activeTab == AdminNavTab.patterns,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.users,
-                      label: 'Users',
-                      icon: Icons.people_outline_rounded,
-                      isActive: _activeTab == AdminNavTab.users,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.aiCreator,
-                      label: 'AI Test Creator',
-                      icon: Icons.auto_awesome_rounded,
-                      isActive: _activeTab == AdminNavTab.aiCreator,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.contests,
-                      label: 'Live Quiz',
-                      icon: Icons.podcasts_rounded,
-                      isActive: _activeTab == AdminNavTab.contests,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.leaderboard,
-                      label: 'Tournaments',
-                      icon: Icons.emoji_events_outlined,
-                      isActive: _activeTab == AdminNavTab.leaderboard,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.wheel,
-                      label: 'Lucky Wheel',
-                      icon: Icons.donut_large_rounded,
-                      customIcon: LuckyWheelIcon(
-                        size: 16,
-                        color: _activeTab == AdminNavTab.wheel
-                            ? const Color(0xFF5636F5)
-                            : const Color(0xFF475569),
-                      ),
-                      isActive: _activeTab == AdminNavTab.wheel,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.polls,
-                      label: 'Live Polls',
-                      icon: Icons.poll_outlined,
-                      isActive: _activeTab == AdminNavTab.polls,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.posts,
-                      label: 'Community Posts',
-                      icon: Icons.article_outlined,
-                      isActive: _activeTab == AdminNavTab.posts,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.finance,
-                      label: 'Payments',
-                      icon: Icons.credit_card_outlined,
-                      isActive: _activeTab == AdminNavTab.finance,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.banners,
-                      label: 'Promo Banners',
-                      icon: Icons.view_carousel_outlined,
-                      isActive: _activeTab == AdminNavTab.banners,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.referrals,
-                      label: 'Referrals',
-                      icon: Icons.share_outlined,
-                      isActive: _activeTab == AdminNavTab.referrals,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.notifications,
-                      label: 'Notifications',
-                      icon: Icons.notifications_none_rounded,
-                      isActive: _activeTab == AdminNavTab.notifications,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.support,
-                      label: 'Support Tickets',
-                      icon: Icons.headset_mic_outlined,
-                      isActive: _activeTab == AdminNavTab.support,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.feedback,
-                      label: 'User Feedback',
-                      icon: Icons.feedback_outlined,
-                      isActive: _activeTab == AdminNavTab.feedback,
-                    ),
-                    _buildNavPill(
-                      tab: AdminNavTab.settings,
-                      label: 'Settings',
-                      icon: Icons.settings_outlined,
-                      isActive: _activeTab == AdminNavTab.settings,
-                    ),
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Colors.white,
+                    Colors.white,
+                    Color(0x00FFFFFF),
                   ],
+                  stops: [0.0, 0.96, 1.0],
+                ).createShader(bounds),
+                child: SingleChildScrollView(
+                  controller: _navScrollController,
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      _buildNavPill(
+                        tab: AdminNavTab.overview,
+                        label: 'Dashboard',
+                        icon: Icons.dashboard_rounded,
+                        accent: const Color(0xFF10B981),
+                        podGradient: AppGlossyGradients.emerald,
+                        isActive: _activeTab == AdminNavTab.overview,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.tests,
+                        label: 'Test Series',
+                        icon: Icons.menu_book_rounded,
+                        accent: const Color(0xFF0677E8),
+                        podGradient: AppGlossyGradients.blue,
+                        isActive: _activeTab == AdminNavTab.tests,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.battles,
+                        label: 'Live Battles',
+                        icon: Icons.sports_kabaddi_rounded,
+                        accent: const Color(0xFF7D22E8),
+                        podGradient: AppGlossyGradients.purple,
+                        isActive: _activeTab == AdminNavTab.battles,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.battleQs,
+                        label: 'Questions',
+                        icon: Icons.help_outline_rounded,
+                        accent: const Color(0xFF0677E8),
+                        podGradient: AppGlossyGradients.blue,
+                        isActive: _activeTab == AdminNavTab.battleQs,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.patterns,
+                        label: 'Exams',
+                        icon: Icons.explore_rounded,
+                        accent: const Color(0xFF059669),
+                        podGradient: AppGlossyGradients.emerald,
+                        isActive: _activeTab == AdminNavTab.patterns,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.users,
+                        label: 'Users',
+                        icon: Icons.people_rounded,
+                        accent: const Color(0xFF9333EA),
+                        podGradient: AppGlossyGradients.primaryCta,
+                        isActive: _activeTab == AdminNavTab.users,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.aiCreator,
+                        label: 'AI Test Creator',
+                        icon: Icons.auto_awesome_rounded,
+                        accent: const Color(0xFF7D22E8),
+                        podGradient: AppGlossyGradients.purple,
+                        isActive: _activeTab == AdminNavTab.aiCreator,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.contests,
+                        label: 'Live Quiz',
+                        icon: Icons.podcasts_rounded,
+                        accent: const Color(0xFFE11D48),
+                        podGradient: AppGlossyGradients.crimson,
+                        isActive: _activeTab == AdminNavTab.contests,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.leaderboard,
+                        label: 'Tournaments',
+                        icon: Icons.emoji_events_rounded,
+                        accent: const Color(0xFFF57C08),
+                        podGradient: AppGlossyGradients.amber,
+                        isActive: _activeTab == AdminNavTab.leaderboard,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.wheel,
+                        label: 'Lucky Wheel',
+                        icon: Icons.donut_large_rounded,
+                        customIcon: const LuckyWheelIcon(
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                        accent: const Color(0xFF9333EA),
+                        podGradient: AppGlossyGradients.purple,
+                        isActive: _activeTab == AdminNavTab.wheel,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.polls,
+                        label: 'Live Polls',
+                        icon: Icons.poll_rounded,
+                        accent: const Color(0xFF0677E8),
+                        podGradient: AppGlossyGradients.blue,
+                        isActive: _activeTab == AdminNavTab.polls,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.posts,
+                        label: 'Community Posts',
+                        icon: Icons.article_rounded,
+                        accent: const Color(0xFFD97706),
+                        podGradient: AppGlossyGradients.amber,
+                        isActive: _activeTab == AdminNavTab.posts,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.finance,
+                        label: 'Payments',
+                        icon: Icons.credit_card_rounded,
+                        accent: const Color(0xFF059669),
+                        podGradient: AppGlossyGradients.emerald,
+                        isActive: _activeTab == AdminNavTab.finance,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.banners,
+                        label: 'Promo Banners',
+                        icon: Icons.view_carousel_rounded,
+                        accent: const Color(0xFFE11D48),
+                        podGradient: AppGlossyGradients.crimson,
+                        isActive: _activeTab == AdminNavTab.banners,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.referrals,
+                        label: 'Referrals',
+                        icon: Icons.card_giftcard_rounded,
+                        accent: const Color(0xFF9333EA),
+                        podGradient: AppGlossyGradients.primaryCta,
+                        isActive: _activeTab == AdminNavTab.referrals,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.notifications,
+                        label: 'Notifications',
+                        icon: Icons.notifications_rounded,
+                        accent: const Color(0xFFF57C08),
+                        podGradient: AppGlossyGradients.amber,
+                        isActive: _activeTab == AdminNavTab.notifications,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.support,
+                        label: 'Support Tickets',
+                        icon: Icons.headset_mic_rounded,
+                        accent: const Color(0xFF0677E8),
+                        podGradient: AppGlossyGradients.blue,
+                        isActive: _activeTab == AdminNavTab.support,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.feedback,
+                        label: 'User Feedback',
+                        icon: Icons.star_rounded,
+                        accent: const Color(0xFFD97706),
+                        podGradient: AppGlossyGradients.amber,
+                        isActive: _activeTab == AdminNavTab.feedback,
+                      ),
+                      _buildNavPill(
+                        tab: AdminNavTab.settings,
+                        label: 'Settings',
+                        icon: Icons.settings_rounded,
+                        accent: const Color(0xFF64748B),
+                        podGradient: AppGlossyGradients.primaryCta,
+                        isActive: _activeTab == AdminNavTab.settings,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 10),
           ] else
             const SizedBox(width: 8),
 
-          // RIGHT: Notifications Bell + User Profile Avatar
+          // RIGHT: Glossy Notifications Bell + Double-Ring Profile Avatar (matching AppHeader)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Notification Bell with Red Badge "3"
-              IconButton(
-                icon: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Color(0xFF64748B),
-                  size: 22,
+              Tooltip(
+                message: 'Notifications',
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => setState(() => _activeTab = AdminNavTab.notifications),
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: AppGlossyGradients.porcelainSurface,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.notifications_none_rounded,
+                        color: AppGlossyColors.navyHeading,
+                        size: 20,
+                      ),
+                    ),
+                  ),
                 ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: () => setState(() => _activeTab = AdminNavTab.notifications),
               ),
               const SizedBox(width: 8),
 
@@ -1043,21 +1137,42 @@ class _AdminAppShellState extends State<AdminAppShell> {
                     ),
                   );
                 },
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(24),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: Image.memory(
-                          kAdminAvatarBytes,
-                          width: isNarrow ? 32 : 38,
-                          height: isNarrow ? 32 : 38,
-                          fit: BoxFit.cover,
+                      Container(
+                        padding: const EdgeInsets.all(1.8),
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: AppGlossyGradients.primaryCta,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x332B4AE8),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(1.2),
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                          ),
+                          child: ClipOval(
+                            child: Image.memory(
+                              kAdminAvatarBytes,
+                              width: isNarrow ? 26 : 30,
+                              height: isNarrow ? 26 : 30,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
                       ),
-                      if (!isNarrow && screenWidth >= 1200) ...[
+                      if (!isNarrow && screenWidth >= 1100) ...[
                         const SizedBox(width: 8),
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -1065,25 +1180,31 @@ class _AdminAppShellState extends State<AdminAppShell> {
                           children: [
                             Text(
                               _adminDisplayName,
-                              style: const TextStyle(
-                                fontFamily: 'Segoe UI',
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF1E293B),
-                                height: 1.15,
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontHeading,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppGlossyColors.navyHeading,
+                                height: 1.1,
                               ),
                             ),
-                            const SizedBox(height: 1),
                             Text(
                               _adminRoleLabel,
-                              style: const TextStyle(
-                                fontFamily: 'Segoe UI',
-                                fontSize: 11,
-                                color: Color(0xFF94A3B8),
-                                fontWeight: FontWeight.w500,
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontHeading,
+                                fontSize: 10,
+                                color: const Color(0xFF64748B),
+                                fontWeight: FontWeight.w600,
+                                height: 1.1,
                               ),
                             ),
                           ],
+                        ),
+                        const SizedBox(width: 3),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Color(0xFF64748B),
+                          size: 17,
                         ),
                       ],
                     ],
@@ -1120,19 +1241,14 @@ class _AdminAppShellState extends State<AdminAppShell> {
           ),
           const SizedBox(width: 2),
         ],
-        Container(
-          width: isNarrow ? 28 : 34,
-          height: isNarrow ? 28 : 34,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF9E6),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            Icons.emoji_events_rounded,
-            color: const Color(0xFFF59E0B),
-            size: isNarrow ? 18 : 22,
-          ),
+        GlossyIconPod(
+          icon: Icons.emoji_events_rounded,
+          gradient: AppGlossyGradients.amber,
+          color: const Color(0xFFF59E0B),
+          size: isNarrow ? 30 : 34,
+          iconSize: isNarrow ? 18 : 20,
+          radius: 10,
+          showShadow: false,
         ),
         SizedBox(width: isNarrow ? 6 : 8),
         Flexible(
@@ -1141,66 +1257,107 @@ class _AdminAppShellState extends State<AdminAppShell> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'Rank',
-                    style: TextStyle(
-                      fontFamily: 'Segoe UI',
-                      fontSize: isNarrow ? 16 : 18,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF101A3A),
-                      letterSpacing: -0.4,
-                      height: 1.15,
-                    ),
+              _buildGlossyBrandWordmark(fontSize: isNarrow ? 18.5 : 22),
+              const SizedBox(height: 1),
+              Container(
+                decoration: AppGlossyDecorations.glossyButton(
+                  color: const Color(0xFFE11D48),
+                  gradient: AppGlossyGradients.crimson,
+                  radius: 5,
+                  blur: 5,
+                  dy: 1.5,
+                  borderOpacity: 0.45,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(5),
+                  child: const Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned.fill(
+                        child: GlossySheenOverlay(
+                          heightFraction: 0.50,
+                          opacity: 0.36,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 5.5, vertical: 1.2),
+                        child: Text(
+                          'Admin Panel',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: 0.2,
+                            height: 1.05,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  TextSpan(
-                    text: 'earn',
-                    style: TextStyle(
-                      fontFamily: 'Segoe UI',
-                      fontSize: isNarrow ? 16 : 18,
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF5636F5),
-                      letterSpacing: -0.4,
-                      height: 1.15,
-                    ),
-                  ),
-                ],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEF4444),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Text(
-                'Admin Panel',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Segoe UI',
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  letterSpacing: 0.2,
-                  height: 1.1,
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ],
     );
   }
 
+  Widget _buildGlossyBrandWordmark({required double fontSize}) {
+    final style = TextStyle(
+      color: Colors.white,
+      fontSize: fontSize,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -0.5,
+      fontFamily: 'Inter',
+      height: 1.02,
+    );
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF28D158),
+                Color(0xFF00A83F),
+                Color(0xFF007530),
+              ],
+              stops: [0.0, 0.48, 1.0],
+            ).createShader(bounds),
+            child: Text('Rank', maxLines: 1, softWrap: false, style: style),
+          ),
+          ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFFFC21A),
+                Color(0xFFFF7A00),
+                Color(0xFFE64A00),
+              ],
+              stops: [0.0, 0.48, 1.0],
+            ).createShader(bounds),
+            child: Text('earn', maxLines: 1, softWrap: false, style: style),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ==========================================
-  // NAVIGATION PILL WIDGET
+  // NAVIGATION ITEM (User App AppHeader Parity)
   // ==========================================
   Widget _buildNavPill({
     required AdminNavTab tab,
@@ -1208,46 +1365,90 @@ class _AdminAppShellState extends State<AdminAppShell> {
     required IconData icon,
     Widget? customIcon,
     required bool isActive,
+    Color accent = const Color(0xFF0677E8),
+    Gradient? podGradient,
   }) {
+    final lineGradient = podGradient ??
+        LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [accent, accent],
+        );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 1.5),
+      padding: const EdgeInsets.symmetric(horizontal: 1),
       child: InkWell(
         onTap: () => _navigateToTab(tab),
-        borderRadius: BorderRadius.circular(6),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 7),
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            border: Border(
-              bottom: BorderSide(
-                color: isActive ? const Color(0xFF5636F5) : Colors.transparent,
-                width: 2.5,
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 9),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (customIcon != null)
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        gradient: podGradient ??
+                            AppGlossyGradients.glossyFromColor(accent),
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.45),
+                          width: 1.0,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: customIcon,
+                    )
+                  else
+                    GlossyIconPod(
+                      icon: icon,
+                      gradient: podGradient,
+                      color: accent,
+                      size: 24,
+                      iconSize: 14,
+                      radius: 7,
+                      showShadow: false,
+                    ),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12.5,
+                      fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
+                      color: AppGlossyColors.navyHeading,
+                    ),
+                    maxLines: 1,
+                  ),
+                ],
               ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              customIcon ??
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: isActive ? const Color(0xFF5636F5) : const Color(0xFF64748B),
+            if (isActive)
+              Positioned(
+                left: 8,
+                right: 8,
+                bottom: 1,
+                child: Container(
+                  height: 3.5,
+                  decoration: BoxDecoration(
+                    gradient: lineGradient,
+                    borderRadius: BorderRadius.circular(999),
                   ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Segoe UI',
-                  fontSize: 13,
-                  fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
-                  color: isActive ? const Color(0xFF5636F5) : const Color(0xFF334155),
-                  letterSpacing: -0.2,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: const GlossySheenOverlay(
+                      heightFraction: 0.55,
+                      opacity: 0.45,
+                    ),
+                  ),
                 ),
-                maxLines: 1,
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -1259,15 +1460,19 @@ class _AdminAppShellState extends State<AdminAppShell> {
   Widget _buildMobileBottomNav(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0xFFF3F6FD)],
+        ),
         border: Border(
-          top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+          top: BorderSide(color: Color(0xFFDCE5F5), width: 1.2),
         ),
         boxShadow: [
           BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 8,
-            offset: Offset(0, -2),
+            color: Color(0x141E293B),
+            blurRadius: 12,
+            offset: Offset(0, -3),
           ),
         ],
       ),

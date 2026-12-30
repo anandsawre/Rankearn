@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
 import '../../tokens/typography.dart';
+import '../buttons/app_view_all_button.dart';
 
 /// Data model representing a single user item in [AppRecentUsersCard].
 class RecentUserItem {
@@ -107,17 +108,27 @@ class AppRecentUsersCard extends StatelessWidget {
               borderRadius: AppRadii.borderSm,
               child: Row(
                 children: [
-                  // Avatar
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: user.color,
+                  // Glossy Gradient Avatar Sphere
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      gradient: AppGlossyGradients.glossyFromColor(user.color),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        width: 1.4,
+                      ),
+                      boxShadow: AppGlossyShadows.glow(user.color, blur: 7, dy: 2),
+                    ),
+                    alignment: Alignment.center,
                     child: Text(
                       user.initials,
                       style: TextStyle(
                         fontFamily: AppTypography.fontHeading,
                         color: Colors.white,
                         fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -192,66 +203,75 @@ class AppRecentUsersCard extends StatelessWidget {
 
     return Container(
       height: height,
-      padding: padding ?? const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: iconColor,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(icon, color: iconColor, size: 19),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontHeading,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.34,
+                opacity: 0.44,
               ),
-              if (onViewAll != null) ...[
-                const SizedBox(width: 6),
-                InkWell(
-                  onTap: onViewAll,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: Text(
-                      viewAllText,
-                      style: TextStyle(
-                        fontFamily: AppTypography.fontHeading,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.brandPrimary,
+            ),
+            Padding(
+              padding: padding ?? const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  // Header Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            GlossyIconPod(
+                              icon: icon,
+                              color: iconColor,
+                              size: 28,
+                              iconSize: 15,
+                              radius: 9,
+                            ),
+                            const SizedBox(width: 9),
+                            Flexible(
+                              child: Text(
+                                title,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontHeading,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      if (onViewAll != null) ...[
+                        const SizedBox(width: 6),
+                        AppViewAllButton(
+                          label: viewAllText,
+                          onTap: onViewAll!,
+                        ),
+                      ],
+                    ],
                   ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-          if (isExpandedMode) Expanded(child: body) else body,
-        ],
+                  if (isExpandedMode) Expanded(child: body) else body,
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

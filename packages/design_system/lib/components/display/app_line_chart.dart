@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/typography.dart';
 
 /// Presentation style for the highlighted tooltip / badge on [AppLineChart].
@@ -125,10 +124,10 @@ class _AppLineChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const leftMargin = 45.0;
+    const leftMargin = 48.0;
     const bottomMargin = 22.0;
-    const topMargin = 26.0;
-    const rightMargin = 16.0;
+    const topMargin = 30.0;
+    const rightMargin = 18.0;
 
     final chartWidth = size.width - leftMargin - rightMargin;
     final chartHeight = size.height - topMargin - bottomMargin;
@@ -207,15 +206,58 @@ class _AppLineChartPainter extends CustomPainter {
 
     if (points.isEmpty) return;
 
-    // Build smooth cubic path
+    // Build overshoot-free smooth monotone cubic curve (clamped to chart bounds)
     final path = Path();
     path.moveTo(points[0].dx, points[0].dy);
-    for (int i = 0; i < points.length - 1; i++) {
-      final p0 = points[i];
-      final p1 = points[i + 1];
-      final c1 = Offset(p0.dx + (p1.dx - p0.dx) / 2, p0.dy);
-      final c2 = Offset(p0.dx + (p1.dx - p0.dx) / 2, p1.dy);
-      path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p1.dx, p1.dy);
+    final baselineY = topMargin + chartHeight;
+    if (points.length == 2) {
+      path.lineTo(points[1].dx, points[1].dy);
+    } else {
+      final n = points.length;
+      final secants = List<double>.filled(n - 1, 0.0);
+      for (int i = 0; i < n - 1; i++) {
+        final dxSeg = points[i + 1].dx - points[i].dx;
+        secants[i] = dxSeg == 0 ? 0.0 : (points[i + 1].dy - points[i].dy) / dxSeg;
+      }
+      final tangents = List<double>.filled(n, 0.0);
+      tangents[0] = secants[0];
+      tangents[n - 1] = secants[n - 2];
+      for (int i = 1; i < n - 1; i++) {
+        if (secants[i - 1] * secants[i] <= 0) {
+          tangents[i] = 0.0; // Local extremum: keep tangent flat to prevent overshoot
+        } else {
+          tangents[i] = (secants[i - 1] + secants[i]) / 2.0;
+        }
+      }
+      for (int i = 0; i < n - 1; i++) {
+        if (secants[i] == 0.0) {
+          tangents[i] = 0.0;
+          tangents[i + 1] = 0.0;
+        } else {
+          final a = tangents[i] / secants[i];
+          final b = tangents[i + 1] / secants[i];
+          final sumSq = a * a + b * b;
+          if (sumSq > 9.0) {
+            final tau = 3.0 / math.sqrt(sumSq);
+            tangents[i] = tau * a * secants[i];
+            tangents[i + 1] = tau * b * secants[i];
+          }
+        }
+      }
+      for (int i = 0; i < n - 1; i++) {
+        final p0 = points[i];
+        final p1 = points[i + 1];
+        final dxSeg = (p1.dx - p0.dx) / 3.0;
+        final c1 = Offset(
+          p0.dx + dxSeg,
+          (p0.dy + tangents[i] * dxSeg).clamp(topMargin, baselineY),
+        );
+        final c2 = Offset(
+          p1.dx - dxSeg,
+          (p1.dy - tangents[i + 1] * dxSeg).clamp(topMargin, baselineY),
+        );
+        path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p1.dx, p1.dy);
+      }
     }
 
     // Gradient fill path
@@ -392,18 +434,19 @@ class _AppLineChartPainter extends CustomPainter {
             ..strokeWidth = 1,
         );
 
-        // Downward pointer arrow
+        // Downward pointer arrow clamped neatly within rounded tooltip box
+        final arrowX = hlPoint.dx.clamp(ttLeft + 10, ttLeft + tooltipWidth - 10);
         final arrowPath = Path()
-          ..moveTo(hlPoint.dx - 5, ttTop + tooltipHeight)
-          ..lineTo(hlPoint.dx + 5, ttTop + tooltipHeight)
-          ..lineTo(hlPoint.dx, ttTop + tooltipHeight + 5)
+          ..moveTo(arrowX - 5, ttTop + tooltipHeight)
+          ..lineTo(arrowX + 5, ttTop + tooltipHeight)
+          ..lineTo(arrowX, ttTop + tooltipHeight + 5)
           ..close();
         canvas.drawPath(arrowPath, Paint()..color = AppColors.surface);
         canvas.drawPath(
           Path()
-            ..moveTo(hlPoint.dx - 5, ttTop + tooltipHeight)
-            ..lineTo(hlPoint.dx, ttTop + tooltipHeight + 5)
-            ..lineTo(hlPoint.dx + 5, ttTop + tooltipHeight),
+            ..moveTo(arrowX - 5, ttTop + tooltipHeight)
+            ..lineTo(arrowX, ttTop + tooltipHeight + 5)
+            ..lineTo(arrowX + 5, ttTop + tooltipHeight),
           Paint()
             ..color = AppColors.borderSubtle
             ..style = PaintingStyle.stroke
@@ -501,80 +544,115 @@ class AppLineChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = iconBg ?? iconColor;
     return Container(
       height: height,
-      padding: padding ?? const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: accent,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: height != null ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    if (icon != null) ...[
-                      if (iconBg != null)
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: iconBg,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          alignment: Alignment.center,
-                          child: Icon(icon, color: Colors.white, size: 16),
-                        )
-                      else
-                        Icon(icon, color: iconColor, size: 20),
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontHeading,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.34,
+                opacity: 0.44,
               ),
-              if (trailingHeader != null) ...[
-                const SizedBox(width: 8),
-                trailingHeader!,
-              ],
-            ],
-          ),
-          const SizedBox(height: 12),
+            ),
+            Padding(
+              padding: padding ?? const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: height != null ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  // Header Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            if (icon != null) ...[
+                              GlossyIconPod(
+                                icon: icon!,
+                                color: accent,
+                                size: 28,
+                                iconSize: 15,
+                                radius: 9,
+                              ),
+                              const SizedBox(width: 9),
+                            ],
+                            Flexible(
+                              child: Text(
+                                title,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontHeading,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppGlossyColors.navyHeading,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (trailingHeader != null) ...[
+                        const SizedBox(width: 8),
+                        trailingHeader!,
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 12),
 
-          // Chart Area
-          if (height != null)
-            Expanded(
-              child: (isLoading && values.isEmpty)
-                  ? const Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                  // Chart Area
+                  if (height != null)
+                    Expanded(
+                      child: (isLoading && values.isEmpty)
+                          ? const Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                                ),
+                              ),
+                            )
+                          : AppLineChart(
+                              dates: dates,
+                              values: values,
+                              highlightedIndex: highlightedIndex,
+                              tooltipDate: tooltipDate,
+                              tooltipValue: tooltipValue,
+                              height: chartHeight,
+                              lineColor: lineColor,
+                              fillColor: fillColor,
+                              maxY: maxY,
+                              yLabels: yLabels,
+                              emptyText: emptyText,
+                            ),
+                    )
+                  else if (isLoading && values.isEmpty)
+                    SizedBox(
+                      height: chartHeight,
+                      child: const Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                          ),
                         ),
                       ),
                     )
-                  : AppLineChart(
+                  else
+                    AppLineChart(
                       dates: dates,
                       values: values,
                       highlightedIndex: highlightedIndex,
@@ -587,36 +665,11 @@ class AppLineChartCard extends StatelessWidget {
                       yLabels: yLabels,
                       emptyText: emptyText,
                     ),
-            )
-          else if (isLoading && values.isEmpty)
-            SizedBox(
-              height: chartHeight,
-              child: const Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
-                  ),
-                ),
+                ],
               ),
-            )
-          else
-            AppLineChart(
-              dates: dates,
-              values: values,
-              highlightedIndex: highlightedIndex,
-              tooltipDate: tooltipDate,
-              tooltipValue: tooltipValue,
-              height: chartHeight,
-              lineColor: lineColor,
-              fillColor: fillColor,
-              maxY: maxY,
-              yLabels: yLabels,
-              emptyText: emptyText,
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

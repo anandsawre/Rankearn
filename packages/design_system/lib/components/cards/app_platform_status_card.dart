@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/typography.dart';
 
 /// Data model for an individual service status row in [AppPlatformStatusCard].
@@ -98,10 +97,14 @@ class AppPlatformStatusCard extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      Icon(
-                        isHealthy ? Icons.check_circle_rounded : Icons.error_rounded,
-                        color: isHealthy ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-                        size: 15.5,
+                      GlossyIconPod(
+                        icon: isHealthy ? Icons.check_rounded : Icons.priority_high_rounded,
+                        gradient: isHealthy ? AppGlossyGradients.emerald : AppGlossyGradients.crimson,
+                        color: isHealthy ? const Color(0xFF10B981) : const Color(0xFFE11D48),
+                        size: 20,
+                        iconSize: 12,
+                        circle: true,
+                        showShadow: false,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -202,69 +205,113 @@ class AppPlatformStatusCard extends StatelessWidget {
       );
     }
 
+    final statusAccent =
+        isAllOperational ? const Color(0xFF10B981) : const Color(0xFFE11D48);
     return Container(
       height: height,
-      padding: padding ?? const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: statusAccent,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          // ── Header Bar ──
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontHeading,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.2,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.34,
+                opacity: 0.44,
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 3.5),
-                decoration: BoxDecoration(
-                  color: isAllOperational
-                      ? const Color(0xFFECFDF5)
-                      : const Color(0xFFFEF2F2),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: isAllOperational
-                        ? const Color(0xFFA7F3D0)
-                        : const Color(0xFFFECACA),
-                    width: 0.8,
+            ),
+            Padding(
+              padding: padding ?? const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  // ── Header Bar ──
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GlossyIconPod(
+                              icon: isAllOperational
+                                  ? Icons.verified_rounded
+                                  : Icons.warning_amber_rounded,
+                              gradient: isAllOperational
+                                  ? AppGlossyGradients.emerald
+                                  : AppGlossyGradients.crimson,
+                              color: statusAccent,
+                              size: 28,
+                              iconSize: 15,
+                              radius: 9,
+                            ),
+                            const SizedBox(width: 9),
+                            Flexible(
+                              child: Text(
+                                title,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontHeading,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppGlossyColors.navyHeading,
+                                  letterSpacing: -0.2,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: isAllOperational
+                                ? const [Color(0xFFFFFFFF), Color(0xFFD1FAE5)]
+                                : const [Color(0xFFFFFFFF), Color(0xFFFFE4E6)],
+                          ),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: statusAccent.withValues(alpha: 0.35),
+                            width: 1.0,
+                          ),
+                          boxShadow: AppGlossyShadows.glow(
+                            statusAccent,
+                            blur: 5,
+                            dy: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          badgeText,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontHeading,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: isAllOperational
+                                ? const Color(0xFF047857)
+                                : const Color(0xFFBE123C),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                child: Text(
-                  badgeText,
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontHeading,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    color: isAllOperational
-                        ? const Color(0xFF059669)
-                        : const Color(0xFFDC2626),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+                  const SizedBox(height: 12),
 
-          if (isExpandedMode) Expanded(child: content) else content,
-        ],
+                  if (isExpandedMode) Expanded(child: content) else content,
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

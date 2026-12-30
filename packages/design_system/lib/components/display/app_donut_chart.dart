@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../tokens/colors.dart';
-import '../../tokens/radii.dart';
-import '../../tokens/shadows.dart';
+import '../../tokens/glossy_theme.dart';
 import '../../tokens/typography.dart';
 
 /// Data model representing a single slice in the Donut Chart.
@@ -127,7 +126,11 @@ class AppDonutChart extends StatelessWidget {
       ),
     );
 
-    final legendItems = slices.map((s) {
+    final roundedPcts = _largestRemainderPercentages(slices);
+    final legendItems = slices.asMap().entries.map((entry) {
+      final i = entry.key;
+      final s = entry.value;
+      final displayPct = roundedPcts[i];
       return Padding(
         padding: EdgeInsets.symmetric(
           vertical: isLarge ? 3.5 : 2.5,
@@ -135,9 +138,14 @@ class AppDonutChart extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: isLarge ? 8.5 : 8,
-              height: isLarge ? 8.5 : 8,
-              decoration: BoxDecoration(color: s.color, shape: BoxShape.circle),
+              width: isLarge ? 10 : 9,
+              height: isLarge ? 10 : 9,
+              decoration: BoxDecoration(
+                gradient: AppGlossyGradients.glossyFromColor(s.color),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 1.0),
+                boxShadow: AppGlossyShadows.glow(s.color, blur: 4, dy: 1.5),
+              ),
             ),
             const SizedBox(width: 7),
             Expanded(
@@ -157,8 +165,8 @@ class AppDonutChart extends StatelessWidget {
             ),
             Text(
               s.count != null
-                  ? '${s.percentage.toInt()}% (${_formatNumber(s.count!)})'
-                  : '${s.percentage.toInt()}%',
+                  ? '$displayPct% (${_formatNumber(s.count!)})'
+                  : '$displayPct%',
               style:
                   legendPercentageStyle ??
                   TextStyle(
@@ -266,107 +274,138 @@ class AppDonutChartCard extends StatelessWidget {
 
     return Container(
       height: height,
-      padding: effectivePadding,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadii.borderLg,
-        border: Border.all(color: AppColors.borderSubtle, width: 1.1),
-        boxShadow: AppShadows.subtle,
+      decoration: AppGlossyDecorations.porcelainCard(
+        radius: 18,
+        accent: iconBg,
+        borderWidth: 1.8,
+        topAlpha: 14,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          // Header Row with Badge Icon
-          Row(
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: iconRadius != null ? BoxShape.rectangle : iconShape,
-                  borderRadius: iconRadius,
-                ),
-                alignment: Alignment.center,
-                child: Icon(icon, color: Colors.white, size: 14),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GlossySheenOverlay(
+                heightFraction: 0.34,
+                opacity: 0.44,
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontHeading,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.2,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              // ignore: use_null_aware_elements
-              if (trailingHeader != null) trailingHeader!,
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Donut Chart + Legend
-          if (isLoading && slices.isEmpty)
-            if (isExpandedMode)
-              const Expanded(
-                child: Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
-                    ),
-                  ),
-                ),
-              )
-            else
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 28),
-                child: Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
-                    ),
-                  ),
-                ),
-              )
-          else if (isExpandedMode)
-            Expanded(
-              child: AppDonutChart(
-                slices: slices,
-                totalCount: totalCount,
-                totalLabel: totalLabel,
-                chartSize: chartSize,
-                strokeWidth: strokeWidth,
-                strokeCap: strokeCap,
-                fillHeight: true,
-              ),
-            )
-          else
-            AppDonutChart(
-              slices: slices,
-              totalCount: totalCount,
-              totalLabel: totalLabel,
-              chartSize: chartSize,
-              strokeWidth: strokeWidth,
-              strokeCap: strokeCap,
-              fillHeight: false,
             ),
-        ],
+            Padding(
+              padding: effectivePadding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: isExpandedMode ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  // Header Row with Glossy Badge Icon
+                  Row(
+                    children: [
+                      GlossyIconPod(
+                        icon: icon,
+                        color: iconBg,
+                        size: 28,
+                        iconSize: 15,
+                        circle: iconRadius == null && iconShape == BoxShape.circle,
+                        radius: 9,
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontHeading,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppGlossyColors.navyHeading,
+                            letterSpacing: -0.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      // ignore: use_null_aware_elements
+                      if (trailingHeader != null) trailingHeader!,
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Donut Chart + Legend
+                  if (isLoading && slices.isEmpty)
+                    if (isExpandedMode)
+                      const Expanded(
+                        child: Center(
+                          child: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 28),
+                        child: Center(
+                          child: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.brandPrimary),
+                            ),
+                          ),
+                        ),
+                      )
+                  else if (isExpandedMode)
+                    Expanded(
+                      child: AppDonutChart(
+                        slices: slices,
+                        totalCount: totalCount,
+                        totalLabel: totalLabel,
+                        chartSize: chartSize,
+                        strokeWidth: strokeWidth,
+                        strokeCap: strokeCap,
+                        fillHeight: true,
+                      ),
+                    )
+                  else
+                    AppDonutChart(
+                      slices: slices,
+                      totalCount: totalCount,
+                      totalLabel: totalLabel,
+                      chartSize: chartSize,
+                      strokeWidth: strokeWidth,
+                      strokeCap: strokeCap,
+                      fillHeight: false,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Largest-remainder rounding so donut legend percentages sum cleanly to 100%.
+List<int> _largestRemainderPercentages(List<DonutSlice> slices) {
+  if (slices.isEmpty) return const [];
+  final total = slices.fold<double>(0, (sum, s) => sum + math.max(0, s.percentage));
+  if (total <= 0) return List<int>.filled(slices.length, 0);
+
+  final exact = slices.map((s) => (math.max(0, s.percentage) / total) * 100.0).toList();
+  final floored = exact.map((v) => v.floor()).toList();
+  int remainder = 100 - floored.fold<int>(0, (sum, v) => sum + v);
+
+  final indices = List<int>.generate(slices.length, (i) => i)
+    ..sort((a, b) => (exact[b] - floored[b]).compareTo(exact[a] - floored[a]));
+
+  for (int k = 0; k < indices.length && remainder > 0; k++, remainder--) {
+    floored[indices[k]]++;
+  }
+  return floored;
 }
 
 class _DonutChartPainter extends CustomPainter {
