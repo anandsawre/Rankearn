@@ -171,19 +171,37 @@ class _AppBarChartPainter extends CustomPainter {
     if (barCount == 0) return;
     final slotWidth = chartWidth / barCount;
     final barWidth = math.min(slotWidth * 0.54, 26.0);
-    final baseColor = barColors.isNotEmpty ? barColors.last : const Color(0xFF10B981);
-    final topColor = barColors.length > 1 ? barColors.first : const Color(0xFF34D399);
+    final baseColor = barColors.length >= 2
+        ? barColors[barColors.length ~/ 2]
+        : (barColors.isNotEmpty ? barColors.first : const Color(0xFF0677E8));
+    final hsl = HSLColor.fromColor(baseColor);
+    final podGradient = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: barColors.length >= 3
+          ? barColors
+          : [
+              hsl
+                  .withLightness((hsl.lightness + 0.10).clamp(0.0, 0.90))
+                  .withSaturation((hsl.saturation + 0.06).clamp(0.0, 1.0))
+                  .toColor(),
+              baseColor,
+              hsl
+                  .withLightness((hsl.lightness - 0.10).clamp(0.08, 1.0))
+                  .toColor(),
+            ],
+    );
 
     for (int i = 0; i < barCount; i++) {
       final x = leftMargin + (i * slotWidth) + (slotWidth - barWidth) / 2;
 
-      // Subtle recessed pill track for balanced column rhythm
+      // Subtle recessed track slot behind each column
       final trackRRect = RRect.fromRectAndCorners(
         Rect.fromLTWH(x, topMargin, barWidth, chartHeight),
-        topLeft: const Radius.circular(6),
-        topRight: const Radius.circular(6),
-        bottomLeft: const Radius.circular(3),
-        bottomRight: const Radius.circular(3),
+        topLeft: const Radius.circular(7),
+        topRight: const Radius.circular(7),
+        bottomLeft: const Radius.circular(4),
+        bottomRight: const Radius.circular(4),
       );
       canvas.drawRRect(
         trackRRect,
@@ -193,67 +211,34 @@ class _AppBarChartPainter extends CustomPainter {
       final val = values[i];
       if (val > 0) {
         final normalized = (val / effectiveMaxY).clamp(0.0, 1.0);
-        final barHeight = math.max(6.0, normalized * chartHeight);
+        final barHeight = math.max(8.0, normalized * chartHeight);
         final y = topMargin + chartHeight - barHeight;
         final rect = Rect.fromLTWH(x, y, barWidth, barHeight);
         final rrect = RRect.fromRectAndCorners(
           rect,
-          topLeft: const Radius.circular(6),
-          topRight: const Radius.circular(6),
-          bottomLeft: const Radius.circular(3),
-          bottomRight: const Radius.circular(3),
+          topLeft: const Radius.circular(7),
+          topRight: const Radius.circular(7),
+          bottomLeft: const Radius.circular(4),
+          bottomRight: const Radius.circular(4),
         );
 
-        // Soft ambient glow shadow behind active bar
+        // Exact GlossyIconPod colored glow shadow
         canvas.drawRRect(
-          rrect.shift(const Offset(0, 2.5)),
+          rrect.shift(const Offset(0, 3)),
           Paint()
-            ..color = baseColor.withValues(alpha: 0.28)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.5),
+            ..color = baseColor.withValues(alpha: 0.34)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0),
         );
 
-        // Rich vertical glossy bar gradient
+        // Exact GlossyIconPod rich vertical 3-stop gradient (no milky wash overlay)
         canvas.drawRRect(
           rrect,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: barColors.length >= 2
-                  ? barColors
-                  : [
-                      Color.alphaBlend(Colors.white.withValues(alpha: 0.24), topColor),
-                      baseColor,
-                    ],
-            ).createShader(rect),
+          Paint()..shader = podGradient.createShader(rect),
         );
 
-        // Glossy top-half specular sheen clipped inside bar
-        canvas.save();
-        canvas.clipRRect(rrect);
-        final sheenRect = Rect.fromLTWH(x, y, barWidth, math.min(barHeight * 0.55, 28.0));
-        canvas.drawRect(
-          sheenRect,
-          Paint()
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white.withValues(alpha: 0.42),
-                Colors.white.withValues(alpha: 0.0),
-              ],
-            ).createShader(sheenRect),
-        );
-        // Thin vertical left-edge crystal highlight
-        canvas.drawRect(
-          Rect.fromLTWH(x + 2, y + 3, 2.5, math.max(0, barHeight - 6)),
-          Paint()..color = Colors.white.withValues(alpha: 0.26),
-        );
-        canvas.restore();
-
-        // Crisp subtle white inner rim
+        // Exact GlossyIconPod crisp white bevel border
         canvas.drawRRect(
-          rrect.deflate(0.6),
+          rrect.deflate(0.5),
           Paint()
             ..color = Colors.white.withValues(alpha: 0.45)
             ..style = PaintingStyle.stroke

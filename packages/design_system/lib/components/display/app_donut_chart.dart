@@ -425,6 +425,9 @@ class _DonutChartPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (math.min(size.width, size.height) / 2) - (strokeWidth / 2);
+    if (radius <= 0) return;
+
+    final trackRect = Rect.fromCircle(center: center, radius: radius);
 
     final totalPct = slices.fold<double>(0, (sum, s) => sum + s.percentage);
     if (totalPct <= 0) {
@@ -443,19 +446,62 @@ class _DonutChartPainter extends CustomPainter {
     for (final s in slices) {
       final sweepAngle = (s.percentage / totalPct) * (2 * math.pi) - gapAngle;
 
-      final paint = Paint()
-        ..color = s.color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = strokeCap;
-
       if (sweepAngle > 0) {
+        final drawStart = startAngle + (gapAngle / 2);
+        final hsl = HSLColor.fromColor(s.color);
+        final lighter = hsl
+            .withLightness((hsl.lightness + 0.10).clamp(0.0, 0.90))
+            .withSaturation((hsl.saturation + 0.06).clamp(0.0, 1.0))
+            .toColor();
+        final darker = hsl
+            .withLightness((hsl.lightness - 0.10).clamp(0.08, 1.0))
+            .toColor();
+
+        // Exact GlossyIconPod colored glow shadow
         canvas.drawArc(
-          Rect.fromCircle(center: center, radius: radius),
-          startAngle + (gapAngle / 2),
+          trackRect,
+          drawStart,
           sweepAngle,
           false,
-          paint,
+          Paint()
+            ..color = s.color.withValues(alpha: 0.34)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeWidth
+            ..strokeCap = strokeCap
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0),
+        );
+
+        // Exact GlossyIconPod rich vertical 3-stop gradient
+        canvas.drawArc(
+          trackRect,
+          drawStart,
+          sweepAngle,
+          false,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [lighter, s.color, darker],
+            ).createShader(trackRect)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeWidth
+            ..strokeCap = strokeCap,
+        );
+
+        // Crisp white outer bevel rim matching GlossyIconPod border
+        canvas.drawArc(
+          Rect.fromCircle(
+            center: center,
+            radius: radius + strokeWidth / 2 - 0.6,
+          ),
+          drawStart,
+          sweepAngle,
+          false,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.45)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.0
+            ..strokeCap = StrokeCap.round,
         );
       }
 

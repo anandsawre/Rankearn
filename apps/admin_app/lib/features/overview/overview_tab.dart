@@ -1012,21 +1012,37 @@ class _OverviewTabState extends State<OverviewTab> {
     ];
 
     final breakdown = _snapshot?.categoryBreakdown ?? const [];
-    final usedColors = <int>{};
+    final usedColors = <Color>[];
+    bool isDistinctColor(Color candidate) {
+      final cHsl = HSLColor.fromColor(candidate);
+      for (final existing in usedColors) {
+        final eHsl = HSLColor.fromColor(existing);
+        final diff = (cHsl.hue - eHsl.hue).abs();
+        final hueDistance = diff > 180 ? 360 - diff : diff;
+        if (hueDistance < 38 && (cHsl.saturation > 0.15 && eHsl.saturation > 0.15)) {
+          return false;
+        }
+        if (candidate.toARGB32() == existing.toARGB32()) {
+          return false;
+        }
+      }
+      return true;
+    }
+
     final slices = breakdown.asMap().entries.map((entry) {
       final idx = entry.key;
       final item = entry.value;
       final parsed = _parseHexColor(item.hexColor);
       Color color;
-      if (parsed != null && !usedColors.contains(parsed.toARGB32())) {
+      if (parsed != null && isDistinctColor(parsed)) {
         color = parsed;
       } else {
         color = palette.firstWhere(
-          (c) => !usedColors.contains(c.toARGB32()),
+          isDistinctColor,
           orElse: () => palette[idx % palette.length],
         );
       }
-      usedColors.add(color.toARGB32());
+      usedColors.add(color);
       return DonutSlice(
         label: item.label,
         percentage: item.percentage,
